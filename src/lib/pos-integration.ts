@@ -2,102 +2,213 @@ import { createClient } from "@/lib/supabase/server"
 
 type Row = Record<string, unknown>
 
-export async function appendOperationalData(businessId: string, rows: { datasetId: string; rowNumber: number; row: Row }[]) {
+export async function appendOperationalData(
+  businessId: string,
+  rows: { datasetId: string; rowNumber: number; row: Row }[]
+) {
   const supabase = await createClient()
 
   // 1. Fetch POS Orders with items
-  const { data: posOrders } = await supabase
-    .from("orders")
-    .select(`
-      id, order_number, order_date, total_amount, status,
-      customer:customers(name),
-      items:order_items(quantity, unit_price, total_amount, product_name_snapshot)
-    `)
-    .eq("business_id", businessId)
+  try {
+    const { data: posOrders, error: ordersError } = await supabase
+      .from("orders")
+      .select(`
+        id, order_number, order_date, total_amount, status,
+        customer:customers(name),
+        items:order_items(quantity, unit_price, total_amount, product_name_snapshot)
+      `)
+      .eq("business_id", businessId)
 
-  if (posOrders) {
-    posOrders.forEach(o => {
-      const customerName = (o.customer as { name?: string })?.name || "Walk-in"
-      if (o.items && o.items.length > 0) {
-        o.items.forEach((item: { quantity?: number, unit_price?: number, total_amount?: number, product_name_snapshot?: string }) => {
-          const qty = Number(item.quantity) || 0
-          const unitPrice = Number(item.unit_price) || 0
-          const lineTotal = Number(item.total_amount) || (unitPrice * qty)
+    if (ordersError) {
+      console.error("Failed to load POS orders:", ordersError.message)
+    } else if (posOrders) {
+      posOrders.forEach((o) => {
+        const customerName = (o.customer as { name?: string })?.name || "Walk-in"
+        if (o.items && o.items.length > 0) {
+          o.items.forEach(
+            (item: {
+              quantity?: number
+              unit_price?: number
+              total_amount?: number
+              product_name_snapshot?: string
+            }) => {
+              const qty = Number(item.quantity) || 0
+              const unitPrice = Number(item.unit_price) || 0
+              const lineTotal = Number(item.total_amount) || unitPrice * qty
+              rows.push({
+                datasetId: "pos-sales",
+                rowNumber: 0,
+                row: {
+                  order_id: o.order_number,
+                  revenue: lineTotal,
+                  order_date: o.order_date,
+                  date: o.order_date,
+                  status: o.status,
+                  quantity: qty,
+                  customer_name: customerName,
+                  product: item.product_name_snapshot || "Unknown Product",
+                  source: "operational-ledger",
+                },
+              })
+            }
+          )
+        } else {
           rows.push({
             datasetId: "pos-sales",
             rowNumber: 0,
             row: {
               order_id: o.order_number,
-              revenue: lineTotal,
+              revenue: o.total_amount,
               order_date: o.order_date,
               date: o.order_date,
               status: o.status,
-              quantity: qty,
+              quantity: 0,
               customer_name: customerName,
-              product: item.product_name_snapshot || "Unknown Product"
-            }
+              product: "Unknown Product",
+              source: "operational-ledger",
+            },
           })
-        })
-      } else {
-        rows.push({
-          datasetId: "pos-sales",
-          rowNumber: 0,
-          row: {
-            order_id: o.order_number,
-            revenue: o.total_amount,
-            order_date: o.order_date,
-            date: o.order_date,
-            status: o.status,
-            quantity: 0,
-            customer_name: customerName,
-            product: "Unknown Product"
-          }
-        })
-      }
-    })
+        }
+      })
+    }
+  } catch (err) {
+    console.error("Error reading operational orders:", err)
   }
 
   // 2. Fetch POS Expenses
-  const { data: posExpenses } = await supabase
-    .from("expenses")
-    .select("id, category, amount, expense_date")
-    .eq("business_id", businessId)
+  try {
+    const { data: posExpenses, error: expensesError } = await supabase
+      .from("expenses")
+      .select("id, category, amount, expense_date")
+      .eq("business_id", businessId)
 
-  if (posExpenses) {
-    posExpenses.forEach(e => {
-      rows.push({
-        datasetId: "pos-expenses",
-        rowNumber: 0,
-        row: {
-          expense_category: e.category,
-          amount: e.amount,
-          expense: e.amount,
-          date: e.expense_date,
-          type: "expense"
-        }
+    if (expensesError) {
+      console.error("Failed to load operational expenses:", expensesError.message)
+    } else if (posExpenses) {
+      posExpenses.forEach((e) => {
+        rows.push({
+          datasetId: "pos-expenses",
+          rowNumber: 0,
+          row: {
+            expense_category: e.category,
+            amount: e.amount,
+            expense: e.amount,
+            date: e.expense_date,
+            type: "expense",
+            source: "operational-ledger",
+          },
+        })
       })
-    })
+    }
+  } catch (err) {
+    console.error("Error reading operational expenses:", err)
   }
 
   // 3. Fetch POS Inventory/Products
-  const { data: posProducts } = await supabase
-    .from("products")
-    .select("id, name, stock_quantity, low_stock_threshold, unit_cost")
-    .eq("business_id", businessId)
+  try {
+    const { data: posProducts, error: productsError } = await supabase
+      .from("products")
+      .select("id, name, stock_quantity, low_stock_threshold, unit_cost")
+      .eq("business_id", businessId)
 
-  if (posProducts) {
-    posProducts.forEach(p => {
-      rows.push({
-        datasetId: "pos-inventory",
-        rowNumber: 0,
-        row: {
-          product: p.name,
-          stock_qty: p.stock_quantity ?? 0,
-          unit_cost: p.unit_cost ?? 0,
-          low_stock_threshold: p.low_stock_threshold ?? 10
-        }
+    if (productsError) {
+      console.error("Failed to load operational products:", productsError.message)
+    } else if (posProducts) {
+      posProducts.forEach((p) => {
+        rows.push({
+          datasetId: "pos-inventory",
+          rowNumber: 0,
+          row: {
+            product: p.name,
+            product_name: p.name,
+            stock_qty: p.stock_quantity ?? 0,
+            unit_cost: p.unit_cost ?? 0,
+            low_stock_threshold: p.low_stock_threshold ?? 10,
+            reorder_level: p.low_stock_threshold ?? 10,
+            source: "operational-ledger",
+          },
+        })
       })
-    })
+    }
+  } catch (err) {
+    console.error("Error reading operational products:", err)
+  }
+
+  // 4. Fetch Operational Suppliers
+  try {
+    const { data: posSuppliers, error: suppliersError } = await supabase
+      .from("suppliers")
+      .select("id, name, code, location, reliability, average_lead_time, price_change_percent, status")
+      .eq("business_id", businessId)
+
+    if (suppliersError) {
+      console.error("Failed to load operational suppliers:", suppliersError.message)
+    } else if (posSuppliers) {
+      posSuppliers.forEach((s) => {
+        rows.push({
+          datasetId: "pos-suppliers",
+          rowNumber: 0,
+          row: {
+            supplier_id: s.id,
+            supplier: s.name,
+            supplier_name: s.name,
+            name: s.name,
+            code: s.code,
+            location: s.location,
+            lead_time: s.average_lead_time !== null ? Number(s.average_lead_time) : null,
+            average_lead_time: s.average_lead_time !== null ? Number(s.average_lead_time) : null,
+            lead_time_days: s.average_lead_time !== null ? Number(s.average_lead_time) : null,
+            reliability: s.reliability !== null ? Number(s.reliability) : null,
+            reliability_score: s.reliability !== null ? Number(s.reliability) : null,
+            price_change_percent: s.price_change_percent !== null ? Number(s.price_change_percent) : null,
+            status: s.status || "Active",
+            source: "operational-ledger",
+          },
+        })
+      })
+    }
+  } catch (err) {
+    console.error("Error reading operational suppliers:", err)
+  }
+
+  // 5. Fetch Operational Projects
+  try {
+    const { data: posProjects, error: projectsError } = await supabase
+      .from("projects")
+      .select("id, name, code, status, start_date, expected_end_date, actual_end_date, contract_value, estimated_cost, actual_cost")
+      .eq("business_id", businessId)
+
+    if (projectsError) {
+      console.error("Failed to load operational projects:", projectsError.message)
+    } else if (posProjects) {
+      posProjects.forEach((p) => {
+        const budget = Number(p.estimated_cost || p.contract_value) || 0
+        const spend = Number(p.actual_cost) || 0
+        const calculatedProgress = budget > 0 ? Math.min(100, Math.round((spend / budget) * 100)) : null
+
+        rows.push({
+          datasetId: "pos-projects",
+          rowNumber: 0,
+          row: {
+            project_id: p.id,
+            project: p.name,
+            project_name: p.name,
+            name: p.name,
+            code: p.code,
+            status: p.status || "planning",
+            deadline: p.expected_end_date,
+            due_date: p.expected_end_date,
+            start_date: p.start_date,
+            progress: calculatedProgress,
+            contract_value: Number(p.contract_value) || null,
+            actual_cost: Number(p.actual_cost) || null,
+            source: "operational-ledger",
+          },
+        })
+      })
+    }
+  } catch (err) {
+    console.error("Error reading operational projects:", err)
   }
 
   return rows

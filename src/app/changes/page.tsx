@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation"
 import { getWorkspaceData } from "@/lib/workspace-data"
-import { rowsForDomain } from "@/lib/dataset-utils"
+import { rowsForDomain, detectRowSchema } from "@/lib/dataset-utils"
+import { parseDate, isCancelled, text } from "@/lib/data-utils"
 import {
   computeChanges,
   computePeriodComparison,
@@ -31,7 +32,22 @@ export default async function ChangesPage() {
   const inventory = computeInventoryMetrics(inventoryRows)
   const orderMetrics = computeOrderMetrics(salesRows)
 
-  const changes = computeChanges(periodData, inventory, orderMetrics)
+  // If periodData has a previous window with orders, count returns in that window
+  let previousReturns: number | null = null
+  if (periodData.previousOrders > 0 && periodData.previousStart && periodData.currentStart) {
+    const s = salesRows[0] ? detectRowSchema(salesRows[0]) : null
+    if (s?.status && s?.date) {
+      const prevRows = salesRows.filter((r) => {
+        const d = parseDate(r[s.date!])
+        return d !== null && d >= periodData.previousStart! && d < periodData.currentStart!
+      })
+      previousReturns = prevRows.filter((r) => isCancelled(text(r[s.status!]))).length
+    } else {
+      previousReturns = 0
+    }
+  }
+
+  const changes = computeChanges(periodData, inventory, orderMetrics, previousReturns)
 
   const topProductChanges = productMetrics.topProducts.slice(0, 5)
   const topCustomerChanges = customerMetrics.topCustomers.slice(0, 5)

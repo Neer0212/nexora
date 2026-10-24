@@ -127,12 +127,13 @@ export type ChangeItem = {
   metric: string
   domain: string
   currentValue: number
-  previousValue: number
-  change: number
+  previousValue: number | null
+  change: number | null
   changePercent: number | null
-  direction: "up" | "down" | "unchanged"
-  magnitude: "large" | "medium" | "small"
+  direction: "up" | "down" | "unchanged" | "unknown"
+  magnitude: "large" | "medium" | "small" | "unknown"
   evidence: string
+  hasHistoricalBaseline?: boolean
 }
 
 // ---------------------------------------------------------------------------
@@ -514,47 +515,149 @@ export function computeProjectMetrics(rows: Row[], schema?: RowSchema): ProjectI
 
 /**
  * Compare current vs previous period across multiple dimensions.
+ *
+ * CRITICAL RULE: When a previous historical baseline is unavailable,
+ * do NOT assume previousValue = 0. Instead, set previousValue = null,
+ * change = null, changePercent = null, and hasHistoricalBaseline = false.
+ * Preserve legitimate zero baselines when historical data exists and was actually 0.
  */
 export function computeChanges(
   comparison: PeriodComparison,
   inventoryCurrent: InventoryMetrics,
-  orderMetrics: OrderMetrics
+  orderMetrics: OrderMetrics,
+  previousPeriodReturns?: number | null
 ): ChangeItem[] {
   const changes: ChangeItem[] = []
+
+  const hasSalesBaseline = comparison.previousOrders > 0
 
   const addChange = (
     metric: string,
     domain: string,
     currentValue: number,
-    previousValue: number,
+    previousValue: number | null,
+    hasBaseline: boolean,
     evidence: string
   ) => {
+    if (!hasBaseline || previousValue === null) {
+      changes.push({
+        metric,
+        domain,
+        currentValue,
+        previousValue: null,
+        change: null,
+        changePercent: null,
+        direction: "unknown",
+        magnitude: "unknown",
+        evidence: `${evidence} (prior period baseline unavailable)`,
+        hasHistoricalBaseline: false,
+      })
+      return
+    }
+
     const diff = currentValue - previousValue
-    const changePercent = previousValue === 0
-      ? (currentValue > 0 ? null : 0)
-      : ((currentValue - previousValue) / previousValue) * 100
-    const direction: ChangeItem["direction"] = diff > 0 ? "up" : diff < 0 ? "down" : "unchanged"
-    const absPct = Math.abs(changePercent ?? 0)
-    const magnitude: ChangeItem["magnitude"] = absPct >= 15 ? "large" : absPct >= 5 ? "medium" : "small"
+    let changePercent: number | null = null
+    let direction: ChangeItem["direction"] = "unchanged"
+    let magnitude: ChangeItem["magnitude"] = "small"
+
+    if (previousValue === 0) {
+      if (currentValue === 0) {
+        changePercent = 0
+        direction = "unchanged"
+        magnitude = "small"
+      } else {
+        // Genuine zero baseline: percentage change is mathematically undefined (x / 0)
+        changePercent = null
+        direction = currentValue > 0 ? "up" : "down"
+        magnitude = "large"
+      }
+    } else {
+      changePercent = ((currentValue - previousValue) / Math.abs(previousValue)) * 100
+      direction = diff > 0 ? "up" : diff < 0 ? "down" : "unchanged"
+      const absPct = Math.abs(changePercent)
+      magnitude = absPct >= 15 ? "large" : absPct >= 5 ? "medium" : "small"
+    }
 
     changes.push({
-      metric, domain, currentValue, previousValue,
-      change: diff, changePercent, direction, magnitude, evidence,
+      metric,
+      domain,
+      currentValue,
+      previousValue,
+      change: diff,
+      changePercent,
+      direction,
+      magnitude,
+      evidence,
+      hasHistoricalBaseline: true,
     })
   }
 
-  addChange("Revenue", "sales", comparison.currentRevenue, comparison.previousRevenue, "30-day period comparison")
-  addChange("Orders", "sales", comparison.currentOrders, comparison.previousOrders, "30-day period comparison")
-  addChange("Average Order Value", "sales", comparison.currentAOV, comparison.previousAOV, "30-day period comparison")
+  // 1. Sales metrics (30-day period comparison)
+  addChange(
+    "Revenue",
+    "sales",
+    comparison.currentRevenue,
+    hasSalesBaseline ? comparison.previousRevenue : null,
+    hasSalesBaseline,
+    "30-day period comparison"
+  )
+  addChange(
+    "Orders",
+    "sales",
+    comparison.currentOrders,
+    hasSalesBaseline ? comparison.previousOrders : null,
+    hasSalesBaseline,
+    "30-day period comparison"
+  )
+  addChange(
+    "Average Order Value",
+    "sales",
+    comparison.currentAOV,
+    hasSalesBaseline ? comparison.previousAOV : null,
+    hasSalesBaseline,
+    "30-day period comparison"
+  )
 
-  if (orderMetrics.returns > 0) {
-    addChange("Returns", "sales", orderMetrics.returns, 0, "Connected order data")
+  // 2. Returns (checked against prior period if order history exists)
+  if (orderMetrics.returns > 0 || (previousPeriodReturns !== undefined && previousPeriodReturns !== null)) {
+    const prevReturns =
+      previousPeriodReturns !== undefined && previousPeriodReturns !== null
+        ? previousPeriodReturns
+        : (hasSalesBaseline ? 0 : null)
+
+    addChange(
+      "Returns",
+      "sales",
+      orderMetrics.returns,
+      prevReturns,
+      prevReturns !== null,
+      hasSalesBaseline ? "Connected order returns comparison" : "Connected order data"
+    )
   }
 
+  // 3. Inventory snapshot metrics (explicitly snapshot-only; historical baseline is not fabricated)
   if (inventoryCurrent.recordCount > 0) {
-    addChange("Inventory Records", "inventory", inventoryCurrent.recordCount, 0, "Connected inventory data")
-    addChange("Low Stock Items", "inventory", inventoryCurrent.lowStockCount, 0, "Connected inventory data")
+    addChange(
+      "Inventory Records",
+      "inventory",
+      inventoryCurrent.recordCount,
+      null,
+      false,
+      "Current inventory snapshot"
+    )
+    addChange(
+      "Low Stock Items",
+      "inventory",
+      inventoryCurrent.lowStockCount,
+      null,
+      false,
+      "Current inventory stock status"
+    )
   }
 
-  return changes.sort((a, b) => Math.abs(b.changePercent ?? 0) - Math.abs(a.changePercent ?? 0))
+  return changes.sort((a, b) => {
+    const aVal = a.changePercent !== null ? Math.abs(a.changePercent) : (a.hasHistoricalBaseline ? 0 : -1)
+    const bVal = b.changePercent !== null ? Math.abs(b.changePercent) : (b.hasHistoricalBaseline ? 0 : -1)
+    return bVal - aVal
+  })
 }

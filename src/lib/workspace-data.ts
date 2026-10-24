@@ -137,7 +137,8 @@ export async function getWorkspaceDatasets(
  * This is the main data loading function that combines:
  * 1. Fetch all ready datasets
  * 2. Fetch all rows for those datasets
- * 3. Classify each row by its dataset's domain
+ * 3. Append operational data (POS sales, expenses, products, suppliers, projects)
+ * 4. Classify each row by its dataset's domain
  */
 export async function getWorkspaceData(): Promise<WorkspaceData> {
   const context = await getWorkspaceContext()
@@ -158,7 +159,7 @@ export async function getWorkspaceData(): Promise<WorkspaceData> {
     if (error) throw new Error(error.message)
     rawStoredRows = (stored ?? []) as RawStoredRow[]
   }
-  
+
   // Transform format to match what appendOperationalData expects
   let unifiedRows: { datasetId: string; rowNumber: number; row: Record<string, unknown> }[] = rawStoredRows.map((r, i) => ({
     datasetId: r.dataset_id,
@@ -170,17 +171,25 @@ export async function getWorkspaceData(): Promise<WorkspaceData> {
   unifiedRows = await appendOperationalData(context.businessId, unifiedRows)
 
   // Map back to RawStoredRow shape for classification
-  const rowsToClassify = unifiedRows.map((r, i) => ({
+  const rowsToClassify: RawStoredRow[] = unifiedRows.map((r, i) => ({
     dataset_id: r.datasetId,
     row_number: i,
-    row_data: r.row
+    row_data: r.row,
   }))
+
+  const salesCount = unifiedRows.filter((r) => r.datasetId === "pos-sales").length
+  const expensesCount = unifiedRows.filter((r) => r.datasetId === "pos-expenses").length
+  const inventoryCount = unifiedRows.filter((r) => r.datasetId === "pos-inventory").length
+  const suppliersCount = unifiedRows.filter((r) => r.datasetId === "pos-suppliers").length
+  const projectsCount = unifiedRows.filter((r) => r.datasetId === "pos-projects").length
 
   const allDatasets = [
     ...datasets,
-    { id: "pos-sales", name: "POS Sales Data", fileName: "pos-system", rowCount: 1, status: "ready", createdAt: new Date().toISOString() },
-    { id: "pos-expenses", name: "POS Expenses Data", fileName: "pos-system", rowCount: 1, status: "ready", createdAt: new Date().toISOString() },
-    { id: "pos-inventory", name: "POS Inventory Data", fileName: "pos-system", rowCount: 1, status: "ready", createdAt: new Date().toISOString() }
+    { id: "pos-sales", name: "POS Sales Data", fileName: "pos-system", rowCount: salesCount, status: "ready", createdAt: new Date().toISOString() },
+    { id: "pos-expenses", name: "POS Expenses Data", fileName: "pos-system", rowCount: expensesCount, status: "ready", createdAt: new Date().toISOString() },
+    { id: "pos-inventory", name: "POS Inventory Data", fileName: "pos-system", rowCount: inventoryCount, status: "ready", createdAt: new Date().toISOString() },
+    { id: "pos-suppliers", name: "Operational Suppliers", fileName: "operational-ledger", rowCount: suppliersCount, status: "ready", createdAt: new Date().toISOString() },
+    { id: "pos-projects", name: "Operational Projects", fileName: "operational-ledger", rowCount: projectsCount, status: "ready", createdAt: new Date().toISOString() },
   ]
 
   const rows = classifyRows(allDatasets, rowsToClassify)
