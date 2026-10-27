@@ -162,13 +162,57 @@ export type WorkspaceSourceComposition = {
   operationalRows: number
   uploadedRows: number
   demoRows: number
+  unknownRows: number
+}
+
+/**
+ * The `pos-*` dataset ID prefix is the documented contract for rows injected by
+ * `appendOperationalData` in `pos-integration.ts`. The virtual dataset descriptors
+ * added by `workspace-data.ts` also use these IDs. Rows with these IDs are
+ * definitively operational; no other inference is needed.
+ *
+ * Rows whose dataset is NOT found in the map and has no matching source_type are
+ * counted as "unknown" rather than assumed to be uploads — absence of metadata is
+ * not evidence of upload provenance.
+ */
+function classifyRowProvenance(
+  datasetId: string,
+  ds: { id: string; name?: string | null; fileName?: string | null; source_type?: string | null } | undefined
+): "operational" | "demo" | "upload" | "unknown" {
+  // Operational: the pos-* prefix is the explicit contract in the data layer
+  if (datasetId.startsWith("pos-") || ds?.source_type === "pos") {
+    return "operational"
+  }
+
+  // Demo: explicitly flagged or named
+  if (
+    ds?.source_type === "demo" ||
+    (ds?.fileName && ds.fileName.toLowerCase().includes("demo")) ||
+    (ds?.name && (ds.name.toLowerCase().includes("demo") || ds.name.toLowerCase().includes("sample")))
+  ) {
+    return "demo"
+  }
+
+  // Unknown: row references a dataset not in the map (no metadata available)
+  if (!ds) {
+    return "unknown"
+  }
+
+  // Upload: dataset exists in the map but is not operational or demo
+  return "upload"
 }
 
 /**
  * Derives the honest workspace source composition based on actual rows and dataset metadata.
+ *
+ * Classification rules:
+ * - Operational: rows with `datasetId` starting with `pos-` (the data layer contract) or `source_type === "pos"`.
+ * - Demo: rows from datasets explicitly flagged as demo via `source_type`, filename, or name.
+ * - Upload: rows from datasets in the metadata map that are neither operational nor demo.
+ * - Unknown: rows whose dataset is not found in the metadata map — reported separately, not assumed uploaded.
  */
 export function detectWorkspaceSourceComposition(
-  datasets: Array<{ id: string; name?: string; fileName?: string; source_type?: string | null }>,
+  datasets: Array<{ id: string; name?: string | null; fileName?: string | null; source_type?: string | null }>,
   rows: Array<{ datasetId: string }>
 ): WorkspaceSourceComposition {
   if (!rows || rows.length === 0) {
@@ -179,6 +223,7 @@ export function detectWorkspaceSourceComposition(
       operationalRows: 0,
       uploadedRows: 0,
       demoRows: 0,
+      unknownRows: 0,
     }
   }
 
@@ -187,37 +232,42 @@ export function detectWorkspaceSourceComposition(
   let operationalRows = 0
   let uploadedRows = 0
   let demoRows = 0
+  let unknownRows = 0
 
   for (const row of rows) {
     const ds = datasetMap.get(row.datasetId)
-    const isOperational = row.datasetId.startsWith("pos-") || ds?.source_type === "pos"
-    const isDemo =
-      !isOperational &&
-      (ds?.source_type === "demo" ||
-        (ds?.fileName && ds.fileName.toLowerCase().includes("demo")) ||
-        (ds?.name && ds.name.toLowerCase().includes("demo")))
-
-    if (isOperational) {
-      operationalRows++
-    } else if (isDemo) {
-      demoRows++
-    } else {
-      uploadedRows++
-    }
+    const kind = classifyRowProvenance(row.datasetId, ds)
+    if (kind === "operational") operationalRows++
+    else if (kind === "demo") demoRows++
+    else if (kind === "upload") uploadedRows++
+    else unknownRows++
   }
 
-  if (operationalRows > 0 && uploadedRows > 0) {
+  const hasOperational = operationalRows > 0
+  const hasUploaded = uploadedRows > 0
+  const hasDemo = demoRows > 0
+  const hasUnknown = unknownRows > 0
+
+  // Hybrid: any combination of multiple source kinds
+  const activeKinds = [hasOperational, hasUploaded, hasDemo, hasUnknown].filter(Boolean).length
+  if (activeKinds > 1) {
+    const parts: string[] = []
+    if (hasOperational) parts.push(`${operationalRows} operational`)
+    if (hasUploaded) parts.push(`${uploadedRows} uploaded`)
+    if (hasDemo) parts.push(`${demoRows} demo`)
+    if (hasUnknown) parts.push(`${unknownRows} unclassified`)
     return {
       label: "Hybrid",
       type: "hybrid",
-      detail: `${operationalRows} operational rows + ${uploadedRows} uploaded rows`,
+      detail: parts.join(" + ") + " rows",
       operationalRows,
       uploadedRows,
       demoRows,
+      unknownRows,
     }
   }
 
-  if (operationalRows > 0 && uploadedRows === 0 && demoRows === 0) {
+  if (hasOperational) {
     return {
       label: "Operational Ledger",
       type: "operational",
@@ -225,10 +275,11 @@ export function detectWorkspaceSourceComposition(
       operationalRows,
       uploadedRows,
       demoRows,
+      unknownRows,
     }
   }
 
-  if (operationalRows === 0 && uploadedRows === 0 && demoRows > 0) {
+  if (hasDemo && !hasUploaded && !hasUnknown) {
     return {
       label: "Demo Data",
       type: "demo",
@@ -236,10 +287,11 @@ export function detectWorkspaceSourceComposition(
       operationalRows,
       uploadedRows,
       demoRows,
+      unknownRows,
     }
   }
 
-  if (uploadedRows > 0) {
+  if (hasUploaded) {
     return {
       label: "Connected Sheets",
       type: "sheets",
@@ -247,26 +299,18 @@ export function detectWorkspaceSourceComposition(
       operationalRows,
       uploadedRows,
       demoRows,
+      unknownRows,
     }
   }
 
-  if (operationalRows > 0 && demoRows > 0) {
-    return {
-      label: "Hybrid",
-      type: "hybrid",
-      detail: `${operationalRows} operational records + ${demoRows} sample records`,
-      operationalRows,
-      uploadedRows,
-      demoRows,
-    }
-  }
-
+  // Only unknown rows remain
   return {
     label: "No Data Connected",
     type: "empty",
-    detail: "No active records classified",
+    detail: `${unknownRows} rows with unresolvable provenance — dataset metadata missing`,
     operationalRows: 0,
     uploadedRows: 0,
     demoRows: 0,
+    unknownRows,
   }
 }

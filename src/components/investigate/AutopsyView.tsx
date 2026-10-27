@@ -184,11 +184,15 @@ export default function AutopsyView(props: AutopsyProps) {
               }`}
             />
             <span className="text-xs font-medium text-zinc-700">
-              {props.sourceComposition?.label ?? "Operational Ledger"}
+              {props.sourceComposition?.label ?? "Data source unavailable"}
             </span>
             <span className="text-zinc-300">|</span>
             <span className="text-xs text-zinc-500">
-              {props.latestDate ? `Through ${props.latestDate}` : props.sourceComposition?.type === "empty" ? "No data connected" : "Current ledger"}
+              {props.latestDate
+                ? `Through ${props.latestDate}`
+                : props.sourceComposition?.type === "empty" || !props.sourceComposition
+                ? "No data connected"
+                : "Current ledger"}
             </span>
           </div>
         </div>
