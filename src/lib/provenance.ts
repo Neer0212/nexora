@@ -154,3 +154,119 @@ export function reconcileEntities<T extends { name: string; id?: string; sku?: s
     overlapCount,
   }
 }
+
+export type WorkspaceSourceComposition = {
+  label: "Operational Ledger" | "Connected Sheets" | "Hybrid" | "Demo Data" | "No Data Connected"
+  type: "operational" | "sheets" | "hybrid" | "demo" | "empty"
+  detail: string
+  operationalRows: number
+  uploadedRows: number
+  demoRows: number
+}
+
+/**
+ * Derives the honest workspace source composition based on actual rows and dataset metadata.
+ */
+export function detectWorkspaceSourceComposition(
+  datasets: Array<{ id: string; name?: string; fileName?: string; source_type?: string | null }>,
+  rows: Array<{ datasetId: string }>
+): WorkspaceSourceComposition {
+  if (!rows || rows.length === 0) {
+    return {
+      label: "No Data Connected",
+      type: "empty",
+      detail: "No operational or uploaded records found",
+      operationalRows: 0,
+      uploadedRows: 0,
+      demoRows: 0,
+    }
+  }
+
+  const datasetMap = new Map(datasets.map((d) => [d.id, d]))
+
+  let operationalRows = 0
+  let uploadedRows = 0
+  let demoRows = 0
+
+  for (const row of rows) {
+    const ds = datasetMap.get(row.datasetId)
+    const isOperational = row.datasetId.startsWith("pos-") || ds?.source_type === "pos"
+    const isDemo =
+      !isOperational &&
+      (ds?.source_type === "demo" ||
+        (ds?.fileName && ds.fileName.toLowerCase().includes("demo")) ||
+        (ds?.name && ds.name.toLowerCase().includes("demo")))
+
+    if (isOperational) {
+      operationalRows++
+    } else if (isDemo) {
+      demoRows++
+    } else {
+      uploadedRows++
+    }
+  }
+
+  if (operationalRows > 0 && uploadedRows > 0) {
+    return {
+      label: "Hybrid",
+      type: "hybrid",
+      detail: `${operationalRows} operational rows + ${uploadedRows} uploaded rows`,
+      operationalRows,
+      uploadedRows,
+      demoRows,
+    }
+  }
+
+  if (operationalRows > 0 && uploadedRows === 0 && demoRows === 0) {
+    return {
+      label: "Operational Ledger",
+      type: "operational",
+      detail: `${operationalRows} live operational records`,
+      operationalRows,
+      uploadedRows,
+      demoRows,
+    }
+  }
+
+  if (operationalRows === 0 && uploadedRows === 0 && demoRows > 0) {
+    return {
+      label: "Demo Data",
+      type: "demo",
+      detail: `${demoRows} demonstration sample records`,
+      operationalRows,
+      uploadedRows,
+      demoRows,
+    }
+  }
+
+  if (uploadedRows > 0) {
+    return {
+      label: "Connected Sheets",
+      type: "sheets",
+      detail: `${uploadedRows} rows across connected datasets`,
+      operationalRows,
+      uploadedRows,
+      demoRows,
+    }
+  }
+
+  if (operationalRows > 0 && demoRows > 0) {
+    return {
+      label: "Hybrid",
+      type: "hybrid",
+      detail: `${operationalRows} operational records + ${demoRows} sample records`,
+      operationalRows,
+      uploadedRows,
+      demoRows,
+    }
+  }
+
+  return {
+    label: "No Data Connected",
+    type: "empty",
+    detail: "No active records classified",
+    operationalRows: 0,
+    uploadedRows: 0,
+    demoRows: 0,
+  }
+}

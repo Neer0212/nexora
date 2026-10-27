@@ -20,12 +20,14 @@ import {
   Wallet,
 } from "lucide-react"
 import type { IndustryConfig } from "@/lib/industries"
+import type { WorkspaceSourceComposition } from "@/lib/provenance"
 
 export type AutopsyProps = {
   businessName: string
   currencyCode: string
   industryConfig: IndustryConfig
   latestDate: string | null
+  sourceComposition?: WorkspaceSourceComposition
   datasets: string[]
   comparison: {
     currentRevenue: number
@@ -168,13 +170,25 @@ export default function AutopsyView(props: AutopsyProps) {
 
           {/* Status Indicator */}
           <div className="self-start sm:self-auto flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-3.5 py-1.5 shadow-sm">
-            <span className="h-2 w-2 rounded-full bg-emerald-500" />
+            <span
+              className={`h-2 w-2 rounded-full ${
+                props.sourceComposition?.type === "operational"
+                  ? "bg-emerald-500"
+                  : props.sourceComposition?.type === "hybrid"
+                  ? "bg-blue-500"
+                  : props.sourceComposition?.type === "sheets"
+                  ? "bg-indigo-500"
+                  : props.sourceComposition?.type === "demo"
+                  ? "bg-amber-500"
+                  : "bg-zinc-400"
+              }`}
+            />
             <span className="text-xs font-medium text-zinc-700">
-              Live operational data
+              {props.sourceComposition?.label ?? "Operational Ledger"}
             </span>
             <span className="text-zinc-300">|</span>
             <span className="text-xs text-zinc-500">
-              {props.latestDate ? `Through ${props.latestDate}` : "Current ledger"}
+              {props.latestDate ? `Through ${props.latestDate}` : props.sourceComposition?.type === "empty" ? "No data connected" : "Current ledger"}
             </span>
           </div>
         </div>

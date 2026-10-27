@@ -10,6 +10,7 @@ import {
   computeCustomerMetrics,
   computeProductMetrics,
 } from "@/lib/business-metrics"
+import { detectWorkspaceSourceComposition } from "@/lib/provenance"
 import AutopsyView from "@/components/investigate/AutopsyView"
 
 export default async function AutopsyPage() {
@@ -45,11 +46,14 @@ export default async function AutopsyPage() {
   })
   const topExpenseEntry = [...expenseCategories.entries()].sort((a, b) => b[1] - a[1])[0]
 
+  const sourceComposition = detectWorkspaceSourceComposition(result.datasets, result.rows)
+
   const data = {
     industryConfig: result.context.industryConfig,
     businessName: result.context.businessName,
     currencyCode: result.context.currencyCode || "INR",
     latestDate: comparison.latestDate,
+    sourceComposition,
     datasets: result.datasets.map((d) => d.name),
     comparison: {
       currentRevenue: comparison.currentRevenue,
