@@ -130,9 +130,11 @@ function formatDate(value: string) {
 export default function DashboardOverview({
   data,
   businessName,
+  defaultEvidenceOpen = false,
 }: {
   data: DashboardData
   businessName?: string
+  defaultEvidenceOpen?: boolean
 }) {
   const maxTrend = Math.max(...data.trend.map((point) => point.value), 1)
   const maxProduct = Math.max(...data.topProducts.map((product) => product.value), 1)
@@ -144,44 +146,53 @@ export default function DashboardOverview({
     {
       metric: "Trailing 30d Gross Sales",
       value: formatCurrency(data.revenue, data.currencyCode),
-      period: "Current 30-Day Window",
+      period: "Current 30-Day UTC Window",
       source: "orders",
-      explanation: `Calculated from ${data.ordersCount} completed sales order records.`,
+      explanation: `Calculated from ${data.ordersCount} completed sales order records prior to returns or deductions.`,
     },
     {
       metric: "Net Realized Sales",
-      value: formatCurrency(data.ops?.netSales ?? data.revenue, data.currencyCode),
-      period: "Current 30-Day Window",
+      value: formatCurrency(
+        data.ops?.netSales ?? (data.revenue - (data.ops?.returns ?? 0)),
+        data.currencyCode
+      ),
+      period: "Current 30-Day UTC Window",
       source: "orders",
-      explanation: `Gross revenue less ${data.returnsCount} processed returns/cancellations.`,
+      explanation: `Net sales formula: Gross Sales (${formatCompactCurrency(data.revenue, data.currencyCode)}) − Returns (${formatCompactCurrency(data.ops?.returns ?? 0, data.currencyCode)} across ${data.returnsCount} return records).`,
     },
     {
       metric: "Average Ticket (AOV)",
-      value: formatCurrency(data.averageOrderValue, data.currencyCode),
-      period: "Current 30-Day Window",
+      value:
+        data.ordersCount > 0
+          ? formatCurrency(data.averageOrderValue, data.currencyCode)
+          : "—",
+      period: "Current 30-Day UTC Window",
       source: "calculated",
-      explanation: `Derived calculation: gross revenue divided by ${data.ordersCount} orders.`,
+      explanation:
+        data.ordersCount > 0
+          ? `Derived calculation: Net realized sales divided by ${data.ordersCount} completed orders.`
+          : "Average ticket cannot be computed when zero completed orders exist in the reporting window.",
     },
     {
       metric: "Warehouse Stock Valuation",
       value: formatCurrency(data.inventoryValue, data.currencyCode),
       period: "Active Snapshot",
       source: "inventory",
-      explanation: `Calculated from ${data.inventoryCount} tracked items (${data.lowStockCount} below reorder threshold).`,
+      explanation: `Valuation from ${data.inventoryCount} tracked catalog items (${data.lowStockCount} below reorder threshold, ${data.ops?.outOfStockCount ?? 0} out of stock).`,
     },
     {
       metric: "Active Supplier Ledger",
       value: `${data.suppliersCount} suppliers`,
       period: "Operational Ledger",
       source: "suppliers",
-      explanation: `${data.suppliersCount} active vendor profiles monitored (${data.atRiskSuppliers} flagged for lead-time extension).`,
+      explanation: `${data.suppliersCount} active vendor profiles monitored in workspace (${data.atRiskSuppliers} flagged for lead-time extension).`,
     },
     {
-      metric: "Customer Records",
+      metric: "Customer Registry",
       value: `${data.customersCount} customers`,
       period: "Active Registry",
       source: "customers",
-      explanation: `Active client and purchaser profiles registered in workspace.`,
+      explanation: `Active client and purchaser profiles registered in workspace database.`,
     },
   ]
 
@@ -225,11 +236,17 @@ export default function DashboardOverview({
       <MetricGrid columns={4}>
         <MetricCard
           label={t.revenueLabel}
-          value={data.revenue ? formatCompactCurrency(data.revenue, data.currencyCode) : "—"}
+          value={
+            data.ordersCount > 0 || data.hasData
+              ? formatCompactCurrency(data.revenue, data.currencyCode)
+              : "—"
+          }
           period="Trailing 30 Days"
           detail={
-            data.ordersCount
-              ? `${data.ordersCount.toLocaleString()} ${t.ordersLabel.toLowerCase()}`
+            data.ordersCount > 0
+              ? `${data.ordersCount.toLocaleString()} ${t.ordersLabel.toLowerCase()} (gross sales)`
+              : data.hasData
+              ? `0 completed ${t.ordersLabel.toLowerCase()} in trailing 30d`
               : `Waiting for ${t.order.plural.toLowerCase()}`
           }
           icon={ShoppingCart}
@@ -237,11 +254,17 @@ export default function DashboardOverview({
 
         <MetricCard
           label={t.unitsLabel}
-          value={data.unitsSold ? data.unitsSold.toLocaleString() : "—"}
+          value={
+            data.ordersCount > 0 || data.hasData
+              ? (data.unitsSold ?? 0).toLocaleString()
+              : "—"
+          }
           period="Trailing 30 Days"
           detail={
-            data.unitsSold
+            data.unitsSold > 0
               ? `From completed ${t.order.plural.toLowerCase()}`
+              : data.hasData || data.ordersCount > 0
+              ? `0 units in trailing 30d`
               : `Waiting for ${t.order.plural.toLowerCase()}`
           }
           icon={BarChart3}
@@ -249,23 +272,33 @@ export default function DashboardOverview({
 
         <MetricCard
           label={t.averageOrderValueLabel}
-          value={data.averageOrderValue ? formatCurrency(data.averageOrderValue, data.currencyCode) : "—"}
+          value={
+            data.ordersCount > 0
+              ? formatCurrency(data.averageOrderValue, data.currencyCode)
+              : "—"
+          }
           period="Trailing 30 Days"
           detail={
-            data.ordersCount
-              ? `${t.revenueLabel} ÷ ${t.ordersLabel.toLowerCase()}`
-              : `Waiting for ${t.order.plural.toLowerCase()}`
+            data.ordersCount > 0
+              ? `Net sales ÷ completed ${t.ordersLabel.toLowerCase()}`
+              : `No completed orders to calculate average ticket`
           }
           icon={Sparkles}
         />
 
         <MetricCard
           label={t.customersLabel}
-          value={data.customersCount ? data.customersCount.toLocaleString() : "—"}
+          value={
+            data.connected.customers || data.customersCount > 0
+              ? data.customersCount.toLocaleString()
+              : "—"
+          }
           period="Active Registry"
           detail={
-            data.customersCount
+            data.customersCount > 0
               ? `Active ${t.customer.plural.toLowerCase()}`
+              : data.connected.customers
+              ? `0 active ${t.customer.plural.toLowerCase()} registered`
               : `Waiting for ${t.customer.plural.toLowerCase()}`
           }
           icon={Users}
@@ -290,23 +323,38 @@ export default function DashboardOverview({
             </div>
 
             <div className="pt-6 pb-2">
-              {data.trend.some((point) => point.value > 0) ? (
+              {data.trend.length > 0 && data.trend.some((point) => point.value >= 0) ? (
                 <div>
                   <div className="flex h-52 items-end gap-1 sm:gap-1.5">
-                    {data.trend.map((point, index) => (
-                      <div
-                        key={`${point.label}-${index}`}
-                        className="group relative flex h-full min-w-0 flex-1 flex-col justify-end"
-                        title={`${point.label}: ${formatCurrency(point.value, data.currencyCode)}`}
-                      >
+                    {data.trend.map((point, index) => {
+                      const isZero = point.value === 0
+                      const tooltip = isZero
+                        ? `${point.label}: $0 (No sales recorded)`
+                        : `${point.label}: ${formatCurrency(point.value, data.currencyCode)}`
+
+                      return (
                         <div
-                          className="w-full rounded-t-sm bg-shadow/70 transition-colors group-hover:bg-shadow"
-                          style={{
-                            height: `${Math.max((point.value / maxTrend) * 100, 3)}%`,
-                          }}
-                        />
-                      </div>
-                    ))}
+                          key={`${point.label}-${index}`}
+                          className="group relative flex h-full min-w-0 flex-1 flex-col justify-end"
+                          title={tooltip}
+                        >
+                          <div
+                            className={`w-full rounded-t-sm transition-colors ${
+                              isZero
+                                ? "h-0.5 bg-bone group-hover:bg-taupe/50"
+                                : "bg-shadow/70 group-hover:bg-shadow"
+                            }`}
+                            style={
+                              isZero
+                                ? undefined
+                                : {
+                                    height: `${Math.max((point.value / maxTrend) * 100, 4)}%`,
+                                  }
+                            }
+                          />
+                        </div>
+                      )
+                    })}
                   </div>
 
                   <div className="mt-3.5 flex items-center justify-between border-t border-bone/60 pt-2 text-xs font-mono text-taupe">
@@ -390,10 +438,12 @@ export default function DashboardOverview({
           </div>
 
           <p className="mt-2 text-xl font-semibold text-shadow font-mono tabular-nums">
-            {data.inventoryValue
+            {data.inventoryValue > 0
               ? formatCompactCurrency(data.inventoryValue, data.currencyCode)
-              : data.inventoryCount
-              ? String(data.inventoryCount)
+              : data.inventoryCount > 0
+              ? `${data.inventoryCount} items`
+              : data.connected.inventory
+              ? "$0"
               : "—"}
           </p>
 
@@ -402,8 +452,10 @@ export default function DashboardOverview({
               ? `${data.ops.outOfStockCount} item${data.ops.outOfStockCount === 1 ? "" : "s"} out of stock`
               : data.lowStockCount
               ? `${data.lowStockCount} item${data.lowStockCount === 1 ? "" : "s"} below reorder threshold`
-              : data.inventoryCount
+              : data.inventoryCount > 0
               ? `${data.inventoryCount} catalogued items tracked`
+              : data.connected.inventory
+              ? "0 inventory items catalogued"
               : "No inventory added yet"}
           </p>
 
@@ -428,7 +480,7 @@ export default function DashboardOverview({
           </div>
 
           <p className="mt-2 text-xl font-semibold text-shadow font-mono tabular-nums">
-            {data.suppliersCount
+            {data.connected.suppliers || data.suppliersCount > 0
               ? String(data.suppliersCount)
               : data.ops?.pendingPurchases
               ? String(data.ops.pendingPurchases)
@@ -436,18 +488,16 @@ export default function DashboardOverview({
           </p>
 
           <p className="mt-1 text-xs text-gunmetal leading-relaxed">
-            {data.ops
-              ? data.ops.partiallyReceived
-                ? `${data.ops.partiallyReceived} purchase${data.ops.partiallyReceived === 1 ? "" : "s"} in transit · ${data.ops.pendingPurchases} pending`
-                : data.ops.pendingPurchases
-                ? `${data.ops.pendingPurchases} pending purchase${data.ops.pendingPurchases === 1 ? "" : "s"}`
-                : data.ops.receivedPurchases
-                ? `${data.ops.receivedPurchases} received`
-                : "No purchases recorded"
-              : data.atRiskSuppliers
+            {data.ops?.partiallyReceived
+              ? `${data.ops.partiallyReceived} purchase${data.ops.partiallyReceived === 1 ? "" : "s"} in transit · ${data.ops.pendingPurchases} pending`
+              : data.ops?.pendingPurchases
+              ? `${data.ops.pendingPurchases} pending purchase${data.ops.pendingPurchases === 1 ? "" : "s"}`
+              : data.atRiskSuppliers > 0
               ? `${data.atRiskSuppliers} supplier${data.atRiskSuppliers === 1 ? "" : "s"} need attention`
-              : data.suppliersCount
+              : data.suppliersCount > 0
               ? "All vendors operating within lead-time limits"
+              : data.connected.suppliers
+              ? "0 active suppliers registered"
               : "Connect supplier data"}
           </p>
 
@@ -472,22 +522,26 @@ export default function DashboardOverview({
           </div>
 
           <p className="mt-2 text-xl font-semibold text-shadow font-mono tabular-nums">
-            {data.ops
-              ? data.ops.netSales
-                ? formatCompactCurrency(data.ops.netSales, data.currencyCode)
-                : "—"
+            {data.ops?.netSales !== undefined
+              ? formatCompactCurrency(data.ops.netSales, data.currencyCode)
               : data.grossProfit !== null
               ? formatCompactCurrency(data.grossProfit, data.currencyCode)
+              : data.financeRevenue !== 0
+              ? formatCompactCurrency(data.financeRevenue, data.currencyCode)
+              : data.connected.finance
+              ? formatCompactCurrency(0, data.currencyCode)
               : "—"}
           </p>
 
           <p className="mt-1 text-xs text-gunmetal leading-relaxed">
             {data.ops
-              ? data.ops.netSales
+              ? data.ops.netSales !== 0 || data.ops.refundsIssued || data.ops.expenses
                 ? `Net sales${data.ops.refundsIssued ? ` · ${formatCompactCurrency(data.ops.refundsIssued, data.currencyCode)} refunded` : ""}${data.ops.expenses ? ` · ${formatCompactCurrency(data.ops.expenses, data.currencyCode)} expenses` : ""}`
-                : "No sales recorded yet"
+                : "0 net sales recorded in period"
               : data.financeRevenue
               ? `Gross profit from ${formatCompactCurrency(data.financeRevenue, data.currencyCode)} revenue`
+              : data.connected.finance
+              ? "0 net sales recorded in period"
               : "Connect finance data"}
           </p>
 
@@ -652,6 +706,7 @@ export default function DashboardOverview({
         <EvidenceDrawer
           title="Verified Operational Evidence & Provenance"
           items={evidenceItems}
+          defaultOpen={defaultEvidenceOpen}
         />
       </div>
 

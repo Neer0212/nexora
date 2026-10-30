@@ -182,15 +182,83 @@ describe("Phase 3C — Analytics & Performance Overview UI Redesign", () => {
 
   it("renders EvidenceDrawer with verified figures and provenance", () => {
     const html = renderToStaticMarkup(
-      <DashboardOverview data={baseMockData} businessName="Acme Retail Co" />
+      <DashboardOverview
+        data={baseMockData}
+        businessName="Acme Retail Co"
+        defaultEvidenceOpen={true}
+      />
     )
 
     expect(html).toContain("Verified Operational Evidence &amp; Provenance")
-    expect(html).toContain("Inspect proof")
+    expect(html).toContain("Hide evidence")
     expect(html).toContain("6 verified")
+    expect(html).toContain("Trailing 30d Gross Sales")
+    expect(html).toContain("Net Realized Sales")
+    expect(html).toContain("Average Ticket (AOV)")
+    expect(html).toContain("Net sales formula: Gross Sales")
+    expect(html).toContain("across 8 return records")
   })
 
-  it("renders calm empty states when no data is connected", () => {
+  it("distinguishes genuine zero from unavailable data across KPIs when operational dataset is connected", () => {
+    const zeroConnectedData: DashboardData = {
+      ...baseMockData,
+      hasData: true,
+      revenue: 0,
+      ordersCount: 0,
+      unitsSold: 0,
+      averageOrderValue: 0,
+      inventoryValue: 0,
+      inventoryCount: 0,
+      lowStockCount: 0,
+      suppliersCount: 0,
+      atRiskSuppliers: 0,
+      customersCount: 0,
+      connected: {
+        products: true,
+        inventory: true,
+        suppliers: true,
+        customers: true,
+        finance: true,
+      },
+      ops: {
+        netSales: 0,
+        returns: 0,
+        grossPaymentsCollected: 0,
+        refundsIssued: 0,
+        netPaymentsCollected: 0,
+        expenses: 0,
+        outOfStockCount: 0,
+        pendingPurchases: 0,
+        partiallyReceived: 0,
+        receivedPurchases: 0,
+      },
+      trend: [
+        { label: "01 Oct", value: 0 },
+        { label: "02 Oct", value: 0 },
+      ],
+    }
+
+    const html = renderToStaticMarkup(
+      <DashboardOverview data={zeroConnectedData} businessName="Zero Store" />
+    )
+
+    // Primary KPI cards: genuine zero vs undefined AOV
+    expect(html).toContain("$0")
+    expect(html).toContain("0 completed orders in trailing 30d")
+    expect(html).toContain("0 units in trailing 30d")
+    expect(html).toContain("No completed orders to calculate average ticket")
+    expect(html).toContain("0 active customers registered")
+
+    // Domain signals: genuine zero
+    expect(html).toContain("0 inventory items catalogued")
+    expect(html).toContain("0 active suppliers registered")
+    expect(html).toContain("0 net sales recorded in period")
+
+    // Daily Sales Velocity chart tooltip for $0 days
+    expect(html).toContain("title=\"01 Oct: $0 (No sales recorded)\"")
+  })
+
+  it("renders calm empty states and dash indicators when data is disconnected", () => {
     const emptyData: DashboardData = {
       ...baseMockData,
       hasData: false,
@@ -232,6 +300,11 @@ describe("Phase 3C — Analytics & Performance Overview UI Redesign", () => {
     )
 
     expect(html).toContain("Awaiting Data")
+    expect(html).toContain("Waiting for orders")
+    expect(html).toContain("Waiting for customers")
+    expect(html).toContain("No inventory added yet")
+    expect(html).toContain("Connect supplier data")
+    expect(html).toContain("Connect finance data")
     expect(html).toContain("No revenue movement detected")
     expect(html).toContain("No product sales recorded")
     expect(html).toContain("No transaction records")
