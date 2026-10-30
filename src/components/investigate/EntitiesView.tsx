@@ -4,67 +4,160 @@ import { useState } from "react"
 import Link from "next/link"
 import Breadcrumbs from "@/components/layout/Breadcrumbs"
 import { formatCurrency } from "@/lib/data-utils"
-import { Search, ArrowRight, Package, Users } from "lucide-react"
+import {
+  Search,
+  ArrowRight,
+  Package,
+  Users,
+  Truck,
+  BookOpen,
+  AlertCircle,
+  Info,
+} from "lucide-react"
+import type { CustomerItem, ProductItem, SupplierItem } from "@/lib/business-metrics"
+
+type DirectEntity = {
+  id: string
+  type: string
+  name: string
+  code: string | null
+  email: string | null
+  phone: string | null
+  location: string | null
+  createdAt: string
+}
 
 type EntitiesData = {
   businessName: string
   currencyCode: string
   latestDate: string | null
   datasets: string[]
-  customers: Array<{ id: string; name: string; orders: number; revenue: number; units: number; averageOrderValue: number; share: number }>
-  products: Array<{ id: string; name: string; orders: number; revenue: number; units: number; share: number; category: string }>
+  customers: CustomerItem[]
+  totalCustomerCount: number
+  products: ProductItem[]
+  totalProductCount: number
+  suppliers: SupplierItem[]
+  directEntities: DirectEntity[]
+  directEntitiesTotal: number
+  directEntitiesLimit: number
+  directEntitiesError: string | null
 }
 
+type ActiveTab = "all" | "customers" | "products" | "suppliers" | "directory"
+
 type SelectedEntity =
-  | (EntitiesData["customers"][number] & { type: "Customer" })
-  | (EntitiesData["products"][number] & { type: "Product"; category?: string })
+  | (CustomerItem & { entityKind: "Customer" })
+  | (ProductItem & { entityKind: "Product" })
+  | (SupplierItem & { entityKind: "Supplier" })
+  | (DirectEntity & { entityKind: "Directory" })
   | null
 
+function RiskBadge({ level }: { level: "High" | "Medium" | "Low" }) {
+  const cls =
+    level === "High"
+      ? "bg-rose-50 text-rose-700 border border-rose-200"
+      : level === "Medium"
+      ? "bg-amber-50 text-amber-700 border border-amber-200"
+      : "bg-emerald-50 text-emerald-700 border border-emerald-200"
+  return (
+    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium ${cls}`}>
+      {level}
+    </span>
+  )
+}
+
+function PartialNotice({ showing, total, noun }: { showing: number; total: number; noun: string }) {
+  if (showing >= total) return null
+  return (
+    <div className="flex items-center gap-2 px-4 py-2 bg-blue-50 border border-blue-200 rounded-xl text-xs text-blue-700">
+      <Info size={13} className="shrink-0" />
+      Showing top {showing} of {total} {noun}. All records are used for calculations.
+    </div>
+  )
+}
+
 export default function EntitiesView(props: EntitiesData) {
-  const [tab, setTab] = useState<"all" | "customers" | "products">("all")
+  const [tab, setTab] = useState<ActiveTab>("all")
   const [search, setSearch] = useState("")
   const [selectedEntity, setSelectedEntity] = useState<SelectedEntity>(null)
 
-  const filteredCustomers = props.customers.filter(c => c.name.toLowerCase().includes(search.toLowerCase()))
-  const filteredProducts = props.products.filter(p => p.name.toLowerCase().includes(search.toLowerCase()))
+  const q = search.toLowerCase()
 
-  const totalEntities = props.customers.length + props.products.length
+  const filteredCustomers = props.customers.filter((c) => c.name.toLowerCase().includes(q))
+  const filteredProducts = props.products.filter((p) => p.name.toLowerCase().includes(q))
+  const filteredSuppliers = props.suppliers.filter((s) => s.name.toLowerCase().includes(q))
+  const filteredDirectory = props.directEntities.filter(
+    (e) =>
+      e.name.toLowerCase().includes(q) ||
+      (e.type && e.type.toLowerCase().includes(q)) ||
+      (e.location && e.location.toLowerCase().includes(q))
+  )
 
-  if (totalEntities === 0) {
+  const totalInView =
+    props.customers.length +
+    props.products.length +
+    props.suppliers.length +
+    props.directEntities.length
+
+  const hasAnyData = totalInView > 0 || props.directEntitiesTotal > 0
+
+  if (!hasAnyData) {
     return (
-      <div className="max-w-[1500px] mx-auto p-8 flex flex-col items-center justify-center min-h-[60vh] text-center">
-        <Users size={48} className="text-blue-200 mb-6" />
-        <h2 className="text-2xl font-light text-zinc-950 mb-2">No entity data connected yet</h2>
-        <p className="text-zinc-500 mb-8">Connect your customer or product datasets to view entity intelligence.</p>
-        <Link href="/data-hub" className="bg-zinc-950 text-white px-6 py-3 rounded-xl hover:bg-blue-800 transition-colors">
-          Go to Data Hub
-        </Link>
+      <div className="mx-auto w-full max-w-[1500px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+        <Breadcrumbs
+          items={[
+            { label: "Overview", href: "/dashboard" },
+            { label: "Investigate", href: "/autopsy" },
+            { label: "Entity Intelligence" },
+          ]}
+        />
+        <div className="mt-12 flex flex-col items-center justify-center min-h-[50vh] text-center">
+          <Users size={48} className="text-blue-200 mb-6" />
+          <h2 className="text-2xl font-light text-zinc-950 mb-2">No entity data connected yet</h2>
+          <p className="text-zinc-500 mb-8">
+            Connect your customer or product datasets, or add supplier records, to view entity intelligence.
+          </p>
+          <Link
+            href="/data-hub"
+            className="bg-zinc-950 text-white px-6 py-3 rounded-xl hover:bg-blue-800 transition-colors"
+          >
+            Go to Data Hub
+          </Link>
+        </div>
       </div>
     )
   }
+
+  const showCustomersTab = tab === "all" || tab === "customers"
+  const showProductsTab = tab === "all" || tab === "products"
+  const showSuppliersTab = tab === "all" || tab === "suppliers"
+  const showDirectoryTab = tab === "all" || tab === "directory"
 
   return (
     <div className="mx-auto w-full max-w-[1500px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8 space-y-8">
       {/* Header */}
       <div>
-        <Breadcrumbs items={[
-          { label: "Overview", href: "/dashboard" },
-          { label: "Investigate", href: "/autopsy" },
-          { label: "Entity Intelligence" }
-        ]} />
+        <Breadcrumbs
+          items={[
+            { label: "Overview", href: "/dashboard" },
+            { label: "Investigate", href: "/autopsy" },
+            { label: "Entity Intelligence" },
+          ]}
+        />
         <div className="mt-4 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
             <div className="flex items-center gap-2">
               <span className="h-2 w-2 rounded-full bg-purple-600 animate-pulse" />
               <p className="text-xs font-semibold uppercase tracking-wider text-purple-600">
-                Accounts & Catalogue
+                Accounts &amp; Catalogue
               </p>
             </div>
             <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-zinc-950 sm:text-4xl">
               Entity Intelligence
             </h1>
             <p className="mt-1.5 text-sm text-zinc-500">
-              Deep operational intelligence into accounts, customers, and product catalogue.
+              Intelligence into customers, products, suppliers, and registered entities for{" "}
+              <span className="font-semibold text-zinc-800">{props.businessName}</span>.
             </p>
           </div>
           <div className="flex items-center gap-4">
@@ -82,17 +175,90 @@ export default function EntitiesView(props: EntitiesData) {
         </div>
       </div>
 
-      {/* Stats Row */}
-      <div className="flex gap-4 mb-8 border-b border-zinc-200 pb-4">
-        <button onClick={() => setTab("all")} className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${tab === "all" ? "bg-zinc-950 text-white" : "bg-zinc-50 text-zinc-500 hover:bg-zinc-200"}`}>
-          All Entities ({totalEntities})
+      {/* Tabs */}
+      <div className="flex flex-wrap gap-2 border-b border-zinc-200 pb-4">
+        <button
+          onClick={() => setTab("all")}
+          className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+            tab === "all" ? "bg-zinc-950 text-white" : "bg-zinc-50 text-zinc-500 hover:bg-zinc-200"
+          }`}
+        >
+          All ({totalInView})
         </button>
-        <button onClick={() => setTab("customers")} className={`px-4 py-2 rounded-full text-sm font-medium transition-colors flex items-center gap-2 ${tab === "customers" ? "bg-zinc-950 text-white" : "bg-zinc-50 text-zinc-500 hover:bg-zinc-200"}`}>
-          <Users size={14} /> Customers ({props.customers.length})
-        </button>
-        <button onClick={() => setTab("products")} className={`px-4 py-2 rounded-full text-sm font-medium transition-colors flex items-center gap-2 ${tab === "products" ? "bg-zinc-950 text-white" : "bg-zinc-50 text-zinc-500 hover:bg-zinc-200"}`}>
-          <Package size={14} /> Products ({props.products.length})
-        </button>
+        {props.customers.length > 0 && (
+          <button
+            onClick={() => setTab("customers")}
+            className={`px-4 py-2 rounded-full text-sm font-medium transition-colors flex items-center gap-2 ${
+              tab === "customers" ? "bg-zinc-950 text-white" : "bg-zinc-50 text-zinc-500 hover:bg-zinc-200"
+            }`}
+          >
+            <Users size={14} /> Customers ({props.customers.length}
+            {props.totalCustomerCount > props.customers.length ? ` of ${props.totalCustomerCount}` : ""})
+          </button>
+        )}
+        {props.products.length > 0 && (
+          <button
+            onClick={() => setTab("products")}
+            className={`px-4 py-2 rounded-full text-sm font-medium transition-colors flex items-center gap-2 ${
+              tab === "products" ? "bg-zinc-950 text-white" : "bg-zinc-50 text-zinc-500 hover:bg-zinc-200"
+            }`}
+          >
+            <Package size={14} /> Products ({props.products.length}
+            {props.totalProductCount > props.products.length ? ` of ${props.totalProductCount}` : ""})
+          </button>
+        )}
+        {props.suppliers.length > 0 && (
+          <button
+            onClick={() => setTab("suppliers")}
+            className={`px-4 py-2 rounded-full text-sm font-medium transition-colors flex items-center gap-2 ${
+              tab === "suppliers" ? "bg-zinc-950 text-white" : "bg-zinc-50 text-zinc-500 hover:bg-zinc-200"
+            }`}
+          >
+            <Truck size={14} /> Suppliers ({props.suppliers.length})
+          </button>
+        )}
+        {(props.directEntities.length > 0 || props.directEntitiesTotal > 0) && (
+          <button
+            onClick={() => setTab("directory")}
+            className={`px-4 py-2 rounded-full text-sm font-medium transition-colors flex items-center gap-2 ${
+              tab === "directory" ? "bg-zinc-950 text-white" : "bg-zinc-50 text-zinc-500 hover:bg-zinc-200"
+            }`}
+          >
+            <BookOpen size={14} /> Directory ({props.directEntitiesTotal})
+          </button>
+        )}
+      </div>
+
+      {/* Partial notices */}
+      <div className="space-y-2">
+        {(tab === "all" || tab === "customers") && (
+          <PartialNotice
+            showing={props.customers.length}
+            total={props.totalCustomerCount}
+            noun="customers"
+          />
+        )}
+        {(tab === "all" || tab === "products") && (
+          <PartialNotice
+            showing={props.products.length}
+            total={props.totalProductCount}
+            noun="products"
+          />
+        )}
+        {(tab === "all" || tab === "directory") &&
+          props.directEntities.length < props.directEntitiesTotal && (
+            <PartialNotice
+              showing={props.directEntities.length}
+              total={props.directEntitiesTotal}
+              noun="directory entries"
+            />
+          )}
+        {props.directEntitiesError && (
+          <div className="flex items-center gap-2 px-4 py-2 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700">
+            <AlertCircle size={13} className="shrink-0" />
+            Directory records unavailable: {props.directEntitiesError}
+          </div>
+        )}
       </div>
 
       <div className="flex gap-8 items-start">
@@ -104,27 +270,112 @@ export default function EntitiesView(props: EntitiesData) {
                 <tr>
                   <th className="px-6 py-4 font-medium uppercase text-[10px] tracking-[0.18em]">Name</th>
                   <th className="px-6 py-4 font-medium uppercase text-[10px] tracking-[0.18em]">Type</th>
-                  <th className="px-6 py-4 font-medium uppercase text-[10px] tracking-[0.18em] text-right">Revenue</th>
-                  <th className="px-6 py-4 font-medium uppercase text-[10px] tracking-[0.18em] text-right">Orders</th>
+                  <th className="px-6 py-4 font-medium uppercase text-[10px] tracking-[0.18em] text-right">
+                    Revenue / Value
+                  </th>
+                  <th className="px-6 py-4 font-medium uppercase text-[10px] tracking-[0.18em] text-right">
+                    Orders / Risk
+                  </th>
                 </tr>
               </thead>
               <tbody>
-                {(tab === "all" || tab === "customers") && filteredCustomers.map(c => (
-                  <tr key={`c-${c.id}`} onClick={() => setSelectedEntity({ ...c, type: "Customer" })} className="border-b border-zinc-200 hover:bg-zinc-50 cursor-pointer transition-colors">
-                    <td className="px-6 py-4 text-zinc-950 font-medium">{c.name}</td>
-                    <td className="px-6 py-4 text-zinc-500">Customer</td>
-                    <td className="px-6 py-4 text-zinc-950 text-right">{formatCurrency(c.revenue, props.currencyCode)}</td>
-                    <td className="px-6 py-4 text-zinc-500 text-right">{c.orders}</td>
-                  </tr>
-                ))}
-                {(tab === "all" || tab === "products") && filteredProducts.map(p => (
-                  <tr key={`p-${p.id}`} onClick={() => setSelectedEntity({ ...p, type: "Product" })} className="border-b border-zinc-200 hover:bg-zinc-50 cursor-pointer transition-colors">
-                    <td className="px-6 py-4 text-zinc-950 font-medium">{p.name}</td>
-                    <td className="px-6 py-4 text-zinc-500">Product</td>
-                    <td className="px-6 py-4 text-zinc-950 text-right">{formatCurrency(p.revenue, props.currencyCode)}</td>
-                    <td className="px-6 py-4 text-zinc-500 text-right">{p.orders}</td>
-                  </tr>
-                ))}
+                {/* Customers */}
+                {showCustomersTab &&
+                  filteredCustomers.map((c) => (
+                    <tr
+                      key={`c-${c.id}`}
+                      onClick={() => setSelectedEntity({ ...c, entityKind: "Customer" })}
+                      className="border-b border-zinc-200 hover:bg-zinc-50 cursor-pointer transition-colors"
+                    >
+                      <td className="px-6 py-4 text-zinc-950 font-medium">{c.name}</td>
+                      <td className="px-6 py-4">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 text-[11px] font-medium border border-purple-200">
+                          <Users size={10} /> Customer
+                        </span>
+                      </td>
+                      <td className="px-6 py-4 text-zinc-950 text-right">
+                        {formatCurrency(c.revenue, props.currencyCode)}
+                      </td>
+                      <td className="px-6 py-4 text-zinc-500 text-right">{c.orders}</td>
+                    </tr>
+                  ))}
+
+                {/* Products */}
+                {showProductsTab &&
+                  filteredProducts.map((p) => (
+                    <tr
+                      key={`p-${p.id}`}
+                      onClick={() => setSelectedEntity({ ...p, entityKind: "Product" })}
+                      className="border-b border-zinc-200 hover:bg-zinc-50 cursor-pointer transition-colors"
+                    >
+                      <td className="px-6 py-4 text-zinc-950 font-medium">{p.name}</td>
+                      <td className="px-6 py-4">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[11px] font-medium border border-blue-200">
+                          <Package size={10} /> Product
+                        </span>
+                      </td>
+                      <td className="px-6 py-4 text-zinc-950 text-right">
+                        {formatCurrency(p.revenue, props.currencyCode)}
+                      </td>
+                      <td className="px-6 py-4 text-zinc-500 text-right">{p.orders}</td>
+                    </tr>
+                  ))}
+
+                {/* Suppliers */}
+                {showSuppliersTab &&
+                  filteredSuppliers.map((s, i) => (
+                    <tr
+                      key={`s-${i}`}
+                      onClick={() => setSelectedEntity({ ...s, entityKind: "Supplier" })}
+                      className="border-b border-zinc-200 hover:bg-zinc-50 cursor-pointer transition-colors"
+                    >
+                      <td className="px-6 py-4 text-zinc-950 font-medium">{s.name}</td>
+                      <td className="px-6 py-4">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-medium border border-indigo-200">
+                          <Truck size={10} /> Supplier
+                        </span>
+                      </td>
+                      <td className="px-6 py-4 text-zinc-500 text-right">
+                        {s.leadTime !== null ? `${s.leadTime}d lead` : "—"}
+                      </td>
+                      <td className="px-6 py-4 text-right">
+                        <RiskBadge level={s.riskLevel} />
+                      </td>
+                    </tr>
+                  ))}
+
+                {/* Directory entries */}
+                {showDirectoryTab &&
+                  filteredDirectory.map((e) => (
+                    <tr
+                      key={`d-${e.id}`}
+                      onClick={() => setSelectedEntity({ ...e, entityKind: "Directory" })}
+                      className="border-b border-zinc-200 hover:bg-zinc-50 cursor-pointer transition-colors"
+                    >
+                      <td className="px-6 py-4 text-zinc-950 font-medium">{e.name}</td>
+                      <td className="px-6 py-4">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-700 text-[11px] font-medium border border-zinc-200 capitalize">
+                          <BookOpen size={10} /> {e.type}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4 text-zinc-500 text-right">{e.location ?? "—"}</td>
+                      <td className="px-6 py-4 text-zinc-500 text-right">{e.code ?? "—"}</td>
+                    </tr>
+                  ))}
+
+                {/* Empty state for filtered search */}
+                {filteredCustomers.length === 0 &&
+                  filteredProducts.length === 0 &&
+                  filteredSuppliers.length === 0 &&
+                  filteredDirectory.length === 0 && (
+                    <tr>
+                      <td colSpan={4} className="px-6 py-10 text-center text-zinc-400 text-sm">
+                        {search
+                          ? `No entities matching "${search}"`
+                          : "No entity records available for this view."}
+                      </td>
+                    </tr>
+                  )}
               </tbody>
             </table>
           </div>
@@ -133,42 +384,97 @@ export default function EntitiesView(props: EntitiesData) {
         {/* Detail Panel */}
         {selectedEntity && (
           <div className="w-1/3 min-w-[300px] bg-white rounded-3xl border border-zinc-200 shadow-sm p-8 sticky top-8">
-            <p className="text-xs font-medium font-semibold text-blue-600 mb-2">{selectedEntity.type}</p>
+            <p className="text-xs font-semibold text-blue-600 mb-2">{selectedEntity.entityKind}</p>
             <h3 className="text-2xl font-light text-zinc-950 mb-6">{selectedEntity.name}</h3>
-            
-            <div className="space-y-4 mb-8">
-              <div className="flex justify-between items-center pb-2 border-b border-zinc-200">
-                <span className="text-zinc-500 text-sm">Total Revenue</span>
-                <span className="text-zinc-950 font-medium">{formatCurrency(selectedEntity.revenue, props.currencyCode)}</span>
-              </div>
-              <div className="flex justify-between items-center pb-2 border-b border-zinc-200">
-                <span className="text-zinc-500 text-sm">Total Orders</span>
-                <span className="text-zinc-950 font-medium">{selectedEntity.orders}</span>
-              </div>
-              <div className="flex justify-between items-center pb-2 border-b border-zinc-200">
-                <span className="text-zinc-500 text-sm">Total Units</span>
-                <span className="text-zinc-950 font-medium">{selectedEntity.units}</span>
-              </div>
-              {selectedEntity.type === "Customer" && (
-                <div className="flex justify-between items-center pb-2 border-b border-zinc-200">
-                  <span className="text-zinc-500 text-sm">AOV</span>
-                  <span className="text-zinc-950 font-medium">{formatCurrency(selectedEntity.averageOrderValue, props.currencyCode)}</span>
-                </div>
+
+            <div className="space-y-3 mb-8">
+              {selectedEntity.entityKind === "Customer" && (
+                <>
+                  <DetailRow label="Total Revenue" value={formatCurrency(selectedEntity.revenue, props.currencyCode)} />
+                  <DetailRow label="Total Orders" value={String(selectedEntity.orders)} />
+                  <DetailRow label="Total Units" value={String(selectedEntity.units)} />
+                  <DetailRow label="AOV" value={formatCurrency(selectedEntity.averageOrderValue, props.currencyCode)} />
+                  <DetailRow label="Revenue Share" value={`${selectedEntity.share.toFixed(1)}%`} />
+                </>
               )}
-              {selectedEntity.type === "Product" && selectedEntity.category && (
-                <div className="flex justify-between items-center pb-2 border-b border-zinc-200">
-                  <span className="text-zinc-500 text-sm">Category</span>
-                  <span className="text-zinc-950 font-medium">{selectedEntity.category}</span>
-                </div>
+
+              {selectedEntity.entityKind === "Product" && (
+                <>
+                  <DetailRow label="Total Revenue" value={formatCurrency(selectedEntity.revenue, props.currencyCode)} />
+                  <DetailRow label="Orders" value={String(selectedEntity.orders)} />
+                  <DetailRow label="Units Sold" value={String(selectedEntity.units)} />
+                  <DetailRow label="Revenue Share" value={`${selectedEntity.share.toFixed(1)}%`} />
+                  {selectedEntity.category && (
+                    <DetailRow label="Category" value={selectedEntity.category} />
+                  )}
+                </>
+              )}
+
+              {selectedEntity.entityKind === "Supplier" && (
+                <>
+                  <DetailRow
+                    label="Lead Time"
+                    value={selectedEntity.leadTime !== null ? `${selectedEntity.leadTime} days` : "Not available"}
+                  />
+                  <DetailRow
+                    label="Reliability"
+                    value={selectedEntity.reliability !== null ? `${selectedEntity.reliability}%` : "Not available"}
+                  />
+                  <DetailRow label="Status" value={selectedEntity.status || "Unknown"} />
+                  <DetailRow label="Risk Level" value={selectedEntity.riskLevel} />
+                  <p className="text-[11px] text-zinc-400 pt-2 border-t border-zinc-100">
+                    Risk score based on lead time and reliability data available in connected datasets.
+                    Threshold: lead time ≥ 10 days or reliability &lt; 80%.
+                  </p>
+                </>
+              )}
+
+              {selectedEntity.entityKind === "Directory" && (
+                <>
+                  <DetailRow label="Type" value={selectedEntity.type} />
+                  {selectedEntity.code && <DetailRow label="Code" value={selectedEntity.code} />}
+                  {selectedEntity.email && <DetailRow label="Email" value={selectedEntity.email} />}
+                  {selectedEntity.phone && <DetailRow label="Phone" value={selectedEntity.phone} />}
+                  {selectedEntity.location && <DetailRow label="Location" value={selectedEntity.location} />}
+                  <DetailRow
+                    label="Added"
+                    value={new Date(selectedEntity.createdAt).toLocaleDateString("en-IN", {
+                      day: "2-digit",
+                      month: "short",
+                      year: "numeric",
+                    })}
+                  />
+                </>
               )}
             </div>
 
-            <Link href={selectedEntity.type === "Customer" ? "/customers" : "/products"} className="w-full bg-zinc-50 text-zinc-950 py-3 rounded-xl font-medium hover:bg-zinc-200 transition-colors flex items-center justify-center gap-2 group">
-              Investigate {selectedEntity.type}s <ArrowRight size={16} className="text-blue-600 group-hover:translate-x-1 transition-transform" />
+            <Link
+              href={
+                selectedEntity.entityKind === "Customer"
+                  ? "/customers"
+                  : selectedEntity.entityKind === "Supplier"
+                  ? "/suppliers"
+                  : selectedEntity.entityKind === "Product"
+                  ? "/products"
+                  : "/entities"
+              }
+              className="w-full bg-zinc-50 text-zinc-950 py-3 rounded-xl font-medium hover:bg-zinc-200 transition-colors flex items-center justify-center gap-2 group"
+            >
+              Investigate {selectedEntity.entityKind}s{" "}
+              <ArrowRight size={16} className="text-blue-600 group-hover:translate-x-1 transition-transform" />
             </Link>
           </div>
         )}
       </div>
+    </div>
+  )
+}
+
+function DetailRow({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex justify-between items-center pb-2 border-b border-zinc-100">
+      <span className="text-zinc-500 text-sm">{label}</span>
+      <span className="text-zinc-950 font-medium text-sm">{value}</span>
     </div>
   )
 }
