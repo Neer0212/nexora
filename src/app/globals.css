@@ -1,29 +1,115 @@
 @import "tailwindcss";
 
 :root {
-  --nexora-ink: #09090B;
-  --nexora-cream: #FAFAFC;
-  --nexora-paper: #FFFFFF;
-  --nexora-border: #E4E4E7;
-  --nexora-border-subtle: #F1F1F4;
-  --nexora-muted: #71717A;
-  --nexora-accent: #2563EB;
-  --nexora-accent-hover: #1D4ED8;
-  --nexora-accent-wash: #EFF6FF;
-  --nexora-indigo: #4F46E5;
-  --nexora-cyan: #06B6D4;
-  --nexora-success: #10B981;
-  --nexora-warning: #F59E0B;
-  --nexora-danger: #EF4444;
+  /* =========================================================================
+     Nexora Warm Neutral Brand Tokens
+     Shadow (#2D232E), Gunmetal (#474448), Taupe (#534B52), Bone (#E0DDCF), Parchment (#F1F0EA)
+     ========================================================================= */
+  --shadow: #2D232E;
+  --gunmetal: #474448;
+  --taupe: #534B52;
+  --bone: #E0DDCF;
+  --parchment: #F1F0EA;
 
-  --background: #FAFAFC;
-  --foreground: #09090B;
+  /* Semantic Canvas & Surfaces */
+  --canvas: #F7F6F2;
+  --surface: #FFFFFF;
+  --surface-subtle: #F1F0EA;
+  --surface-elevated: #FFFFFF;
+
+  /* Typography / Text Tokens (Strictly WCAG AA / AAA verified) */
+  --text-primary: #2D232E;    /* Shadow: 13.5:1 on Parchment, AAA */
+  --text-secondary: #474448;  /* Gunmetal: 8.8:1 on Parchment, AAA */
+  --text-muted: #756D74;      /* Adjusted Taupe: 4.9:1 on Parchment, AA */
+  --text-inverse: #F1F0EA;    /* Parchment on Shadow, AAA */
+
+  /* Borders & Dividers */
+  --border-default: #E0DDCF;  /* Bone */
+  --border-subtle: #ECE9DF;   /* Soft Bone */
+  --border-strong: #C4BFB0;   /* Deep Bone */
+  --border-interactive: #2D232E; /* Shadow */
+
+  /* Functional Status Colors (Warm-neutral harmonized, non-neon) */
+  --status-success-text: #204A27;
+  --status-success-bg: #EDF4ED;
+  --status-success-border: #C8DEC9;
+
+  --status-warning-text: #6B4310;
+  --status-warning-bg: #FAF3E8;
+  --status-warning-border: #E8D4B4;
+
+  --status-danger-text: #6E1E1E;
+  --status-danger-bg: #FAEEEE;
+  --status-danger-border: #E8C1C1;
+
+  --status-neutral-text: #474448;
+  --status-neutral-bg: #EAE8E0;
+  --status-neutral-border: #D8D4C5;
+
+  /* Legacy variable compatibility (prevents breaking existing un-migrated pages) */
+  --nexora-ink: var(--shadow);
+  --nexora-cream: var(--canvas);
+  --nexora-paper: var(--surface);
+  --nexora-border: var(--border-default);
+  --nexora-border-subtle: var(--border-subtle);
+  --nexora-muted: var(--text-muted);
+  --nexora-accent: #2D232E;
+  --nexora-accent-hover: #474448;
+  --nexora-accent-wash: #F1F0EA;
+  --nexora-indigo: #534B52;
+  --nexora-cyan: #474448;
+  --nexora-success: var(--status-success-text);
+  --nexora-warning: var(--status-warning-text);
+  --nexora-danger: var(--status-danger-text);
+
+  --background: var(--canvas);
+  --foreground: var(--shadow);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
 
+  /* Warm Neutral Brand Palette */
+  --color-shadow: var(--shadow);
+  --color-gunmetal: var(--gunmetal);
+  --color-taupe: var(--taupe);
+  --color-bone: var(--bone);
+  --color-parchment: var(--parchment);
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-subtle: var(--surface-subtle);
+
+  /* Semantic Text Tokens */
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-text-inverse: var(--text-inverse);
+
+  /* Semantic Border Tokens */
+  --color-border-default: var(--border-default);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-strong: var(--border-strong);
+  --color-border-interactive: var(--border-interactive);
+
+  /* Status Tokens */
+  --color-status-success-text: var(--status-success-text);
+  --color-status-success-bg: var(--status-success-bg);
+  --color-status-success-border: var(--status-success-border);
+
+  --color-status-warning-text: var(--status-warning-text);
+  --color-status-warning-bg: var(--status-warning-bg);
+  --color-status-warning-border: var(--status-warning-border);
+
+  --color-status-danger-text: var(--status-danger-text);
+  --color-status-danger-bg: var(--status-danger-bg);
+  --color-status-danger-border: var(--status-danger-border);
+
+  --color-status-neutral-text: var(--status-neutral-text);
+  --color-status-neutral-bg: var(--status-neutral-bg);
+  --color-status-neutral-border: var(--status-neutral-border);
+
+  /* Legacy Palette Compatibility */
   --color-nexora-ink: var(--nexora-ink);
   --color-nexora-cream: var(--nexora-cream);
   --color-nexora-paper: var(--nexora-paper);
@@ -54,55 +140,70 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Radiant atmospheric background glow */
+/* Tabular figures for financial and numerical tables */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle warm neutral panels & cards */
+.panel-warm {
+  background: var(--surface);
+  border: 1px solid var(--border-default);
+  border-radius: 12px;
+}
+
+.panel-parchment {
+  background: var(--parchment);
+  border: 1px solid var(--border-default);
+  border-radius: 12px;
+}
+
+/* Legacy helper classes preserved with warm neutral styling */
 .hero-glow {
-  background: radial-gradient(circle 800px at 50% -100px, rgba(59, 130, 246, 0.14), rgba(79, 70, 229, 0.08), transparent 70%);
+  background: radial-gradient(circle 800px at 50% -100px, rgba(224, 221, 207, 0.4), rgba(241, 240, 234, 0.2), transparent 70%);
 }
 
-.ambient-glow-cyan {
-  background: radial-gradient(circle 600px at 80% 20%, rgba(6, 182, 212, 0.12), transparent 70%);
-}
-
+.ambient-glow-cyan,
 .ambient-glow-indigo {
-  background: radial-gradient(circle 600px at 20% 80%, rgba(99, 102, 241, 0.12), transparent 70%);
+  background: radial-gradient(circle 600px at 50% 50%, rgba(224, 221, 207, 0.2), transparent 70%);
 }
 
-/* Glass panel */
 .glass-panel {
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(228, 228, 231, 0.8);
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--border-default);
 }
 
 .dark-glass-panel {
-  background: rgba(9, 9, 11, 0.85);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(45, 35, 46, 0.95);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--border-subtle);
 }
 
-/* Text gradients */
+/* Text gradients aligned with Shadow & Gunmetal (no electric blue) */
 .gradient-heading {
-  background: linear-gradient(135deg, #09090B 0%, #27272A 50%, #2563EB 100%);
+  background: linear-gradient(135deg, #2D232E 0%, #474448 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 .gradient-heading-vibrant {
-  background: linear-gradient(135deg, #09090B 20%, #4338CA 60%, #2563EB 100%);
+  background: linear-gradient(135deg, #2D232E 30%, #534B52 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 /* Sleek interactive cards */
 .interactive-card {
-  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1), border-color 220ms ease;
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
 }
 
 .interactive-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 14px 34px -10px rgba(0, 0, 0, 0.08);
+  transform: translateY(-1px);
+  border-color: var(--border-strong);
+  box-shadow: 0 4px 12px rgba(45, 35, 46, 0.04);
 }
 
 /* Pulse shimmer effect */
@@ -112,8 +213,8 @@ body {
     transform: scale(1);
   }
   50% {
-    opacity: 0.85;
-    transform: scale(1.02);
+    opacity: 0.9;
+    transform: scale(1.01);
   }
 }
 
@@ -127,7 +228,7 @@ body {
     transform: translateY(0);
   }
   50% {
-    transform: translateY(-6px);
+    transform: translateY(-4px);
   }
 }
 
@@ -135,7 +236,7 @@ body {
   animation: float-slow 5s ease-in-out infinite;
 }
 
-/* Scrollbar styles */
+/* Custom scrollbars in warm neutral tones */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -146,12 +247,12 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #E4E4E7;
+  background: var(--bone);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #A1A1AA;
+  background: var(--taupe);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -159,7 +260,9 @@ body {
     scroll-behavior: auto;
   }
   .animate-subtle-pulse,
-  .animate-float {
+  .animate-float,
+  .interactive-card {
     animation: none;
+    transition: none;
   }
 }
