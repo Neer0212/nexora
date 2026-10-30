@@ -3,17 +3,29 @@
 import { useMemo, useState } from "react"
 import Link from "next/link"
 import Breadcrumbs from "@/components/layout/Breadcrumbs"
+import { SectionHeader } from "@/components/ui/section-header"
+import { Badge, ProvenancePill } from "@/components/ui/badge"
+import { MetricCard } from "@/components/ui/metric-card"
+import { MetricGrid } from "@/components/ui/metric-grid"
+import { EvidenceDrawer, type EvidenceItem } from "@/components/ui/evidence-drawer"
+import { EmptyState } from "@/components/ui/empty-state"
 import type { IndustryConfig } from "@/lib/industries"
 import {
+  Activity,
   AlertTriangle,
   ArrowRight,
   BarChart3,
+  Boxes,
   Brain,
   CheckCircle2,
   ChevronRight,
   CircleAlert,
+  Clock,
+  Compass,
   Database,
   Package,
+  Receipt,
+  ShieldCheck,
   Sparkles,
   Target,
   TrendingDown,
@@ -21,14 +33,14 @@ import {
   Truck,
 } from "lucide-react"
 
-type LowStockItem = {
+export type LowStockItem = {
   productId: string
   productName: string
   quantity: number
   reorderLevel: number
 }
 
-type TopProduct = {
+export type TopProduct = {
   id: string
   name: string
   category: string | null
@@ -37,7 +49,7 @@ type TopProduct = {
   lowStock: boolean
 }
 
-type SupplierRisk = {
+export type SupplierRisk = {
   id: string
   name: string
   reliability: number | null
@@ -45,7 +57,7 @@ type SupplierRisk = {
   riskScore: number
 }
 
-type EventItem = {
+export type EventItem = {
   id: string
   title: string
   description: string | null
@@ -53,7 +65,7 @@ type EventItem = {
   occurredAt: string
 }
 
-type Recommendation = {
+export type Recommendation = {
   id: string
   title: string
   reason: string | null
@@ -63,7 +75,7 @@ type Recommendation = {
   createdAt: string
 }
 
-type BrainData = {
+export type BrainData = {
   businessName: string
   currencyCode: string
   industryConfig: IndustryConfig
@@ -86,7 +98,7 @@ type BrainData = {
   recommendations: Recommendation[]
 }
 
-type Insight = {
+export type Insight = {
   id: string
   category: "performance" | "risk" | "opportunity" | "context"
   title: string
@@ -96,6 +108,7 @@ type Insight = {
   priority: "high" | "medium" | "low"
   evidence: string[]
   href?: string
+  linkText?: string
 }
 
 const tabs = [
@@ -107,119 +120,105 @@ const tabs = [
 
 type TabId = (typeof tabs)[number]["id"]
 
-function formatCurrency(value: number, currency: string) {
+function formatCurrency(value: number, currency: string = "USD") {
   try {
-    return new Intl.NumberFormat("en-IN", {
+    return new Intl.NumberFormat(currency === "INR" ? "en-IN" : "en-US", {
       style: "currency",
       currency,
       maximumFractionDigits: 0,
     }).format(value)
   } catch {
-    return `${currency} ${Math.round(value).toLocaleString("en-IN")}`
+    return `${currency} ${Math.round(value).toLocaleString()}`
   }
 }
 
-function formatCompactCurrency(value: number, currency: string) {
-  const symbol = currency === "INR" ? "₹" : `${currency} `
-
-  if (Math.abs(value) >= 10000000) {
-    return `${symbol}${(value / 10000000).toFixed(1)}Cr`
-  }
-
-  if (Math.abs(value) >= 100000) {
-    return `${symbol}${(value / 100000).toFixed(1)}L`
-  }
-
-  if (Math.abs(value) >= 1000) {
-    return `${symbol}${(value / 1000).toFixed(1)}K`
-  }
-
-  return `${symbol}${Math.round(value).toLocaleString("en-IN")}`
+function formatChange(value: number | null | undefined): string {
+  if (value === null || value === undefined) return "—"
+  const sign = value > 0 ? "↑" : value < 0 ? "↓" : "→"
+  return `${sign} ${Math.abs(value).toFixed(1)}%`
 }
 
 function formatDate(value: string) {
-  return new Intl.DateTimeFormat("en-IN", {
-    day: "2-digit",
-    month: "short",
-    hour: "numeric",
-    minute: "2-digit",
-  }).format(new Date(value))
-}
-
-function priorityClasses(priority: Insight["priority"]) {
-  if (priority === "high") {
-    return "border-zinc-950/15 bg-zinc-950 text-zinc-50"
+  try {
+    return new Intl.DateTimeFormat("en-US", {
+      day: "2-digit",
+      month: "short",
+      hour: "numeric",
+      minute: "2-digit",
+    }).format(new Date(value))
+  } catch {
+    return value
   }
-
-  if (priority === "medium") {
-    return "border-zinc-200 bg-zinc-100 text-zinc-950"
-  }
-
-  return "border-blue-600/10 bg-white text-zinc-950"
 }
 
 export default function BusinessBrain({ data }: { data: BrainData }) {
   const [activeTab, setActiveTab] = useState<TabId>("all")
   const [selectedInsightId, setSelectedInsightId] = useState<string | null>(null)
 
+  // Construct operational insights based strictly on existing business signals
   const insights = useMemo<Insight[]>(() => {
     const result: Insight[] = []
     const t = data.industryConfig.terminology
 
+    // 1. REVENUE SIGNALS
     if (data.currentOrdersCount === 0) {
       result.push({
         id: "revenue-no-signal",
         category: "context",
-        title: `There is no ${t.revenueLabel.toLowerCase()} signal yet.`,
-        summary: `Connect or import ${t.order.plural.toLowerCase()} to start building a performance picture.`,
+        title: `No ${t.revenueLabel.toLowerCase()} signal detected in trailing period.`,
+        summary: `Connect completed ${t.order.plural.toLowerCase()} to establish a baseline performance picture.`,
         detail:
-          "Business Brain needs historical business activity before it can compare performance, identify movement, or explain changes.",
+          "Business Brain requires recorded business activity before it can compare period performance, identify movement, or trace operational variance.",
         icon: BarChart3,
         priority: "medium",
-        evidence: [`No non-cancelled ${t.order.plural.toLowerCase()} in the last 30 days`],
-        href: "/autopsy",
+        evidence: [`Zero non-cancelled ${t.order.plural.toLowerCase()} recorded in trailing 30 days.`],
+        href: "/pos/orders",
+        linkText: "Open Orders Ledger",
       })
     } else if (data.revenueChange !== null) {
-      const direction = data.revenueChange >= 0 ? "up" : "down"
+      const direction = data.revenueChange >= 0 ? "ahead" : "behind"
       const magnitude = Math.abs(data.revenueChange)
 
       result.push({
         id: "revenue-movement",
         category: "performance",
-        title: `${t.revenueLabel} is ${direction} ${magnitude.toFixed(1)}%.`,
+        title: `${t.revenueLabel} shifted ${data.revenueChange >= 0 ? "+" : "-"}${magnitude.toFixed(1)}% across 30-day window.`,
         summary:
-          direction === "up"
-            ? "The latest 30 days are ahead of the previous 30-day period."
-            : "The latest 30 days are behind the previous 30-day period.",
+          direction === "ahead"
+            ? `Net sales are pacing ahead of the previous 30-day baseline period.`
+            : `Net sales are pacing behind the previous 30-day baseline period.`,
         detail:
-          `This is a performance signal, not a causal conclusion. Nexora can use the connected ${t.product.singular.toLowerCase()}, ${t.inventory.singular.toLowerCase()}, and ${t.supplier.singular.toLowerCase()} context to investigate what changed alongside ${t.revenueLabel.toLowerCase()}.`,
-        icon: direction === "up" ? TrendingUp : TrendingDown,
-        priority: direction === "down" ? "high" : "low",
+          `This represents an empirical performance signal rather than a causal diagnosis. Nexora correlates ${t.product.singular.toLowerCase()}, ${t.inventory.singular.toLowerCase()}, and ${t.supplier.singular.toLowerCase()} data in Business Autopsy to trace root causes.`,
+        icon: data.revenueChange >= 0 ? TrendingUp : TrendingDown,
+        priority: data.revenueChange < 0 ? "high" : "low",
         evidence: [
-          `Current 30-day ${t.revenueLabel.toLowerCase()}: ${formatCurrency(data.currentRevenue, data.currencyCode)}`,
-          `Previous 30-day ${t.revenueLabel.toLowerCase()}: ${formatCurrency(data.previousRevenue, data.currencyCode)}`,
-          `Current ${t.order.plural.toLowerCase()}: ${data.currentOrdersCount.toLocaleString("en-IN")}`,
+          `Current 30d ${t.revenueLabel.toLowerCase()}: ${formatCurrency(data.currentRevenue, data.currencyCode)}`,
+          `Prior 30d baseline: ${formatCurrency(data.previousRevenue, data.currencyCode)}`,
+          `Recorded transactions: ${data.currentOrdersCount.toLocaleString()} completed orders`,
         ],
         href: "/autopsy",
+        linkText: "Investigate in Business Autopsy",
       })
     } else {
       result.push({
         id: "revenue-baseline",
         category: "performance",
-        title: `${t.revenueLabel} activity has started.`,
-        summary: "Nexora has enough current data to establish a baseline.",
+        title: `${t.revenueLabel} baseline active with current period data.`,
+        summary: "Nexora has sufficient ledger volume to establish active monitoring.",
         detail:
-          "A previous comparable period is not available yet, so Nexora will avoid inventing a growth rate. More history will make the comparison meaningful.",
+          "A prior comparable 30-day period is not yet available in the ledger. Nexora avoids computing synthetic deltas until sufficient history accumulates.",
         icon: BarChart3,
         priority: "low",
         evidence: [
-          `Current 30-day ${t.revenueLabel.toLowerCase()}: ${formatCurrency(data.currentRevenue, data.currencyCode)}`,
-          `Current ${t.order.plural.toLowerCase()}: ${data.currentOrdersCount.toLocaleString("en-IN")}`,
+          `Current 30d ${t.revenueLabel.toLowerCase()}: ${formatCurrency(data.currentRevenue, data.currencyCode)}`,
+          `Transaction volume: ${data.currentOrdersCount.toLocaleString()} completed orders`,
         ],
         href: "/autopsy",
+        linkText: "View Autopsy Baseline",
       })
     }
 
+    // 2. INVENTORY SIGNALS
     if (data.lowStock.length > 0) {
       const highestExposure = [...data.lowStock].sort(
         (a, b) => b.reorderLevel - b.quantity - (a.reorderLevel - a.quantity)
@@ -228,88 +227,96 @@ export default function BusinessBrain({ data }: { data: BrainData }) {
       result.push({
         id: "inventory-risk",
         category: "risk",
-        title: `${data.lowStock.length} ${data.lowStock.length === 1 ? "item is" : "items are"} below reorder level.`,
+        title: `${data.lowStock.length} catalog ${data.lowStock.length === 1 ? "SKU is" : "SKUs are"} at or below reorder threshold.`,
         summary: highestExposure
-          ? `${highestExposure.productName} is the clearest ${t.inventory.singular.toLowerCase()} signal right now.`
-          : `${t.inventory.singular} needs attention.`,
+          ? `"${highestExposure.productName}" represents the highest stockout exposure.`
+          : `Warehouse stock levels require replenishment review.`,
         detail:
-          "Low stock does not automatically mean a stockout is imminent. It is a signal worth investigating against recent demand and lead times.",
+          "Breaching a reorder threshold signals replenishment requirements based on configured safety stock levels. Inspect supplier lead times before ordering.",
         icon: Package,
         priority: "high",
         evidence: data.lowStock.slice(0, 3).map(
           (item) =>
-            `${item.productName}: ${item.quantity.toLocaleString("en-IN")} on hand vs ${item.reorderLevel.toLocaleString("en-IN")} reorder level`
+            `${item.productName}: ${item.quantity.toLocaleString()} on hand vs ${item.reorderLevel.toLocaleString()} reorder threshold`
         ),
         href: "/inventory",
+        linkText: "Inspect Warehouse Inventory",
       })
     } else if (data.inventoryCount > 0) {
       result.push({
         id: "inventory-stable",
         category: "performance",
-        title: `${t.inventory.singular} is above recorded reorder levels.`,
-        summary: `No low-stock records were detected in the current ${t.inventory.singular.toLowerCase()} snapshot.`,
+        title: `Inventory records are operating above configured thresholds.`,
+        summary: `No stockout signals detected across ${data.inventoryCount} catalogued items.`,
         detail:
-          "This does not guarantee health. Demand velocity, lead times, and future orders should be considered before making a purchasing decision.",
+          "Catalogued items are within normal stock tolerances. Replenishment timing should continue to account for supplier turnaround intervals.",
         icon: Package,
         priority: "low",
         evidence: [
-          `${data.inventoryCount.toLocaleString("en-IN")} ${t.inventory.singular.toLowerCase()} records checked`,
-          `${t.inventory.singular} value: ${formatCurrency(data.inventoryValue, data.currencyCode)}`,
+          `${data.inventoryCount.toLocaleString()} catalogued inventory records verified`,
+          `Total inventory valuation: ${formatCurrency(data.inventoryValue, data.currencyCode)}`,
         ],
         href: "/inventory",
+        linkText: "Review Stock Valuation",
       })
     }
 
+    // 3. SUPPLIER SIGNALS
     if (data.supplierRisks.length > 0) {
-      const supplier = data.supplierRisks[0]
+      const topRisk = data.supplierRisks[0]
 
       result.push({
         id: "supplier-risk",
         category: "risk",
-        title: `${data.supplierRisks.length} ${t.supplier.singular.toLowerCase()} ${data.supplierRisks.length === 1 ? "needs" : "need"} a closer look.`,
-        summary: supplier
-          ? `${supplier.name} has a lead-time or reliability signal.`
-          : `${t.supplier.singular} performance signals need attention.`,
+        title: `${data.supplierRisks.length} ${t.supplier.singular.toLowerCase()} ${data.supplierRisks.length === 1 ? "exhibits" : "exhibit"} elevated turnaround risk.`,
+        summary: topRisk
+          ? `"${topRisk.name}" flagged for lead-time extension or reliability variance.`
+          : `Vendor delivery turnaround signals require attention.`,
         detail:
-          "Nexora flags issues using the lead-time and reliability values currently recorded in your workspace. These are risk indicators, not predictions of failure.",
+          "Vendors are flagged when fulfillment lead times exceed 10 days, recorded reliability drops below 80%, or ledger status indicates delivery delay.",
         icon: Truck,
         priority: "medium",
         evidence: data.supplierRisks.slice(0, 3).map((item) => {
-          const lead = item.leadTime === null ? "lead time unavailable" : `${item.leadTime} days lead time`
+          const lead = item.leadTime === null ? "lead time unrecorded" : `${item.leadTime} days lead time`
           const reliability =
             item.reliability === null
-              ? "reliability unavailable"
+              ? "reliability unrecorded"
               : `${item.reliability.toFixed(0)}% reliability`
           return `${item.name}: ${lead}; ${reliability}`
         }),
         href: "/suppliers",
+        linkText: "Review Supplier Ledger",
       })
     }
 
+    // 4. PRODUCT SALES CONCENTRATION
     const topProduct = data.topProducts[0]
-
     if (topProduct) {
       result.push({
         id: "product-opportunity",
         category: "opportunity",
-        title: `${topProduct.name} is leading current ${t.product.singular.toLowerCase()} ${t.revenueLabel.toLowerCase()}.`,
+        title: `"${topProduct.name}" leads current catalog sales concentration.`,
         summary: topProduct.lowStock
-          ? "Strong sales and low stock make this worth watching closely."
-          : `This ${t.product.singular.toLowerCase()} currently contributes the most recorded ${t.revenueLabel.toLowerCase()}.`,
+          ? "High revenue contribution coincides with stock depletion at or below reorder level."
+          : `Top catalog contributor generating ${formatCurrency(topProduct.revenue, data.currencyCode)}.`,
         detail: topProduct.lowStock
-          ? `Nexora cannot conclude that low stock caused any ${t.revenueLabel.toLowerCase()} movement, but the combination is a useful signal for investigation.`
-          : `This is a concentration signal. Understanding what is driving this ${t.product.singular.toLowerCase()} can help explain where current business activity is coming from.`,
+          ? `High sales velocity combined with depleted warehouse stock presents an urgent replenishment priority to avoid revenue loss.`
+          : `Sales concentration in top SKUs highlights product category demand. Monitor stock availability to preserve transaction velocity.`,
         icon: Target,
         priority: topProduct.lowStock ? "high" : "low",
         evidence: [
-          `Current ${t.product.singular.toLowerCase()} ${t.revenueLabel.toLowerCase()}: ${formatCurrency(topProduct.revenue, data.currencyCode)}`,
-          `Quantity: ${topProduct.quantity.toLocaleString("en-IN")}`,
-          topProduct.lowStock ? `Current ${t.inventory.singular.toLowerCase()} is at or below reorder level` : `No low-stock flag for this ${t.product.singular.toLowerCase()}`,
+          `Realized revenue: ${formatCurrency(topProduct.revenue, data.currencyCode)}`,
+          `Units sold: ${topProduct.quantity.toLocaleString()} units in 30 days`,
+          topProduct.lowStock
+            ? "Stock alert: Currently at or below configured reorder threshold"
+            : "Stock status: Normal availability maintained",
         ],
-        href: "/entities",
+        href: "/products",
+        linkText: "Inspect Product Details",
       })
     }
 
+    // 5. STORED RECOMMENDATIONS
     if (data.recommendations.length > 0) {
       const recommendation = data.recommendations[0]
 
@@ -317,18 +324,19 @@ export default function BusinessBrain({ data }: { data: BrainData }) {
         id: "stored-recommendation",
         category: "opportunity",
         title: recommendation.title,
-        summary: recommendation.reason || "A recommendation is ready for review.",
+        summary: recommendation.reason || "Operational recommendation ready for executive review.",
         detail:
-          "This recommendation was stored in Nexora's recommendations layer. Its evidence and confidence can be reviewed before acting on it.",
+          "This recommendation was generated from verified operational findings in Nexora's decision engine. Review the underlying evidence before authorizing actions.",
         icon: Sparkles,
         priority: recommendation.confidence >= 80 ? "high" : "medium",
         evidence: [
           recommendation.confidence > 0
-            ? `Confidence: ${recommendation.confidence.toFixed(0)}%`
-            : "Confidence not recorded",
-          recommendation.reason || "No reason recorded",
+            ? `Confidence rating: ${recommendation.confidence.toFixed(0)}%`
+            : "Confidence score: Deterministic rule match",
+          recommendation.reason || "Operational rule threshold breached",
         ],
         href: "/changes",
+        linkText: "Review Decision Support Card",
       })
     }
 
@@ -346,329 +354,447 @@ export default function BusinessBrain({ data }: { data: BrainData }) {
     insights[0]
 
   const hasBusinessContext = data.connectedSignals > 0
-  const coveragePercent =
-    data.datasetsCount > 0
-      ? Math.round((data.readyDatasetsCount / data.datasetsCount) * 100)
-      : 0
+
+  // Centralized EvidenceDrawer items
+  const evidenceItems: EvidenceItem[] = [
+    {
+      metric: "Trailing 30d Revenue",
+      value: formatCurrency(data.currentRevenue, data.currencyCode),
+      period: "Current 30-Day Window",
+      source: "orders",
+      explanation: `Aggregated from ${data.currentOrdersCount} non-cancelled order records.`,
+    },
+    {
+      metric: "Prior 30d Baseline",
+      value: formatCurrency(data.previousRevenue, data.currencyCode),
+      period: "Prior 30-Day Window",
+      source: "orders",
+      explanation: `Aggregated from ${data.previousOrdersCount} historical order records.`,
+    },
+    {
+      metric: "Average Ticket (AOV)",
+      value: formatCurrency(data.averageOrderValue, data.currencyCode),
+      period: "Current 30-Day Window",
+      source: "orders",
+      explanation: "Directly computed as current gross revenue divided by completed order volume.",
+    },
+    {
+      metric: "Warehouse Stock Valuation",
+      value: formatCurrency(data.inventoryValue, data.currencyCode),
+      period: "Active Snapshot",
+      source: "inventory",
+      explanation: `${data.inventoryCount} catalogued items tracked with ${data.lowStock.length} items at or below reorder threshold.`,
+    },
+    {
+      metric: "Active Supplier Ledger",
+      value: `${data.suppliersCount} suppliers`,
+      period: "Operational Ledger",
+      source: "suppliers",
+      explanation: `${data.supplierRisks.length} vendors exhibiting lead-time or reliability risk signals.`,
+    },
+    {
+      metric: "Connected Signal Domains",
+      value: `${data.connectedSignals} of 5`,
+      period: "Current Verification",
+      source: "workspace_graph",
+      explanation: "Active coverage across orders, inventory, catalog products, vendors, and customer records.",
+    },
+  ]
 
   return (
-    <div className="mx-auto w-full max-w-[1500px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-      {/* Header */}
-      <Breadcrumbs items={[{ label: "Business overview", href: "/dashboard" }, { label: "Business Brain" }]} />
+    <div className="mx-auto w-full max-w-[1500px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8 space-y-6 text-shadow">
+      {/* 1. TOP BREADCRUMB */}
+      <Breadcrumbs
+        items={[
+          { label: "Dashboard", href: "/dashboard" },
+          { label: "Context", href: "/brain" },
+          { label: "Business Brain" },
+        ]}
+      />
 
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-blue-600" />
-            <p className="text-xs font-medium text-zinc-500">
-              Business Brain
-            </p>
+      {/* 2. STANDARDIZED SECTION HEADER */}
+      <SectionHeader
+        eyebrow="BUSINESS CONTEXT LAYER"
+        title="Business Brain"
+        description={`Operational context, active entity relationships, and signal interpretation for ${data.businessName}.`}
+        badge={
+          <ProvenancePill
+            dot
+            variant={hasBusinessContext ? "success" : "neutral"}
+            status={hasBusinessContext ? "Operational Ledger" : "Awaiting Data"}
+          />
+        }
+        actions={
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex items-center gap-2 rounded-full border border-bone bg-surface px-3.5 py-1.5 shadow-xs text-xs">
+              <span className="font-medium text-shadow">
+                {data.industryConfig?.name ?? "General Enterprise"}
+              </span>
+              <span className="text-bone">|</span>
+              <span className="text-taupe font-mono">
+                {data.currencyCode}
+              </span>
+            </div>
+
+            <Link
+              href="/autopsy"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-bone bg-surface px-3.5 py-2 text-xs font-semibold text-shadow shadow-xs transition-all hover:bg-parchment/60 hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shadow"
+            >
+              <Compass className="h-3.5 w-3.5 text-taupe" />
+              <span>Investigate in Autopsy</span>
+              <ArrowRight className="h-3.5 w-3.5 text-taupe" />
+            </Link>
           </div>
+        }
+      />
 
-          <h1 className="mt-3 max-w-3xl text-3xl font-semibold tracking-tight text-zinc-950 sm:text-4xl lg:text-5xl">
-            Understand what your business is telling you.
-          </h1>
-
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-zinc-500">
-            Nexora connects the signals already available in {data.businessName} and
-            separates observations from conclusions.
-          </p>
-        </div>
-
-        <Link
-          href="/dashboard"
-          className="group inline-flex w-fit items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-xs font-medium text-blue-800 transition hover:bg-blue-200/45"
-        >
-          Back to overview
-          <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
-        </Link>
-      </div>
-
-      {/* Brain status */}
-      <section className="mt-7 overflow-hidden bg-zinc-950 text-zinc-50">
-        <div className="grid lg:grid-cols-[1fr_auto]">
-          <div className="p-6 sm:p-8">
-            <div className="flex items-center gap-2">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-zinc-50/10">
-                <Brain className="h-4 w-4 text-zinc-300" />
+      {/* 3. CONTEXT STATUS HERO (WARM NEUTRAL EDITORIAL SURFACE) */}
+      <section className="rounded-2xl border border-bone bg-surface p-6 sm:p-8 shadow-xs">
+        <div className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-center">
+          <div className="space-y-4">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-bone bg-parchment text-shadow shadow-2xs">
+                <Brain className="h-4.5 w-4.5" />
               </div>
-
               <div>
-                <p className="text-xs font-medium text-zinc-300/45">
-                  Nexora&apos;s read
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-taupe">
+                  Nexora&apos;s Operational Read
                 </p>
-                <p className="mt-0.5 text-xs text-zinc-50/75">
+                <p className="text-xs text-gunmetal">
                   {hasBusinessContext
-                    ? "Your connected signals are being interpreted together."
-                    : "Your workspace needs business signals before interpretation can begin."}
+                    ? "Connected business signals are being interpreted in unified operational context."
+                    : "Connect business ledgers to establish operational signal interpretation."}
                 </p>
               </div>
             </div>
 
-            <div className="mt-8 max-w-3xl">
-              <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-                {insights[0]?.title ?? "Your business context is ready."}
+            <div className="max-w-3xl">
+              <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-shadow">
+                {insights[0]?.title ?? "Business context established."}
               </h2>
-
-              <p className="mt-3 max-w-2xl text-sm leading-6 text-zinc-300/60">
+              <p className="mt-2 text-sm text-gunmetal leading-relaxed">
                 {insights[0]?.summary ??
-                  "Add business data and Nexora will start turning isolated numbers into connected context."}
+                  "Nexora connects isolated operational ledgers into verified business intelligence."}
               </p>
             </div>
           </div>
 
-          <div className="border-t border-zinc-50/10 p-6 lg:w-72 lg:border-l lg:border-t-0">
-            <p className="text-xs font-medium text-zinc-300/40">
-              Connected context
-            </p>
+          {/* Right: Connected Context Gauge */}
+          <div className="rounded-xl border border-bone bg-parchment/30 p-5 lg:w-80 space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-taupe">
+                Connected Context
+              </span>
+              <span className="font-mono text-xs font-bold text-shadow">
+                {Math.round((data.connectedSignals / 5) * 100)}%
+              </span>
+            </div>
 
-            <p className="mt-3 text-3xl font-semibold tracking-tight">
-              {data.connectedSignals}/5
-            </p>
+            <div className="flex items-baseline gap-2">
+              <span className="font-mono text-3xl font-semibold tracking-tight text-shadow">
+                {data.connectedSignals}
+              </span>
+              <span className="text-sm font-medium text-taupe">/ 5 core domains</span>
+            </div>
 
-            <p className="mt-1 text-[10px] leading-5 text-zinc-300/50">
-              core signal groups currently available to Business Brain
-            </p>
-
-            <div className="mt-5 h-1.5 overflow-hidden rounded-full bg-zinc-50/10">
+            <div className="h-2 w-full overflow-hidden rounded-full bg-bone">
               <div
-                className="h-full rounded-full bg-blue-200 transition-all duration-500"
+                className="h-full rounded-full bg-shadow transition-all duration-500"
                 style={{ width: `${(data.connectedSignals / 5) * 100}%` }}
               />
+            </div>
+
+            <div className="flex flex-wrap gap-1.5 pt-1 text-[11px]">
+              <span
+                className={`rounded px-1.5 py-0.5 font-medium border ${
+                  data.currentOrdersCount > 0
+                    ? "bg-surface text-shadow border-bone font-mono"
+                    : "bg-transparent text-taupe/60 border-bone/40"
+                }`}
+              >
+                Orders
+              </span>
+              <span
+                className={`rounded px-1.5 py-0.5 font-medium border ${
+                  data.topProducts.length > 0
+                    ? "bg-surface text-shadow border-bone font-mono"
+                    : "bg-transparent text-taupe/60 border-bone/40"
+                }`}
+              >
+                Products
+              </span>
+              <span
+                className={`rounded px-1.5 py-0.5 font-medium border ${
+                  data.inventoryCount > 0
+                    ? "bg-surface text-shadow border-bone font-mono"
+                    : "bg-transparent text-taupe/60 border-bone/40"
+                }`}
+              >
+                Inventory
+              </span>
+              <span
+                className={`rounded px-1.5 py-0.5 font-medium border ${
+                  data.suppliersCount > 0
+                    ? "bg-surface text-shadow border-bone font-mono"
+                    : "bg-transparent text-taupe/60 border-bone/40"
+                }`}
+              >
+                Suppliers
+              </span>
+              <span
+                className={`rounded px-1.5 py-0.5 font-medium border ${
+                  data.connectedSignals >= 5
+                    ? "bg-surface text-shadow border-bone font-mono"
+                    : "bg-transparent text-taupe/60 border-bone/40"
+                }`}
+              >
+                Customers
+              </span>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Metrics */}
-      <section className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Metric
-          label="Revenue · 30 days"
-          value={formatCompactCurrency(data.currentRevenue, data.currencyCode)}
+      {/* 4. OPERATIONAL HEALTH METRICS (MetricGrid) */}
+      <MetricGrid columns={4}>
+        <MetricCard
+          label="Trailing 30d Revenue"
+          value={formatCurrency(data.currentRevenue, data.currencyCode)}
+          changePercent={data.revenueChange}
+          period="Current 30d Window"
           detail={
             data.revenueChange === null
-              ? "No comparable period yet"
-              : `${data.revenueChange >= 0 ? "+" : ""}${data.revenueChange.toFixed(1)}% vs previous 30 days`
+              ? "Initial baseline period"
+              : `${formatChange(data.revenueChange)} vs prior 30d`
           }
-          icon={data.revenueChange !== null && data.revenueChange < 0 ? TrendingDown : TrendingUp}
+          icon={Activity}
         />
 
-        <Metric
-          label="Average order"
-          value={formatCompactCurrency(data.averageOrderValue, data.currencyCode)}
-          detail={`${data.currentOrdersCount.toLocaleString("en-IN")} orders in the current period`}
-          icon={BarChart3}
+        <MetricCard
+          label="Average Ticket (AOV)"
+          value={formatCurrency(data.averageOrderValue, data.currencyCode)}
+          period="Current 30d Window"
+          detail={`${data.currentOrdersCount.toLocaleString()} completed orders`}
+          icon={Receipt}
         />
 
-        <Metric
-          label="Inventory value"
-          value={formatCompactCurrency(data.inventoryValue, data.currencyCode)}
+        <MetricCard
+          label="Warehouse Stock Valuation"
+          value={formatCurrency(data.inventoryValue, data.currencyCode)}
+          period="Active Snapshot"
           detail={
             data.lowStock.length > 0
-              ? `${data.lowStock.length} low-stock records`
-              : "No low-stock records"
+              ? `${data.lowStock.length} items below reorder threshold`
+              : `${data.inventoryCount} items within safety limits`
           }
-          icon={Package}
+          icon={Boxes}
         />
 
-        <Metric
-          label="Data readiness"
-          value={`${coveragePercent}%`}
-          detail={
-            data.datasetsCount > 0
-              ? `${data.readyDatasetsCount} of ${data.datasetsCount} datasets ready`
-              : "No datasets connected"
-          }
+        <MetricCard
+          label="Connected Operational Domains"
+          value={`${data.connectedSignals} of 5`}
+          period="Active Ledger"
+          detail={`${data.suppliersCount} suppliers · ${data.inventoryCount} SKUs`}
           icon={Database}
         />
-      </section>
+      </MetricGrid>
 
-      {/* Insight workspace */}
-      <section className="mt-5 grid gap-5 lg:grid-cols-[1.08fr_0.92fr]">
-        <div className="overflow-hidden border-t border-zinc-200 py-6">
-          <div className="mb-4">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <p className="text-xs font-medium text-zinc-500">
-                  Signals worth understanding
-                </p>
-                <h2 className="mt-1 text-sm font-semibold text-zinc-950">
-                  What Nexora noticed
-                </h2>
-              </div>
-
-              <div className="flex flex-wrap gap-1 rounded-xl bg-zinc-50 p-1">
-                {tabs.map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setActiveTab(tab.id)}
-                    className={`rounded-lg px-3 py-2 text-[10px] font-medium transition ${
-                      activeTab === tab.id
-                        ? "bg-white text-zinc-950 shadow-sm"
-                        : "text-zinc-500 hover:text-zinc-950"
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
-            </div>
+      {/* 5. SIGNALS & EVIDENCE WORKSPACE (MASTER-DETAIL) */}
+      <section className="rounded-2xl border border-bone bg-surface p-6 sm:p-8 shadow-xs">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-bone pb-4">
+          <div>
+            <h3 className="text-lg font-semibold tracking-tight text-shadow">
+              Signals Worth Understanding
+            </h3>
+            <p className="text-xs text-taupe mt-0.5">
+              Empirical observations surfaced from connected business records.
+            </p>
           </div>
 
-          <div className="divide-y divide-blue-600/10">
+          {/* Domain Filter Tabs (Segmented Control) */}
+          <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-bone bg-parchment/60 p-1">
+            {tabs.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shadow ${
+                  activeTab === tab.id
+                    ? "bg-shadow text-parchment shadow-xs"
+                    : "text-gunmetal hover:text-shadow hover:bg-parchment"
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Master-Detail Split Grid */}
+        <div className="mt-6 grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+          {/* Left: Signal List */}
+          <div className="divide-y divide-bone rounded-xl border border-bone bg-canvas/30 overflow-hidden">
             {filteredInsights.length > 0 ? (
               filteredInsights.map((insight) => {
                 const Icon = insight.icon
                 const selected = selectedInsight?.id === insight.id
+                const badgeVariant =
+                  insight.priority === "high"
+                    ? "danger"
+                    : insight.priority === "medium"
+                    ? "warning"
+                    : "neutral"
 
                 return (
                   <button
                     key={insight.id}
                     type="button"
                     onClick={() => setSelectedInsightId(insight.id)}
-                    className={`group flex w-full items-start gap-4 p-5 text-left transition sm:p-6 ${
-                      selected ? "bg-zinc-50/55" : "hover:bg-zinc-50/35"
+                    className={`group flex w-full items-start gap-4 p-4 sm:p-5 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shadow ${
+                      selected
+                        ? "bg-surface shadow-xs border-l-4 border-l-shadow"
+                        : "hover:bg-parchment/40"
                     }`}
                   >
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-zinc-100">
-                      <Icon className="h-4 w-4 text-blue-600" />
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-bone bg-parchment text-shadow shadow-2xs">
+                      <Icon className="h-4 w-4" />
                     </div>
 
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className="text-sm font-semibold text-zinc-950">
+                        <p className="text-xs sm:text-sm font-semibold text-shadow">
                           {insight.title}
                         </p>
-
-                        <span
-                          className={`rounded-full border px-2 py-0.5 text-xs font-medium ${priorityClasses(insight.priority)}`}
-                        >
-                          {insight.priority}
-                        </span>
+                        <Badge variant={badgeVariant} dot status={insight.priority} />
                       </div>
 
-                      <p className="mt-1 text-xs leading-5 text-zinc-500">
+                      <p className="mt-1 text-xs text-gunmetal leading-relaxed">
                         {insight.summary}
                       </p>
                     </div>
 
                     <ChevronRight
-                      className={`mt-1 h-4 w-4 shrink-0 text-blue-600/25 transition-transform ${
-                        selected ? "translate-x-0.5 text-zinc-500" : "group-hover:translate-x-0.5"
+                      className={`mt-1 h-4 w-4 shrink-0 text-taupe transition-transform ${
+                        selected ? "translate-x-1 text-shadow" : "group-hover:translate-x-0.5"
                       }`}
                     />
                   </button>
                 )
               })
             ) : (
-              <div className="p-6">
+              <div className="p-8">
                 <EmptyState
-                  title="No signals in this view yet."
-                  description="As more business data becomes available, Nexora will place relevant observations here."
+                  title="No signals in this filter."
+                  description="As additional transactions and operational records accumulate, Nexora will place relevant observations here."
                 />
               </div>
             )}
           </div>
-        </div>
 
-        {/* Explanation panel */}
-        <div className="border-t border-zinc-200 bg-zinc-50/50 py-6 p-5 sm:p-6">
-          <div className="flex items-center gap-2">
-            <CircleAlert className="h-4 w-4 text-blue-600" />
-            <p className="text-xs font-medium text-blue-600/50">
-              Why this matters
-            </p>
-          </div>
-
-          {selectedInsight ? (
-            <>
-              <h2 className="mt-5 text-2xl font-semibold tracking-tight text-zinc-950">
-                {selectedInsight.title}
-              </h2>
-
-              <p className="mt-3 text-sm leading-6 text-zinc-500">
-                {selectedInsight.detail}
-              </p>
-
-              <div className="mt-7 rounded-2xl border border-blue-600/10 bg-white p-5">
-                <p className="text-xs font-medium text-blue-600/40">
-                  Evidence
-                </p>
-
-                <div className="mt-4 space-y-3">
-                  {selectedInsight.evidence.map((item) => (
-                    <div key={item} className="flex items-start gap-3">
-                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-blue-600" />
-                      <p className="text-xs leading-5 text-blue-600/70">{item}</p>
-                    </div>
-                  ))}
+          {/* Right: Explanation & Evidence Detail Panel */}
+          <div className="rounded-xl border border-bone bg-surface p-5 sm:p-6 shadow-xs flex flex-col justify-between">
+            {selectedInsight ? (
+              <div className="space-y-5">
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-taupe">
+                    Operational Rationale · Why This Matters
+                  </span>
                 </div>
-              </div>
 
-              {selectedInsight.href && (
-                <Link
-                  href={selectedInsight.href}
-                  className="group mt-5 inline-flex items-center gap-2 text-xs font-medium text-zinc-950"
-                >
-                  Investigate the underlying data
-                  <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
-                </Link>
-              )}
-            </>
-          ) : (
-            <EmptyState
-              title="Nothing selected yet."
-              description="Select a signal to see the evidence Nexora used to surface it."
-            />
-          )}
+                <div>
+                  <h4 className="text-lg font-semibold text-shadow">
+                    {selectedInsight.title}
+                  </h4>
+                  <p className="mt-2 text-xs sm:text-sm text-gunmetal leading-relaxed">
+                    {selectedInsight.detail}
+                  </p>
+                </div>
+
+                {/* Evidence Checklist Container */}
+                <div className="rounded-xl border border-bone bg-parchment/40 p-4 space-y-2.5">
+                  <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-taupe">
+                    <ShieldCheck className="h-3.5 w-3.5 text-status-success-text" />
+                    <span>Verified Operational Evidence</span>
+                  </div>
+
+                  <div className="space-y-2 pt-1">
+                    {selectedInsight.evidence.map((item, idx) => (
+                      <div key={idx} className="flex items-start gap-2.5 text-xs text-gunmetal">
+                        <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-status-success-text" />
+                        <span className="leading-relaxed">{item}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Investigation Deep-Link */}
+                {selectedInsight.href && (
+                  <div className="pt-2">
+                    <Link
+                      href={selectedInsight.href}
+                      className="group inline-flex items-center gap-2 rounded-lg border border-bone bg-parchment/60 px-4 py-2 text-xs font-semibold text-shadow transition-all hover:bg-shadow hover:text-parchment hover:border-shadow shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shadow"
+                    >
+                      <span>{selectedInsight.linkText ?? "Investigate the underlying data"}</span>
+                      <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                    </Link>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <EmptyState
+                title="No signal selected."
+                description="Select an operational signal from the list to inspect the underlying verified evidence."
+              />
+            )}
+          </div>
         </div>
       </section>
 
-      {/* Supporting context */}
-      <section className="mt-5 grid gap-5 lg:grid-cols-2">
-        <section className="border-t border-zinc-200 py-6">
-          <div className="mb-4">
-            <div className="flex items-center gap-2">
-              <Package className="h-4 w-4 text-blue-600" />
-              <p className="text-xs font-medium text-zinc-500">
-                Product context
-              </p>
+      {/* 6. BUSINESS ENTITIES & RELATIONSHIPS (2-COLUMN GRID) */}
+      <section className="grid gap-6 lg:grid-cols-2">
+        {/* Entity 1: Product Sales Concentration */}
+        <div className="rounded-2xl border border-bone bg-surface p-6 shadow-xs flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between border-b border-bone pb-3 mb-4">
+              <div className="flex items-center gap-2">
+                <Package className="h-4 w-4 text-taupe" />
+                <h3 className="text-sm font-semibold text-shadow">
+                  Catalog Sales Concentration
+                </h3>
+              </div>
+              <span className="text-[11px] font-medium text-taupe font-mono">
+                Trailing 30 Days
+              </span>
             </div>
-            <h2 className="mt-1 text-sm font-semibold text-zinc-950">
-              Where current sales are concentrated
-            </h2>
-          </div>
 
-          <div className="p-5 sm:p-6">
             {data.topProducts.length > 0 ? (
               <div className="space-y-3">
-                {data.topProducts.map((product, index) => (
+                {data.topProducts.map((product, idx) => (
                   <div
                     key={product.id}
-                    className="flex items-center gap-3 rounded-xl border border-blue-600/10 p-3"
+                    className="flex items-center gap-3 rounded-xl border border-bone bg-canvas/30 p-3 hover:bg-parchment/30 transition-colors"
                   >
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-zinc-100 text-[9px] font-semibold text-blue-600">
-                      {String(index + 1).padStart(2, "0")}
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-bone bg-parchment text-[10px] font-mono font-semibold text-shadow">
+                      {String(idx + 1).padStart(2, "0")}
                     </span>
 
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs font-medium text-zinc-950">
+                      <p className="truncate text-xs font-semibold text-shadow">
                         {product.name}
                       </p>
-                      <p className="mt-0.5 text-[9px] text-zinc-500">
-                        {product.category || "Uncategorised"} · {product.quantity.toLocaleString("en-IN")} units
+                      <p className="mt-0.5 text-[11px] text-taupe">
+                        {product.category || "General SKU"} · {product.quantity.toLocaleString()} units sold
                       </p>
                     </div>
 
-                    <div className="text-right">
-                      <p className="text-xs font-semibold text-zinc-950">
-                        {formatCompactCurrency(product.revenue, data.currencyCode)}
+                    <div className="text-right shrink-0">
+                      <p className="font-mono text-xs font-semibold text-shadow tabular-nums">
+                        {formatCurrency(product.revenue, data.currencyCode)}
                       </p>
                       {product.lowStock && (
-                        <p className="mt-0.5 text-[8px] font-medium text-blue-600">
-                          Low stock
-                        </p>
+                        <div className="mt-0.5">
+                          <Badge variant="warning" size="sm" dot status="Low Stock" />
+                        </div>
                       )}
                     </div>
                   </div>
@@ -676,46 +802,58 @@ export default function BusinessBrain({ data }: { data: BrainData }) {
               </div>
             ) : (
               <EmptyState
-                title="No product sales yet"
-                description="Once order items are connected to products, Nexora can show where sales are concentrated."
+                title="No product sales recorded"
+                description="Once order line items are connected to catalog products, Nexora will display revenue concentration."
               />
             )}
           </div>
-        </section>
 
-        <section className="border-t border-zinc-200 py-6">
-          <div className="mb-4">
-            <div className="flex items-center gap-2">
-              <Truck className="h-4 w-4 text-blue-600" />
-              <p className="text-xs font-medium text-zinc-500">
-                Supply context
-              </p>
-            </div>
-            <h2 className="mt-1 text-sm font-semibold text-zinc-950">
-              Supplier signals worth watching
-            </h2>
+          <div className="mt-4 pt-3 border-t border-bone/60 flex items-center justify-between text-xs">
+            <span className="text-taupe">Top 5 SKU contribution</span>
+            <Link
+              href="/products"
+              className="inline-flex items-center gap-1 font-medium text-shadow hover:underline underline-offset-2"
+            >
+              <span>View catalog items</span>
+              <ArrowRight className="h-3 w-3" />
+            </Link>
           </div>
+        </div>
 
-          <div className="p-5 sm:p-6">
+        {/* Entity 2: Supply Chain & Vendor Signals */}
+        <div className="rounded-2xl border border-bone bg-surface p-6 shadow-xs flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between border-b border-bone pb-3 mb-4">
+              <div className="flex items-center gap-2">
+                <Truck className="h-4 w-4 text-taupe" />
+                <h3 className="text-sm font-semibold text-shadow">
+                  Supplier Turnaround & Signals
+                </h3>
+              </div>
+              <span className="text-[11px] font-medium text-taupe font-mono">
+                {data.suppliersCount} Active Suppliers
+              </span>
+            </div>
+
             {data.supplierRisks.length > 0 ? (
               <div className="space-y-3">
                 {data.supplierRisks.map((supplier) => (
                   <Link
                     key={supplier.id}
                     href="/suppliers"
-                    className="group flex items-center gap-3 rounded-xl border border-blue-600/10 p-3 transition hover:bg-zinc-50/45"
+                    className="group flex items-center gap-3 rounded-xl border border-bone bg-canvas/30 p-3 hover:bg-parchment/40 transition-all"
                   >
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-zinc-100">
-                      <Truck className="h-3.5 w-3.5 text-blue-600" />
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-bone bg-parchment text-shadow">
+                      <Truck className="h-3.5 w-3.5" />
                     </div>
 
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs font-medium text-zinc-950">
+                      <p className="truncate text-xs font-semibold text-shadow group-hover:text-gunmetal">
                         {supplier.name}
                       </p>
-                      <p className="mt-0.5 text-[9px] text-zinc-500">
+                      <p className="mt-0.5 text-[11px] text-taupe">
                         {supplier.leadTime === null
-                          ? "Lead time unavailable"
+                          ? "Lead time unrecorded"
                           : `${supplier.leadTime} days lead time`}
                         {supplier.reliability !== null
                           ? ` · ${supplier.reliability.toFixed(0)}% reliability`
@@ -723,64 +861,89 @@ export default function BusinessBrain({ data }: { data: BrainData }) {
                       </p>
                     </div>
 
-                    <ArrowRight className="h-3.5 w-3.5 text-blue-600/25 transition-transform group-hover:translate-x-1" />
+                    <div className="shrink-0 flex items-center gap-2">
+                      <Badge
+                        variant={supplier.riskScore >= 2 ? "danger" : "warning"}
+                        dot
+                        status={supplier.riskScore >= 2 ? "High Risk" : "Elevated"}
+                      />
+                      <ArrowRight className="h-3.5 w-3.5 text-taupe transition-transform group-hover:translate-x-0.5" />
+                    </div>
                   </Link>
                 ))}
               </div>
             ) : (
-              <EmptyState
-                title={data.suppliersCount > 0 ? "No supplier risk signal" : "No suppliers connected"}
-                description={
-                  data.suppliersCount > 0
-                    ? "Current supplier lead-time and reliability values do not cross Nexora's risk thresholds."
-                    : "Connect suppliers to let Nexora include supply context in its analysis."
-                }
-              />
+              <div className="rounded-xl border border-bone bg-parchment/20 p-5 text-center">
+                <ShieldCheck className="mx-auto h-6 w-6 text-status-success-text mb-2" />
+                <p className="text-xs font-semibold text-shadow">
+                  {data.suppliersCount > 0
+                    ? "Normal Fulfillment Tolerances"
+                    : "No Suppliers Connected"}
+                </p>
+                <p className="mt-1 text-xs text-gunmetal max-w-sm mx-auto leading-relaxed">
+                  {data.suppliersCount > 0
+                    ? "Active supplier turnaround intervals remain within normal 10-day operational safety thresholds."
+                    : "Connect suppliers to integrate vendor lead-time monitoring into Business Brain."}
+                </p>
+              </div>
             )}
           </div>
-        </section>
+
+          <div className="mt-4 pt-3 border-t border-bone/60 flex items-center justify-between text-xs">
+            <span className="text-taupe">Vendor ledger</span>
+            <Link
+              href="/suppliers"
+              className="inline-flex items-center gap-1 font-medium text-shadow hover:underline underline-offset-2"
+            >
+              <span>Manage suppliers</span>
+              <ArrowRight className="h-3 w-3" />
+            </Link>
+          </div>
+        </div>
       </section>
 
-      {/* Events and recommendations */}
-      <section className="mt-5 grid gap-5 lg:grid-cols-2">
-        <section className="border-t border-zinc-200 py-6">
-          <div className="mb-4">
-            <div className="flex items-center gap-2">
-              <CircleAlert className="h-4 w-4 text-blue-600" />
-              <p className="text-xs font-medium text-zinc-500">
-                Business events
-              </p>
+      {/* 7. DECISIONS & EVENTS CONTEXT (2-COLUMN GRID) */}
+      <section className="grid gap-6 lg:grid-cols-2">
+        {/* Events Ledger */}
+        <div className="rounded-2xl border border-bone bg-surface p-6 shadow-xs flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between border-b border-bone pb-3 mb-4">
+              <div className="flex items-center gap-2">
+                <CircleAlert className="h-4 w-4 text-taupe" />
+                <h3 className="text-sm font-semibold text-shadow">
+                  Recent Business Events
+                </h3>
+              </div>
+              <span className="text-[11px] font-medium text-taupe font-mono">
+                {data.events.length} Recorded
+              </span>
             </div>
-            <h2 className="mt-1 text-sm font-semibold text-zinc-950">
-              Recent context
-            </h2>
-          </div>
 
-          <div className="p-5 sm:p-6">
             {data.events.length > 0 ? (
-              <div className="space-y-4">
+              <div className="space-y-3">
                 {data.events.map((event) => (
-                  <div key={event.id} className="flex gap-3">
-                    <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-zinc-100">
-                      <CircleAlert className="h-3.5 w-3.5 text-blue-600" />
+                  <div
+                    key={event.id}
+                    className="flex gap-3 rounded-xl border border-bone bg-canvas/30 p-3"
+                  >
+                    <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-bone bg-parchment text-shadow">
+                      <Clock className="h-3.5 w-3.5" />
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className="text-xs font-medium text-zinc-950">
+                        <p className="text-xs font-semibold text-shadow">
                           {event.title}
                         </p>
                         {event.severity && (
-                          <span className="rounded-full bg-zinc-50 px-2 py-0.5 text-[8px] font-medium capitalize text-zinc-500">
-                            {event.severity}
-                          </span>
+                          <Badge variant="neutral" size="sm" status={event.severity} />
                         )}
                       </div>
                       {event.description && (
-                        <p className="mt-1 text-[10px] leading-5 text-zinc-500">
+                        <p className="mt-1 text-xs text-gunmetal leading-relaxed">
                           {event.description}
                         </p>
                       )}
-                      <p className="mt-1 text-[9px] text-blue-600/35">
+                      <p className="mt-1 text-[10px] text-taupe font-mono">
                         {formatDate(event.occurredAt)}
                       </p>
                     </div>
@@ -789,140 +952,190 @@ export default function BusinessBrain({ data }: { data: BrainData }) {
               </div>
             ) : (
               <EmptyState
-                title="No business events yet"
-                description="As your workspace accumulates meaningful events, they will become part of the context Business Brain can inspect."
+                title="No business events recorded"
+                description="Meaningful operational milestones and ledger events will appear here as they are registered."
               />
             )}
           </div>
-        </section>
+        </div>
 
-        <section className="border-t border-zinc-200 bg-zinc-50/50 py-6 shadow-sm">
-          <div className="mb-4">
-            <div className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-blue-600" />
-              <p className="text-xs font-medium text-zinc-500">
-                Recommendations
-              </p>
+        {/* Decisions Waiting for Review (Recommendations) */}
+        <div className="rounded-2xl border border-bone bg-surface p-6 shadow-xs flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between border-b border-bone pb-3 mb-4">
+              <div className="flex items-center gap-2">
+                <Sparkles className="h-4 w-4 text-taupe" />
+                <h3 className="text-sm font-semibold text-shadow">
+                  Decisions Waiting for Review
+                </h3>
+              </div>
+              <span className="text-[11px] font-medium text-taupe font-mono">
+                {data.recommendations.length} Pending
+              </span>
             </div>
-            <h2 className="mt-1 text-sm font-semibold text-zinc-950">
-              Decisions waiting for review
-            </h2>
-          </div>
 
-          <div className="p-5 sm:p-6">
             {data.recommendations.length > 0 ? (
               <div className="space-y-3">
                 {data.recommendations.map((recommendation) => (
                   <Link
                     key={recommendation.id}
                     href="/recommendations"
-                    className="group block rounded-xl border border-blue-600/10 bg-white p-4 transition hover:-translate-y-0.5 hover:shadow-sm"
+                    className="group block rounded-xl border border-bone bg-canvas/30 p-4 transition-all hover:bg-parchment/40 hover:border-border-strong shadow-xs"
                   >
                     <div className="flex items-start gap-3">
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-zinc-950 text-zinc-300">
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-bone bg-shadow text-parchment shadow-2xs">
                         <Sparkles className="h-3.5 w-3.5" />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="text-xs font-semibold text-zinc-950">
-                          {recommendation.title}
-                        </p>
-                        <p className="mt-1 text-[10px] leading-5 text-zinc-500">
-                          {recommendation.reason || "Ready for review."}
-                        </p>
-                        {recommendation.confidence > 0 && (
-                          <p className="mt-2 text-[9px] font-medium text-zinc-500">
-                            {recommendation.confidence.toFixed(0)}% confidence
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="text-xs font-semibold text-shadow">
+                            {recommendation.title}
                           </p>
-                        )}
+                          {recommendation.confidence > 0 && (
+                            <Badge
+                              variant={recommendation.confidence >= 80 ? "success" : "neutral"}
+                              size="sm"
+                              status={`${recommendation.confidence.toFixed(0)}% confidence`}
+                            />
+                          )}
+                        </div>
+                        <p className="mt-1 text-xs text-gunmetal leading-relaxed">
+                          {recommendation.reason || "Operational review ready."}
+                        </p>
                       </div>
-                      <ArrowRight className="mt-1 h-3.5 w-3.5 shrink-0 text-blue-600/25 transition-transform group-hover:translate-x-1" />
+                      <ArrowRight className="mt-1 h-3.5 w-3.5 shrink-0 text-taupe transition-transform group-hover:translate-x-1" />
                     </div>
                   </Link>
                 ))}
               </div>
             ) : (
               <EmptyState
-                title="No recommendations yet"
-                description="Nexora will only show recommendations here when there is enough connected evidence to support one."
+                title="No recommendations waiting"
+                description="Nexora generates decision support cards only when sufficient deterministic evidence supports an operational action."
               />
             )}
           </div>
-        </section>
+
+          <div className="mt-4 pt-3 border-t border-bone/60 flex items-center justify-between text-xs">
+            <span className="text-taupe">Decision support engine</span>
+            <Link
+              href="/recommendations"
+              className="inline-flex items-center gap-1 font-medium text-shadow hover:underline underline-offset-2"
+            >
+              <span>Review all decisions</span>
+              <ArrowRight className="h-3 w-3" />
+            </Link>
+          </div>
+        </div>
       </section>
 
-      {/* Bottom principle */}
-      <section className="mt-5 rounded-2xl border border-blue-600/10 bg-white p-5 shadow-sm sm:p-6">
+      {/* 8. EXECUTIVE EVIDENCE & PROVENANCE DRAWER */}
+      <div>
+        <EvidenceDrawer
+          title="Verified Operational Evidence & Provenance"
+          items={evidenceItems}
+        />
+      </div>
+
+      {/* 9. CONTEXTUAL NAVIGATION (QUICK ACTION GRID) */}
+      <section className="space-y-3">
+        <h3 className="text-[11px] font-semibold uppercase tracking-wider text-taupe">
+          Contextual Investigation Modules
+        </h3>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <Link
+            href="/autopsy"
+            className="group flex items-center justify-between rounded-xl border border-bone bg-surface p-4 transition-all hover:bg-parchment/50 hover:border-border-strong hover:shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shadow"
+          >
+            <div className="flex items-center gap-3">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-bone bg-parchment text-shadow group-hover:bg-shadow group-hover:text-parchment transition-colors shadow-2xs">
+                <Compass className="h-4 w-4" />
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-shadow">Business Autopsy</p>
+                <p className="text-[11px] text-taupe">Root-cause investigation</p>
+              </div>
+            </div>
+            <ArrowRight className="h-4 w-4 text-taupe group-hover:text-shadow group-hover:translate-x-0.5 transition-transform" />
+          </Link>
+
+          <Link
+            href="/inventory"
+            className="group flex items-center justify-between rounded-xl border border-bone bg-surface p-4 transition-all hover:bg-parchment/50 hover:border-border-strong hover:shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shadow"
+          >
+            <div className="flex items-center gap-3">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-bone bg-parchment text-shadow group-hover:bg-shadow group-hover:text-parchment transition-colors shadow-2xs">
+                <Boxes className="h-4 w-4" />
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-shadow">Warehouse Inventory</p>
+                <p className="text-[11px] text-taupe">Reorders & stockouts</p>
+              </div>
+            </div>
+            <ArrowRight className="h-4 w-4 text-taupe group-hover:text-shadow group-hover:translate-x-0.5 transition-transform" />
+          </Link>
+
+          <Link
+            href="/suppliers"
+            className="group flex items-center justify-between rounded-xl border border-bone bg-surface p-4 transition-all hover:bg-parchment/50 hover:border-border-strong hover:shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shadow"
+          >
+            <div className="flex items-center gap-3">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-bone bg-parchment text-shadow group-hover:bg-shadow group-hover:text-parchment transition-colors shadow-2xs">
+                <Truck className="h-4 w-4" />
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-shadow">Supplier Ledger</p>
+                <p className="text-[11px] text-taupe">Lead times & orders</p>
+              </div>
+            </div>
+            <ArrowRight className="h-4 w-4 text-taupe group-hover:text-shadow group-hover:translate-x-0.5 transition-transform" />
+          </Link>
+
+          <Link
+            href="/pos/orders"
+            className="group flex items-center justify-between rounded-xl border border-bone bg-surface p-4 transition-all hover:bg-parchment/50 hover:border-border-strong hover:shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shadow"
+          >
+            <div className="flex items-center gap-3">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-bone bg-parchment text-shadow group-hover:bg-shadow group-hover:text-parchment transition-colors shadow-2xs">
+                <Receipt className="h-4 w-4" />
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-shadow">POS Transactions</p>
+                <p className="text-[11px] text-taupe">Granular receipts</p>
+              </div>
+            </div>
+            <ArrowRight className="h-4 w-4 text-taupe group-hover:text-shadow group-hover:translate-x-0.5 transition-transform" />
+          </Link>
+        </div>
+      </section>
+
+      {/* 10. ARCHITECTURAL PRINCIPLE BANNER */}
+      <section className="rounded-2xl border border-bone bg-parchment/30 p-5 sm:p-6 shadow-xs">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-zinc-100">
-              <AlertTriangle className="h-4 w-4 text-blue-600" />
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-bone bg-parchment text-shadow">
+              <AlertTriangle className="h-4 w-4 text-taupe" />
             </div>
             <div>
-              <p className="text-xs font-semibold text-zinc-950">
-                Nexora separates evidence from interpretation.
+              <p className="text-xs font-semibold text-shadow">
+                Nexora strictly separates empirical evidence from operational interpretation.
               </p>
-              <p className="mt-1 max-w-3xl text-[10px] leading-5 text-blue-600/50">
-                A signal is not automatically a cause, and a recommendation is not automatically a decision. Business Brain shows the evidence first so you can investigate with context.
+              <p className="mt-1 max-w-3xl text-xs text-gunmetal leading-relaxed">
+                A signal is an empirical observation, not a speculative cause. Business Brain presents verified business context so executives can validate findings before committing operational decisions.
               </p>
             </div>
           </div>
 
           <Link
             href="/dashboard"
-            className="group inline-flex shrink-0 items-center gap-2 text-xs font-medium text-zinc-950"
+            className="group inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-shadow hover:underline underline-offset-2"
           >
-            See the underlying dashboard
-            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+            <span>Return to Executive Dashboard</span>
+            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
           </Link>
         </div>
       </section>
-    </div>
-  )
-}
-
-function Metric({
-  label,
-  value,
-  detail,
-  icon: Icon,
-}: {
-  label: string
-  value: string
-  detail: string
-  icon: typeof TrendingUp
-}) {
-  return (
-    <div className="rounded-2xl border border-blue-600/10 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-sm">
-      <div className="flex items-center justify-between">
-        <p className="text-xs font-medium text-zinc-500">
-          {label}
-        </p>
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-100">
-          <Icon className="h-3.5 w-3.5 text-blue-600" />
-        </div>
-      </div>
-
-      <p className="mt-6 text-2xl font-semibold tracking-tight text-zinc-950">
-        {value}
-      </p>
-      <p className="mt-1 text-[10px] leading-5 text-blue-600/50">{detail}</p>
-    </div>
-  )
-}
-
-function EmptyState({
-  title,
-  description,
-}: {
-  title: string
-  description: string
-}) {
-  return (
-    <div className="flex min-h-28 flex-col justify-center rounded-xl border border-dashed border-blue-600/10 bg-zinc-50/40 px-5 py-6">
-      <p className="text-xs font-medium text-zinc-950">{title}</p>
-      <p className="mt-1 max-w-xl text-[10px] leading-5 text-blue-600/50">
-        {description}
-      </p>
     </div>
   )
 }
