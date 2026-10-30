@@ -127,16 +127,36 @@ export type SupplierMetrics = {
   riskyCount: number
   averageLeadTime: number | null
   hasReliabilityData: boolean
+  totalProcurementSpend?: number | null
+  activeSupplierCount?: number
+  leadTimeCoveragePercent?: number
   items: SupplierItem[]
 }
 
 export type SupplierItem = {
+  id?: string
   name: string
+  code?: string | null
+  location?: string | null
+  contactName?: string | null
+  email?: string | null
+  phone?: string | null
   leadTime: number | null
+  leadTimeBasis?: "Provided" | "Observed" | "Unavailable"
   reliability: number | null
+  reliabilityBasis?: "Score" | "Delivery Rate" | "Unavailable"
   status: string
   riskScore: number
   riskLevel: "High" | "Medium" | "Low"
+  riskClassification?: "Verified Risk" | "Potential Risk" | "Low Risk" | "Insufficient Evidence"
+  riskFactors?: string[]
+  totalSpend?: number | null
+  purchaseCount?: number
+  lastPurchaseDate?: string | null
+  productsSupplied?: string[]
+  procurementSharePercent?: number | null
+  lateDeliveryCount?: number
+  source?: string
 }
 
 export type CustomerMetrics = {
@@ -683,48 +703,279 @@ export function computeReplenishmentIntelligence(
 // ---------------------------------------------------------------------------
 
 /**
- * Compute supplier metrics from supplier-classified rows.
+ * Checks whether a row represents a purchase order or inventory purchase movement
+ * rather than a supplier master directory entry.
  */
-export function computeSupplierMetrics(rows: Row[], schema?: RowSchema): SupplierMetrics {
-  const s = schema ?? (rows[0] ? detectRowSchema(rows[0]) : null)
+export function isPurchaseRow(row: Row): boolean {
+  return Boolean(
+    row.purchase_number ||
+    row.purchase_id ||
+    row.datasetId === "pos-purchases" ||
+    (row.transaction_type === "purchase" && (row.supplier_id || row.supplier || row.supplier_name))
+  )
+}
 
-  if (!s || rows.length === 0) {
-    return { count: 0, riskyCount: 0, averageLeadTime: null, hasReliabilityData: false, items: [] }
+/**
+ * Compute supplier metrics from supplier-classified rows and purchase records.
+ */
+export function computeSupplierMetrics(
+  rows: Row[],
+  schema?: RowSchema,
+  purchasesOrTransactions?: Row[]
+): SupplierMetrics {
+  if (rows.length === 0 && (!purchasesOrTransactions || purchasesOrTransactions.length === 0)) {
+    return {
+      count: 0,
+      riskyCount: 0,
+      averageLeadTime: null,
+      hasReliabilityData: false,
+      totalProcurementSpend: 0,
+      activeSupplierCount: 0,
+      leadTimeCoveragePercent: 0,
+      items: [],
+    }
   }
 
-  const hasReliabilityData = s.reliability !== null
+  // 1. Collect all purchase-related records
+  const allPurchases: Row[] = []
+  if (purchasesOrTransactions && purchasesOrTransactions.length > 0) {
+    allPurchases.push(...purchasesOrTransactions)
+  }
+  for (const r of rows) {
+    if (isPurchaseRow(r)) {
+      allPurchases.push(r)
+    }
+  }
 
-  const items: SupplierItem[] = rows.map((row) => {
-    const name = s.supplierName ? text(row[s.supplierName]) : "Unknown supplier"
-    const leadTime = s.leadTime ? num(row[s.leadTime]) : null
-    const reliability = s.reliability ? num(row[s.reliability]) : null
+  // 2. Group purchases by supplier id and supplier name
+  type SupplierPurchaseSummary = {
+    totalSpend: number
+    purchaseCount: number
+    lastPurchaseDate: string | null
+    products: Set<string>
+    lateDeliveries: number
+    observedLeadTimes: number[]
+  }
+  const purchaseMap = new Map<string, SupplierPurchaseSummary>()
+
+  for (const p of allPurchases) {
+    const suppId = p.supplier_id ? String(p.supplier_id).trim().toLowerCase() : ""
+    const suppName = String(p.supplier || p.supplier_name || p.vendor || p.vendor_name || "").trim().toLowerCase()
+    const key = suppId || suppName
+    if (!key) continue
+
+    const existing = purchaseMap.get(key) || {
+      totalSpend: 0,
+      purchaseCount: 0,
+      lastPurchaseDate: null,
+      products: new Set<string>(),
+      lateDeliveries: 0,
+      observedLeadTimes: [],
+    }
+
+    const spend = num(p.total_amount ?? p.amount ?? (p.quantity && p.unit_cost ? num(p.quantity) * num(p.unit_cost) : 0))
+    existing.totalSpend += spend
+    existing.purchaseCount += 1
+
+    const dateStr = p.order_date
+      ? String(p.order_date)
+      : p.date
+      ? String(p.date)
+      : p.transaction_date
+      ? String(p.transaction_date)
+      : null
+    if (dateStr && (!existing.lastPurchaseDate || new Date(dateStr) > new Date(existing.lastPurchaseDate))) {
+      existing.lastPurchaseDate = dateStr
+    }
+
+    if (Array.isArray(p.products)) {
+      p.products.forEach((prod: unknown) => {
+        if (prod) existing.products.add(String(prod))
+      })
+    } else if (p.product || p.product_name) {
+      existing.products.add(String(p.product || p.product_name))
+    }
+
+    // Check delivery lateness if expected and received dates are available
+    if (p.expected_date && p.received_date) {
+      const exp = new Date(String(p.expected_date))
+      const rec = new Date(String(p.received_date))
+      if (!isNaN(exp.getTime()) && !isNaN(rec.getTime()) && rec > exp) {
+        existing.lateDeliveries += 1
+      }
+      if (p.order_date) {
+        const ord = new Date(String(p.order_date))
+        if (!isNaN(ord.getTime()) && !isNaN(rec.getTime())) {
+          const days = Math.round((rec.getTime() - ord.getTime()) / (1000 * 60 * 60 * 24))
+          if (days >= 0 && days < 365) existing.observedLeadTimes.push(days)
+        }
+      }
+    }
+
+    purchaseMap.set(key, existing)
+    if (suppId && suppName && suppId !== suppName) {
+      purchaseMap.set(suppName, existing)
+    }
+  }
+
+  // 3. Process supplier master rows (exclude purchase transactions so POs don't masquerade as suppliers)
+  const masterRows = rows.filter((r) => !isPurchaseRow(r))
+  const rowsToProcess = masterRows.length > 0 ? masterRows : rows
+  const s = schema ?? (rowsToProcess[0] ? detectRowSchema(rowsToProcess[0]) : null)
+
+  const hasReliabilityData = Boolean(s && s.reliability !== null)
+
+  // Calculate total procurement spend across all purchases
+  let totalProcurementSpend = 0
+  for (const val of new Set(purchaseMap.values())) {
+    totalProcurementSpend += val.totalSpend
+  }
+
+  const items: SupplierItem[] = rowsToProcess.map((row) => {
+    const nameKey = keyOf(row, ["supplier_name", "supplier", "vendor_name", "vendor", "name"])
+    const name = nameKey
+      ? text(row[nameKey])
+      : s?.supplierName
+      ? text(row[s.supplierName])
+      : "Unknown supplier"
+
+    const id = row.id || row.supplier_id ? String(row.id || row.supplier_id) : undefined
+    const lookupKey = (id ? String(id).trim().toLowerCase() : "") || name.trim().toLowerCase()
+    const purchases = purchaseMap.get(lookupKey)
+
+    // Lead time: prefer provided, fall back to observed from deliveries
+    const providedLeadTime = s?.leadTime && row[s.leadTime] !== null && row[s.leadTime] !== undefined && row[s.leadTime] !== ""
+      ? num(row[s.leadTime])
+      : null
+
+    let observedLeadTime: number | null = null
+    if (purchases && purchases.observedLeadTimes.length > 0) {
+      observedLeadTime = Math.round(
+        purchases.observedLeadTimes.reduce((a, b) => a + b, 0) / purchases.observedLeadTimes.length
+      )
+    }
+
+    const leadTime = providedLeadTime !== null ? providedLeadTime : observedLeadTime
+    const leadTimeBasis: SupplierItem["leadTimeBasis"] =
+      providedLeadTime !== null ? "Provided" : observedLeadTime !== null ? "Observed" : "Unavailable"
+
+    // Reliability: provided score
+    const reliability = s?.reliability && row[s.reliability] !== null && row[s.reliability] !== undefined && row[s.reliability] !== ""
+      ? num(row[s.reliability])
+      : null
+    const reliabilityBasis: SupplierItem["reliabilityBasis"] =
+      reliability !== null ? "Score" : "Unavailable"
+
     const statusKey = keyOf(row, ["status", "supplier_status"])
     const status = statusKey ? text(row[statusKey]) : "Active"
 
-    // Deterministic risk scoring
+    const purchaseCount = purchases ? purchases.purchaseCount : 0
+    const totalSpend = purchases && purchases.totalSpend > 0 ? purchases.totalSpend : null
+    const lastPurchaseDate = purchases ? purchases.lastPurchaseDate : null
+    const productsSupplied = purchases ? Array.from(purchases.products) : []
+    const lateDeliveryCount = purchases ? purchases.lateDeliveries : 0
+
+    const procurementSharePercent =
+      totalSpend !== null && totalProcurementSpend > 0
+        ? Number(((totalSpend / totalProcurementSpend) * 100).toFixed(1))
+        : null
+
+    // Deterministic risk scoring & transparent factor audit
+    const riskFactors: string[] = []
     let riskScore = 0
     const statusLower = status.toLowerCase()
+
     if (["watch", "at risk", "risk", "delayed", "poor", "inactive"].some((term) => statusLower.includes(term))) {
       riskScore += 2
+      riskFactors.push(`Registry status is marked as "${status}".`)
     }
-    if (leadTime !== null && leadTime >= 10) riskScore += 1
-    if (reliability !== null && reliability < 80) riskScore += 1
 
+    if (lateDeliveryCount > 0) {
+      riskScore += 2
+      riskFactors.push(`${lateDeliveryCount} deliveries arrived after expected delivery date.`)
+    }
+
+    if (leadTime !== null && leadTime >= 10) {
+      riskScore += 1
+      riskFactors.push(`Lead time (${leadTime}d) meets or exceeds standard 10-day benchmark.`)
+    }
+
+    if (reliability !== null && reliability < 80) {
+      riskScore += 1
+      riskFactors.push(`Reliability score (${reliability}%) falls below 80% benchmark.`)
+    }
+
+    if (procurementSharePercent !== null && procurementSharePercent >= 40) {
+      riskScore += 1
+      riskFactors.push(`Concentration risk: accounts for ${procurementSharePercent}% of total procurement spend.`)
+    }
+
+    // Risk Level (guarantees backwards compatibility: >=3 High, >=1 Medium, 0 Low)
     const riskLevel: SupplierItem["riskLevel"] = riskScore >= 3 ? "High" : riskScore >= 1 ? "Medium" : "Low"
 
-    return { name: name || "Unknown supplier", leadTime, reliability, status, riskScore, riskLevel }
+    // Risk Classification (honest evidence distinction)
+    let riskClassification: SupplierItem["riskClassification"] = "Low Risk"
+    if (leadTime === null && reliability === null && purchaseCount === 0) {
+      riskClassification = "Insufficient Evidence"
+      if (riskFactors.length === 0) {
+        riskFactors.push("No lead time, reliability ratings, or purchase orders recorded yet.")
+      }
+    } else if (
+      statusLower.includes("risk") ||
+      statusLower.includes("watch") ||
+      statusLower.includes("delayed") ||
+      lateDeliveryCount > 0
+    ) {
+      riskClassification = "Verified Risk"
+    } else if (riskScore >= 1) {
+      riskClassification = "Potential Risk"
+    } else {
+      riskClassification = "Low Risk"
+    }
+
+    return {
+      id,
+      name: name || "Unknown supplier",
+      code: row.code ? text(row.code) : null,
+      location: row.location ? text(row.location) : null,
+      contactName: row.contact_name ? text(row.contact_name) : null,
+      email: row.email ? text(row.email) : null,
+      phone: row.phone ? text(row.phone) : null,
+      leadTime,
+      leadTimeBasis,
+      reliability,
+      reliabilityBasis,
+      status,
+      riskScore,
+      riskLevel,
+      riskClassification,
+      riskFactors,
+      totalSpend,
+      purchaseCount,
+      lastPurchaseDate,
+      productsSupplied,
+      procurementSharePercent,
+      lateDeliveryCount,
+      source: row.source ? String(row.source) : undefined,
+    }
   })
 
   const leadTimes = items.filter((i) => i.leadTime !== null).map((i) => i.leadTime!)
-  const averageLeadTime = leadTimes.length > 0
-    ? leadTimes.reduce((sum, lt) => sum + lt, 0) / leadTimes.length
-    : null
+  const averageLeadTime =
+    leadTimes.length > 0 ? leadTimes.reduce((sum, lt) => sum + lt, 0) / leadTimes.length : null
+
+  const leadTimeCoveragePercent =
+    items.length > 0 ? Math.round((leadTimes.length / items.length) * 100) : 0
+  const activeSupplierCount = items.filter((i) => i.status.toLowerCase() === "active").length
 
   return {
     count: items.length,
     riskyCount: items.filter((i) => i.riskLevel !== "Low").length,
     averageLeadTime,
     hasReliabilityData,
+    totalProcurementSpend: totalProcurementSpend > 0 ? totalProcurementSpend : null,
+    activeSupplierCount,
+    leadTimeCoveragePercent,
     items: items.sort((a, b) => b.riskScore - a.riskScore),
   }
 }

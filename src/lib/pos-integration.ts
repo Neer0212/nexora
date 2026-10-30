@@ -142,7 +142,7 @@ export async function appendOperationalData(
   try {
     const { data: posSuppliers, error: suppliersError } = await supabase
       .from("suppliers")
-      .select("id, name, code, location, reliability, average_lead_time, price_change_percent, status")
+      .select("id, name, code, location, reliability, average_lead_time, price_change_percent, status, contact_name, email, phone, created_at")
       .eq("business_id", businessId)
 
     if (suppliersError) {
@@ -154,11 +154,15 @@ export async function appendOperationalData(
           rowNumber: 0,
           row: {
             supplier_id: s.id,
+            id: s.id,
             supplier: s.name,
             supplier_name: s.name,
             name: s.name,
-            code: s.code,
-            location: s.location,
+            code: s.code || null,
+            location: s.location || null,
+            contact_name: s.contact_name || null,
+            email: s.email || null,
+            phone: s.phone || null,
             lead_time: s.average_lead_time !== null ? Number(s.average_lead_time) : null,
             average_lead_time: s.average_lead_time !== null ? Number(s.average_lead_time) : null,
             lead_time_days: s.average_lead_time !== null ? Number(s.average_lead_time) : null,
@@ -166,6 +170,7 @@ export async function appendOperationalData(
             reliability_score: s.reliability !== null ? Number(s.reliability) : null,
             price_change_percent: s.price_change_percent !== null ? Number(s.price_change_percent) : null,
             status: s.status || "Active",
+            created_at: s.created_at,
             source: "operational-ledger",
           },
         })
@@ -259,6 +264,60 @@ export async function appendOperationalData(
     }
   } catch (err) {
     console.error("Error reading operational inventory transactions:", err)
+  }
+
+  // 7. Fetch Operational Purchases
+  try {
+    const { data: posPurchases, error: purchasesError } = await supabase
+      .from("purchases")
+      .select(`
+        id, purchase_number, status, order_date, expected_date, received_date, total_amount, payment_status, supplier_id,
+        supplier:suppliers(id, name),
+        items:purchase_items(product_id, quantity_ordered, quantity_received, unit_cost, total_amount, product:products(name, sku))
+      `)
+      .eq("business_id", businessId)
+
+    if (purchasesError) {
+      console.error("Failed to load operational purchases:", purchasesError.message)
+    } else if (posPurchases && Array.isArray(posPurchases)) {
+      posPurchases.forEach((p) => {
+        const supp = p.supplier as { id?: string; name?: string } | null
+        const items = (p.items || []) as Array<{
+          product_id?: string
+          quantity_ordered?: number
+          quantity_received?: number
+          unit_cost?: number
+          total_amount?: number
+          product?: { name?: string; sku?: string }
+        }>
+
+        const productNames = Array.from(new Set(items.map((it) => it.product?.name).filter(Boolean))) as string[]
+
+        rows.push({
+          datasetId: "pos-purchases",
+          rowNumber: 0,
+          row: {
+            purchase_id: p.id,
+            purchase_number: p.purchase_number,
+            status: p.status,
+            order_date: p.order_date,
+            expected_date: p.expected_date || null,
+            received_date: p.received_date || null,
+            total_amount: Number(p.total_amount) || 0,
+            amount: Number(p.total_amount) || 0,
+            payment_status: p.payment_status,
+            supplier_id: p.supplier_id || supp?.id || null,
+            supplier: supp?.name || null,
+            supplier_name: supp?.name || null,
+            item_count: items.length,
+            products: productNames,
+            source: "operational-ledger",
+          },
+        })
+      })
+    }
+  } catch (err) {
+    console.error("Error reading operational purchases:", err)
   }
 
   return rows

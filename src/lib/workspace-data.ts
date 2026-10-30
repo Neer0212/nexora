@@ -182,6 +182,7 @@ export async function getWorkspaceData(): Promise<WorkspaceData> {
   const inventoryCount = unifiedRows.filter((r) => r.datasetId === "pos-inventory").length
   const movementsCount = unifiedRows.filter((r) => r.datasetId === "pos-inventory-movements").length
   const suppliersCount = unifiedRows.filter((r) => r.datasetId === "pos-suppliers").length
+  const purchasesCount = unifiedRows.filter((r) => r.datasetId === "pos-purchases").length
   const projectsCount = unifiedRows.filter((r) => r.datasetId === "pos-projects").length
 
   const allDatasets = [
@@ -191,6 +192,7 @@ export async function getWorkspaceData(): Promise<WorkspaceData> {
     { id: "pos-inventory", name: "POS Inventory Data", fileName: "pos-system", rowCount: inventoryCount, status: "ready", createdAt: new Date().toISOString() },
     { id: "pos-inventory-movements", name: "Operational Stock Movements", fileName: "operational-ledger", rowCount: movementsCount, status: "ready", createdAt: new Date().toISOString() },
     { id: "pos-suppliers", name: "Operational Suppliers", fileName: "operational-ledger", rowCount: suppliersCount, status: "ready", createdAt: new Date().toISOString() },
+    { id: "pos-purchases", name: "Operational Purchases", fileName: "operational-ledger", rowCount: purchasesCount, status: "ready", createdAt: new Date().toISOString() },
     { id: "pos-projects", name: "Operational Projects", fileName: "operational-ledger", rowCount: projectsCount, status: "ready", createdAt: new Date().toISOString() },
   ]
 
