@@ -1,5 +1,6 @@
 "use client"
 
+import React, { useEffect, useRef } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import type { IndustryConfig } from "@/lib/industries"
@@ -59,16 +60,18 @@ const intelligenceNav = [
   { label: "Products", href: "/products", icon: Package },
 ]
 
-function NavItem({
+export function NavItem({
   href,
   label,
   icon: Icon,
   pathname,
+  onNavigate,
 }: {
   href: string
   label: string
   icon: React.ElementType
   pathname: string
+  onNavigate?: () => void
 }) {
   const isActive = href === "/pos"
     ? pathname === "/pos"
@@ -77,20 +80,21 @@ function NavItem({
   return (
     <Link
       href={href}
+      onClick={onNavigate}
       data-active={isActive ? "true" : undefined}
       className={[
         "group flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
         isActive
-          ? "bg-zinc-100 font-medium text-zinc-950"
-          : "text-zinc-500 hover:bg-zinc-50 hover:text-zinc-950",
+          ? "bg-parchment font-medium text-shadow border border-bone/60 shadow-xs"
+          : "text-taupe hover:bg-parchment/60 hover:text-shadow",
       ].join(" ")}
     >
       <Icon
         className={[
-          "h-[17px] w-[17px] shrink-0",
+          "h-[17px] w-[17px] shrink-0 transition-colors",
           isActive
-            ? "text-zinc-950"
-            : "text-zinc-400 group-hover:text-blue-600",
+            ? "text-shadow"
+            : "text-taupe/80 group-hover:text-shadow",
         ].join(" ")}
         strokeWidth={1.8}
       />
@@ -99,32 +103,112 @@ function NavItem({
   )
 }
 
-function Section({
+export function NavSection({
   label,
   items,
   pathname,
+  onNavigate,
 }: {
   label: string
   items: Array<{ label: string; href: string; icon: React.ElementType }>
   pathname: string
+  onNavigate?: () => void
 }) {
   return (
     <div className="mt-6">
       {label && (
-        <p className="mb-2 px-3 text-xs font-semibold text-zinc-900">
+        <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-wider text-taupe">
           {label}
         </p>
       )}
       <div className="space-y-0.5">
         {items.map((item) => (
-          <NavItem key={item.href} {...item} pathname={pathname} />
+          <NavItem
+            key={item.href}
+            {...item}
+            pathname={pathname}
+            onNavigate={onNavigate}
+          />
         ))}
       </div>
     </div>
   )
 }
 
-import { useEffect, useRef } from "react"
+export function SidebarNavContent({
+  industryConfig,
+  onNavigate,
+}: {
+  industryConfig: IndustryConfig
+  onNavigate?: () => void
+}) {
+  const pathname = usePathname()
+
+  const operationsItems = industryConfig.navigation.operationsItems.map((item) => ({
+    ...item,
+    icon: getIcon(item.icon),
+  }))
+
+  return (
+    <div className="flex flex-col flex-1 min-h-0">
+      {/* Business switcher */}
+      <Link
+        href="/dashboard"
+        onClick={onNavigate}
+        className="mb-4 flex items-center justify-between rounded-lg border border-bone/60 bg-surface/60 px-3 py-2 transition-colors hover:bg-parchment/60 hover:border-bone"
+      >
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-bone bg-surface shadow-xs">
+            <Building2 className="h-4 w-4 text-gunmetal" />
+          </div>
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold text-shadow">
+              Your Business
+            </p>
+            <p className="text-xs text-taupe">
+              {industryConfig.shortName}
+            </p>
+          </div>
+        </div>
+        <ChevronDown className="h-4 w-4 text-taupe" />
+      </Link>
+
+      {/* Industry-aware operations */}
+      <NavSection
+        label={industryConfig.navigation.operationsLabel}
+        items={operationsItems}
+        pathname={pathname}
+        onNavigate={onNavigate}
+      />
+
+      {/* Static core sections with visible category names */}
+      <NavSection
+        label="Understand"
+        items={understandNav}
+        pathname={pathname}
+        onNavigate={onNavigate}
+      />
+      <NavSection
+        label="Investigate"
+        items={investigateNav}
+        pathname={pathname}
+        onNavigate={onNavigate}
+      />
+      <NavSection
+        label="Planning & Assets"
+        items={intelligenceNav}
+        pathname={pathname}
+        onNavigate={onNavigate}
+      />
+      <NavSection
+        label="Decide & Assist"
+        items={decideNav}
+        pathname={pathname}
+        onNavigate={onNavigate}
+      />
+    </div>
+  )
+}
 
 export default function Sidebar({ industryConfig }: { industryConfig: IndustryConfig }) {
   const pathname = usePathname()
@@ -151,21 +235,15 @@ export default function Sidebar({ industryConfig }: { industryConfig: IndustryCo
     sessionStorage.setItem("nexora_sidebar_scroll", String(e.currentTarget.scrollTop))
   }
 
-  // Build operations nav from industry config, resolving icon names to components
-  const operationsItems = industryConfig.navigation.operationsItems.map((item) => ({
-    ...item,
-    icon: getIcon(item.icon),
-  }))
-
   return (
-    <aside className="sticky top-0 hidden h-screen w-64 shrink-0 self-start border-r border-zinc-200 bg-white lg:flex lg:flex-col">
+    <aside className="sticky top-0 hidden h-screen w-64 shrink-0 self-start border-r border-bone bg-surface lg:flex lg:flex-col">
       {/* Logo */}
-      <div className="flex h-16 items-center border-b border-zinc-200 px-5">
+      <div className="flex h-16 items-center border-b border-bone px-5">
         <Link href="/dashboard" className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-950">
-            <Sparkles className="h-4 w-4 text-white" />
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-shadow shadow-xs">
+            <Sparkles className="h-4 w-4 text-parchment" />
           </div>
-          <span className="text-[15px] font-semibold tracking-tight text-zinc-950">
+          <span className="text-[15px] font-semibold tracking-tight text-shadow">
             nexora
           </span>
         </Link>
@@ -175,45 +253,13 @@ export default function Sidebar({ industryConfig }: { industryConfig: IndustryCo
       <div
         ref={navContainerRef}
         onScroll={handleScroll}
-        className="min-h-0 flex-1 overflow-y-auto px-3 py-4 [scrollbar-gutter:stable] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-zinc-200 hover:[&::-webkit-scrollbar-thumb]:bg-zinc-400"
+        className="min-h-0 flex-1 overflow-y-auto px-3 py-4 [scrollbar-gutter:stable] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-bone hover:[&::-webkit-scrollbar-thumb]:bg-taupe/50"
       >
-        {/* Business switcher */}
-        <Link
-          href="/dashboard"
-          className="mb-4 flex items-center justify-between rounded-lg px-3 py-2 transition-colors hover:bg-zinc-50"
-        >
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-zinc-200 bg-white shadow-sm">
-              <Building2 className="h-4 w-4 text-zinc-700" />
-            </div>
-            <div className="min-w-0">
-              <p className="truncate text-sm font-medium text-zinc-950">
-                Your Business
-              </p>
-              <p className="text-xs text-zinc-500">
-                {industryConfig.shortName}
-              </p>
-            </div>
-          </div>
-          <ChevronDown className="h-4 w-4 text-zinc-400" />
-        </Link>
-
-        {/* Industry-aware operations */}
-        <Section
-          label={industryConfig.navigation.operationsLabel}
-          items={operationsItems}
-          pathname={pathname}
-        />
-
-        {/* Static core sections with visible category names */}
-        <Section label="Understand" items={understandNav} pathname={pathname} />
-        <Section label="Investigate" items={investigateNav} pathname={pathname} />
-        <Section label="Planning & Assets" items={intelligenceNav} pathname={pathname} />
-        <Section label="Decide & Assist" items={decideNav} pathname={pathname} />
+        <SidebarNavContent industryConfig={industryConfig} />
       </div>
 
       {/* Footer */}
-      <div className="border-t border-zinc-200 p-3">
+      <div className="border-t border-bone p-3">
         <NavItem href="/profile" label="Profile" icon={User} pathname={pathname} />
       </div>
     </aside>

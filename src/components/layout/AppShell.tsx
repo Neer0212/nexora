@@ -39,11 +39,11 @@ export default async function AppShell({
   const industryConfig = getIndustryConfig(rawIndustry)
 
   return (
-    <div className="flex min-h-screen bg-zinc-50">
+    <div className="flex min-h-screen bg-canvas text-shadow">
       <Sidebar industryConfig={industryConfig} />
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <Topbar />
+        <Topbar industryConfig={industryConfig} />
 
         <main className="min-w-0 flex-1">
           {children}
