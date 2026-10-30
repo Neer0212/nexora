@@ -308,24 +308,9 @@ export default async function DashboardPage() {
   }
 
   return (
-    <main className="min-h-screen bg-zinc-50">
-      <header className="border-b border-zinc-200 bg-white">
-        <div className="mx-auto flex max-w-[1500px] items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-          <div>
-            <p className="text-xs font-medium text-blue-600">Nexora</p>
-            <p className="mt-1 text-base font-semibold text-zinc-950">{business.name}</p>
-          </div>
-          <div className="text-right">
-            <p className="text-xs text-blue-600">{user.email}</p>
-            <p className="mt-1 text-[10px] capitalize text-zinc-500">{membership.role}</p>
-          </div>
-        </div>
-      </header>
-
-      <div className="mx-auto max-w-[1500px] px-4 py-6 sm:px-6 lg:px-8">
-        <Breadcrumbs items={[{ label: "Business overview" }]} />
-        <DashboardOverview data={data} />
-      </div>
-    </main>
+    <div className="mx-auto w-full max-w-[1500px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8 space-y-6 text-shadow">
+      <Breadcrumbs items={[{ label: "Business overview" }]} />
+      <DashboardOverview data={data} businessName={business.name} />
+    </div>
   )
 }
