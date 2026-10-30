@@ -355,28 +355,40 @@ export default function BusinessBrain({ data }: { data: BrainData }) {
 
   const hasBusinessContext = data.connectedSignals > 0
 
-  // Centralized EvidenceDrawer items
+  // Operational domain availability
+  const hasOrders = data.currentOrdersCount > 0
+  const hasProducts = data.topProducts.length > 0
+  const hasInventory = data.inventoryCount > 0
+  const hasSuppliers = data.suppliersCount > 0
+  const knownSignals =
+    (hasOrders ? 1 : 0) +
+    (hasProducts ? 1 : 0) +
+    (hasInventory ? 1 : 0) +
+    (hasSuppliers ? 1 : 0)
+  const hasCustomers = data.connectedSignals > knownSignals
+
+  // Centralized EvidenceDrawer items with precise provenance wording
   const evidenceItems: EvidenceItem[] = [
     {
       metric: "Trailing 30d Revenue",
       value: formatCurrency(data.currentRevenue, data.currencyCode),
       period: "Current 30-Day Window",
       source: "orders",
-      explanation: `Aggregated from ${data.currentOrdersCount} non-cancelled order records.`,
+      explanation: `Calculated from ${data.currentOrdersCount} completed sales order records (gross sales less returns).`,
     },
     {
       metric: "Prior 30d Baseline",
       value: formatCurrency(data.previousRevenue, data.currencyCode),
       period: "Prior 30-Day Window",
       source: "orders",
-      explanation: `Aggregated from ${data.previousOrdersCount} historical order records.`,
+      explanation: `Historical baseline aggregated across ${data.previousOrdersCount} order records.`,
     },
     {
       metric: "Average Ticket (AOV)",
       value: formatCurrency(data.averageOrderValue, data.currencyCode),
       period: "Current 30-Day Window",
-      source: "orders",
-      explanation: "Directly computed as current gross revenue divided by completed order volume.",
+      source: "calculated",
+      explanation: `Derived calculation: trailing 30d net revenue divided by ${data.currentOrdersCount} completed orders.`,
     },
     {
       metric: "Warehouse Stock Valuation",
@@ -390,14 +402,14 @@ export default function BusinessBrain({ data }: { data: BrainData }) {
       value: `${data.suppliersCount} suppliers`,
       period: "Operational Ledger",
       source: "suppliers",
-      explanation: `${data.supplierRisks.length} vendors exhibiting lead-time or reliability risk signals.`,
+      explanation: `${data.suppliersCount} active vendor profiles monitored (${data.supplierRisks.length} flagged for turnaround latency or reliability).`,
     },
     {
       metric: "Connected Signal Domains",
       value: `${data.connectedSignals} of 5`,
       period: "Current Verification",
       source: "workspace_graph",
-      explanation: "Active coverage across orders, inventory, catalog products, vendors, and customer records.",
+      explanation: "Data availability indicator tracking presence of records across orders, products, inventory, suppliers, and customer ledgers.",
     },
   ]
 
@@ -507,7 +519,7 @@ export default function BusinessBrain({ data }: { data: BrainData }) {
             <div className="flex flex-wrap gap-1.5 pt-1 text-[11px]">
               <span
                 className={`rounded px-1.5 py-0.5 font-medium border ${
-                  data.currentOrdersCount > 0
+                  hasOrders
                     ? "bg-surface text-shadow border-bone font-mono"
                     : "bg-transparent text-taupe/60 border-bone/40"
                 }`}
@@ -516,7 +528,7 @@ export default function BusinessBrain({ data }: { data: BrainData }) {
               </span>
               <span
                 className={`rounded px-1.5 py-0.5 font-medium border ${
-                  data.topProducts.length > 0
+                  hasProducts
                     ? "bg-surface text-shadow border-bone font-mono"
                     : "bg-transparent text-taupe/60 border-bone/40"
                 }`}
@@ -525,7 +537,7 @@ export default function BusinessBrain({ data }: { data: BrainData }) {
               </span>
               <span
                 className={`rounded px-1.5 py-0.5 font-medium border ${
-                  data.inventoryCount > 0
+                  hasInventory
                     ? "bg-surface text-shadow border-bone font-mono"
                     : "bg-transparent text-taupe/60 border-bone/40"
                 }`}
@@ -534,7 +546,7 @@ export default function BusinessBrain({ data }: { data: BrainData }) {
               </span>
               <span
                 className={`rounded px-1.5 py-0.5 font-medium border ${
-                  data.suppliersCount > 0
+                  hasSuppliers
                     ? "bg-surface text-shadow border-bone font-mono"
                     : "bg-transparent text-taupe/60 border-bone/40"
                 }`}
@@ -543,7 +555,7 @@ export default function BusinessBrain({ data }: { data: BrainData }) {
               </span>
               <span
                 className={`rounded px-1.5 py-0.5 font-medium border ${
-                  data.connectedSignals >= 5
+                  hasCustomers
                     ? "bg-surface text-shadow border-bone font-mono"
                     : "bg-transparent text-taupe/60 border-bone/40"
                 }`}
@@ -612,11 +624,16 @@ export default function BusinessBrain({ data }: { data: BrainData }) {
           </div>
 
           {/* Domain Filter Tabs (Segmented Control) */}
-          <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-bone bg-parchment/60 p-1">
+          <div
+            role="group"
+            aria-label="Filter signals by category"
+            className="flex flex-wrap items-center gap-1.5 rounded-lg border border-bone bg-parchment/60 p-1"
+          >
             {tabs.map((tab) => (
               <button
                 key={tab.id}
                 type="button"
+                aria-pressed={activeTab === tab.id}
                 onClick={() => setActiveTab(tab.id)}
                 className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shadow ${
                   activeTab === tab.id
@@ -649,6 +666,7 @@ export default function BusinessBrain({ data }: { data: BrainData }) {
                   <button
                     key={insight.id}
                     type="button"
+                    aria-pressed={selected}
                     onClick={() => setSelectedInsightId(insight.id)}
                     className={`group flex w-full items-start gap-4 p-4 sm:p-5 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shadow ${
                       selected

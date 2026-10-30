@@ -131,10 +131,13 @@ describe("Phase 3B — Business Brain UI Redesign", () => {
     expect(html).toContain("17.5%")
   })
 
-  it("renders master-detail signals workspace with tabs and evidence detail", () => {
+  it("renders master-detail signals workspace with accessible filter group and evidence detail", () => {
     const html = renderToStaticMarkup(<BusinessBrain data={baseMockData} />)
 
     expect(html).toContain("Signals Worth Understanding")
+    expect(html).toContain('role="group"')
+    expect(html).toContain('aria-label="Filter signals by category"')
+    expect(html).toContain('aria-pressed="true"')
     expect(html).toContain("All signals")
     expect(html).toContain("Performance")
     expect(html).toContain("Risks")
