@@ -1,6 +1,7 @@
 export * from "./button"
 export * from "./badge"
 export * from "./metric-card"
+export * from "./metric-grid"
 export * from "./section-header"
 export * from "./data-table"
 export * from "./evidence-drawer"

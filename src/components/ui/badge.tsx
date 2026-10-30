@@ -138,4 +138,11 @@ export function Badge({
   )
 }
 
+/**
+ * Named alias of Badge for data provenance and source indicators.
+ * Reuses the existing Badge implementation without code duplication.
+ */
+export const ProvenancePill = Badge
+export type ProvenancePillProps = BadgeProps
+
 export default Badge
