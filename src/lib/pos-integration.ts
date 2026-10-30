@@ -108,7 +108,7 @@ export async function appendOperationalData(
   try {
     const { data: posProducts, error: productsError } = await supabase
       .from("products")
-      .select("id, name, stock_quantity, low_stock_threshold, unit_cost")
+      .select("id, name, sku, unit, category, stock_quantity, low_stock_threshold, unit_cost")
       .eq("business_id", businessId)
 
     if (productsError) {
@@ -119,12 +119,16 @@ export async function appendOperationalData(
           datasetId: "pos-inventory",
           rowNumber: 0,
           row: {
+            product_id: p.id,
             product: p.name,
             product_name: p.name,
-            stock_qty: p.stock_quantity ?? 0,
-            unit_cost: p.unit_cost ?? 0,
-            low_stock_threshold: p.low_stock_threshold ?? 10,
-            reorder_level: p.low_stock_threshold ?? 10,
+            sku: p.sku || null,
+            unit: p.unit || null,
+            category: p.category || null,
+            stock_qty: p.stock_quantity !== null && p.stock_quantity !== undefined ? Number(p.stock_quantity) : null,
+            unit_cost: p.unit_cost !== null && p.unit_cost !== undefined ? Number(p.unit_cost) : null,
+            low_stock_threshold: p.low_stock_threshold !== null && p.low_stock_threshold !== undefined ? Number(p.low_stock_threshold) : null,
+            reorder_level: p.low_stock_threshold !== null && p.low_stock_threshold !== undefined ? Number(p.low_stock_threshold) : null,
             source: "operational-ledger",
           },
         })
@@ -209,6 +213,52 @@ export async function appendOperationalData(
     }
   } catch (err) {
     console.error("Error reading operational projects:", err)
+  }
+
+  // 6. Fetch Operational Inventory Movements
+  try {
+    const { data: posMovements, error: movementsError } = await supabase
+      .from("inventory_transactions")
+      .select(`
+        id, product_id, supplier_id, transaction_type, quantity, unit_cost, reference, transaction_date, created_at,
+        product:products(name, sku, unit),
+        supplier:suppliers(name)
+      `)
+      .eq("business_id", businessId)
+
+    if (movementsError) {
+      console.error("Failed to load operational inventory transactions:", movementsError.message)
+    } else if (posMovements && Array.isArray(posMovements)) {
+      posMovements.forEach((tx) => {
+        const prod = tx.product as { name?: string; sku?: string; unit?: string } | null
+        const supp = tx.supplier as { name?: string } | null
+        rows.push({
+          datasetId: "pos-inventory-movements",
+          rowNumber: 0,
+          row: {
+            transaction_id: tx.id,
+            product_id: tx.product_id,
+            product: prod?.name || "Unknown Product",
+            product_name: prod?.name || "Unknown Product",
+            sku: prod?.sku || null,
+            unit: prod?.unit || null,
+            supplier_id: tx.supplier_id || null,
+            supplier: supp?.name || null,
+            supplier_name: supp?.name || null,
+            transaction_type: tx.transaction_type,
+            quantity: Number(tx.quantity) || 0,
+            unit_cost: tx.unit_cost !== null && tx.unit_cost !== undefined ? Number(tx.unit_cost) : null,
+            reference: tx.reference || null,
+            transaction_date: tx.transaction_date,
+            date: tx.transaction_date,
+            created_at: tx.created_at,
+            source: "operational-ledger",
+          },
+        })
+      })
+    }
+  } catch (err) {
+    console.error("Error reading operational inventory transactions:", err)
   }
 
   return rows

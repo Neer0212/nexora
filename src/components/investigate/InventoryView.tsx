@@ -1,10 +1,33 @@
 "use client"
 
+import { useState } from "react"
 import Link from "next/link"
 import Breadcrumbs from "@/components/layout/Breadcrumbs"
 import { formatCurrency } from "@/lib/data-utils"
-import type { InventoryMetrics } from "@/lib/business-metrics"
-import { Package, AlertTriangle, CheckCircle, AlertCircle } from "lucide-react"
+import type {
+  InventoryMetrics,
+  InventoryItem,
+  MovementMetrics,
+  ReplenishmentMetrics,
+  ReplenishmentItem,
+} from "@/lib/business-metrics"
+import type { WorkspaceSourceComposition } from "@/lib/provenance"
+import {
+  Package,
+  AlertTriangle,
+  CheckCircle,
+  AlertCircle,
+  Search,
+  ArrowRight,
+  TrendingUp,
+  TrendingDown,
+  RefreshCw,
+  Layers,
+  Calendar,
+  HelpCircle,
+  Info,
+  X,
+} from "lucide-react"
 
 type InventoryData = {
   businessName: string
@@ -12,119 +35,789 @@ type InventoryData = {
   latestDate: string | null
   datasets: string[]
   metrics: InventoryMetrics
+  movements: MovementMetrics
+  replenishment: ReplenishmentMetrics
+  sourceComposition?: WorkspaceSourceComposition
+}
+
+type TabMode = "stock" | "movements" | "replenishment"
+type StockFilter = "all" | "low" | "out" | "healthy" | "unavailable"
+
+function StockStatusBadge({ status }: { status: InventoryItem["status"] }) {
+  if (status === "Healthy") {
+    return (
+      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+        <CheckCircle size={12} />
+        Healthy
+      </span>
+    )
+  }
+  if (status === "Low") {
+    return (
+      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">
+        <AlertCircle size={12} />
+        Low
+      </span>
+    )
+  }
+  if (status === "Critical") {
+    return (
+      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200">
+        <AlertCircle size={12} />
+        Critical
+      </span>
+    )
+  }
+  if (status === "Out of stock") {
+    return (
+      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-800 border border-rose-300">
+        <AlertTriangle size={12} />
+        Out of stock
+      </span>
+    )
+  }
+  return (
+    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-zinc-100 text-zinc-600 border border-zinc-200">
+      <HelpCircle size={12} />
+      Unavailable
+    </span>
+  )
+}
+
+function MovementTypeBadge({ type }: { type: string }) {
+  const norm = type.toLowerCase()
+  if (norm === "purchase") {
+    return (
+      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+        <TrendingUp size={11} />
+        Received
+      </span>
+    )
+  }
+  if (norm === "sale") {
+    return (
+      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">
+        <TrendingDown size={11} />
+        Issued
+      </span>
+    )
+  }
+  if (norm === "return") {
+    return (
+      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-50 text-purple-700 border border-purple-200">
+        <RefreshCw size={11} />
+        Return
+      </span>
+    )
+  }
+  return (
+    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-zinc-100 text-zinc-700 border border-zinc-200 capitalize">
+      <Layers size={11} />
+      {type}
+    </span>
+  )
+}
+
+function RunwayBadge({ status }: { status: ReplenishmentItem["runwayStatus"] }) {
+  if (status === "Stockout") {
+    return (
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-800 border border-rose-200">
+        0 days (Stockout)
+      </span>
+    )
+  }
+  if (status === "Critical Runway") {
+    return (
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-rose-50 text-rose-700 border border-rose-200">
+        &le; 7 days (Critical)
+      </span>
+    )
+  }
+  if (status === "Low Runway") {
+    return (
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200">
+        8–14 days (Low)
+      </span>
+    )
+  }
+  if (status === "Healthy Runway") {
+    return (
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+        &gt; 14 days (Healthy)
+      </span>
+    )
+  }
+  if (status === "No Sales Velocity") {
+    return (
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-zinc-100 text-zinc-600 border border-zinc-200">
+        No sales velocity
+      </span>
+    )
+  }
+  return (
+    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-zinc-100 text-zinc-600 border border-zinc-200">
+      Unknown stock
+    </span>
+  )
 }
 
 export default function InventoryView(props: InventoryData) {
-  const { metrics, currencyCode } = props
+  const { metrics, movements, replenishment, currencyCode, sourceComposition } = props
 
-  if (metrics.recordCount === 0) {
+  const [tab, setTab] = useState<TabMode>("stock")
+  const [search, setSearch] = useState("")
+  const [stockFilter, setStockFilter] = useState<StockFilter>("all")
+  const [selectedItem, setSelectedItem] = useState<InventoryItem | null>(null)
+
+  const hasAnyData = metrics.recordCount > 0 || movements.movementCount > 0
+
+  if (!hasAnyData) {
     return (
       <div className="max-w-[1500px] mx-auto p-8 flex flex-col items-center justify-center min-h-[60vh] text-center">
         <Package size={48} className="text-blue-200 mb-6" />
         <h2 className="text-2xl font-light text-zinc-950 mb-2">No inventory data connected yet</h2>
-        <p className="text-zinc-500 mb-8">Connect your inventory datasets to view stock intelligence.</p>
-        <Link href="/data-hub" className="bg-zinc-950 text-white px-6 py-3 rounded-xl hover:bg-blue-800 transition-colors">
+        <p className="text-zinc-500 mb-8">
+          Connect your stock catalogue, point-of-sale inventory, or warehouse spreadsheets to view stock intelligence.
+        </p>
+        <Link
+          href="/data-hub"
+          className="bg-zinc-950 text-white px-6 py-3 rounded-xl hover:bg-blue-800 transition-colors"
+        >
           Go to Data Hub
         </Link>
       </div>
     )
   }
 
+  const q = search.trim().toLowerCase()
+
+  const filteredItems = metrics.items.filter((item) => {
+    const matchesSearch =
+      !q ||
+      item.product.toLowerCase().includes(q) ||
+      item.sku.toLowerCase().includes(q) ||
+      item.warehouse.toLowerCase().includes(q)
+
+    if (!matchesSearch) return false
+
+    if (stockFilter === "low") return item.status === "Low" || item.status === "Critical"
+    if (stockFilter === "out") return item.status === "Out of stock"
+    if (stockFilter === "healthy") return item.status === "Healthy"
+    if (stockFilter === "unavailable") return item.status === "Unavailable"
+    return true
+  })
+
+  const filteredMovements = movements.recentMovements.filter((m) => {
+    return (
+      !q ||
+      m.product.toLowerCase().includes(q) ||
+      (m.sku && m.sku.toLowerCase().includes(q)) ||
+      (m.reference && m.reference.toLowerCase().includes(q)) ||
+      (m.supplier && m.supplier.toLowerCase().includes(q))
+    )
+  })
+
+  const filteredReplenishment = replenishment.items.filter((r) => {
+    return (
+      !q ||
+      r.product.toLowerCase().includes(q) ||
+      (r.sku && r.sku.toLowerCase().includes(q))
+    )
+  })
+
+  const sourceBadgeClass =
+    sourceComposition?.type === "operational"
+      ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+      : sourceComposition?.type === "hybrid"
+      ? "bg-blue-50 text-blue-700 border-blue-200"
+      : sourceComposition?.type === "sheets"
+      ? "bg-indigo-50 text-indigo-700 border-indigo-200"
+      : sourceComposition?.type === "demo"
+      ? "bg-amber-50 text-amber-700 border-amber-200"
+      : "bg-zinc-100 text-zinc-600 border-zinc-200"
+
   return (
     <div className="mx-auto w-full max-w-[1500px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8 space-y-8">
       {/* Header */}
       <div>
-        <Breadcrumbs items={[
-          { label: "Overview", href: "/dashboard" },
-          { label: "Investigate", href: "/autopsy" },
-          { label: "Inventory Investigation" }
-        ]} />
+        <Breadcrumbs
+          items={[
+            { label: "Overview", href: "/dashboard" },
+            { label: "Investigate", href: "/autopsy" },
+            { label: "Inventory Investigation" },
+          ]}
+        />
         <div className="mt-4 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
             <div className="flex items-center gap-2">
               <span className="h-2 w-2 rounded-full bg-cyan-600 animate-pulse" />
               <p className="text-xs font-semibold uppercase tracking-wider text-cyan-600">
-                Stock & Valuation
+                Stock, Valuation &amp; Movements
               </p>
+              {sourceComposition && (
+                <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium border ${sourceBadgeClass}`}>
+                  {sourceComposition.label}
+                </span>
+              )}
             </div>
             <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-zinc-950 sm:text-4xl">
               Inventory Investigation
             </h1>
             <p className="mt-1.5 text-sm text-zinc-500">
-              Analyze stock levels, reorder thresholds, and warehouse valuation.
+              Audit stock on hand, valuation basis, operational ledger movements, and stockout runway for{" "}
+              <span className="font-semibold text-zinc-800">{props.businessName}</span>.
             </p>
+          </div>
+          <div className="flex items-center gap-4">
+            <div className="relative">
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400" size={16} />
+              <input
+                type="text"
+                placeholder="Search products, SKUs, references..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="pl-10 pr-4 py-2.5 rounded-xl border border-zinc-200 bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-cyan-600 text-sm w-72"
+              />
+            </div>
           </div>
         </div>
       </div>
 
-      {!metrics.hasReorderData && (
-        <div className="bg-[#FFF5F5] border border-[#FEE2E2] rounded-2xl p-4 flex items-center gap-3">
-          <AlertTriangle className="text-rose-600" size={20} />
-          <p className="text-rose-600">Reorder levels not detected in connected data. Statuses are estimated.</p>
+      {/* Navigation Tabs */}
+      <div className="flex flex-wrap gap-2 border-b border-zinc-200 pb-4">
+        <button
+          onClick={() => setTab("stock")}
+          className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+            tab === "stock" ? "bg-zinc-950 text-white" : "bg-zinc-50 text-zinc-500 hover:bg-zinc-200"
+          }`}
+        >
+          Stock on Hand ({metrics.recordCount})
+        </button>
+        <button
+          onClick={() => setTab("movements")}
+          className={`px-4 py-2 rounded-full text-sm font-medium transition-colors flex items-center gap-2 ${
+            tab === "movements" ? "bg-zinc-950 text-white" : "bg-zinc-50 text-zinc-500 hover:bg-zinc-200"
+          }`}
+        >
+          <Layers size={14} /> Stock Movements ({movements.movementCount})
+        </button>
+        <button
+          onClick={() => setTab("replenishment")}
+          className={`px-4 py-2 rounded-full text-sm font-medium transition-colors flex items-center gap-2 ${
+            tab === "replenishment" ? "bg-zinc-950 text-white" : "bg-zinc-50 text-zinc-500 hover:bg-zinc-200"
+          }`}
+        >
+          <TrendingUp size={14} /> Replenishment &amp; Runway ({replenishment.items.length})
+        </button>
+      </div>
+
+      {/* TAB 1: STOCK ON HAND */}
+      {tab === "stock" && (
+        <div className="space-y-6">
+          {/* Summary Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+            <div className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm">
+              <div className="flex items-center justify-between mb-2">
+                <p className="text-xs font-semibold text-blue-600">Total Valuation</p>
+                {metrics.isPartialValuation && (
+                  <span className="text-[10px] font-medium bg-amber-50 text-amber-700 px-2 py-0.5 rounded-full border border-amber-200">
+                    Partial ({metrics.valuationCoveragePercent}%)
+                  </span>
+                )}
+              </div>
+              <p className="text-3xl font-light text-zinc-950">
+                {metrics.totalValue !== null
+                  ? formatCurrency(metrics.totalValue, currencyCode)
+                  : "Unavailable"}
+              </p>
+              <p className="mt-1.5 text-xs text-zinc-500">
+                {metrics.totalValue !== null
+                  ? metrics.isPartialValuation
+                    ? `Covers ${metrics.valuedItemCount} of ${metrics.recordCount} items with purchase costs.`
+                    : "Full valuation based on recorded unit purchase costs."
+                  : "No reliable unit purchase costs on record."}
+              </p>
+            </div>
+
+            <div className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm">
+              <p className="text-xs font-semibold text-blue-600 mb-2">Catalogued Products</p>
+              <p className="text-3xl font-light text-zinc-950">{metrics.recordCount}</p>
+              <p className="mt-1.5 text-xs text-zinc-500">
+                {(metrics.unknownStockCount ?? 0) > 0
+                  ? `${metrics.unknownStockCount} item${(metrics.unknownStockCount ?? 0) > 1 ? "s" : ""} have unknown stock quantity.`
+                  : "All catalogued items have recorded stock quantities."}
+              </p>
+            </div>
+
+            <div className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm">
+              <p className="text-xs font-semibold text-blue-600 mb-2">Low / Critical Stock</p>
+              <p className="text-3xl font-light text-amber-500">{metrics.lowStockCount}</p>
+              <p className="mt-1.5 text-xs text-zinc-500">
+                {metrics.criticalCount > 0
+                  ? `${metrics.criticalCount} at critical levels (&le;50% threshold).`
+                  : "At or below reorder threshold."}
+              </p>
+            </div>
+
+            <div className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm">
+              <p className="text-xs font-semibold text-blue-600 mb-2">Known Stockouts</p>
+              <p className="text-3xl font-light text-rose-600">{metrics.outOfStockCount}</p>
+              <p className="mt-1.5 text-xs text-zinc-500">
+                Products confirmed with 0 stock on hand.
+              </p>
+            </div>
+          </div>
+
+          {/* Reorder and Valuation Disclosures */}
+          <div className="space-y-3">
+            {!metrics.hasReorderData && (
+              <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-center gap-3">
+                <AlertCircle className="text-amber-600 shrink-0" size={18} />
+                <p className="text-xs text-amber-800">
+                  Reorder thresholds not detected in connected data. Statuses are estimated using standard thresholds (&le;5 critical, &le;10 low).
+                </p>
+              </div>
+            )}
+
+            {metrics.isPartialValuation && (
+              <div className="bg-blue-50 border border-blue-200 rounded-2xl p-4 flex items-center gap-3">
+                <Info className="text-blue-600 shrink-0" size={18} />
+                <p className="text-xs text-blue-800">
+                  Valuation basis: Unit purchase costs are available for {metrics.valuedItemCount} of {metrics.recordCount} products.
+                  Remaining {metrics.unvaluedItemCount} products without verified unit costs are excluded from valuation to avoid mixing selling prices or estimating costs.
+                </p>
+              </div>
+            )}
+          </div>
+
+          {/* Sub-filters */}
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex flex-wrap gap-2">
+              <button
+                onClick={() => setStockFilter("all")}
+                className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-colors ${
+                  stockFilter === "all" ? "bg-zinc-900 text-white" : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200"
+                }`}
+              >
+                All ({metrics.recordCount})
+              </button>
+              <button
+                onClick={() => setStockFilter("low")}
+                className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-colors ${
+                  stockFilter === "low" ? "bg-amber-500 text-white" : "bg-amber-50 text-amber-700 hover:bg-amber-100"
+                }`}
+              >
+                Low / Critical ({metrics.lowStockCount})
+              </button>
+              <button
+                onClick={() => setStockFilter("out")}
+                className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-colors ${
+                  stockFilter === "out" ? "bg-rose-600 text-white" : "bg-rose-50 text-rose-700 hover:bg-rose-100"
+                }`}
+              >
+                Out of Stock ({metrics.outOfStockCount})
+              </button>
+              <button
+                onClick={() => setStockFilter("healthy")}
+                className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-colors ${
+                  stockFilter === "healthy" ? "bg-emerald-600 text-white" : "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                }`}
+              >
+                Healthy ({metrics.healthyCount})
+              </button>
+              {(metrics.unknownStockCount ?? 0) > 0 && (
+                <button
+                  onClick={() => setStockFilter("unavailable")}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-colors ${
+                    stockFilter === "unavailable" ? "bg-zinc-700 text-white" : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200"
+                  }`}
+                >
+                  Unavailable ({metrics.unknownStockCount})
+                </button>
+              )}
+            </div>
+            <p className="text-xs text-zinc-400">
+              Showing {filteredItems.length} of {metrics.recordCount} products
+            </p>
+          </div>
+
+          {/* Stock Table */}
+          <div className="bg-white rounded-3xl border border-zinc-200 shadow-sm overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm text-left">
+                <thead className="bg-zinc-50 text-zinc-500">
+                  <tr>
+                    <th className="px-6 py-4 font-medium uppercase text-[10px] tracking-[0.18em]">Product</th>
+                    <th className="px-6 py-4 font-medium uppercase text-[10px] tracking-[0.18em]">SKU</th>
+                    <th className="px-6 py-4 font-medium uppercase text-[10px] tracking-[0.18em] text-right">Current Stock</th>
+                    <th className="px-6 py-4 font-medium uppercase text-[10px] tracking-[0.18em] text-right">Reorder Level</th>
+                    <th className="px-6 py-4 font-medium uppercase text-[10px] tracking-[0.18em] text-right">Unit Cost</th>
+                    <th className="px-6 py-4 font-medium uppercase text-[10px] tracking-[0.18em] text-right">Stock Value</th>
+                    <th className="px-6 py-4 font-medium uppercase text-[10px] tracking-[0.18em] text-center">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredItems.map((item, i) => (
+                    <tr
+                      key={item.id || `inv-${i}`}
+                      onClick={() => setSelectedItem(item)}
+                      className="border-b border-zinc-200 hover:bg-zinc-50 cursor-pointer transition-colors"
+                    >
+                      <td className="px-6 py-4 text-zinc-950 font-medium">
+                        {item.product}
+                        {item.warehouse && (
+                          <span className="block text-[11px] text-zinc-400 font-normal">
+                            Warehouse: {item.warehouse}
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-6 py-4 text-zinc-500">{item.sku || "—"}</td>
+                      <td className="px-6 py-4 text-right font-medium text-zinc-950">
+                        {item.currentStock !== null ? (
+                          <>
+                            {item.currentStock}
+                            {item.unit && <span className="ml-1 text-xs text-zinc-400 font-normal">{item.unit}</span>}
+                          </>
+                        ) : (
+                          <span className="text-zinc-400 text-xs italic">Unavailable</span>
+                        )}
+                      </td>
+                      <td className="px-6 py-4 text-zinc-500 text-right">{item.reorderLevel ?? "—"}</td>
+                      <td className="px-6 py-4 text-zinc-500 text-right">
+                        {item.unitCost !== null ? formatCurrency(item.unitCost, currencyCode) : "—"}
+                      </td>
+                      <td className="px-6 py-4 text-zinc-950 text-right font-medium">
+                        {item.inventoryValue !== null
+                          ? formatCurrency(item.inventoryValue, currencyCode)
+                          : "—"}
+                      </td>
+                      <td className="px-6 py-4 text-center">
+                        <StockStatusBadge status={item.status} />
+                      </td>
+                    </tr>
+                  ))}
+                  {filteredItems.length === 0 && (
+                    <tr>
+                      <td colSpan={7} className="px-6 py-10 text-center text-zinc-400 text-sm">
+                        {search
+                          ? `No inventory items matching "${search}"`
+                          : "No items match the selected stock filter."}
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
       )}
 
-      {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <div className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm">
-          <p className="text-xs font-medium font-semibold text-blue-600 mb-2">Total Value</p>
-          <p className="text-3xl font-light text-zinc-950">{formatCurrency(metrics.totalValue, currencyCode)}</p>
-        </div>
-        <div className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm">
-          <p className="text-xs font-medium font-semibold text-blue-600 mb-2">Total Records</p>
-          <p className="text-3xl font-light text-zinc-950">{metrics.recordCount}</p>
-        </div>
-        <div className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm">
-          <p className="text-xs font-medium font-semibold text-blue-600 mb-2">Low Stock</p>
-          <p className="text-3xl font-light text-amber-500">{metrics.lowStockCount}</p>
-        </div>
-        <div className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm">
-          <p className="text-xs font-medium font-semibold text-blue-600 mb-2">Out of Stock</p>
-          <p className="text-3xl font-light text-rose-600">{metrics.outOfStockCount}</p>
-        </div>
-      </div>
+      {/* TAB 2: STOCK MOVEMENTS */}
+      {tab === "movements" && (
+        <div className="space-y-6">
+          {/* Movement Summary Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+            <div className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm">
+              <div className="flex items-center gap-2 mb-2">
+                <TrendingUp size={14} className="text-emerald-600" />
+                <p className="text-xs font-semibold text-emerald-600">Total Received</p>
+              </div>
+              <p className="text-3xl font-light text-zinc-950">+{movements.totalReceived}</p>
+              <p className="mt-1.5 text-xs text-zinc-500">Inbound purchases and replenishment.</p>
+            </div>
 
-      {/* Table */}
-      <div className="bg-white rounded-3xl border border-zinc-200 shadow-sm overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm text-left">
-            <thead className="bg-zinc-50 text-zinc-500">
-              <tr>
-                <th className="px-6 py-4 font-medium uppercase text-[10px] tracking-[0.18em]">Product</th>
-                <th className="px-6 py-4 font-medium uppercase text-[10px] tracking-[0.18em]">SKU</th>
-                <th className="px-6 py-4 font-medium uppercase text-[10px] tracking-[0.18em] text-right">Current Stock</th>
-                <th className="px-6 py-4 font-medium uppercase text-[10px] tracking-[0.18em] text-right">Reorder Level</th>
-                <th className="px-6 py-4 font-medium uppercase text-[10px] tracking-[0.18em] text-right">Value</th>
-                <th className="px-6 py-4 font-medium uppercase text-[10px] tracking-[0.18em] text-center">Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {metrics.items.map((item, i) => (
-                <tr key={i} className="border-b border-zinc-200 hover:bg-zinc-50 transition-colors">
-                  <td className="px-6 py-4 text-zinc-950 font-medium">{item.product}</td>
-                  <td className="px-6 py-4 text-zinc-500">{item.sku || "—"}</td>
-                  <td className="px-6 py-4 text-zinc-950 text-right font-medium">{item.currentStock}</td>
-                  <td className="px-6 py-4 text-zinc-500 text-right">{item.reorderLevel ?? "—"}</td>
-                  <td className="px-6 py-4 text-zinc-950 text-right">{formatCurrency(item.inventoryValue, currencyCode)}</td>
-                  <td className="px-6 py-4 text-center">
-                    <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium ${
-                      item.status === "Healthy" ? "bg-[#F0FFF4] text-emerald-600" :
-                      item.status === "Low" ? "bg-[#FFF9F0] text-amber-500" :
-                      item.status === "Critical" ? "bg-[#FFF5F5] text-rose-600" :
-                      "bg-zinc-50 text-zinc-950"
-                    }`}>
-                      {item.status === "Healthy" && <CheckCircle size={12} />}
-                      {(item.status === "Low" || item.status === "Critical") && <AlertCircle size={12} />}
-                      {item.status === "Out of stock" && <AlertTriangle size={12} />}
-                      {item.status}
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+            <div className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm">
+              <div className="flex items-center gap-2 mb-2">
+                <TrendingDown size={14} className="text-blue-600" />
+                <p className="text-xs font-semibold text-blue-600">Total Issued / Sold</p>
+              </div>
+              <p className="text-3xl font-light text-zinc-950">-{movements.totalIssued}</p>
+              <p className="mt-1.5 text-xs text-zinc-500">Outbound fulfillment and customer sales.</p>
+            </div>
+
+            <div className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm">
+              <div className="flex items-center gap-2 mb-2">
+                <RefreshCw size={14} className="text-purple-600" />
+                <p className="text-xs font-semibold text-purple-600">Restocked / Returns</p>
+              </div>
+              <p className="text-3xl font-light text-zinc-950">+{movements.totalReturned}</p>
+              <p className="mt-1.5 text-xs text-zinc-500">Customer returns restocked to inventory.</p>
+            </div>
+
+            <div className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm">
+              <div className="flex items-center gap-2 mb-2">
+                <Layers size={14} className="text-zinc-600" />
+                <p className="text-xs font-semibold text-zinc-600">Net Movement</p>
+              </div>
+              <p className={`text-3xl font-light ${movements.netMovement >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
+                {movements.netMovement >= 0 ? `+${movements.netMovement}` : movements.netMovement}
+              </p>
+              <p className="mt-1.5 text-xs text-zinc-500">
+                Adjustments: {movements.totalAdjusted >= 0 ? `+${movements.totalAdjusted}` : movements.totalAdjusted}
+              </p>
+            </div>
+          </div>
+
+          {/* Audit disclosure note */}
+          <div className="bg-blue-50 border border-blue-200 rounded-2xl p-4 flex items-start gap-3">
+            <Info className="text-blue-600 shrink-0 mt-0.5" size={18} />
+            <div className="text-xs text-blue-800 space-y-1">
+              <p className="font-semibold">Audit Distinction: Movement Ledger vs On-Hand Balances</p>
+              <p>
+                Movements reflect recorded operational transactions (purchases, sales, adjustments, and returns).
+                They provide transactional lineage across the ledger. Current stock balances are maintained separately
+                and require opening balance audit verification before concluding that sum-of-movements equals physical on-hand stock.
+              </p>
+            </div>
+          </div>
+
+          {/* Movements Table */}
+          <div className="bg-white rounded-3xl border border-zinc-200 shadow-sm overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm text-left">
+                <thead className="bg-zinc-50 text-zinc-500">
+                  <tr>
+                    <th className="px-6 py-4 font-medium uppercase text-[10px] tracking-[0.18em]">Date</th>
+                    <th className="px-6 py-4 font-medium uppercase text-[10px] tracking-[0.18em]">Product</th>
+                    <th className="px-6 py-4 font-medium uppercase text-[10px] tracking-[0.18em]">Type</th>
+                    <th className="px-6 py-4 font-medium uppercase text-[10px] tracking-[0.18em] text-right">Quantity</th>
+                    <th className="px-6 py-4 font-medium uppercase text-[10px] tracking-[0.18em] text-right">Unit Cost</th>
+                    <th className="px-6 py-4 font-medium uppercase text-[10px] tracking-[0.18em]">Reference</th>
+                    <th className="px-6 py-4 font-medium uppercase text-[10px] tracking-[0.18em]">Supplier / Party</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredMovements.map((m) => (
+                    <tr key={m.id} className="border-b border-zinc-200 hover:bg-zinc-50 transition-colors">
+                      <td className="px-6 py-4 text-zinc-500 text-xs whitespace-nowrap">
+                        {m.transactionDate ? (
+                          <span className="flex items-center gap-1.5">
+                            <Calendar size={12} className="text-zinc-400" />
+                            {m.transactionDate}
+                          </span>
+                        ) : (
+                          "—"
+                        )}
+                      </td>
+                      <td className="px-6 py-4 text-zinc-950 font-medium">
+                        {m.product}
+                        {m.sku && <span className="block text-[11px] text-zinc-400 font-normal">SKU: {m.sku}</span>}
+                      </td>
+                      <td className="px-6 py-4">
+                        <MovementTypeBadge type={m.transactionType} />
+                      </td>
+                      <td className={`px-6 py-4 text-right font-medium ${m.quantity >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
+                        {m.quantity >= 0 ? `+${m.quantity}` : m.quantity}
+                        {m.unit && <span className="ml-1 text-xs text-zinc-400 font-normal">{m.unit}</span>}
+                      </td>
+                      <td className="px-6 py-4 text-zinc-500 text-right">
+                        {m.unitCost !== null ? formatCurrency(m.unitCost, currencyCode) : "—"}
+                      </td>
+                      <td className="px-6 py-4 text-zinc-600 font-mono text-xs">{m.reference || "—"}</td>
+                      <td className="px-6 py-4 text-zinc-500">{m.supplier || "—"}</td>
+                    </tr>
+                  ))}
+                  {filteredMovements.length === 0 && (
+                    <tr>
+                      <td colSpan={7} className="px-6 py-10 text-center text-zinc-400 text-sm">
+                        {search
+                          ? `No movement transactions matching "${search}"`
+                          : "No operational movement transactions recorded in this period."}
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
-      </div>
+      )}
+
+      {/* TAB 3: REPLENISHMENT & RUNWAY */}
+      {tab === "replenishment" && (
+        <div className="space-y-6">
+          {/* Summary Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm">
+              <p className="text-xs font-semibold text-rose-600 mb-2">Stockout Risk</p>
+              <p className="text-3xl font-light text-rose-600">{replenishment.riskCount}</p>
+              <p className="mt-1.5 text-xs text-zinc-500">
+                Products either stocked out or with &le; 14 days of estimated runway.
+              </p>
+            </div>
+
+            <div className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm">
+              <p className="text-xs font-semibold text-blue-600 mb-2">Consumption Window</p>
+              <p className="text-3xl font-light text-zinc-950">{replenishment.observationDays} days</p>
+              <p className="mt-1.5 text-xs text-zinc-500">
+                Daily sales velocity calculated over verified orders in this window.
+              </p>
+            </div>
+
+            <div className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm">
+              <p className="text-xs font-semibold text-blue-600 mb-2">Immediate Reorders</p>
+              <p className="text-3xl font-light text-amber-500">
+                {replenishment.items.filter((i) => (i.recommendedReorderQty ?? 0) > 0).length}
+              </p>
+              <p className="mt-1.5 text-xs text-zinc-500">
+                Products breaching reorder thresholds with suggested purchase quantities.
+              </p>
+            </div>
+          </div>
+
+          {/* Runway Explanation */}
+          <div className="bg-zinc-50 border border-zinc-200 rounded-2xl p-4 flex items-center gap-3">
+            <Info className="text-zinc-600 shrink-0" size={18} />
+            <p className="text-xs text-zinc-600">
+              Runway is calculated strictly as <span className="font-mono text-zinc-800">Current Stock / Daily Sales Velocity</span>.
+              When no order history is connected for a product, runway is reported as &ldquo;No sales velocity&rdquo; rather than guessed.
+            </p>
+          </div>
+
+          {/* Replenishment Table */}
+          <div className="bg-white rounded-3xl border border-zinc-200 shadow-sm overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm text-left">
+                <thead className="bg-zinc-50 text-zinc-500">
+                  <tr>
+                    <th className="px-6 py-4 font-medium uppercase text-[10px] tracking-[0.18em]">Product</th>
+                    <th className="px-6 py-4 font-medium uppercase text-[10px] tracking-[0.18em] text-right">Stock</th>
+                    <th className="px-6 py-4 font-medium uppercase text-[10px] tracking-[0.18em] text-right">Daily Velocity</th>
+                    <th className="px-6 py-4 font-medium uppercase text-[10px] tracking-[0.18em] text-center">Runway</th>
+                    <th className="px-6 py-4 font-medium uppercase text-[10px] tracking-[0.18em] text-right">Suggested Reorder</th>
+                    <th className="px-6 py-4 font-medium uppercase text-[10px] tracking-[0.18em]">Analysis</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredReplenishment.map((r, i) => (
+                    <tr key={`rep-${i}`} className="border-b border-zinc-200 hover:bg-zinc-50 transition-colors">
+                      <td className="px-6 py-4 text-zinc-950 font-medium">
+                        {r.product}
+                        {r.sku && <span className="block text-[11px] text-zinc-400 font-normal">SKU: {r.sku}</span>}
+                      </td>
+                      <td className="px-6 py-4 text-zinc-950 text-right font-medium">
+                        {r.currentStock !== null ? (
+                          <>
+                            {r.currentStock}
+                            {r.unit && <span className="ml-1 text-xs text-zinc-400 font-normal">{r.unit}</span>}
+                          </>
+                        ) : (
+                          <span className="text-zinc-400 text-xs italic">Unavailable</span>
+                        )}
+                      </td>
+                      <td className="px-6 py-4 text-zinc-600 text-right">
+                        {r.dailyRunRate !== null ? `${r.dailyRunRate}/day` : "—"}
+                      </td>
+                      <td className="px-6 py-4 text-center">
+                        <RunwayBadge status={r.runwayStatus} />
+                      </td>
+                      <td className="px-6 py-4 text-right font-medium">
+                        {r.recommendedReorderQty !== null && r.recommendedReorderQty > 0 ? (
+                          <span className="text-amber-600 font-semibold">
+                            +{r.recommendedReorderQty}
+                            {r.unit && <span className="ml-1 text-xs font-normal text-zinc-500">{r.unit}</span>}
+                          </span>
+                        ) : (
+                          <span className="text-zinc-400">—</span>
+                        )}
+                      </td>
+                      <td className="px-6 py-4 text-xs text-zinc-500 max-w-xs">{r.explanation}</td>
+                    </tr>
+                  ))}
+                  {filteredReplenishment.length === 0 && (
+                    <tr>
+                      <td colSpan={6} className="px-6 py-10 text-center text-zinc-400 text-sm">
+                        {search ? `No products matching "${search}"` : "No replenishment records available."}
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Product Detail Slide-over / Modal */}
+      {selectedItem && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-end">
+          <div className="bg-white w-full max-w-md h-full shadow-2xl p-8 flex flex-col justify-between overflow-y-auto">
+            <div>
+              <div className="flex items-center justify-between pb-4 border-b border-zinc-100">
+                <div>
+                  <span className="text-xs font-semibold text-cyan-600 uppercase tracking-wider">Product Intelligence</span>
+                  <h3 className="text-2xl font-light text-zinc-950 mt-1">{selectedItem.product}</h3>
+                </div>
+                <button
+                  onClick={() => setSelectedItem(null)}
+                  className="p-2 rounded-full hover:bg-zinc-100 text-zinc-400 hover:text-zinc-700"
+                >
+                  <X size={20} />
+                </button>
+              </div>
+
+              <div className="mt-6 space-y-4">
+                <div className="flex justify-between items-center pb-2 border-b border-zinc-100">
+                  <span className="text-sm text-zinc-500">SKU</span>
+                  <span className="text-sm font-medium text-zinc-950">{selectedItem.sku || "Not assigned"}</span>
+                </div>
+                <div className="flex justify-between items-center pb-2 border-b border-zinc-100">
+                  <span className="text-sm text-zinc-500">Current Stock</span>
+                  <span className="text-sm font-medium text-zinc-950">
+                    {selectedItem.currentStock !== null ? `${selectedItem.currentStock} ${selectedItem.unit || "units"}` : "Unavailable"}
+                  </span>
+                </div>
+                <div className="flex justify-between items-center pb-2 border-b border-zinc-100">
+                  <span className="text-sm text-zinc-500">Stock Status</span>
+                  <StockStatusBadge status={selectedItem.status} />
+                </div>
+                <div className="flex justify-between items-center pb-2 border-b border-zinc-100">
+                  <span className="text-sm text-zinc-500">Reorder Level</span>
+                  <span className="text-sm font-medium text-zinc-950">
+                    {selectedItem.reorderLevel !== null ? `${selectedItem.reorderLevel} units` : "Not defined"}
+                  </span>
+                </div>
+                <div className="flex justify-between items-center pb-2 border-b border-zinc-100">
+                  <span className="text-sm text-zinc-500">Unit Cost</span>
+                  <span className="text-sm font-medium text-zinc-950">
+                    {selectedItem.unitCost !== null ? formatCurrency(selectedItem.unitCost, currencyCode) : "Unavailable on record"}
+                  </span>
+                </div>
+                <div className="flex justify-between items-center pb-2 border-b border-zinc-100">
+                  <span className="text-sm text-zinc-500">Total Valuation</span>
+                  <span className="text-sm font-medium text-zinc-950">
+                    {selectedItem.inventoryValue !== null
+                      ? formatCurrency(selectedItem.inventoryValue, currencyCode)
+                      : "Unavailable (missing cost)"}
+                  </span>
+                </div>
+                {selectedItem.warehouse && (
+                  <div className="flex justify-between items-center pb-2 border-b border-zinc-100">
+                    <span className="text-sm text-zinc-500">Location</span>
+                    <span className="text-sm font-medium text-zinc-950">{selectedItem.warehouse}</span>
+                  </div>
+                )}
+                {selectedItem.source && (
+                  <div className="flex justify-between items-center pb-2 border-b border-zinc-100">
+                    <span className="text-sm text-zinc-500">Data Source</span>
+                    <span className="text-sm font-medium text-zinc-950">{selectedItem.source}</span>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="pt-8 border-t border-zinc-100">
+              <Link
+                href="/pos/inventory"
+                className="w-full bg-zinc-950 text-white py-3 rounded-xl font-medium hover:bg-zinc-800 transition-colors flex items-center justify-center gap-2 group"
+              >
+                Open POS Stock Adjuster
+                <ArrowRight size={16} className="text-cyan-400 group-hover:translate-x-1 transition-transform" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

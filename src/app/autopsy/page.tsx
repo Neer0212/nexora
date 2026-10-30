@@ -77,7 +77,7 @@ export default async function AutopsyPage() {
       totalRows: orderMetrics.totalRows,
     },
     inventoryMetrics: {
-      totalValue: inventoryMetrics.totalValue,
+      totalValue: inventoryMetrics.totalValue ?? 0,
       recordCount: inventoryMetrics.recordCount,
       lowStockCount: inventoryMetrics.lowStockCount,
       outOfStockCount: inventoryMetrics.outOfStockCount,
@@ -85,11 +85,11 @@ export default async function AutopsyPage() {
       items: (inventoryMetrics.items || []).map((i) => ({
         product: i.product,
         sku: i.sku,
-        currentStock: i.currentStock,
+        currentStock: i.currentStock ?? 0,
         reorderLevel: i.reorderLevel,
-        status: i.status,
+        status: (i.status === "Unavailable" ? "Out of stock" : i.status) as "Healthy" | "Low" | "Critical" | "Out of stock",
         unitCost: i.unitCost,
-        inventoryValue: i.inventoryValue,
+        inventoryValue: i.inventoryValue ?? 0,
       })),
     },
     supplierMetrics: {

@@ -42,25 +42,84 @@ export type PeriodComparison = {
 }
 
 export type InventoryMetrics = {
-  totalValue: number
+  totalValue: number | null
+  isPartialValuation?: boolean
+  valuationCoveragePercent?: number
+  valuedItemCount?: number
+  unvaluedItemCount?: number
   recordCount: number
   lowStockCount: number
   outOfStockCount: number
   criticalCount: number
   healthyCount: number
+  unknownStockCount?: number
   hasReorderData: boolean
   items: InventoryItem[]
 }
 
 export type InventoryItem = {
+  id?: string
   product: string
   sku: string
-  currentStock: number
+  unit?: string | null
+  currentStock: number | null
   reorderLevel: number | null
   unitCost: number | null
-  inventoryValue: number
-  status: "Healthy" | "Low" | "Critical" | "Out of stock"
+  inventoryValue: number | null
+  hasValuation?: boolean
+  status: "Healthy" | "Low" | "Critical" | "Out of stock" | "Unavailable"
   warehouse: string
+  source?: string
+}
+
+export type StockMovementItem = {
+  id: string
+  productId?: string | null
+  product: string
+  sku?: string | null
+  unit?: string | null
+  transactionType: string
+  quantity: number
+  unitCost: number | null
+  reference: string | null
+  supplier: string | null
+  transactionDate: string | null
+  source: string
+}
+
+export type MovementMetrics = {
+  totalReceived: number
+  totalIssued: number
+  totalAdjusted: number
+  totalReturned: number
+  netMovement: number
+  movementCount: number
+  startDate: string | null
+  endDate: string | null
+  recentMovements: StockMovementItem[]
+  hasMovements: boolean
+}
+
+export type ReplenishmentItem = {
+  product: string
+  sku: string | null
+  unit: string | null
+  currentStock: number | null
+  dailyRunRate: number | null
+  daysOfStock: number | null
+  reorderLevel: number | null
+  supplierLeadTime: number | null
+  supplierName: string | null
+  runwayStatus: "Stockout" | "Critical Runway" | "Low Runway" | "Healthy Runway" | "No Sales Velocity" | "Unknown Stock"
+  recommendedReorderQty: number | null
+  explanation: string
+}
+
+export type ReplenishmentMetrics = {
+  items: ReplenishmentItem[]
+  riskCount: number
+  stockoutCount: number
+  observationDays: number
 }
 
 export type SupplierMetrics = {
@@ -245,31 +304,96 @@ export function computePeriodComparison(
 // ---------------------------------------------------------------------------
 
 /**
+ * Checks whether a row represents an inventory movement transaction
+ * rather than a stock on hand balance snapshot.
+ */
+export function isInventoryMovementRow(row: Row): boolean {
+  return Boolean(
+    (row.transaction_type !== undefined && row.transaction_type !== null && row.transaction_type !== "") ||
+    (row.movement_type !== undefined && row.movement_type !== null && row.movement_type !== "") ||
+    (row.tx_type !== undefined && row.tx_type !== null && row.tx_type !== "") ||
+    row.datasetId === "pos-inventory-movements"
+  )
+}
+
+/**
  * Compute inventory metrics from inventory-classified rows.
+ * Only processes stock balance rows — movement transactions are excluded.
  */
 export function computeInventoryMetrics(rows: Row[], schema?: RowSchema): InventoryMetrics {
-  const s = schema ?? (rows[0] ? detectRowSchema(rows[0]) : null)
+  // Exclude movement records so ledger entries don't masquerade as separate stock items
+  const balanceRows = rows.filter((r) => !isInventoryMovementRow(r))
+  const s = schema ?? (balanceRows[0] ? detectRowSchema(balanceRows[0]) : null)
 
-  if (!s || rows.length === 0) {
+  if (!s || balanceRows.length === 0) {
     return {
-      totalValue: 0, recordCount: 0, lowStockCount: 0,
-      outOfStockCount: 0, criticalCount: 0, healthyCount: 0,
-      hasReorderData: false, items: [],
+      totalValue: 0,
+      isPartialValuation: false,
+      valuationCoveragePercent: 0,
+      valuedItemCount: 0,
+      unvaluedItemCount: 0,
+      recordCount: 0,
+      lowStockCount: 0,
+      outOfStockCount: 0,
+      criticalCount: 0,
+      healthyCount: 0,
+      unknownStockCount: 0,
+      hasReorderData: false,
+      items: [],
     }
   }
 
   const hasReorderData = s.reorderLevel !== null
 
-  const items: InventoryItem[] = rows.map((row) => {
-    const currentStock = s.stockQty ? num(row[s.stockQty]) : 0
-    const reorderLevel = s.reorderLevel ? num(row[s.reorderLevel]) : null
-    const unitCost = s.unitCost ? num(row[s.unitCost]) : null
-    const product = s.product ? text(row[s.product]) : (s.entityName ? text(row[s.entityName]) : "Unknown")
-    const sku = keyOf(row, ["sku", "product_code", "item_code"])
+  const items: InventoryItem[] = balanceRows.map((row) => {
+    // Current stock: preserve null if key is missing or value is null/empty.
+    // Do not fabricate zero for missing stock.
+    const stockKey = s.stockQty
+    let currentStock: number | null = null
+    if (stockKey && row[stockKey] !== null && row[stockKey] !== undefined && row[stockKey] !== "") {
+      const val = row[stockKey]
+      if (typeof val === "number" && Number.isFinite(val)) {
+        currentStock = val
+      } else {
+        const parsed = Number(text(val).replace(/[₹$€£,%\s]/g, ""))
+        if (Number.isFinite(parsed)) currentStock = parsed
+      }
+    }
+
+    const reorderLevel = s.reorderLevel && row[s.reorderLevel] !== null && row[s.reorderLevel] !== undefined && row[s.reorderLevel] !== ""
+      ? num(row[s.reorderLevel])
+      : null
+
+    const costKey = s.unitCost
+    let unitCost: number | null = null
+    if (costKey && row[costKey] !== null && row[costKey] !== undefined && row[costKey] !== "") {
+      const val = row[costKey]
+      if (typeof val === "number" && Number.isFinite(val)) {
+        unitCost = val
+      } else {
+        const parsed = Number(text(val).replace(/[₹$€£,%\s]/g, ""))
+        if (Number.isFinite(parsed)) unitCost = parsed
+      }
+    }
+
+    const nameKey = keyOf(row, ["product_name", "product", "item", "description"])
+    const product = nameKey
+      ? text(row[nameKey])
+      : s.product
+      ? text(row[s.product])
+      : s.entityName
+      ? text(row[s.entityName])
+      : "Unknown product"
+    const skuKey = keyOf(row, ["sku", "product_code", "item_code", "barcode"])
+    const sku = skuKey ? text(row[skuKey]) : ""
+    const unitKey = keyOf(row, ["unit", "uom", "unit_of_measure"])
+    const unit = unitKey ? text(row[unitKey]) : null
     const warehouse = s.warehouse ? text(row[s.warehouse]) : ""
 
     let status: InventoryItem["status"] = "Healthy"
-    if (currentStock <= 0) {
+    if (currentStock === null) {
+      status = "Unavailable"
+    } else if (currentStock <= 0) {
       status = "Out of stock"
     } else if (reorderLevel !== null && currentStock <= reorderLevel * 0.5) {
       status = "Critical"
@@ -281,27 +405,276 @@ export function computeInventoryMetrics(rows: Row[], schema?: RowSchema): Invent
       status = "Low"
     }
 
+    const hasValuation = currentStock !== null && unitCost !== null && unitCost >= 0
+    const inventoryValue =
+      currentStock !== null && unitCost !== null && unitCost >= 0
+        ? currentStock * unitCost
+        : null
+
     return {
+      id: row.id || row.product_id ? String(row.id || row.product_id) : undefined,
       product: product || "Unknown product",
-      sku: sku ? text(row[sku]) : "",
+      sku,
+      unit,
       currentStock,
       reorderLevel,
       unitCost,
-      inventoryValue: unitCost !== null ? currentStock * unitCost : 0,
+      inventoryValue,
+      hasValuation,
       status,
       warehouse,
+      source: row.source ? String(row.source) : undefined,
     }
   })
 
+  const valuedItems = items.filter((i) => i.hasValuation)
+  const valuedItemCount = valuedItems.length
+  const unvaluedItemCount = items.length - valuedItemCount
+  const isPartialValuation = valuedItemCount > 0 && unvaluedItemCount > 0
+  const valuationCoveragePercent = items.length > 0 ? Math.round((valuedItemCount / items.length) * 100) : 0
+  const totalValue = valuedItemCount > 0
+    ? items.reduce((sum, item) => sum + (item.inventoryValue ?? 0), 0)
+    : (items.length > 0 ? null : 0)
+
   return {
-    totalValue: items.reduce((sum, item) => sum + item.inventoryValue, 0),
+    totalValue,
+    isPartialValuation,
+    valuationCoveragePercent,
+    valuedItemCount,
+    unvaluedItemCount,
     recordCount: items.length,
     lowStockCount: items.filter((i) => i.status === "Low" || i.status === "Critical").length,
     outOfStockCount: items.filter((i) => i.status === "Out of stock").length,
     criticalCount: items.filter((i) => i.status === "Critical").length,
     healthyCount: items.filter((i) => i.status === "Healthy").length,
+    unknownStockCount: items.filter((i) => i.status === "Unavailable").length,
     hasReorderData,
     items,
+  }
+}
+
+/**
+ * Computes stock movement metrics (inbound, outbound, adjustments, net movement)
+ * from inventory transaction records.
+ */
+export function computeMovementMetrics(rows: Row[]): MovementMetrics {
+  const movementRows = rows.filter(isInventoryMovementRow)
+
+  if (movementRows.length === 0) {
+    return {
+      totalReceived: 0,
+      totalIssued: 0,
+      totalAdjusted: 0,
+      totalReturned: 0,
+      netMovement: 0,
+      movementCount: 0,
+      startDate: null,
+      endDate: null,
+      recentMovements: [],
+      hasMovements: false,
+    }
+  }
+
+  let totalReceived = 0
+  let totalIssued = 0
+  let totalAdjusted = 0
+  let totalReturned = 0
+  const dates: string[] = []
+
+  const recentMovements: StockMovementItem[] = movementRows.map((r, i) => {
+    const rawType = String(r.transaction_type || r.movement_type || r.tx_type || "adjustment").toLowerCase()
+    const rawQty = num(r.quantity ?? r.qty ?? r.delta ?? 0)
+    const cost = r.unit_cost !== null && r.unit_cost !== undefined ? num(r.unit_cost) : null
+    const dateStr = r.transaction_date ? String(r.transaction_date) : (r.date ? String(r.date) : (r.created_at ? String(r.created_at).slice(0, 10) : null))
+    if (dateStr) dates.push(dateStr)
+
+    let normalizedType = rawType
+    if (rawType.includes("purchase") || rawType.includes("inbound") || rawType.includes("receipt") || rawType.includes("receive")) {
+      normalizedType = "purchase"
+      totalReceived += Math.abs(rawQty)
+    } else if (rawType.includes("sale") || rawType.includes("outbound") || rawType.includes("issue")) {
+      normalizedType = "sale"
+      totalIssued += Math.abs(rawQty)
+    } else if (rawType.includes("return")) {
+      normalizedType = "return"
+      totalReturned += Math.abs(rawQty)
+    } else if (rawType.includes("transfer")) {
+      normalizedType = "transfer"
+      totalAdjusted += rawQty
+    } else {
+      normalizedType = "adjustment"
+      totalAdjusted += rawQty
+    }
+
+    return {
+      id: String(r.transaction_id || r.id || `tx-${i}`),
+      productId: r.product_id ? String(r.product_id) : null,
+      product: String(r.product || r.product_name || "Unknown Product"),
+      sku: r.sku ? String(r.sku) : null,
+      unit: r.unit ? String(r.unit) : null,
+      transactionType: normalizedType,
+      quantity: rawQty,
+      unitCost: cost,
+      reference: r.reference ? String(r.reference) : null,
+      supplier: r.supplier ? String(r.supplier) : (r.supplier_name ? String(r.supplier_name) : null),
+      transactionDate: dateStr,
+      source: String(r.source || "operational-ledger"),
+    }
+  })
+
+  recentMovements.sort((a, b) => {
+    if (!a.transactionDate) return 1
+    if (!b.transactionDate) return -1
+    return new Date(b.transactionDate).getTime() - new Date(a.transactionDate).getTime()
+  })
+
+  dates.sort()
+  const startDate = dates.length > 0 ? dates[0] : null
+  const endDate = dates.length > 0 ? dates[dates.length - 1] : null
+  const netMovement = totalReceived - totalIssued + totalReturned + totalAdjusted
+
+  return {
+    totalReceived,
+    totalIssued,
+    totalAdjusted,
+    totalReturned,
+    netMovement,
+    movementCount: recentMovements.length,
+    startDate,
+    endDate,
+    recentMovements: recentMovements.slice(0, 50),
+    hasMovements: true,
+  }
+}
+
+/**
+ * Computes stockout runway and replenishment intelligence based on
+ * available stock quantities and recent sales consumption velocity.
+ */
+export function computeReplenishmentIntelligence(
+  items: InventoryItem[],
+  salesRows: Row[],
+  supplierMetrics?: SupplierMetrics
+): ReplenishmentMetrics {
+  const salesByProduct = new Map<string, number>()
+  const orderDates: string[] = []
+
+  for (const s of salesRows) {
+    const status = String(s.status || "").toLowerCase()
+    if (["cancelled", "canceled", "void", "voided"].includes(status)) continue
+
+    const name = String(s.product || s.product_name || s.item || "").trim().toLowerCase()
+    const id = String(s.product_id || "").trim().toLowerCase()
+    const qty = num(s.quantity ?? s.qty ?? 1)
+    const dateStr = s.order_date ? String(s.order_date) : (s.date ? String(s.date) : null)
+    if (dateStr) orderDates.push(dateStr)
+
+    if (name) {
+      salesByProduct.set(name, (salesByProduct.get(name) || 0) + Math.abs(qty))
+    }
+    if (id && id !== name) {
+      salesByProduct.set(id, (salesByProduct.get(id) || 0) + Math.abs(qty))
+    }
+  }
+
+  let observationDays = 30
+  if (orderDates.length >= 2) {
+    orderDates.sort()
+    const start = new Date(orderDates[0]).getTime()
+    const end = new Date(orderDates[orderDates.length - 1]).getTime()
+    const diffDays = Math.round((end - start) / (1000 * 60 * 60 * 24)) + 1
+    if (diffDays > 0) observationDays = Math.min(diffDays, 90)
+  }
+
+  const supplierLeadTimeMap = new Map<string, { leadTime: number | null; name: string }>()
+  if (supplierMetrics && supplierMetrics.items) {
+    for (const sup of supplierMetrics.items) {
+      supplierLeadTimeMap.set(sup.name.toLowerCase().trim(), {
+        leadTime: sup.leadTime,
+        name: sup.name,
+      })
+    }
+  }
+
+  const replenishmentItems: ReplenishmentItem[] = items.map((item) => {
+    const normName = item.product.trim().toLowerCase()
+    const normSku = (item.sku || "").trim().toLowerCase()
+    const unitsSold = salesByProduct.get(normName) || (normSku ? salesByProduct.get(normSku) : 0) || 0
+    const dailyRunRate = unitsSold > 0 ? unitsSold / observationDays : 0
+
+    let daysOfStock: number | null = null
+    let runwayStatus: ReplenishmentItem["runwayStatus"] = "Healthy Runway"
+    let recommendedReorderQty: number | null = null
+    let explanation = ""
+
+    if (item.currentStock === null) {
+      daysOfStock = null
+      runwayStatus = "Unknown Stock"
+      explanation = "Stock quantity is unavailable on record."
+    } else if (item.currentStock <= 0) {
+      daysOfStock = 0
+      runwayStatus = "Stockout"
+      explanation = "Stockout: 0 units on hand."
+      if (item.reorderLevel !== null && item.reorderLevel > 0) {
+        recommendedReorderQty = item.reorderLevel
+      }
+    } else if (dailyRunRate <= 0) {
+      daysOfStock = null
+      runwayStatus = "No Sales Velocity"
+      explanation = `No sales recorded in the ${observationDays}-day period; runway cannot be calculated.`
+      if (item.reorderLevel !== null && item.currentStock < item.reorderLevel) {
+        recommendedReorderQty = item.reorderLevel - item.currentStock
+      }
+    } else {
+      daysOfStock = Math.round(item.currentStock / dailyRunRate)
+
+      if (daysOfStock <= 7) {
+        runwayStatus = "Critical Runway"
+        explanation = `Critical: approximately ${daysOfStock} days of stock remaining at current rate.`
+      } else if (daysOfStock <= 14) {
+        runwayStatus = "Low Runway"
+        explanation = `Low runway: approximately ${daysOfStock} days of stock remaining.`
+      } else {
+        runwayStatus = "Healthy Runway"
+        explanation = `Healthy runway: approximately ${daysOfStock} days of stock remaining.`
+      }
+
+      if (item.reorderLevel !== null && item.currentStock < item.reorderLevel) {
+        recommendedReorderQty = item.reorderLevel - item.currentStock
+      } else if (daysOfStock <= 14) {
+        const target = Math.ceil(dailyRunRate * 14)
+        if (target > item.currentStock) {
+          recommendedReorderQty = target - item.currentStock
+        }
+      }
+    }
+
+    return {
+      product: item.product,
+      sku: item.sku || null,
+      unit: item.unit || null,
+      currentStock: item.currentStock,
+      dailyRunRate: dailyRunRate > 0 ? Number(dailyRunRate.toFixed(2)) : null,
+      daysOfStock,
+      reorderLevel: item.reorderLevel,
+      supplierLeadTime: null,
+      supplierName: null,
+      runwayStatus,
+      recommendedReorderQty,
+      explanation,
+    }
+  })
+
+  const riskCount = replenishmentItems.filter(
+    (i) => i.runwayStatus === "Stockout" || i.runwayStatus === "Critical Runway" || i.runwayStatus === "Low Runway"
+  ).length
+  const stockoutCount = replenishmentItems.filter((i) => i.runwayStatus === "Stockout").length
+
+  return {
+    items: replenishmentItems,
+    riskCount,
+    stockoutCount,
+    observationDays,
   }
 }
 
