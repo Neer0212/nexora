@@ -79,7 +79,7 @@ export async function appendOperationalData(
   try {
     const { data: posExpenses, error: expensesError } = await supabase
       .from("expenses")
-      .select("id, category, amount, expense_date")
+      .select("id, category, description, amount, expense_date, project_id, supplier_id")
       .eq("business_id", businessId)
 
     if (expensesError) {
@@ -90,10 +90,17 @@ export async function appendOperationalData(
           datasetId: "pos-expenses",
           rowNumber: 0,
           row: {
+            id: e.id,
+            expense_id: e.id,
+            category: e.category,
             expense_category: e.category,
-            amount: e.amount,
-            expense: e.amount,
+            description: e.description || null,
+            amount: e.amount !== null && e.amount !== undefined ? Number(e.amount) : 0,
+            expense: e.amount !== null && e.amount !== undefined ? Number(e.amount) : 0,
             date: e.expense_date,
+            expense_date: e.expense_date,
+            project_id: e.project_id || null,
+            supplier_id: e.supplier_id || null,
             type: "expense",
             source: "operational-ledger",
           },
@@ -184,33 +191,45 @@ export async function appendOperationalData(
   try {
     const { data: posProjects, error: projectsError } = await supabase
       .from("projects")
-      .select("id, name, code, status, start_date, expected_end_date, actual_end_date, contract_value, estimated_cost, actual_cost")
+      .select("id, name, code, status, start_date, expected_end_date, actual_end_date, contract_value, estimated_cost, actual_cost, customer_id")
       .eq("business_id", businessId)
 
     if (projectsError) {
       console.error("Failed to load operational projects:", projectsError.message)
     } else if (posProjects) {
       posProjects.forEach((p) => {
-        const budget = Number(p.estimated_cost || p.contract_value) || 0
-        const spend = Number(p.actual_cost) || 0
-        const calculatedProgress = budget > 0 ? Math.min(100, Math.round((spend / budget) * 100)) : null
+        const estimatedCost = p.estimated_cost !== null && p.estimated_cost !== undefined ? Number(p.estimated_cost) : null
+        const contractVal = p.contract_value !== null && p.contract_value !== undefined ? Number(p.contract_value) : null
+        const budget = estimatedCost !== null ? estimatedCost : contractVal
+        const spend = p.actual_cost !== null && p.actual_cost !== undefined ? Number(p.actual_cost) : null
+        const calculatedProgress =
+          budget !== null && budget > 0 && spend !== null
+            ? Math.min(100, Math.round((spend / budget) * 100))
+            : null
 
         rows.push({
           datasetId: "pos-projects",
           rowNumber: 0,
           row: {
+            id: p.id,
             project_id: p.id,
             project: p.name,
             project_name: p.name,
             name: p.name,
-            code: p.code,
+            code: p.code || null,
+            customer_id: p.customer_id || null,
             status: p.status || "planning",
-            deadline: p.expected_end_date,
-            due_date: p.expected_end_date,
-            start_date: p.start_date,
+            deadline: p.expected_end_date || null,
+            due_date: p.expected_end_date || null,
+            expected_end_date: p.expected_end_date || null,
+            start_date: p.start_date || null,
+            actual_end_date: p.actual_end_date || null,
             progress: calculatedProgress,
-            contract_value: Number(p.contract_value) || null,
-            actual_cost: Number(p.actual_cost) || null,
+            budget: budget,
+            estimated_cost: estimatedCost,
+            contract_value: contractVal,
+            actual_cost: spend,
+            spend: spend,
             source: "operational-ledger",
           },
         })

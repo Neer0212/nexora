@@ -147,7 +147,7 @@ export type SupplierItem = {
   reliabilityBasis?: "Score" | "Delivery Rate" | "Unavailable"
   status: string
   riskScore: number
-  riskLevel: "High" | "Medium" | "Low"
+  riskLevel: "High" | "Medium" | "Low" | "Insufficient Evidence"
   riskClassification?: "Verified Risk" | "Potential Risk" | "Low Risk" | "Insufficient Evidence"
   riskFactors?: string[]
   totalSpend?: number | null
@@ -190,16 +190,56 @@ export type ProductItem = {
   category: string
 }
 
+export type ProjectExpenseItem = {
+  id: string
+  category: string
+  amount: number
+  date: string | null
+  description?: string | null
+  vendor?: string | null
+}
+
 export type ProjectItem = {
+  id?: string
   name: string
+  code?: string | null
   owner: string
   status: string
   progress: number | null
   deadline: string | null
   startDate: string | null
+  actualEndDate?: string | null
   priority: string
   isOverdue: boolean
+  daysRemaining: number | null
   healthStatus: "Completed" | "On track" | "At risk" | "Overdue" | "Stalled" | "Unknown"
+  // Extended fields for evidence-backed intelligence
+  budget: number | null
+  actualCost: number | null
+  remainingBudget: number | null
+  budgetUtilizationPercent: number | null
+  isOverBudget: boolean
+  riskLevel: "High" | "Medium" | "Low" | "Insufficient Evidence"
+  riskClassification: "Verified Issue" | "Potential Risk" | "On Track" | "Insufficient Evidence"
+  riskFactors: string[]
+  expenses: ProjectExpenseItem[]
+  hasExpenseTracking: boolean
+  source?: string
+}
+
+export type ProjectIntelligenceMetrics = {
+  projects: ProjectItem[]
+  totalProjects: number
+  activeCount: number
+  completedCount: number
+  overdueCount: number
+  overBudgetCount: number
+  insufficientEvidenceCount: number
+  totalBudget: number | null
+  totalActualSpend: number | null
+  knownBudgetCount: number
+  knownSpendCount: number
+  hasFinancialBaselines: boolean
 }
 
 export type ChangeItem = {
@@ -910,13 +950,13 @@ export function computeSupplierMetrics(
       riskFactors.push(`Concentration risk: accounts for ${procurementSharePercent}% of total procurement spend.`)
     }
 
-    // Risk Level (guarantees backwards compatibility: >=3 High, >=1 Medium, 0 Low)
-    const riskLevel: SupplierItem["riskLevel"] = riskScore >= 3 ? "High" : riskScore >= 1 ? "Medium" : "Low"
-
-    // Risk Classification (honest evidence distinction)
+    // Risk Classification & Level (honest evidence distinction)
     let riskClassification: SupplierItem["riskClassification"] = "Low Risk"
+    let riskLevel: SupplierItem["riskLevel"] = "Low"
+
     if (leadTime === null && reliability === null && purchaseCount === 0) {
       riskClassification = "Insufficient Evidence"
+      riskLevel = "Insufficient Evidence"
       if (riskFactors.length === 0) {
         riskFactors.push("No lead time, reliability ratings, or purchase orders recorded yet.")
       }
@@ -927,10 +967,13 @@ export function computeSupplierMetrics(
       lateDeliveryCount > 0
     ) {
       riskClassification = "Verified Risk"
+      riskLevel = riskScore >= 3 ? "High" : "Medium"
     } else if (riskScore >= 1) {
       riskClassification = "Potential Risk"
+      riskLevel = riskScore >= 3 ? "High" : "Medium"
     } else {
       riskClassification = "Low Risk"
+      riskLevel = "Low"
     }
 
     return {
@@ -970,7 +1013,7 @@ export function computeSupplierMetrics(
 
   return {
     count: items.length,
-    riskyCount: items.filter((i) => i.riskLevel !== "Low").length,
+    riskyCount: items.filter((i) => i.riskLevel === "High" || i.riskLevel === "Medium").length,
     averageLeadTime,
     hasReliabilityData,
     totalProcurementSpend: totalProcurementSpend > 0 ? totalProcurementSpend : null,
@@ -1094,43 +1137,331 @@ export function computeProductMetrics(
 
 /**
  * Compute project health from project-classified rows.
- */
-export function computeProjectMetrics(rows: Row[], schema?: RowSchema): ProjectItem[] {
+  */
+function parseNumeric(val: unknown): number | null {
+  if (val === null || val === undefined || val === "") return null
+  if (typeof val === "number") return Number.isFinite(val) ? val : null
+  const cleaned = text(val).replace(/[₹$€£,%\s]/g, "")
+  if (cleaned === "") return null
+  const parsed = Number(cleaned)
+  return Number.isFinite(parsed) ? parsed : null
+}
+
+export function computeProjectIntelligence(
+  rows: Row[],
+  expenseRows?: Row[],
+  schema?: RowSchema
+): ProjectIntelligenceMetrics {
   const s = schema ?? (rows[0] ? detectRowSchema(rows[0]) : null)
-  if (!s) return []
+  if (!s || rows.length === 0) {
+    return {
+      projects: [],
+      totalProjects: 0,
+      activeCount: 0,
+      completedCount: 0,
+      overdueCount: 0,
+      overBudgetCount: 0,
+      insufficientEvidenceCount: 0,
+      totalBudget: null,
+      totalActualSpend: null,
+      knownBudgetCount: 0,
+      knownSpendCount: 0,
+      hasFinancialBaselines: false,
+    }
+  }
 
   const today = new Date().toISOString().slice(0, 10)
 
-  return rows.map((row) => {
-    const name = s.projectName ? text(row[s.projectName]) : "Unknown project"
-    const owner = s.owner ? text(row[s.owner]) : "—"
-    const status = s.status ? text(row[s.status]) : "—"
-    const progress = s.progress ? num(row[s.progress]) : null
-    const deadline = s.deadline ? parseDate(row[s.deadline]) : null
-    const startDate = s.startDate ? parseDate(row[s.startDate]) : null
-    const priority = s.priority ? text(row[s.priority]) : "—"
+  // Map and group expenses that have an explicit project relationship
+  // CRITICAL: Only expenses with explicit project_id are attributed to projects!
+  const expensesByProject = new Map<string, ProjectExpenseItem[]>()
+  if (expenseRows && expenseRows.length > 0) {
+    expenseRows.forEach((eRow, idx) => {
+      const rawProjId = eRow.project_id ?? eRow.projectId ?? eRow.project
+      if (!rawProjId || (typeof rawProjId !== "string" && typeof rawProjId !== "number")) {
+        return // Exclude general business expenses!
+      }
+      const projIdStr = String(rawProjId).trim()
+      if (!projIdStr) return
 
-    const isOverdue = deadline !== null && deadline < today && status.toLowerCase() !== "completed"
+      const rawAmount = eRow.amount ?? eRow.expense ?? eRow.cost
+      const amount = typeof rawAmount === "number" ? rawAmount : (num(rawAmount) ?? 0)
 
-    let healthStatus: ProjectItem["healthStatus"] = "Unknown"
+      const expItem: ProjectExpenseItem = {
+        id: text(eRow.id ?? eRow.expense_id ?? `exp-${idx}`),
+        category: text(eRow.category ?? eRow.expense_category ?? "General"),
+        amount,
+        date: parseDate(eRow.date ?? eRow.expense_date ?? eRow.created_at),
+        description: text(eRow.description ?? eRow.notes ?? ""),
+        vendor: text(eRow.vendor ?? eRow.supplier_name ?? eRow.supplier ?? ""),
+      }
+
+      const existing = expensesByProject.get(projIdStr) ?? []
+      existing.push(expItem)
+      expensesByProject.set(projIdStr, existing)
+    })
+  }
+
+  const projects: ProjectItem[] = rows.map((row, idx) => {
+    const rowSchema = detectRowSchema(row)
+    const name = rowSchema.projectName ? text(row[rowSchema.projectName]) : (text(row.name) || `Project ${idx + 1}`)
+    const code = rowSchema.projectCode ? text(row[rowSchema.projectCode]) : (text(row.code) || null)
+    const id = text(row.id ?? row.project_id ?? row.projectId ?? code ?? `proj-${idx + 1}`)
+    const owner = rowSchema.owner ? text(row[rowSchema.owner]) : (text(row.owner) || "—")
+    const status = rowSchema.status ? text(row[rowSchema.status]) : (text(row.status) || "planning")
+    const priority = rowSchema.priority ? text(row[rowSchema.priority]) : (text(row.priority) || "—")
+    const source = text(row.source) || undefined
+
+    const progressVal = rowSchema.progress
+      ? parseNumeric(row[rowSchema.progress])
+      : parseNumeric(row.progress)
+    const deadline = rowSchema.deadline
+      ? parseDate(row[rowSchema.deadline])
+      : parseDate(row.deadline ?? row.due_date ?? row.expected_end_date)
+    const startDate = rowSchema.startDate ? parseDate(row[rowSchema.startDate]) : parseDate(row.start_date)
+    const actualEndDate = rowSchema.actualEndDate
+      ? parseDate(row[rowSchema.actualEndDate])
+      : parseDate(row.actual_end_date)
+
+    // Budget handling - distinguish genuine 0 from missing
+    const rawBudget = rowSchema.budget
+      ? row[rowSchema.budget]
+      : (row.budget ?? row.estimated_cost ?? row.contract_value)
+    const budget = parseNumeric(rawBudget)
+
+    // Direct cost on row
+    const rawCost = rowSchema.actualCost
+      ? row[rowSchema.actualCost]
+      : (row.actual_cost ?? row.actualCost ?? row.spend)
+    const rowCost = parseNumeric(rawCost)
+
+    // Match attributed expenses by ID, code, or name
+    const matchedExpenses: ProjectExpenseItem[] = [
+      ...(expensesByProject.get(id) ?? []),
+      ...(code && code !== id ? (expensesByProject.get(code) ?? []) : []),
+      ...(name && name !== id && name !== code ? (expensesByProject.get(name) ?? []) : []),
+    ]
+    // Deduplicate by expense id if overlapping
+    const uniqueExpenses: ProjectExpenseItem[] = []
+    const seenExpIds = new Set<string>()
+    for (const exp of matchedExpenses) {
+      if (!seenExpIds.has(exp.id)) {
+        seenExpIds.add(exp.id)
+        uniqueExpenses.push(exp)
+      }
+    }
+
+    const hasLinkedExpenses = uniqueExpenses.length > 0
+    const expensesTotal = hasLinkedExpenses ? uniqueExpenses.reduce((sum, e) => sum + e.amount, 0) : 0
+
+    let actualCost: number | null = null
+    let hasExpenseTracking = false
+    if (hasLinkedExpenses) {
+      hasExpenseTracking = true
+      actualCost = rowCost !== null ? Math.max(rowCost, expensesTotal) : expensesTotal
+    } else if (rowCost !== null) {
+      hasExpenseTracking = true
+      actualCost = rowCost
+    }
+
+    // Remaining budget and utilization
+    let remainingBudget: number | null = null
+    let budgetUtilizationPercent: number | null = null
+    let isOverBudget = false
+
+    if (budget !== null && actualCost !== null) {
+      remainingBudget = budget - actualCost
+      if (budget > 0) {
+        budgetUtilizationPercent = Math.round((actualCost / budget) * 100)
+        isOverBudget = actualCost > budget
+      } else {
+        // Budget is genuine 0
+        budgetUtilizationPercent = actualCost > 0 ? 100 : 0
+        isOverBudget = actualCost > 0
+      }
+    }
+
+    // Calculated progress if not explicitly provided
+    let progress = progressVal
+    if (progress === null && budget !== null && budget > 0 && actualCost !== null) {
+      progress = Math.min(100, Math.round((actualCost / budget) * 100))
+    }
+
+    // Timeline analysis
     const statusLower = status.toLowerCase()
-    if (statusLower === "completed" || statusLower === "done" || statusLower === "finished") {
+    const isCompleted =
+      statusLower === "completed" ||
+      statusLower === "done" ||
+      statusLower === "finished" ||
+      actualEndDate !== null
+    let isOverdue = false
+    let daysRemaining: number | null = null
+
+    if (deadline !== null) {
+      const todayTime = new Date(today).getTime()
+      const deadlineTime = new Date(deadline).getTime()
+      if (!isNaN(deadlineTime)) {
+        const diffMs = deadlineTime - todayTime
+        daysRemaining = Math.ceil(diffMs / (1000 * 60 * 60 * 24))
+        isOverdue = deadline < today && !isCompleted
+      }
+    }
+
+    // Risk classification & factors
+    const riskFactors: string[] = []
+    const hasEvidence =
+      budget !== null || hasExpenseTracking || deadline !== null || (progress !== null && progress > 0)
+
+    let riskLevel: ProjectItem["riskLevel"] = "Low"
+    let riskClassification: ProjectItem["riskClassification"] = "On Track"
+
+    if (!hasEvidence) {
+      riskLevel = "Insufficient Evidence"
+      riskClassification = "Insufficient Evidence"
+      riskFactors.push("Insufficient baseline data: no budget, deadline, or costs on record")
+    } else {
+      if (isOverBudget) {
+        const excess = (actualCost ?? 0) - (budget ?? 0)
+        riskFactors.push(`Over budget by ${excess.toLocaleString()}`)
+      }
+      if (isOverdue) {
+        const overdueDays = daysRemaining !== null ? Math.abs(daysRemaining) : 0
+        riskFactors.push(`Deadline passed ${overdueDays} day(s) ago`)
+      }
+
+      if (riskFactors.length > 0) {
+        riskLevel = "High"
+        riskClassification = "Verified Issue"
+      } else {
+        // Potential risks
+        if (daysRemaining !== null && daysRemaining >= 0 && daysRemaining <= 7 && !isCompleted) {
+          riskFactors.push(`Approaching deadline (${daysRemaining} day${daysRemaining === 1 ? "" : "s"} remaining)`)
+        }
+        if (budgetUtilizationPercent !== null && budgetUtilizationPercent >= 90 && !isOverBudget && !isCompleted) {
+          riskFactors.push(`High budget utilization (${budgetUtilizationPercent}%)`)
+        }
+        if (progress !== null && progress < 25 && startDate !== null && startDate < addDays(today, -14) && !isCompleted) {
+          riskFactors.push("Stalled progress (<25% complete after 14 days)")
+        }
+        if (statusLower.includes("risk") || statusLower.includes("blocked") || statusLower.includes("hold")) {
+          riskFactors.push(`Status flagged: ${status}`)
+        }
+
+        if (riskFactors.length > 0) {
+          riskLevel = "Medium"
+          riskClassification = "Potential Risk"
+        } else {
+          riskLevel = "Low"
+          riskClassification = "On Track"
+          if (isCompleted) {
+            riskFactors.push("Project completed")
+          } else {
+            riskFactors.push("Project timeline and budget within parameters")
+          }
+        }
+      }
+    }
+
+    // Health status for backward compatibility
+    let healthStatus: ProjectItem["healthStatus"] = "Unknown"
+    if (isCompleted) {
       healthStatus = "Completed"
     } else if (isOverdue) {
       healthStatus = "Overdue"
-    } else if (progress !== null && progress < 25 && startDate !== null && startDate < addDays(today, -14)) {
-      healthStatus = "Stalled"
-    } else if (
-      (deadline !== null && deadline <= addDays(today, 7) && (progress === null || progress < 80)) ||
-      statusLower.includes("risk")
-    ) {
+    } else if (riskLevel === "High" || riskLevel === "Medium") {
       healthStatus = "At risk"
+    } else if (riskLevel === "Insufficient Evidence") {
+      healthStatus = "Unknown"
     } else if (statusLower !== "—") {
       healthStatus = "On track"
     }
 
-    return { name, owner, status, progress, deadline, startDate, priority, isOverdue, healthStatus }
+    return {
+      id,
+      name,
+      code,
+      owner,
+      status,
+      progress,
+      deadline,
+      startDate,
+      actualEndDate,
+      priority,
+      isOverdue,
+      daysRemaining,
+      healthStatus,
+      budget,
+      actualCost,
+      remainingBudget,
+      budgetUtilizationPercent,
+      isOverBudget,
+      riskLevel,
+      riskClassification,
+      riskFactors,
+      expenses: uniqueExpenses,
+      hasExpenseTracking,
+      source,
+    }
   })
+
+  const totalProjects = projects.length
+  const activeCount = projects.filter(
+    (p) =>
+      !["completed", "done", "finished", "cancelled"].includes(p.status.toLowerCase()) &&
+      p.healthStatus !== "Completed"
+  ).length
+  const completedCount = projects.filter(
+    (p) =>
+      ["completed", "done", "finished"].includes(p.status.toLowerCase()) ||
+      p.healthStatus === "Completed"
+  ).length
+  const overdueCount = projects.filter((p) => p.isOverdue).length
+  const overBudgetCount = projects.filter((p) => p.isOverBudget).length
+  const insufficientEvidenceCount = projects.filter(
+    (p) => p.riskClassification === "Insufficient Evidence"
+  ).length
+
+  const projectsWithBudget = projects.filter((p) => p.budget !== null)
+  const totalBudget =
+    projectsWithBudget.length > 0
+      ? projectsWithBudget.reduce((sum, p) => sum + (p.budget ?? 0), 0)
+      : null
+  const knownBudgetCount = projectsWithBudget.length
+
+  const projectsWithCost = projects.filter((p) => p.actualCost !== null)
+  const totalActualSpend =
+    projectsWithCost.length > 0
+      ? projectsWithCost.reduce((sum, p) => sum + (p.actualCost ?? 0), 0)
+      : null
+  const knownSpendCount = projectsWithCost.length
+
+  const hasFinancialBaselines = totalBudget !== null || totalActualSpend !== null
+
+  return {
+    projects,
+    totalProjects,
+    activeCount,
+    completedCount,
+    overdueCount,
+    overBudgetCount,
+    insufficientEvidenceCount,
+    totalBudget,
+    totalActualSpend,
+    knownBudgetCount,
+    knownSpendCount,
+    hasFinancialBaselines,
+  }
+}
+
+/**
+ * Compute project health from project-classified rows.
+ */
+export function computeProjectMetrics(
+  rows: Row[],
+  schema?: RowSchema,
+  expenseRows?: Row[]
+): ProjectItem[] {
+  return computeProjectIntelligence(rows, expenseRows, schema).projects
 }
 
 // ---------------------------------------------------------------------------

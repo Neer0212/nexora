@@ -76,7 +76,7 @@ export type AutopsyProps = {
       leadTime: number | null
       reliability: number | null
       status: string
-      riskLevel: "High" | "Medium" | "Low"
+      riskLevel: "High" | "Medium" | "Low" | "Insufficient Evidence"
     }>
   }
   expenseMetrics: {

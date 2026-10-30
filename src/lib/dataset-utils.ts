@@ -386,12 +386,16 @@ export function detectRowSchema(row: Record<string, unknown>) {
     leadTime: keyOf(row, ["lead_time", "lead_time_days", "delivery_days", "days_to_deliver", "average_lead_time"]),
     reliability: keyOf(row, ["reliability", "reliability_score", "on_time_rate", "reliability_pct"]),
     // Project-specific
-    projectName: keyOf(row, ["project", "project_name", "project_id", "work_order"]),
+    projectName: keyOf(row, ["project", "project_name", "name", "work_order"]),
+    projectCode: keyOf(row, ["code", "project_code", "project_id"]),
     owner: keyOf(row, ["owner", "project_owner", "manager", "assigned_to", "lead"]),
     deadline: keyOf(row, ["deadline", "due_date", "expected_end_date", "end_date", "target_date"]),
     startDate: keyOf(row, ["start_date", "begin_date", "commenced"]),
+    actualEndDate: keyOf(row, ["actual_end_date", "actualEndDate", "completion_date", "completed_date"]),
     progress: keyOf(row, ["progress", "completion", "percent_complete", "pct_complete"]),
     priority: keyOf(row, ["priority", "urgency", "importance"]),
+    budget: keyOf(row, ["budget", "estimated_cost", "contract_value", "planned_cost", "estimated_budget"]),
+    actualCost: keyOf(row, ["actual_cost", "actual_spend", "spend", "cost", "expenditure"]),
     // Entity-specific
     entityName: keyOf(row, ["name", "entity_name", "company_name"]),
     entityType: keyOf(row, ["type", "entity_type", "category"]),

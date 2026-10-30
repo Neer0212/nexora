@@ -52,12 +52,14 @@ type SelectedEntity =
   | (DirectEntity & { entityKind: "Directory" })
   | null
 
-function RiskBadge({ level }: { level: "High" | "Medium" | "Low" }) {
+function RiskBadge({ level }: { level: "High" | "Medium" | "Low" | "Insufficient Evidence" }) {
   const cls =
     level === "High"
       ? "bg-rose-50 text-rose-700 border border-rose-200"
       : level === "Medium"
       ? "bg-amber-50 text-amber-700 border border-amber-200"
+      : level === "Insufficient Evidence"
+      ? "bg-zinc-100 text-zinc-600 border border-zinc-200"
       : "bg-emerald-50 text-emerald-700 border border-emerald-200"
   return (
     <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium ${cls}`}>

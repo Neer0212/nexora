@@ -219,11 +219,11 @@ describe("computeSupplierMetrics", () => {
     expect(result.items[0].riskLevel).toBeDefined()
   })
 
-  it("handles row with no supplier metric fields — falls back to unknown name, Low risk", () => {
+  it("handles row with no supplier metric fields — falls back to unknown name, Insufficient Evidence", () => {
     // Row with only supplier_name — no lead_time, no reliability, no risk status keywords
     const rows = [{ supplier_name: "Bare" }]
     const result = computeSupplierMetrics(rows)
-    expect(result.items[0].riskLevel).toBe("Low")
+    expect(result.items[0].riskLevel).toBe("Insufficient Evidence")
     expect(result.items[0].name).toBe("Bare")
   })
 })

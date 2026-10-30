@@ -290,7 +290,7 @@ describe("Supplier Intelligence Architecture", () => {
     const metrics = computeSupplierMetrics(supplierRows)
     const s = metrics.items[0]
     expect(s.riskClassification).toBe("Insufficient Evidence")
-    expect(s.riskLevel).toBe("Low")
+    expect(s.riskLevel).toBe("Insufficient Evidence")
     expect(s.riskFactors?.[0]).toContain("No lead time, reliability ratings, or purchase orders recorded yet.")
   })
 
