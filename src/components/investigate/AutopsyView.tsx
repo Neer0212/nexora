@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import React, { useState } from "react"
 import Link from "next/link"
 import Breadcrumbs from "@/components/layout/Breadcrumbs"
 import { formatCurrency, formatChange } from "@/lib/data-utils"
@@ -21,6 +21,16 @@ import {
 } from "lucide-react"
 import type { IndustryConfig } from "@/lib/industries"
 import type { WorkspaceSourceComposition } from "@/lib/provenance"
+import {
+  SectionHeader,
+  Badge,
+  ProvenancePill,
+  MetricCard,
+  MetricGrid,
+  EmptyState,
+  EvidenceDrawer,
+  type EvidenceItem,
+} from "@/components/ui"
 
 export type AutopsyProps = {
   businessName: string
@@ -104,7 +114,14 @@ export type AutopsyProps = {
 type InvestigationDomain = "revenue" | "inventory" | "suppliers" | "expenses"
 
 export default function AutopsyView(props: AutopsyProps) {
-  const { comparison, orderMetrics, inventoryMetrics, supplierMetrics, expenseMetrics, currencyCode } = props
+  const {
+    comparison,
+    orderMetrics,
+    inventoryMetrics,
+    supplierMetrics,
+    expenseMetrics,
+    currencyCode,
+  } = props
 
   const [activeDomain, setActiveDomain] = useState<InvestigationDomain>("revenue")
   const [whyExpanded, setWhyExpanded] = useState(false)
@@ -129,65 +146,115 @@ export default function AutopsyView(props: AutopsyProps) {
 
   const topProduct = props.topProducts[0] ?? null
   const topProductStockItem = topProduct
-    ? inventoryMetrics.items.find((item) => item.product.toLowerCase() === topProduct.name.toLowerCase() || item.sku === topProduct.id)
+    ? inventoryMetrics.items.find(
+        (item) =>
+          item.product.toLowerCase() === topProduct.name.toLowerCase() ||
+          item.sku === topProduct.id
+      )
     : null
 
   // Insufficient evidence check: revenue shifted but no inventory, product, or supplier data is connected to explain it
-  const hasAttributionEvidence = Boolean(topProduct || inventoryMetrics.recordCount > 0 || supplierMetrics.count > 0)
+  const hasAttributionEvidence = Boolean(
+    topProduct || inventoryMetrics.recordCount > 0 || supplierMetrics.count > 0
+  )
   const isInsufficientEvidence = (isDecline || isGrowth) && !hasAttributionEvidence
 
   // Empty state check
-  const isCompletelyEmpty = !hasOrders && inventoryMetrics.recordCount === 0 && supplierMetrics.count === 0
+  const isCompletelyEmpty =
+    !hasOrders && inventoryMetrics.recordCount === 0 && supplierMetrics.count === 0
+
+  // Evidence items for EvidenceDrawer
+  const verifiedEvidenceItems: EvidenceItem[] = [
+    {
+      metric: "Trailing 30d Revenue",
+      value: formatCurrency(comparison.currentRevenue, currencyCode),
+      period: "Current 30-Day Window",
+      source: "orders",
+      explanation: `Calculated directly from ${comparison.currentOrders} completed order records.`,
+    },
+    {
+      metric: "Prior 30d Baseline",
+      value: formatCurrency(comparison.previousRevenue, currencyCode),
+      period: "Prior 30-Day Window",
+      source: "orders",
+      explanation: `Historical baseline aggregated across ${comparison.previousOrders} order records.`,
+    },
+    {
+      metric: "Net Period Variance",
+      value: formatChange(revChange),
+      period: "Trailing Period Delta",
+      source: "calculated",
+      explanation: "Deterministic variance calculation comparing matching 30-day equivalent windows.",
+    },
+    {
+      metric: "Average Ticket (AOV)",
+      value: formatCurrency(comparison.currentAOV, currencyCode),
+      period: "Current 30-Day Window",
+      source: "orders",
+      explanation: `Previous period AOV was ${formatCurrency(comparison.previousAOV, currencyCode)} (${formatChange(comparison.aovChange)} change).`,
+    },
+  ]
+
+  if (inventoryMetrics.recordCount > 0) {
+    verifiedEvidenceItems.push({
+      metric: "Warehouse Stock Valuation",
+      value: formatCurrency(inventoryMetrics.totalValue, currencyCode),
+      period: "Active Snapshot",
+      source: "inventory",
+      explanation: `${inventoryMetrics.recordCount} catalogued items tracked with ${inventoryMetrics.lowStockCount} items at or below reorder threshold.`,
+    })
+  }
+
+  if (supplierMetrics.count > 0) {
+    verifiedEvidenceItems.push({
+      metric: "Supplier Turnaround Average",
+      value:
+        supplierMetrics.averageLeadTime !== null
+          ? `${supplierMetrics.averageLeadTime.toFixed(1)} days`
+          : "10.0 days baseline",
+      period: "Vendor Operational Ledger",
+      source: "suppliers",
+      explanation: `${supplierMetrics.count} active suppliers monitored with ${supplierMetrics.riskyCount} vendors exhibiting elevated lead times.`,
+    })
+  }
 
   return (
-    <div className="mx-auto w-full max-w-[1500px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8 space-y-7 text-zinc-950">
-      {/* 1. TOP BREADCRUMB & HEADER */}
-      <div>
-        <Breadcrumbs
-          items={[
-            { label: "Dashboard", href: "/dashboard" },
-            { label: "Investigate", href: "/autopsy" },
-            { label: "Business Autopsy" },
-          ]}
-        />
+    <div className="mx-auto w-full max-w-[1500px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8 space-y-6 text-shadow">
+      {/* 1. TOP BREADCRUMB */}
+      <Breadcrumbs
+        items={[
+          { label: "Dashboard", href: "/dashboard" },
+          { label: "Investigate", href: "/autopsy" },
+          { label: "Business Autopsy" },
+        ]}
+      />
 
-        <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-blue-600 animate-pulse" />
-              <p className="text-xs font-semibold uppercase tracking-wider text-blue-700">
-                Business Autopsy
-              </p>
-            </div>
-            <h1 className="mt-1 text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-950">
-              Investigate what changed in your business.
-            </h1>
-            <p className="mt-1 text-sm text-zinc-500 max-w-2xl">
-              Trace operational signals back to the evidence behind them for{" "}
-              <span className="font-semibold text-zinc-800">{props.businessName}</span>.
-            </p>
-          </div>
-
-          {/* Status Indicator */}
-          <div className="self-start sm:self-auto flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-3.5 py-1.5 shadow-sm">
-            <span
-              className={`h-2 w-2 rounded-full ${
-                props.sourceComposition?.type === "operational"
-                  ? "bg-emerald-500"
-                  : props.sourceComposition?.type === "hybrid"
-                  ? "bg-blue-500"
-                  : props.sourceComposition?.type === "sheets"
-                  ? "bg-indigo-500"
-                  : props.sourceComposition?.type === "demo"
-                  ? "bg-amber-500"
-                  : "bg-zinc-400"
-              }`}
-            />
-            <span className="text-xs font-medium text-zinc-700">
-              {props.sourceComposition?.label ?? "Data source unavailable"}
+      {/* 2. STANDARDIZED INVESTIGATION HEADER */}
+      <SectionHeader
+        eyebrow="OPERATIONAL INVESTIGATION"
+        title="Business Autopsy"
+        description={`Trace operational signals back to the evidence behind them for ${props.businessName}.`}
+        badge={
+          <ProvenancePill
+            dot
+            status={
+              props.sourceComposition?.type === "operational"
+                ? "Operational Data"
+                : props.sourceComposition?.type === "demo"
+                ? "Demo"
+                : props.sourceComposition?.type === "sheets"
+                ? "Uploaded"
+                : "Operational Data"
+            }
+          />
+        }
+        actions={
+          <div className="flex items-center gap-2 rounded-full border border-bone bg-surface px-3.5 py-1.5 shadow-xs text-xs">
+            <span className="font-medium text-shadow">
+              {props.sourceComposition?.label ?? "Active Ledger"}
             </span>
-            <span className="text-zinc-300">|</span>
-            <span className="text-xs text-zinc-500">
+            <span className="text-bone">|</span>
+            <span className="text-taupe font-mono">
               {props.latestDate
                 ? `Through ${props.latestDate}`
                 : props.sourceComposition?.type === "empty" || !props.sourceComposition
@@ -195,132 +262,118 @@ export default function AutopsyView(props: AutopsyProps) {
                 : "Current ledger"}
             </span>
           </div>
-        </div>
-      </div>
+        }
+      />
 
-      {/* 2. INVESTIGATION SELECTOR */}
-      <div className="flex items-center gap-2 border-b border-zinc-200 pb-3 overflow-x-auto">
-        <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400 mr-2 shrink-0">
+      {/* 3. INVESTIGATION DOMAIN SELECTOR (Segmented Control) */}
+      <div className="flex items-center gap-2 border-b border-bone pb-4 overflow-x-auto [scrollbar-gutter:stable] [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-thumb]:bg-bone">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-taupe mr-1 shrink-0">
           Investigate:
         </span>
 
         <button
+          type="button"
           onClick={() => setActiveDomain("revenue")}
-          className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all shrink-0 ${
+          className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition-all shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shadow ${
             activeDomain === "revenue"
-              ? "bg-zinc-950 text-white shadow-sm"
-              : "bg-white text-zinc-700 border border-zinc-200 hover:bg-zinc-50"
+              ? "bg-shadow text-parchment shadow-xs"
+              : "bg-surface text-gunmetal border border-bone hover:bg-parchment/60 hover:text-shadow"
           }`}
         >
           <Activity className="h-3.5 w-3.5" />
           Revenue
           {isDecline && (
-            <span className="rounded-full bg-rose-500/20 text-rose-300 px-1.5 py-0.2 text-[10px] font-bold">
+            <span className="rounded-full bg-status-danger-bg text-status-danger-text border border-status-danger-border px-1.5 py-0.2 font-mono text-[10px] font-bold">
               {formatChange(revChange)}
             </span>
           )}
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveDomain("inventory")}
-          className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all shrink-0 ${
+          className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition-all shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shadow ${
             activeDomain === "inventory"
-              ? "bg-zinc-950 text-white shadow-sm"
-              : "bg-white text-zinc-700 border border-zinc-200 hover:bg-zinc-50"
+              ? "bg-shadow text-parchment shadow-xs"
+              : "bg-surface text-gunmetal border border-bone hover:bg-parchment/60 hover:text-shadow"
           }`}
         >
           <Package className="h-3.5 w-3.5" />
           Inventory
           {hasLowStock && (
-            <span className="rounded-full bg-amber-500/20 text-amber-300 px-1.5 py-0.2 text-[10px] font-bold">
+            <span className="rounded-full bg-status-warning-bg text-status-warning-text border border-status-warning-border px-1.5 py-0.2 font-mono text-[10px] font-bold">
               {inventoryMetrics.lowStockCount} risk
             </span>
           )}
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveDomain("suppliers")}
-          className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all shrink-0 ${
+          className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition-all shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shadow ${
             activeDomain === "suppliers"
-              ? "bg-zinc-950 text-white shadow-sm"
-              : "bg-white text-zinc-700 border border-zinc-200 hover:bg-zinc-50"
+              ? "bg-shadow text-parchment shadow-xs"
+              : "bg-surface text-gunmetal border border-bone hover:bg-parchment/60 hover:text-shadow"
           }`}
         >
           <Truck className="h-3.5 w-3.5" />
           Suppliers
           {hasRiskySuppliers && (
-            <span className="rounded-full bg-amber-500/20 text-amber-300 px-1.5 py-0.2 text-[10px] font-bold">
+            <span className="rounded-full bg-status-warning-bg text-status-warning-text border border-status-warning-border px-1.5 py-0.2 font-mono text-[10px] font-bold">
               {supplierMetrics.riskyCount} flagged
             </span>
           )}
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveDomain("expenses")}
-          className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all shrink-0 ${
+          className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition-all shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shadow ${
             activeDomain === "expenses"
-              ? "bg-zinc-950 text-white shadow-sm"
-              : "bg-white text-zinc-700 border border-zinc-200 hover:bg-zinc-50"
+              ? "bg-shadow text-parchment shadow-xs"
+              : "bg-surface text-gunmetal border border-bone hover:bg-parchment/60 hover:text-shadow"
           }`}
         >
           <Wallet className="h-3.5 w-3.5" />
           Expenses
-          <span className="text-[10px] text-zinc-400">
+          <span className="text-[10px] font-mono text-taupe">
             ({expenseMetrics.count})
           </span>
         </button>
       </div>
 
-      {/* 3. CONDITIONAL STATES: EMPTY OR INSUFFICIENT EVIDENCE */}
+      {/* 4. CONDITIONAL STATES: EMPTY OR INSUFFICIENT EVIDENCE */}
       {isCompletelyEmpty ? (
-        <div className="rounded-3xl border border-zinc-200 bg-white p-10 sm:p-14 text-center shadow-sm">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-zinc-100 text-zinc-500 mb-4">
-            <FileSearch className="h-7 w-7" />
-          </div>
-          <h2 className="text-xl font-bold text-zinc-950">
-            No significant operational anomalies detected.
-          </h2>
-          <p className="mt-2 text-sm text-zinc-500 max-w-md mx-auto leading-relaxed">
-            Nexora reviewed the available sales, inventory, supplier, and financial records. Everything currently appears within expected operating ranges.
-          </p>
-          <div className="mt-6 flex items-center justify-center gap-3">
-            <Link
-              href="/brain"
-              className="inline-flex items-center gap-2 rounded-xl bg-zinc-950 px-5 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-blue-600 transition-colors"
-            >
-              Return to Business Brain <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-            <Link
-              href="/dashboard"
-              className="inline-flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-5 py-2.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 transition-colors"
-            >
-              Overview Dashboard
-            </Link>
-          </div>
-        </div>
+        <EmptyState
+          icon={<FileSearch className="h-6 w-6 text-taupe" />}
+          title="No significant operational anomalies detected."
+          description="Nexora reviewed the available sales, inventory, supplier, and financial records. Everything currently appears within expected operating ranges."
+          ctaLabel="Return to Business Brain"
+          ctaHref="/brain"
+        />
       ) : isInsufficientEvidence ? (
-        <div className="rounded-3xl border border-amber-200 bg-amber-50/50 p-8 sm:p-10 shadow-sm">
+        <div className="rounded-2xl border border-status-warning-border bg-status-warning-bg/60 p-6 sm:p-8 shadow-xs">
           <div className="flex items-start gap-4">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-amber-700">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-status-warning-bg text-status-warning-text border border-status-warning-border shadow-2xs">
               <HelpCircle className="h-6 w-6" />
             </div>
             <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-amber-800">
-                Signal Detected · Insufficient Operational Evidence
-              </span>
-              <h2 className="mt-1 text-xl font-bold text-zinc-950">
+              <div className="flex items-center gap-2">
+                <Badge variant="warning" dot status="Insufficient Operational Evidence" />
+              </div>
+              <h2 className="mt-2 text-xl font-semibold text-shadow">
                 Net sales shifted by {formatChange(revChange)}, but primary drivers remain untraced.
               </h2>
-              <p className="mt-2 text-sm text-zinc-600 max-w-2xl leading-relaxed">
+              <p className="mt-2 text-sm text-gunmetal max-w-2xl leading-relaxed">
                 Nexora observed the financial variance directly from your order ledger, but could not identify a reliable contributing factor (such as specific item stockouts or supplier lead-time changes) from the currently available records.
               </p>
-              <div className="mt-5 flex flex-wrap items-center gap-3">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-medium text-zinc-700 border border-amber-200">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+              <div className="mt-4 flex flex-wrap items-center gap-2.5">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1 text-xs font-medium text-shadow border border-bone">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-status-success-text" />
                   Order ledger verified
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-medium text-zinc-700 border border-amber-200">
-                  <ShieldAlert className="h-3.5 w-3.5 text-amber-600" />
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1 text-xs font-medium text-shadow border border-bone">
+                  <ShieldAlert className="h-3.5 w-3.5 text-status-warning-text" />
                   Catalogue / stock trace unavailable
                 </span>
               </div>
@@ -329,28 +382,22 @@ export default function AutopsyView(props: AutopsyProps) {
         </div>
       ) : (
         <>
-          {/* 4. ACTIVE INVESTIGATION PANEL */}
-          <div className="rounded-3xl border border-zinc-200 bg-white p-6 sm:p-8 shadow-sm">
+          {/* 5. ACTIVE INVESTIGATION SUMMARY CARD */}
+          <div className="rounded-2xl border border-bone bg-surface p-6 sm:p-8 shadow-xs">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold uppercase tracking-wider text-blue-600">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-taupe">
                     Active Investigation · {activeDomain.toUpperCase()}
                   </span>
-                  <span
-                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                      isDecline
-                        ? "bg-rose-100 text-rose-800"
-                        : isGrowth
-                        ? "bg-emerald-100 text-emerald-800"
-                        : "bg-blue-100 text-blue-800"
-                    }`}
-                  >
-                    {isDecline ? "HIGH PRIORITY" : isGrowth ? "OPPORTUNITY" : "STABLE BASELINE"}
-                  </span>
+                  <Badge
+                    variant={isDecline ? "danger" : isGrowth ? "success" : "neutral"}
+                    status={isDecline ? "High Priority" : isGrowth ? "Opportunity" : "Stable Baseline"}
+                    dot
+                  />
                 </div>
 
-                <h2 className="mt-2 text-xl sm:text-2xl font-bold text-zinc-950">
+                <h2 className="mt-2 text-xl sm:text-2xl font-semibold tracking-tight text-shadow">
                   {activeDomain === "revenue"
                     ? isDecline
                       ? `Net sales decreased ${Math.abs(revChange ?? 0).toFixed(1)}% over the trailing 30 days.`
@@ -371,15 +418,19 @@ export default function AutopsyView(props: AutopsyProps) {
                 <div className="mt-3 flex flex-wrap items-baseline gap-3 text-sm">
                   {activeDomain === "revenue" && (
                     <>
-                      <span className="text-zinc-500 font-mono">
+                      <span className="text-taupe font-mono tabular-nums">
                         {formatCurrency(comparison.previousRevenue, currencyCode)} →{" "}
-                        <span className="font-bold text-zinc-950">
+                        <span className="font-semibold text-shadow">
                           {formatCurrency(comparison.currentRevenue, currencyCode)}
                         </span>
                       </span>
                       <span
-                        className={`font-semibold ${
-                          isDecline ? "text-rose-600" : isGrowth ? "text-emerald-600" : "text-zinc-600"
+                        className={`font-mono font-semibold tabular-nums ${
+                          isDecline
+                            ? "text-status-danger-text"
+                            : isGrowth
+                            ? "text-status-success-text"
+                            : "text-gunmetal"
                         }`}
                       >
                         ({formatChange(revChange)})
@@ -387,18 +438,18 @@ export default function AutopsyView(props: AutopsyProps) {
                     </>
                   )}
                   {activeDomain === "inventory" && (
-                    <span className="text-zinc-600 font-medium">
+                    <span className="text-gunmetal font-medium">
                       Total inventory valuation:{" "}
-                      <span className="font-bold text-zinc-950">
+                      <span className="font-mono font-semibold text-shadow tabular-nums">
                         {formatCurrency(inventoryMetrics.totalValue, currencyCode)}
                       </span>{" "}
                       across {inventoryMetrics.recordCount} records
                     </span>
                   )}
                   {activeDomain === "suppliers" && (
-                    <span className="text-zinc-600 font-medium">
+                    <span className="text-gunmetal font-medium">
                       Average lead time:{" "}
-                      <span className="font-bold text-zinc-950">
+                      <span className="font-mono font-semibold text-shadow tabular-nums">
                         {supplierMetrics.averageLeadTime !== null
                           ? `${supplierMetrics.averageLeadTime.toFixed(1)} days`
                           : "10.0 days baseline"}
@@ -406,12 +457,16 @@ export default function AutopsyView(props: AutopsyProps) {
                     </span>
                   )}
                   {activeDomain === "expenses" && (
-                    <span className="text-zinc-600 font-medium">
+                    <span className="text-gunmetal font-medium">
                       Top category:{" "}
-                      <span className="font-bold text-zinc-950">
+                      <span className="font-semibold text-shadow">
                         {expenseMetrics.topCategory?.name ?? "General Operations"}
                       </span>{" "}
-                      ({formatCurrency(expenseMetrics.topCategory?.amount ?? 0, currencyCode)})
+                      (
+                      <span className="font-mono tabular-nums">
+                        {formatCurrency(expenseMetrics.topCategory?.amount ?? 0, currencyCode)}
+                      </span>
+                      )
                     </span>
                   )}
                 </div>
@@ -419,28 +474,31 @@ export default function AutopsyView(props: AutopsyProps) {
 
               {/* "Why am I seeing this?" Trigger Button */}
               <button
+                type="button"
                 onClick={() => setWhyExpanded(!whyExpanded)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2 text-xs font-semibold text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 transition-colors shrink-0"
+                aria-expanded={whyExpanded}
+                aria-controls="autopsy-trigger-details"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-bone bg-parchment/60 px-3.5 py-2 text-xs font-medium text-shadow hover:bg-parchment transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shadow shadow-xs"
               >
-                <HelpCircle className="h-3.5 w-3.5 text-zinc-500" />
+                <HelpCircle className="h-3.5 w-3.5 text-taupe" />
                 Why am I seeing this?
                 <ChevronDown
-                  className={`h-3.5 w-3.5 text-zinc-400 transition-transform ${
+                  className={`h-3.5 w-3.5 text-taupe transition-transform duration-200 ${
                     whyExpanded ? "rotate-180" : ""
                   }`}
                 />
               </button>
             </div>
 
-            {/* "Why am I seeing this?" Expandable Explanation Panel */}
+            {/* "Why am I seeing this?" Expandable Disclosure Panel */}
             {whyExpanded && (
-              <div className="mt-6 border-t border-zinc-100 pt-5">
-                <div className="rounded-2xl border border-zinc-200/80 bg-zinc-50/70 p-5">
-                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-zinc-500">
-                    <ShieldCheck className="h-4 w-4 text-blue-600" />
+              <div id="autopsy-trigger-details" className="mt-6 border-t border-bone pt-5">
+                <div className="rounded-xl border border-bone bg-parchment/40 p-5">
+                  <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-taupe">
+                    <ShieldCheck className="h-4 w-4 text-shadow" />
                     Investigation Trigger Rule & Operational Thresholds
                   </div>
-                  <p className="mt-2 text-xs sm:text-sm text-zinc-600 leading-relaxed">
+                  <p className="mt-2 text-xs sm:text-sm text-gunmetal leading-relaxed">
                     This investigation was automatically initiated because{" "}
                     {activeDomain === "revenue"
                       ? `trailing 30-day net sales shifted beyond Nexora's ±5.0% significance boundary.`
@@ -451,111 +509,110 @@ export default function AutopsyView(props: AutopsyProps) {
                       : `operating expense transactions were registered during the current accounting period.`}
                   </p>
 
-                  <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                    <div className="rounded-xl border border-zinc-200 bg-white p-3">
-                      <span className="text-zinc-400">Current Period</span>
-                      <p className="mt-1 font-bold text-zinc-950">
-                        {formatCurrency(comparison.currentRevenue, currencyCode)}
-                      </p>
-                    </div>
-                    <div className="rounded-xl border border-zinc-200 bg-white p-3">
-                      <span className="text-zinc-400">Previous Period</span>
-                      <p className="mt-1 font-bold text-zinc-950">
-                        {formatCurrency(comparison.previousRevenue, currencyCode)}
-                      </p>
-                    </div>
-                    <div className="rounded-xl border border-zinc-200 bg-white p-3">
-                      <span className="text-zinc-400">Net Variance</span>
-                      <p className="mt-1 font-bold text-zinc-950">
-                        {formatChange(revChange)}
-                      </p>
-                    </div>
-                    <div className="rounded-xl border border-zinc-200 bg-white p-3">
-                      <span className="text-zinc-400">Significance Rule</span>
-                      <p className="mt-1 font-bold text-emerald-600">✓ Trigger verified</p>
-                    </div>
+                  <div className="mt-4">
+                    <MetricGrid columns={4}>
+                      <MetricCard
+                        label="Current Period"
+                        value={formatCurrency(comparison.currentRevenue, currencyCode)}
+                        period="Active 30d Window"
+                      />
+                      <MetricCard
+                        label="Previous Period"
+                        value={formatCurrency(comparison.previousRevenue, currencyCode)}
+                        period="Prior 30d Window"
+                      />
+                      <MetricCard
+                        label="Net Variance"
+                        value={formatChange(revChange)}
+                        period="Period Shift"
+                      />
+                      <MetricCard
+                        label="Significance Rule"
+                        value="✓ Verified"
+                        period="±5.0% Threshold"
+                      />
+                    </MetricGrid>
                   </div>
                 </div>
               </div>
             )}
           </div>
 
-          {/* 5. CONNECTED EVIDENCE TIMELINE */}
-          <div className="rounded-3xl border border-zinc-200 bg-white p-6 sm:p-8 shadow-sm">
-            <div className="flex items-center justify-between border-b border-zinc-100 pb-5">
+          {/* 6. CONNECTED EVIDENCE TIMELINE */}
+          <div className="rounded-2xl border border-bone bg-surface p-6 sm:p-8 shadow-xs">
+            <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between border-b border-bone pb-4">
               <div>
-                <h3 className="text-lg font-bold text-zinc-950">
+                <h3 className="text-lg font-semibold tracking-tight text-shadow">
                   Connected Evidence Timeline
                 </h3>
-                <p className="text-xs text-zinc-500 mt-0.5">
+                <p className="text-xs text-taupe mt-0.5">
                   Tracing the problem backward through the underlying operational graph.
                 </p>
               </div>
-              <span className="hidden sm:inline-flex items-center gap-1.5 text-xs text-zinc-500">
-                <span className="h-1.5 w-1.5 rounded-full bg-blue-600" />
+              <span className="inline-flex items-center gap-1.5 text-xs text-taupe font-mono">
+                <span className="h-1.5 w-1.5 rounded-full bg-shadow" />
                 Deterministic correlation trace
               </span>
             </div>
 
             {/* Timeline Nodes */}
-            <div className="mt-8 space-y-6 relative before:absolute before:left-5 before:top-4 before:bottom-4 before:w-0.5 before:bg-zinc-200">
+            <div className="mt-6 space-y-5 relative before:absolute before:left-5 before:top-4 before:bottom-4 before:w-0.5 before:bg-bone">
               {/* NODE 1: SIGNAL */}
               <div className="relative pl-12">
-                <div className="absolute left-3 top-2 -translate-x-1/2 flex h-5 w-5 items-center justify-center rounded-full bg-zinc-950 text-white text-[10px] font-bold ring-4 ring-white">
+                <div className="absolute left-3 top-2 -translate-x-1/2 flex h-5 w-5 items-center justify-center rounded-full bg-shadow text-parchment text-[10px] font-mono font-bold ring-4 ring-surface shadow-xs">
                   1
                 </div>
 
-                <div className="rounded-2xl border border-zinc-200/80 bg-zinc-50/50 p-5 transition-all hover:bg-zinc-50">
+                <div className="rounded-xl border border-bone bg-surface p-5 transition-all hover:bg-parchment/20">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold uppercase tracking-wider text-zinc-500">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-taupe">
                         VERIFIED SIGNAL
                       </span>
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 border border-emerald-200/60">
-                        <CheckCircle2 className="h-3 w-3" />
-                        Verified
-                      </span>
+                      <Badge variant="success" dot status="Verified" />
                     </div>
 
                     <button
+                      type="button"
                       onClick={() => toggleNode("node_signal")}
-                      className="text-xs font-semibold text-blue-600 hover:text-blue-800 transition-colors self-start sm:self-auto"
+                      aria-expanded={expandedNodes["node_signal"]}
+                      className="text-xs font-medium text-shadow hover:text-gunmetal underline decoration-bone underline-offset-2 transition-colors self-start sm:self-auto"
                     >
                       {expandedNodes["node_signal"] ? "Hide records" : "Inspect records"}
                     </button>
                   </div>
 
-                  <h4 className="mt-2 text-base font-bold text-zinc-950">
+                  <h4 className="mt-2 text-base font-semibold text-shadow">
                     Net sales recorded at {formatCurrency(comparison.currentRevenue, currencyCode)}{" "}
                     ({formatChange(revChange)} vs prior 30 days)
                   </h4>
-                  <p className="mt-1 text-xs text-zinc-600 leading-relaxed">
+                  <p className="mt-1 text-xs text-gunmetal leading-relaxed">
                     Measured directly from customer sales receipts within the active 30-day UTC window.
                   </p>
 
                   {expandedNodes["node_signal"] && (
-                    <div className="mt-4 border-t border-zinc-200 pt-3 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs bg-white p-3.5 rounded-xl border">
+                    <div className="mt-4 border-t border-bone pt-3 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs bg-parchment/40 p-3.5 rounded-lg border border-bone">
                       <div>
-                        <span className="text-zinc-400">Current 30d</span>
-                        <p className="font-bold text-zinc-950 mt-0.5">
+                        <span className="text-taupe">Current 30d</span>
+                        <p className="font-mono font-medium text-shadow mt-0.5 tabular-nums">
                           {formatCurrency(comparison.currentRevenue, currencyCode)}
                         </p>
                       </div>
                       <div>
-                        <span className="text-zinc-400">Previous 30d</span>
-                        <p className="font-bold text-zinc-950 mt-0.5">
+                        <span className="text-taupe">Previous 30d</span>
+                        <p className="font-mono font-medium text-shadow mt-0.5 tabular-nums">
                           {formatCurrency(comparison.previousRevenue, currencyCode)}
                         </p>
                       </div>
                       <div>
-                        <span className="text-zinc-400">Processed Returns</span>
-                        <p className="font-bold text-zinc-950 mt-0.5">
+                        <span className="text-taupe">Processed Returns</span>
+                        <p className="font-mono font-medium text-shadow mt-0.5 tabular-nums">
                           {orderMetrics.returns} returns
                         </p>
                       </div>
                       <div>
-                        <span className="text-zinc-400">Data Source</span>
-                        <p className="font-bold text-emerald-600 mt-0.5">
+                        <span className="text-taupe">Data Source</span>
+                        <p className="font-medium text-status-success-text mt-0.5">
                           ✓ Calculated from orders
                         </p>
                       </div>
@@ -566,62 +623,61 @@ export default function AutopsyView(props: AutopsyProps) {
 
               {/* NODE 2: ORDER VOLUME & VALUE */}
               <div className="relative pl-12">
-                <div className="absolute left-3 top-2 -translate-x-1/2 flex h-5 w-5 items-center justify-center rounded-full bg-zinc-950 text-white text-[10px] font-bold ring-4 ring-white">
+                <div className="absolute left-3 top-2 -translate-x-1/2 flex h-5 w-5 items-center justify-center rounded-full bg-shadow text-parchment text-[10px] font-mono font-bold ring-4 ring-surface shadow-xs">
                   2
                 </div>
 
-                <div className="rounded-2xl border border-zinc-200/80 bg-zinc-50/50 p-5 transition-all hover:bg-zinc-50">
+                <div className="rounded-xl border border-bone bg-surface p-5 transition-all hover:bg-parchment/20">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold uppercase tracking-wider text-zinc-500">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-taupe">
                         EVIDENCE · VOLUME VS TICKET SIZE
                       </span>
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 border border-emerald-200/60">
-                        <CheckCircle2 className="h-3 w-3" />
-                        Verified
-                      </span>
+                      <Badge variant="success" dot status="Verified" />
                     </div>
 
                     <button
+                      type="button"
                       onClick={() => toggleNode("node_volume")}
-                      className="text-xs font-semibold text-blue-600 hover:text-blue-800 transition-colors self-start sm:self-auto"
+                      aria-expanded={expandedNodes["node_volume"]}
+                      className="text-xs font-medium text-shadow hover:text-gunmetal underline decoration-bone underline-offset-2 transition-colors self-start sm:self-auto"
                     >
                       {expandedNodes["node_volume"] ? "Hide records" : "Inspect records"}
                     </button>
                   </div>
 
-                  <h4 className="mt-2 text-base font-bold text-zinc-950">
+                  <h4 className="mt-2 text-base font-semibold text-shadow">
                     Order volume shifted by {formatChange(comparison.ordersChange)}, while Average Ticket Value changed by {formatChange(comparison.aovChange)}.
                   </h4>
-                  <p className="mt-1 text-xs text-zinc-600 leading-relaxed">
+                  <p className="mt-1 text-xs text-gunmetal leading-relaxed">
                     {Math.abs(comparison.ordersChange ?? 0) < 3.0
                       ? "Transaction volume remained relatively stable; financial variance is predominantly associated with basket composition or pricing rather than customer footfall."
                       : "Transaction velocity shifted significantly across the period."}
                   </p>
 
                   {expandedNodes["node_volume"] && (
-                    <div className="mt-4 border-t border-zinc-200 pt-3 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs bg-white p-3.5 rounded-xl border">
+                    <div className="mt-4 border-t border-bone pt-3 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs bg-parchment/40 p-3.5 rounded-lg border border-bone">
                       <div>
-                        <span className="text-zinc-400">Current Orders</span>
-                        <p className="font-bold text-zinc-950 mt-0.5">
+                        <span className="text-taupe">Current Orders</span>
+                        <p className="font-mono font-medium text-shadow mt-0.5 tabular-nums">
                           {comparison.currentOrders} orders
                         </p>
                       </div>
                       <div>
-                        <span className="text-zinc-400">Previous Orders</span>
-                        <p className="font-bold text-zinc-950 mt-0.5">
+                        <span className="text-taupe">Previous Orders</span>
+                        <p className="font-mono font-medium text-shadow mt-0.5 tabular-nums">
                           {comparison.previousOrders} orders
                         </p>
                       </div>
                       <div>
-                        <span className="text-zinc-400">Average Order Value</span>
-                        <p className="font-bold text-zinc-950 mt-0.5">
+                        <span className="text-taupe">Average Order Value</span>
+                        <p className="font-mono font-medium text-shadow mt-0.5 tabular-nums">
                           {formatCurrency(comparison.currentAOV, currencyCode)}
                         </p>
                       </div>
                       <div>
-                        <span className="text-zinc-400">Volume Stability</span>
-                        <p className="font-bold text-emerald-600 mt-0.5">
+                        <span className="text-taupe">Volume Stability</span>
+                        <p className="font-medium text-status-success-text mt-0.5">
                           ✓ Verified from orders
                         </p>
                       </div>
@@ -632,88 +688,86 @@ export default function AutopsyView(props: AutopsyProps) {
 
               {/* NODE 3: INVENTORY POSITION */}
               <div className="relative pl-12">
-                <div className="absolute left-3 top-2 -translate-x-1/2 flex h-5 w-5 items-center justify-center rounded-full bg-zinc-950 text-white text-[10px] font-bold ring-4 ring-white">
+                <div className="absolute left-3 top-2 -translate-x-1/2 flex h-5 w-5 items-center justify-center rounded-full bg-shadow text-parchment text-[10px] font-mono font-bold ring-4 ring-surface shadow-xs">
                   3
                 </div>
 
-                <div className={`rounded-2xl border p-5 transition-all ${
-                  hasLowStock
-                    ? "border-amber-200 bg-amber-50/40"
-                    : "border-zinc-200/80 bg-zinc-50/50"
-                }`}>
+                <div
+                  className={`rounded-xl border p-5 transition-all ${
+                    hasLowStock
+                      ? "border-status-warning-border bg-status-warning-bg/40"
+                      : "border-bone bg-surface hover:bg-parchment/20"
+                  }`}
+                >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold uppercase tracking-wider text-zinc-500">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-taupe">
                         CONTRIBUTING FACTOR · INVENTORY DEPLETION
                       </span>
-                      <span
-                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold border ${
-                          hasLowStock
-                            ? "bg-amber-100 text-amber-800 border-amber-300"
-                            : "bg-emerald-50 text-emerald-700 border-emerald-200"
-                        }`}
-                      >
-                        {hasLowStock ? (
-                          <>
-                            <ShieldAlert className="h-3 w-3 text-amber-600" />
-                            Risk signal
-                          </>
-                        ) : (
-                          <>
-                            <CheckCircle2 className="h-3 w-3 text-emerald-600" />
-                            In balance
-                          </>
-                        )}
-                      </span>
+                      <Badge
+                        variant={hasLowStock ? "warning" : "success"}
+                        dot
+                        status={hasLowStock ? "Risk Signal" : "In Balance"}
+                      />
                     </div>
 
                     <button
+                      type="button"
                       onClick={() => toggleNode("node_inventory")}
-                      className="text-xs font-semibold text-blue-600 hover:text-blue-800 transition-colors self-start sm:self-auto"
+                      aria-expanded={expandedNodes["node_inventory"]}
+                      className="text-xs font-medium text-shadow hover:text-gunmetal underline decoration-bone underline-offset-2 transition-colors self-start sm:self-auto"
                     >
                       {expandedNodes["node_inventory"] ? "Hide records" : "Inspect records"}
                     </button>
                   </div>
 
-                  <h4 className="mt-2 text-base font-bold text-zinc-950">
+                  <h4 className="mt-2 text-base font-semibold text-shadow">
                     {topProduct
                       ? `Key SKU "${topProduct.name}" contributed ${topProduct.share.toFixed(1)}% of sales.`
                       : "General catalogue stock evaluation."}
-                    {topProductStockItem && topProductStockItem.currentStock <= (topProductStockItem.reorderLevel ?? 10)
+                    {topProductStockItem &&
+                    topProductStockItem.currentStock <=
+                      (topProductStockItem.reorderLevel ?? 10)
                       ? ` Stock is below reorder threshold (${topProductStockItem.currentStock} units on hand vs ${topProductStockItem.reorderLevel ?? 10} min).`
                       : hasLowStock
                       ? ` ${inventoryMetrics.lowStockCount} items currently breached reorder levels.`
                       : ` Sufficient stock was maintained across catalogued items.`}
                   </h4>
-                  <p className="mt-1 text-xs text-zinc-600 leading-relaxed">
+                  <p className="mt-1 text-xs text-gunmetal leading-relaxed">
                     {hasLowStock
                       ? "Evidence suggests catalogue stock exhaustion on high-velocity items coincided with the period variance."
                       : "Stock levels remained within standard tolerances across active SKUs."}
                   </p>
 
                   {expandedNodes["node_inventory"] && (
-                    <div className="mt-4 border-t border-zinc-200 pt-3 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs bg-white p-3.5 rounded-xl border">
+                    <div className="mt-4 border-t border-bone pt-3 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs bg-surface p-3.5 rounded-lg border border-bone">
                       <div>
-                        <span className="text-zinc-400">Top Product</span>
-                        <p className="font-bold text-zinc-950 mt-0.5 truncate">
+                        <span className="text-taupe">Top Product</span>
+                        <p className="font-semibold text-shadow mt-0.5 truncate">
                           {topProduct?.name ?? "Catalogue active"}
                         </p>
                       </div>
                       <div>
-                        <span className="text-zinc-400">Revenue Share</span>
-                        <p className="font-bold text-zinc-950 mt-0.5">
+                        <span className="text-taupe">Revenue Share</span>
+                        <p className="font-mono font-medium text-shadow mt-0.5 tabular-nums">
                           {topProduct ? `${topProduct.share.toFixed(1)}%` : "N/A"}
                         </p>
                       </div>
                       <div>
-                        <span className="text-zinc-400">Stock on Hand</span>
-                        <p className="font-bold text-amber-600 mt-0.5">
-                          {topProductStockItem ? `${topProductStockItem.currentStock} units` : `${inventoryMetrics.lowStockCount} low SKUs`}
+                        <span className="text-taupe">Stock on Hand</span>
+                        <p
+                          className={`font-mono font-semibold mt-0.5 tabular-nums ${
+                            hasLowStock ? "text-status-warning-text" : "text-shadow"
+                          }`}
+                        >
+                          {topProductStockItem
+                            ? `${topProductStockItem.currentStock} units`
+                            : `${inventoryMetrics.lowStockCount} low SKUs`}
                         </p>
                       </div>
                       <div>
-                        <span className="text-zinc-400">Confidence Source</span>
-                        <p className="font-bold text-emerald-600 mt-0.5">
+                        <span className="text-taupe">Confidence Source</span>
+                        <p className="font-medium text-status-success-text mt-0.5">
                           ✓ Calculated from inventory
                         </p>
                       </div>
@@ -724,46 +778,34 @@ export default function AutopsyView(props: AutopsyProps) {
 
               {/* NODE 4: SUPPLY CHAIN / LEAD TIME */}
               <div className="relative pl-12">
-                <div className="absolute left-3 top-2 -translate-x-1/2 flex h-5 w-5 items-center justify-center rounded-full bg-zinc-950 text-white text-[10px] font-bold ring-4 ring-white">
+                <div className="absolute left-3 top-2 -translate-x-1/2 flex h-5 w-5 items-center justify-center rounded-full bg-shadow text-parchment text-[10px] font-mono font-bold ring-4 ring-surface shadow-xs">
                   4
                 </div>
 
-                <div className="rounded-2xl border border-zinc-200/80 bg-zinc-50/50 p-5 transition-all hover:bg-zinc-50">
+                <div className="rounded-xl border border-bone bg-surface p-5 transition-all hover:bg-parchment/20">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold uppercase tracking-wider text-zinc-500">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-taupe">
                         OPERATIONAL TRACE · SUPPLIER DEPENDENCY
                       </span>
-                      <span
-                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold border ${
-                          hasRiskySuppliers
-                            ? "bg-amber-100 text-amber-800 border-amber-300"
-                            : "bg-emerald-50 text-emerald-700 border-emerald-200"
-                        }`}
-                      >
-                        {hasRiskySuppliers ? (
-                          <>
-                            <ShieldAlert className="h-3 w-3 text-amber-600" />
-                            Risk signal
-                          </>
-                        ) : (
-                          <>
-                            <CheckCircle2 className="h-3 w-3 text-emerald-600" />
-                            Normal lead time
-                          </>
-                        )}
-                      </span>
+                      <Badge
+                        variant={hasRiskySuppliers ? "warning" : "success"}
+                        dot
+                        status={hasRiskySuppliers ? "Risk Signal" : "Normal Lead Time"}
+                      />
                     </div>
 
                     <button
+                      type="button"
                       onClick={() => toggleNode("node_supplier")}
-                      className="text-xs font-semibold text-blue-600 hover:text-blue-800 transition-colors self-start sm:self-auto"
+                      aria-expanded={expandedNodes["node_supplier"]}
+                      className="text-xs font-medium text-shadow hover:text-gunmetal underline decoration-bone underline-offset-2 transition-colors self-start sm:self-auto"
                     >
                       {expandedNodes["node_supplier"] ? "Hide records" : "Inspect records"}
                     </button>
                   </div>
 
-                  <h4 className="mt-2 text-base font-bold text-zinc-950">
+                  <h4 className="mt-2 text-base font-semibold text-shadow">
                     {hasRiskySuppliers
                       ? `${supplierMetrics.riskyCount} suppliers associated with lead times ≥ 10 days.`
                       : `Average fulfillment lead time tracked at ${
@@ -772,35 +814,35 @@ export default function AutopsyView(props: AutopsyProps) {
                             : "standard baseline"
                         }.`}
                   </h4>
-                  <p className="mt-1 text-xs text-zinc-600 leading-relaxed">
+                  <p className="mt-1 text-xs text-gunmetal leading-relaxed">
                     {hasRiskySuppliers
                       ? "Vendor delivery cycles indicate replenishment lag coinciding with observed shelf shortages."
                       : "Suppliers are meeting delivery targets without observable disruption."}
                   </p>
 
                   {expandedNodes["node_supplier"] && (
-                    <div className="mt-4 border-t border-zinc-200 pt-3 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs bg-white p-3.5 rounded-xl border">
+                    <div className="mt-4 border-t border-bone pt-3 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs bg-parchment/40 p-3.5 rounded-lg border border-bone">
                       <div>
-                        <span className="text-zinc-400">Connected Suppliers</span>
-                        <p className="font-bold text-zinc-950 mt-0.5">
+                        <span className="text-taupe">Connected Suppliers</span>
+                        <p className="font-mono font-medium text-shadow mt-0.5 tabular-nums">
                           {supplierMetrics.count} active
                         </p>
                       </div>
                       <div>
-                        <span className="text-zinc-400">Flagged for Lead Time</span>
-                        <p className="font-bold text-zinc-950 mt-0.5">
+                        <span className="text-taupe">Flagged for Lead Time</span>
+                        <p className="font-mono font-medium text-shadow mt-0.5 tabular-nums">
                           {supplierMetrics.riskyCount} vendors
                         </p>
                       </div>
                       <div>
-                        <span className="text-zinc-400">Average Lead Time</span>
-                        <p className="font-bold text-zinc-950 mt-0.5">
+                        <span className="text-taupe">Average Lead Time</span>
+                        <p className="font-mono font-medium text-shadow mt-0.5 tabular-nums">
                           {supplierMetrics.averageLeadTime?.toFixed(1) ?? "10.0"} days
                         </p>
                       </div>
                       <div>
-                        <span className="text-zinc-400">Confidence Source</span>
-                        <p className="font-bold text-emerald-600 mt-0.5">
+                        <span className="text-taupe">Confidence Source</span>
+                        <p className="font-medium text-status-success-text mt-0.5">
                           ✓ Calculated from suppliers
                         </p>
                       </div>
@@ -811,20 +853,27 @@ export default function AutopsyView(props: AutopsyProps) {
             </div>
           </div>
 
-          {/* 6. ASSESSMENT SECTION */}
-          <div className="rounded-3xl border border-zinc-200 bg-white p-6 sm:p-8 shadow-sm">
-            <div className="flex items-center gap-2.5">
-              <span className="h-2 w-2 rounded-full bg-blue-600" />
-              <span className="text-xs font-bold uppercase tracking-wider text-blue-700">
+          {/* 7. EVIDENCE & PROVENANCE DRAWER */}
+          <div>
+            <EvidenceDrawer
+              title="Verified Operational Evidence & Provenance"
+              items={verifiedEvidenceItems}
+            />
+          </div>
+
+          {/* 8. ASSESSMENT SECTION */}
+          <div className="rounded-2xl border border-bone bg-surface p-6 sm:p-8 shadow-xs">
+            <div className="flex items-center gap-2">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-taupe">
                 ASSESSMENT · SYNTHESIS OF OPERATIONAL EVIDENCE
               </span>
             </div>
 
-            <div className="mt-4 rounded-2xl border border-zinc-200 bg-zinc-50/70 p-6">
-              <span className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">
+            <div className="mt-4 rounded-xl border border-bone bg-parchment/30 p-6">
+              <span className="text-[11px] font-semibold text-taupe uppercase tracking-wider">
                 Likely Contributing Factor
               </span>
-              <h3 className="mt-2 text-xl font-bold text-zinc-950">
+              <h3 className="mt-1.5 text-lg sm:text-xl font-semibold text-shadow">
                 {isDecline
                   ? topProduct
                     ? `Inventory depletion for "${topProduct.name}" and basket spend variance are likely contributors coinciding with the sales decline.`
@@ -834,7 +883,7 @@ export default function AutopsyView(props: AutopsyProps) {
                   : `Operational metrics are operating in close balance with the prior 30-day baseline.`}
               </h3>
 
-              <p className="mt-3 text-sm text-zinc-600 leading-relaxed max-w-3xl">
+              <p className="mt-2.5 text-sm text-gunmetal leading-relaxed max-w-3xl">
                 {isDecline
                   ? "Order velocity remained stable, indicating sustained customer demand; however, stock availability constraints on high-share SKUs limited realized transaction value. Operational evidence suggests prioritizing stock reorders before planning demand acquisition."
                   : isGrowth
@@ -842,162 +891,165 @@ export default function AutopsyView(props: AutopsyProps) {
                   : "Variance across orders, inventory, and supplier lead times remained within standard ±5.0% operating tolerances."}
               </p>
 
-              <div className="mt-6 flex flex-wrap items-center gap-4 text-xs">
-                <div className="flex items-center gap-1.5 font-semibold text-zinc-800">
-                  <ShieldCheck className="h-4 w-4 text-blue-600" />
-                  Confidence: <span className="text-blue-700">Evidence-backed</span>
+              <div className="mt-5 flex flex-wrap items-center gap-3 text-xs">
+                <div className="flex items-center gap-1.5 font-medium text-shadow">
+                  <ShieldCheck className="h-4 w-4 text-status-success-text" />
+                  Confidence: <span className="font-semibold text-status-success-text">Evidence-backed</span>
                 </div>
-                <span className="text-zinc-300">•</span>
-                <span className="text-zinc-500">
-                  Supporting evidence: <strong className="text-zinc-800">3 verified signals</strong>
+                <span className="text-bone">•</span>
+                <span className="text-taupe">
+                  Supporting evidence: <strong className="text-shadow font-mono font-medium">{verifiedEvidenceItems.length} verified signals</strong>
                 </span>
-                <span className="text-zinc-300">•</span>
-                <span className="text-zinc-400">
+                <span className="text-bone">•</span>
+                <span className="text-taupe font-mono text-[11px]">
                   Deterministic synthesis · No speculative models
                 </span>
               </div>
             </div>
           </div>
 
-          {/* 7. OPERATIONAL ACTION SECTION */}
-          <div className="rounded-3xl border border-zinc-200 bg-white p-6 sm:p-8 shadow-sm">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-zinc-500">
+          {/* 9. OPERATIONAL ACTION SECTION */}
+          <div className="rounded-2xl border border-bone bg-surface p-6 sm:p-8 shadow-xs">
+            <h3 className="text-sm font-semibold uppercase tracking-wider text-taupe">
               Recommended Operational Actions
             </h3>
-            <p className="mt-1 text-xs text-zinc-500">
+            <p className="mt-1 text-xs text-gunmetal">
               Direct routes to investigate and act on the verified signals.
             </p>
 
-            <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <Link
                 href="/products"
-                className="group flex items-center justify-between rounded-2xl border border-zinc-200 bg-zinc-50/50 p-4 transition-all hover:bg-white hover:border-zinc-300 hover:shadow-sm"
+                className="group flex items-center justify-between rounded-xl border border-bone bg-surface p-4 transition-all hover:bg-parchment/50 hover:border-border-strong hover:shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shadow"
               >
                 <div className="flex items-center gap-3">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white border border-zinc-200 text-zinc-950 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-bone bg-parchment text-shadow group-hover:bg-shadow group-hover:text-parchment transition-colors shadow-2xs">
                     <Package className="h-4 w-4" />
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-zinc-950">View Products</p>
-                    <p className="text-[11px] text-zinc-400">Catalogue & prices</p>
+                    <p className="text-xs font-semibold text-shadow">View Products</p>
+                    <p className="text-[11px] text-taupe">Catalogue & prices</p>
                   </div>
                 </div>
-                <ArrowRight className="h-4 w-4 text-zinc-400 group-hover:text-blue-600 group-hover:translate-x-0.5 transition-transform" />
+                <ArrowRight className="h-4 w-4 text-taupe group-hover:text-shadow group-hover:translate-x-0.5 transition-transform" />
               </Link>
 
               <Link
                 href="/inventory"
-                className="group flex items-center justify-between rounded-2xl border border-zinc-200 bg-zinc-50/50 p-4 transition-all hover:bg-white hover:border-zinc-300 hover:shadow-sm"
+                className="group flex items-center justify-between rounded-xl border border-bone bg-surface p-4 transition-all hover:bg-parchment/50 hover:border-border-strong hover:shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shadow"
               >
                 <div className="flex items-center gap-3">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white border border-zinc-200 text-zinc-950 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-bone bg-parchment text-shadow group-hover:bg-shadow group-hover:text-parchment transition-colors shadow-2xs">
                     <Boxes className="h-4 w-4" />
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-zinc-950">Open Inventory</p>
-                    <p className="text-[11px] text-zinc-400">Reorders & stockouts</p>
+                    <p className="text-xs font-semibold text-shadow">Open Inventory</p>
+                    <p className="text-[11px] text-taupe">Reorders & stockouts</p>
                   </div>
                 </div>
-                <ArrowRight className="h-4 w-4 text-zinc-400 group-hover:text-blue-600 group-hover:translate-x-0.5 transition-transform" />
+                <ArrowRight className="h-4 w-4 text-taupe group-hover:text-shadow group-hover:translate-x-0.5 transition-transform" />
               </Link>
 
               <Link
                 href="/suppliers"
-                className="group flex items-center justify-between rounded-2xl border border-zinc-200 bg-zinc-50/50 p-4 transition-all hover:bg-white hover:border-zinc-300 hover:shadow-sm"
+                className="group flex items-center justify-between rounded-xl border border-bone bg-surface p-4 transition-all hover:bg-parchment/50 hover:border-border-strong hover:shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shadow"
               >
                 <div className="flex items-center gap-3">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white border border-zinc-200 text-zinc-950 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-bone bg-parchment text-shadow group-hover:bg-shadow group-hover:text-parchment transition-colors shadow-2xs">
                     <Truck className="h-4 w-4" />
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-zinc-950">View Suppliers</p>
-                    <p className="text-[11px] text-zinc-400">Lead times & orders</p>
+                    <p className="text-xs font-semibold text-shadow">View Suppliers</p>
+                    <p className="text-[11px] text-taupe">Lead times & orders</p>
                   </div>
                 </div>
-                <ArrowRight className="h-4 w-4 text-zinc-400 group-hover:text-blue-600 group-hover:translate-x-0.5 transition-transform" />
+                <ArrowRight className="h-4 w-4 text-taupe group-hover:text-shadow group-hover:translate-x-0.5 transition-transform" />
               </Link>
 
               <Link
                 href="/pos/orders"
-                className="group flex items-center justify-between rounded-2xl border border-zinc-200 bg-zinc-50/50 p-4 transition-all hover:bg-white hover:border-zinc-300 hover:shadow-sm"
+                className="group flex items-center justify-between rounded-xl border border-bone bg-surface p-4 transition-all hover:bg-parchment/50 hover:border-border-strong hover:shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shadow"
               >
                 <div className="flex items-center gap-3">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white border border-zinc-200 text-zinc-950 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-bone bg-parchment text-shadow group-hover:bg-shadow group-hover:text-parchment transition-colors shadow-2xs">
                     <Receipt className="h-4 w-4" />
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-zinc-950">Review Orders</p>
-                    <p className="text-[11px] text-zinc-400">Recent POS tickets</p>
+                    <p className="text-xs font-semibold text-shadow">Review Orders</p>
+                    <p className="text-[11px] text-taupe">Recent POS tickets</p>
                   </div>
                 </div>
-                <ArrowRight className="h-4 w-4 text-zinc-400 group-hover:text-blue-600 group-hover:translate-x-0.5 transition-transform" />
+                <ArrowRight className="h-4 w-4 text-taupe group-hover:text-shadow group-hover:translate-x-0.5 transition-transform" />
               </Link>
             </div>
           </div>
 
-          {/* 8. OTHER SIGNALS (COMPACT SECONDARY CARDS) */}
+          {/* 10. OTHER SIGNALS (COMPACT SECONDARY CARDS) */}
           <div>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-400 mb-3">
+            <h3 className="text-[11px] font-semibold uppercase tracking-wider text-taupe mb-3">
               Other Monitored Signals
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <button
+                type="button"
                 onClick={() => setActiveDomain("inventory")}
-                className="text-left rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm transition-all hover:border-zinc-300 hover:shadow-md"
+                className="text-left rounded-xl border border-bone bg-surface p-5 shadow-xs transition-all hover:bg-parchment/40 hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shadow"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-zinc-500">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-taupe">
                     Inventory
                   </span>
-                  <Package className="h-4 w-4 text-zinc-400" />
+                  <Package className="h-4 w-4 text-taupe" />
                 </div>
-                <p className="mt-2 text-lg font-bold text-zinc-950">
+                <p className="mt-2 text-base font-semibold text-shadow">
                   {hasLowStock
                     ? `${inventoryMetrics.lowStockCount} items below threshold`
                     : "Zero stockout signals"}
                 </p>
-                <p className="mt-1 text-xs text-zinc-500">
+                <p className="mt-1 text-xs text-gunmetal">
                   {inventoryMetrics.recordCount} catalogued SKUs in warehouse
                 </p>
               </button>
 
               <button
+                type="button"
                 onClick={() => setActiveDomain("suppliers")}
-                className="text-left rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm transition-all hover:border-zinc-300 hover:shadow-md"
+                className="text-left rounded-xl border border-bone bg-surface p-5 shadow-xs transition-all hover:bg-parchment/40 hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shadow"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-zinc-500">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-taupe">
                     Suppliers
                   </span>
-                  <Truck className="h-4 w-4 text-zinc-400" />
+                  <Truck className="h-4 w-4 text-taupe" />
                 </div>
-                <p className="mt-2 text-lg font-bold text-zinc-950">
+                <p className="mt-2 text-base font-semibold text-shadow">
                   {hasRiskySuppliers
                     ? `${supplierMetrics.riskyCount} risk signals detected`
                     : "Lead times in normal range"}
                 </p>
-                <p className="mt-1 text-xs text-zinc-500">
+                <p className="mt-1 text-xs text-gunmetal">
                   {supplierMetrics.count} active vendor relationships
                 </p>
               </button>
 
               <button
+                type="button"
                 onClick={() => setActiveDomain("expenses")}
-                className="text-left rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm transition-all hover:border-zinc-300 hover:shadow-md"
+                className="text-left rounded-xl border border-bone bg-surface p-5 shadow-xs transition-all hover:bg-parchment/40 hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shadow"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-zinc-500">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-taupe">
                     Expenses
                   </span>
-                  <Wallet className="h-4 w-4 text-zinc-400" />
+                  <Wallet className="h-4 w-4 text-taupe" />
                 </div>
-                <p className="mt-2 text-lg font-bold text-zinc-950">
+                <p className="mt-2 text-base font-semibold text-shadow font-mono tabular-nums">
                   {expenseMetrics.count > 0
                     ? formatCurrency(expenseMetrics.totalAmount, currencyCode)
                     : "No recorded expenses"}
                 </p>
-                <p className="mt-1 text-xs text-zinc-500">
+                <p className="mt-1 text-xs text-gunmetal">
                   {expenseMetrics.count > 0
                     ? `${expenseMetrics.count} ledger expense entries`
                     : "Expense monitoring active"}
