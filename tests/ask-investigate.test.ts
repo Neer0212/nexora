@@ -497,4 +497,27 @@ describe("L28 Ask Nexora — Intelligence Engine & Security", () => {
     expect(askRes.answer).toContain(String(directMetrics.revenue))
     expect(askRes.evidence.some((e) => e.metric.includes("Revenue"))).toBe(true)
   })
+
+  // ---------------------------------------------------------------------------
+  // 21. Integration: Overview evaluation with supplier directory rows
+  // ---------------------------------------------------------------------------
+  it("evaluates executive overview without misclassifying supplier master rows as purchase transactions", () => {
+    const mixedRows: ClassifiedRow[] = [
+      {
+        datasetId: "ds-sales",
+        datasetKind: "sales",
+        row: { order_id: "o1", revenue: 500, date: "2026-10-25" },
+      },
+      {
+        datasetId: "ds-suppliers",
+        datasetKind: "suppliers",
+        row: { supplier_id: "sup-1", name: "Global Logix", lead_time: 15 },
+      },
+    ]
+
+    const overviewRes = answerBusinessQuestion("What is the general business health overview?", mixedRows, sampleDatasets, "USD")
+    expect(overviewRes.domain).toBe("overview")
+    expect(overviewRes.evidence.some((e) => e.metric === "Supplier Flags")).toBe(true)
+    expect(overviewRes.answer).toContain("1 vendor(s) flagged")
+  })
 })

@@ -889,11 +889,13 @@ function handleOverviewQuestion(
     .filter((r) => r.datasetKind === "finance" || r.row.project_id || r.row.projectId)
     .map((r) => r.row)
 
-  const allRows = resultRows.map((r) => r.row)
+  const purchaseRows = resultRows
+    .filter((r) => r.datasetId === "pos-purchases" || isPurchaseRow(r.row))
+    .map((r) => r.row)
 
   const periodData = computePeriodComparison(salesRows)
   const inv = computeInventoryMetrics(inventoryRows)
-  const suppliers = computeSupplierMetrics(supplierRows, undefined, allRows)
+  const suppliers = computeSupplierMetrics(supplierRows, undefined, purchaseRows)
   const projects = computeProjectIntelligence(projectRows, expenseRows)
 
   const evidence: AskEvidenceItem[] = []

@@ -7,7 +7,13 @@ export default async function AlertsPage() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect("/login")
-  const snapshot = await getBusinessSnapshot()
+  let snapshot
+  try {
+    snapshot = await getBusinessSnapshot()
+  } catch (error) {
+    if (error instanceof Error && error.message === "BUSINESS_REQUIRED") redirect("/onboarding")
+    throw error
+  }
   const alerts = snapshot.signals.map((signal) => ({
     id: signal.id,
     priority: signal.priority,
