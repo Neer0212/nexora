@@ -163,20 +163,28 @@ export default function AutopsyView(props: AutopsyProps) {
   const isCompletelyEmpty =
     !hasOrders && inventoryMetrics.recordCount === 0 && supplierMetrics.count === 0
 
+  // Provenance-aware source tag
+  const sourceTag =
+    props.sourceComposition?.type === "demo"
+      ? "demo"
+      : props.sourceComposition?.type === "sheets"
+      ? "uploaded"
+      : "operational"
+
   // Evidence items for EvidenceDrawer
   const verifiedEvidenceItems: EvidenceItem[] = [
     {
       metric: "Trailing 30d Revenue",
       value: formatCurrency(comparison.currentRevenue, currencyCode),
       period: "Current 30-Day Window",
-      source: "orders",
+      source: sourceTag === "demo" ? "orders (demo)" : sourceTag === "uploaded" ? "orders (upload)" : "orders",
       explanation: `Calculated directly from ${comparison.currentOrders} completed order records.`,
     },
     {
       metric: "Prior 30d Baseline",
       value: formatCurrency(comparison.previousRevenue, currencyCode),
       period: "Prior 30-Day Window",
-      source: "orders",
+      source: sourceTag === "demo" ? "orders (demo)" : sourceTag === "uploaded" ? "orders (upload)" : "orders",
       explanation: `Historical baseline aggregated across ${comparison.previousOrders} order records.`,
     },
     {
@@ -190,7 +198,7 @@ export default function AutopsyView(props: AutopsyProps) {
       metric: "Average Ticket (AOV)",
       value: formatCurrency(comparison.currentAOV, currencyCode),
       period: "Current 30-Day Window",
-      source: "orders",
+      source: sourceTag === "demo" ? "orders (demo)" : sourceTag === "uploaded" ? "orders (upload)" : "orders",
       explanation: `Previous period AOV was ${formatCurrency(comparison.previousAOV, currencyCode)} (${formatChange(comparison.aovChange)} change).`,
     },
   ]
@@ -200,21 +208,39 @@ export default function AutopsyView(props: AutopsyProps) {
       metric: "Warehouse Stock Valuation",
       value: formatCurrency(inventoryMetrics.totalValue, currencyCode),
       period: "Active Snapshot",
-      source: "inventory",
+      source: sourceTag === "demo" ? "inventory (demo)" : sourceTag === "uploaded" ? "inventory (upload)" : "inventory",
       explanation: `${inventoryMetrics.recordCount} catalogued items tracked with ${inventoryMetrics.lowStockCount} items at or below reorder threshold.`,
     })
   }
 
   if (supplierMetrics.count > 0) {
+    const isEmpirical = supplierMetrics.averageLeadTime !== null
     verifiedEvidenceItems.push({
       metric: "Supplier Turnaround Average",
-      value:
-        supplierMetrics.averageLeadTime !== null
-          ? `${supplierMetrics.averageLeadTime.toFixed(1)} days`
-          : "10.0 days baseline",
-      period: "Vendor Operational Ledger",
-      source: "suppliers",
-      explanation: `${supplierMetrics.count} active suppliers monitored with ${supplierMetrics.riskyCount} vendors exhibiting elevated lead times.`,
+      value: isEmpirical
+        ? `${supplierMetrics.averageLeadTime!.toFixed(1)} days`
+        : "10.0 days baseline",
+      period: isEmpirical ? "Vendor Operational Ledger" : "Default Benchmark",
+      source: isEmpirical
+        ? sourceTag === "demo"
+          ? "suppliers (demo)"
+          : sourceTag === "uploaded"
+          ? "suppliers (upload)"
+          : "suppliers"
+        : "system_default",
+      explanation: isEmpirical
+        ? `${supplierMetrics.count} active suppliers monitored with ${supplierMetrics.riskyCount} vendors exhibiting elevated lead times.`
+        : `Default operational baseline (10.0 days) applied across ${supplierMetrics.count} monitored suppliers; vendor-specific fulfillment lead times unrecorded.`,
+    })
+  }
+
+  if (expenseMetrics.count > 0) {
+    verifiedEvidenceItems.push({
+      metric: "Trailing Operating Expenses",
+      value: formatCurrency(expenseMetrics.totalAmount, currencyCode),
+      period: "Current Accounting Period",
+      source: sourceTag === "demo" ? "expenses (demo)" : sourceTag === "uploaded" ? "expenses (upload)" : "expenses",
+      explanation: `Aggregated across ${expenseMetrics.count} expense ledger entries (${expenseMetrics.topCategory ? `top category: ${expenseMetrics.topCategory.name}` : "ledger verified"}).`,
     })
   }
 
@@ -856,7 +882,13 @@ export default function AutopsyView(props: AutopsyProps) {
           {/* 7. EVIDENCE & PROVENANCE DRAWER */}
           <div>
             <EvidenceDrawer
-              title="Verified Operational Evidence & Provenance"
+              title={`${
+                props.sourceComposition?.type === "demo"
+                  ? "Demonstration"
+                  : props.sourceComposition?.type === "sheets"
+                  ? "Uploaded Dataset"
+                  : "Verified Operational"
+              } Evidence & Provenance`}
               items={verifiedEvidenceItems}
             />
           </div>
@@ -990,7 +1022,7 @@ export default function AutopsyView(props: AutopsyProps) {
               Other Monitored Signals
             </h3>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               <button
                 type="button"
                 onClick={() => setActiveDomain("inventory")}

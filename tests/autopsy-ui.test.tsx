@@ -152,12 +152,33 @@ describe("Phase 3A — Business Autopsy UI Redesign", () => {
     expect(html).toContain("OPERATIONAL TRACE · SUPPLIER DEPENDENCY")
   })
 
-  it("renders EvidenceDrawer with verified signals", () => {
+  it("renders EvidenceDrawer with verified signals and responds to source composition", () => {
     const html = renderToStaticMarkup(<AutopsyView {...baseMockProps} />)
 
     expect(html).toContain("Verified Operational Evidence &amp; Provenance")
     expect(html).toContain("verified")
     expect(html).toContain("Inspect proof")
+
+    // Demo provenance check
+    const demoProps: AutopsyProps = {
+      ...baseMockProps,
+      sourceComposition: {
+        type: "demo",
+        label: "Demo Data",
+        detail: "Synthesized sample data",
+        operationalRows: 0,
+        uploadedRows: 0,
+        demoRows: 850,
+        unknownRows: 0,
+      },
+    }
+    const demoHtml = renderToStaticMarkup(<AutopsyView {...demoProps} />)
+    expect(demoHtml).toContain("Demonstration Evidence &amp; Provenance")
+  })
+
+  it("renders secondary monitored signals with 2-column tablet and 3-column desktop layout", () => {
+    const html = renderToStaticMarkup(<AutopsyView {...baseMockProps} />)
+    expect(html).toContain("grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4")
   })
 
   it("renders operational assessment and action links", () => {
