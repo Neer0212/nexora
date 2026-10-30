@@ -455,4 +455,69 @@ describe("Project Intelligence Architecture", () => {
     expect(items[0].progress).toBe(85)
     expect(items[0].isOverdue).toBe(false)
   })
+
+  // -------------------------------------------------------------------------
+  // Methodology regressions: strict ID matching, budget separation, no inferred progress
+  // -------------------------------------------------------------------------
+  it("strictly attributes expenses by project_id and never by name or code", () => {
+    const projectRows = [
+      {
+        id: "proj-uuid-1",
+        name: "Solar Installation",
+        code: "SOL-2026",
+      },
+    ]
+
+    const expenseRows = [
+      // Matches explicit project_id
+      { id: "e1", project_id: "proj-uuid-1", amount: 500 },
+      // Matches name only - must NOT be linked
+      { id: "e2", project_id: "Solar Installation", amount: 700 },
+      // Matches code only - must NOT be linked
+      { id: "e3", project_id: "SOL-2026", amount: 900 },
+    ]
+
+    const metrics = computeProjectIntelligence(projectRows, expenseRows)
+    const p = metrics.projects[0]
+    expect(p.expenses).toHaveLength(1)
+    expect(p.expenses[0].id).toBe("e1")
+    expect(p.actualCost).toBe(500)
+  })
+
+  it("preserves estimated_cost as cost budget without substituting contract_value", () => {
+    const projectRows = [
+      {
+        id: "proj-revenue-only",
+        name: "Client Build",
+        contract_value: 80000,
+        // estimated_cost is missing
+        actual_cost: 20000,
+      },
+    ]
+
+    const metrics = computeProjectIntelligence(projectRows)
+    const p = metrics.projects[0]
+    expect(p.budget).toBeNull() // Cost budget is unknown, NOT 80000!
+    expect(p.contractValue).toBe(80000)
+    expect(p.actualCost).toBe(20000)
+    expect(p.remainingBudget).toBeNull()
+  })
+
+  it("never infers progress percentage when progress field is absent", () => {
+    const projectRows = [
+      {
+        id: "proj-no-prog",
+        name: "Server Relocation",
+        estimated_cost: 10000,
+        actual_cost: 8000,
+        status: "in_progress",
+        // progress is missing
+      },
+    ]
+
+    const metrics = computeProjectIntelligence(projectRows)
+    const p = metrics.projects[0]
+    expect(p.progress).toBeNull() // Not inferred as 80%!
+    expect(p.budgetUtilizationPercent).toBe(80) // Separate financial metric
+  })
 })

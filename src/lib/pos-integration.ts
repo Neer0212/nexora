@@ -200,7 +200,7 @@ export async function appendOperationalData(
       posProjects.forEach((p) => {
         const estimatedCost = p.estimated_cost !== null && p.estimated_cost !== undefined ? Number(p.estimated_cost) : null
         const contractVal = p.contract_value !== null && p.contract_value !== undefined ? Number(p.contract_value) : null
-        const budget = estimatedCost !== null ? estimatedCost : contractVal
+        const budget = estimatedCost
         const spend = p.actual_cost !== null && p.actual_cost !== undefined ? Number(p.actual_cost) : null
         const calculatedProgress =
           budget !== null && budget > 0 && spend !== null
@@ -228,6 +228,7 @@ export async function appendOperationalData(
             budget: budget,
             estimated_cost: estimatedCost,
             contract_value: contractVal,
+            contractValue: contractVal,
             actual_cost: spend,
             spend: spend,
             source: "operational-ledger",

@@ -7,7 +7,8 @@
  */
 
 import { text, num, parseDate, addDays, isCancelled, keyOf } from "./data-utils"
-import { type RowSchema, detectRowSchema } from "./dataset-utils"
+import { type RowSchema, detectRowSchema, type ClassifiedRow, type DatasetInfo, rowsForDomain } from "./dataset-utils"
+import { type WorkspaceSourceComposition, detectWorkspaceSourceComposition } from "./provenance"
 
 type Row = Record<string, unknown>
 
@@ -215,6 +216,7 @@ export type ProjectItem = {
   healthStatus: "Completed" | "On track" | "At risk" | "Overdue" | "Stalled" | "Unknown"
   // Extended fields for evidence-backed intelligence
   budget: number | null
+  contractValue?: number | null
   actualCost: number | null
   remainingBudget: number | null
   budgetUtilizationPercent: number | null
@@ -253,6 +255,43 @@ export type ChangeItem = {
   magnitude: "large" | "medium" | "small" | "unknown"
   evidence: string
   hasHistoricalBaseline?: boolean
+  statusClassification?: "Verified Increase" | "Verified Decrease" | "No Material Change" | "Insufficient Historical Evidence"
+  comparisonPeriod?: string
+  sourceProvenance?: string
+  explanation?: string
+  potentialFactors?: string[]
+  limitations?: string
+  investigateUrl?: string
+}
+
+export type ChangesIntelligence = {
+  changes: ChangeItem[]
+  comparisonPeriod: {
+    currentStart: string | null
+    currentEnd: string | null
+    previousStart: string | null
+    previousEnd: string | null
+    windowDays: number
+    hasHistoricalBaseline: boolean
+    isPartialCurrentWindow: boolean
+  }
+  summary: {
+    totalChanges: number
+    verifiedIncreases: number
+    verifiedDecreases: number
+    noMaterialChange: number
+    baselineUnavailable: number
+  }
+  productShifts: {
+    topRising: Array<{ name: string; currentRevenue: number; previousRevenue: number; diff: number; pctChange: number | null }>
+    topDeclining: Array<{ name: string; currentRevenue: number; previousRevenue: number; diff: number; pctChange: number | null }>
+    topProducts: ProductItem[]
+    hasProductHistory: boolean
+  }
+  customerShifts: {
+    topCustomers: CustomerItem[]
+  }
+  sourceComposition?: WorkspaceSourceComposition
 }
 
 // ---------------------------------------------------------------------------
@@ -1223,11 +1262,17 @@ export function computeProjectIntelligence(
       ? parseDate(row[rowSchema.actualEndDate])
       : parseDate(row.actual_end_date)
 
-    // Budget handling - distinguish genuine 0 from missing
+    // Budget handling: estimated_cost is the project cost budget.
+    // Do NOT silently substitute contract_value, which represents contract revenue.
     const rawBudget = rowSchema.budget
       ? row[rowSchema.budget]
-      : (row.budget ?? row.estimated_cost ?? row.contract_value)
+      : (row.budget ?? row.estimated_cost ?? row.planned_cost ?? row.estimated_budget)
     const budget = parseNumeric(rawBudget)
+
+    const rawContractValue = rowSchema.contractValue
+      ? row[rowSchema.contractValue]
+      : (row.contract_value ?? row.contractValue)
+    const contractValue = parseNumeric(rawContractValue)
 
     // Direct cost on row
     const rawCost = rowSchema.actualCost
@@ -1235,21 +1280,13 @@ export function computeProjectIntelligence(
       : (row.actual_cost ?? row.actualCost ?? row.spend)
     const rowCost = parseNumeric(rawCost)
 
-    // Match attributed expenses by ID, code, or name
-    const matchedExpenses: ProjectExpenseItem[] = [
-      ...(expensesByProject.get(id) ?? []),
-      ...(code && code !== id ? (expensesByProject.get(code) ?? []) : []),
-      ...(name && name !== id && name !== code ? (expensesByProject.get(name) ?? []) : []),
-    ]
-    // Deduplicate by expense id if overlapping
-    const uniqueExpenses: ProjectExpenseItem[] = []
-    const seenExpIds = new Set<string>()
-    for (const exp of matchedExpenses) {
-      if (!seenExpIds.has(exp.id)) {
-        seenExpIds.add(exp.id)
-        uniqueExpenses.push(exp)
-      }
-    }
+    // Match attributed expenses strictly by explicit project_id (row.id or row.project_id)
+    // Do NOT match by project name or code.
+    const explicitProjectId = text(row.id ?? row.project_id ?? row.projectId)
+    const matchedExpenses: ProjectExpenseItem[] = explicitProjectId
+      ? (expensesByProject.get(explicitProjectId) ?? [])
+      : []
+    const uniqueExpenses = matchedExpenses
 
     const hasLinkedExpenses = uniqueExpenses.length > 0
     const expensesTotal = hasLinkedExpenses ? uniqueExpenses.reduce((sum, e) => sum + e.amount, 0) : 0
@@ -1281,11 +1318,8 @@ export function computeProjectIntelligence(
       }
     }
 
-    // Calculated progress if not explicitly provided
-    let progress = progressVal
-    if (progress === null && budget !== null && budget > 0 && actualCost !== null) {
-      progress = Math.min(100, Math.round((actualCost / budget) * 100))
-    }
+    // Progress must use an actual supported progress field. Never infer a percentage from spend, project age, or status.
+    const progress = progressVal
 
     // Timeline analysis
     const statusLower = status.toLowerCase()
@@ -1391,6 +1425,7 @@ export function computeProjectIntelligence(
       daysRemaining,
       healthStatus,
       budget,
+      contractValue,
       actualCost,
       remainingBudget,
       budgetUtilizationPercent,
@@ -1480,11 +1515,29 @@ export function computeChanges(
   comparison: PeriodComparison,
   inventoryCurrent: InventoryMetrics,
   orderMetrics: OrderMetrics,
-  previousPeriodReturns?: number | null
+  previousPeriodReturns?: number | null,
+  options?: {
+    sourceProvenance?: string
+    comparisonPeriod?: string
+    expenses?: {
+      current: number
+      previous: number | null
+      hasBaseline: boolean
+      currentCount?: number
+      previousCount?: number
+    }
+  }
 ): ChangeItem[] {
   const changes: ChangeItem[] = []
 
   const hasSalesBaseline = comparison.previousOrders > 0
+
+  const getInvestigateUrl = (domain: string) => {
+    if (domain === "inventory") return "/inventory"
+    if (domain === "suppliers") return "/suppliers"
+    if (domain === "projects") return "/projects"
+    return "/autopsy"
+  }
 
   const addChange = (
     metric: string,
@@ -1506,6 +1559,12 @@ export function computeChanges(
         magnitude: "unknown",
         evidence: `${evidence} (prior period baseline unavailable)`,
         hasHistoricalBaseline: false,
+        statusClassification: "Insufficient Historical Evidence",
+        comparisonPeriod: options?.comparisonPeriod,
+        sourceProvenance: options?.sourceProvenance,
+        explanation: "Historical baseline is unavailable for the prior comparison window in connected datasets.",
+        limitations: "Requires contiguous records spanning both comparison periods.",
+        investigateUrl: getInvestigateUrl(domain),
       })
       return
     }
@@ -1533,6 +1592,20 @@ export function computeChanges(
       magnitude = absPct >= 15 ? "large" : absPct >= 5 ? "medium" : "small"
     }
 
+    const statusClassification =
+      diff > 0
+        ? "Verified Increase"
+        : diff < 0
+        ? "Verified Decrease"
+        : "No Material Change"
+
+    const explanation =
+      diff > 0
+        ? `Associated with an expansion in ${metric.toLowerCase()}; potential contributing factor to ${domain} trajectory in the current window.`
+        : diff < 0
+        ? `Coincided with a contraction in ${metric.toLowerCase()}; potential contributing factor to ${domain} variance in the current window.`
+        : `Metric remained unchanged across the evaluated comparison window.`
+
     changes.push({
       metric,
       domain,
@@ -1544,6 +1617,11 @@ export function computeChanges(
       magnitude,
       evidence,
       hasHistoricalBaseline: true,
+      statusClassification,
+      comparisonPeriod: options?.comparisonPeriod,
+      sourceProvenance: options?.sourceProvenance,
+      explanation,
+      investigateUrl: getInvestigateUrl(domain),
     })
   }
 
@@ -1590,7 +1668,35 @@ export function computeChanges(
     )
   }
 
-  // 3. Inventory snapshot metrics (explicitly snapshot-only; historical baseline is not fabricated)
+  // 3. Operating expenses (if provided)
+  if (options?.expenses) {
+    const exp = options.expenses
+    addChange(
+      "Operating Expenses",
+      "finance",
+      exp.current,
+      exp.hasBaseline ? exp.previous : null,
+      exp.hasBaseline,
+      exp.hasBaseline
+        ? `Operating expenses comparison (${exp.currentCount ?? 0} current vs ${exp.previousCount ?? 0} prior records)`
+        : "Operational expenses data"
+    )
+
+    if (hasSalesBaseline && exp.hasBaseline && exp.previous !== null) {
+      const currentNet = comparison.currentRevenue - exp.current
+      const previousNet = comparison.previousRevenue - exp.previous
+      addChange(
+        "Net Operating Margin",
+        "finance",
+        currentNet,
+        previousNet,
+        true,
+        "Correlated sales revenue minus operating expenses"
+      )
+    }
+  }
+
+  // 4. Inventory snapshot metrics (explicitly snapshot-only; historical baseline is not fabricated)
   if (inventoryCurrent.recordCount > 0) {
     addChange(
       "Inventory Records",
@@ -1615,4 +1721,287 @@ export function computeChanges(
     const bVal = b.changePercent !== null ? Math.abs(b.changePercent) : (b.hasHistoricalBaseline ? 0 : -1)
     return bVal - aVal
   })
+}
+
+/**
+ * Compute comprehensive change intelligence across sales, expenses, and inventory.
+ */
+export function computeChangesIntelligence(
+  resultRows: ClassifiedRow[],
+  datasets: DatasetInfo[],
+  options?: { windowDays?: number }
+): ChangesIntelligence {
+  const salesRows = rowsForDomain(resultRows, "sales")
+  const financeRows = rowsForDomain(resultRows, "finance")
+  const inventoryRows = rowsForDomain(resultRows, "inventory")
+
+  const sourceComp = detectWorkspaceSourceComposition(datasets, resultRows)
+
+  const salesSchema = salesRows[0] ? detectRowSchema(salesRows[0]) : null
+  const datedSales = salesRows
+    .map((row) => ({
+      row,
+      date: salesSchema?.date
+        ? parseDate(row[salesSchema.date])
+        : parseDate(row.date ?? row.order_date ?? row.created_at),
+      cancelled: salesSchema?.status
+        ? isCancelled(text(row[salesSchema.status]))
+        : isCancelled(text(row.status ?? row.order_status)),
+    }))
+    .filter((item): item is typeof item & { date: string } => item.date !== null && !item.cancelled)
+
+  const datedExpenses = financeRows
+    .map((row) => ({
+      row,
+      date: parseDate(row.expense_date ?? row.date ?? row.created_at),
+      amount: num(row.amount ?? row.expense ?? row.cost),
+    }))
+    .filter((item): item is typeof item & { date: string } => item.date !== null && item.amount > 0)
+
+  const allDates: string[] = [
+    ...datedSales.map((s) => s.date),
+    ...datedExpenses.map((e) => e.date),
+  ]
+
+  const windowDays = options?.windowDays ?? 30
+
+  if (allDates.length === 0) {
+    const emptyComp = computePeriodComparison(salesRows)
+    const invMetrics = computeInventoryMetrics(inventoryRows)
+    const ordMetrics = computeOrderMetrics(salesRows)
+    const changes = computeChanges(emptyComp, invMetrics, ordMetrics, null, {
+      sourceProvenance: sourceComp.label,
+    })
+
+    return {
+      changes,
+      comparisonPeriod: {
+        currentStart: null,
+        currentEnd: null,
+        previousStart: null,
+        previousEnd: null,
+        windowDays,
+        hasHistoricalBaseline: false,
+        isPartialCurrentWindow: false,
+      },
+      summary: {
+        totalChanges: changes.length,
+        verifiedIncreases: 0,
+        verifiedDecreases: 0,
+        noMaterialChange: 0,
+        baselineUnavailable: changes.length,
+      },
+      productShifts: {
+        topRising: [],
+        topDeclining: [],
+        topProducts: computeProductMetrics(salesRows).topProducts.slice(0, 5),
+        hasProductHistory: false,
+      },
+      customerShifts: {
+        topCustomers: computeCustomerMetrics(salesRows).topCustomers.slice(0, 5),
+      },
+      sourceComposition: sourceComp,
+    }
+  }
+
+  allDates.sort()
+  const earliestDate = allDates[0]
+  const latestDate = allDates[allDates.length - 1]
+
+  const currentEnd = latestDate
+  const currentStart = addDays(latestDate, -(windowDays - 1))
+  const previousEnd = addDays(currentStart, -1)
+  const previousStart = addDays(previousEnd, -(windowDays - 1))
+
+  const hasHistoricalData = allDates.some((d) => d <= previousEnd)
+  const isPartialCurrentWindow = earliestDate > currentStart
+
+  // Sales in current & previous equivalent windows
+  const currentSalesItems = datedSales.filter(
+    (item) => item.date >= currentStart && item.date <= currentEnd
+  )
+  const previousSalesItems = datedSales.filter(
+    (item) => item.date >= previousStart && item.date <= previousEnd
+  )
+
+  const hasSalesBaseline = previousSalesItems.length > 0 || (hasHistoricalData && currentSalesItems.length > 0)
+
+  const currentRevenue = currentSalesItems.reduce(
+    (sum, item) =>
+      sum + (salesSchema?.revenue ? num(item.row[salesSchema.revenue]) : num(item.row.revenue ?? item.row.amount ?? 0)),
+    0
+  )
+  const previousRevenue = previousSalesItems.reduce(
+    (sum, item) =>
+      sum + (salesSchema?.revenue ? num(item.row[salesSchema.revenue]) : num(item.row.revenue ?? item.row.amount ?? 0)),
+    0
+  )
+  const currentOrders = currentSalesItems.length
+  const previousOrders = previousSalesItems.length
+  const currentUnits = currentSalesItems.reduce(
+    (sum, item) =>
+      sum + (salesSchema?.quantity ? num(item.row[salesSchema.quantity]) : num(item.row.quantity ?? item.row.qty ?? 0)),
+    0
+  )
+  const previousUnits = previousSalesItems.reduce(
+    (sum, item) =>
+      sum + (salesSchema?.quantity ? num(item.row[salesSchema.quantity]) : num(item.row.quantity ?? item.row.qty ?? 0)),
+    0
+  )
+  const currentAOV = currentOrders > 0 ? currentRevenue / currentOrders : 0
+  const previousAOV = previousOrders > 0 ? previousRevenue / previousOrders : 0
+
+  const periodComparison: PeriodComparison = {
+    currentRevenue,
+    previousRevenue,
+    revenueChange:
+      previousRevenue === 0
+        ? null
+        : ((currentRevenue - previousRevenue) / previousRevenue) * 100,
+    currentOrders,
+    previousOrders,
+    ordersChange:
+      previousOrders === 0
+        ? null
+        : ((currentOrders - previousOrders) / previousOrders) * 100,
+    currentUnits,
+    previousUnits,
+    currentAOV,
+    previousAOV,
+    aovChange:
+      previousAOV === 0 ? null : ((currentAOV - previousAOV) / previousAOV) * 100,
+    latestDate,
+    currentStart,
+    previousStart,
+  }
+
+  // Returns in current & previous windows
+  const previousReturns = hasSalesBaseline
+    ? datedSales.filter(
+        (item) => item.cancelled && item.date >= previousStart && item.date <= previousEnd
+      ).length
+    : null
+
+  // Expenses in current & previous windows
+  const currentExpItems = datedExpenses.filter(
+    (e) => e.date >= currentStart && e.date <= currentEnd
+  )
+  const previousExpItems = datedExpenses.filter(
+    (e) => e.date >= previousStart && e.date <= previousEnd
+  )
+  const hasExpenseBaseline = previousExpItems.length > 0 || (hasHistoricalData && currentExpItems.length > 0)
+  const currentExpTotal = currentExpItems.reduce((sum, e) => sum + e.amount, 0)
+  const previousExpTotal = previousExpItems.reduce((sum, e) => sum + e.amount, 0)
+
+  const compPeriodStr = `Current: ${currentStart} to ${currentEnd} · Prior: ${previousStart} to ${previousEnd}`
+
+  const inventoryMetrics = computeInventoryMetrics(inventoryRows)
+  const orderMetrics = computeOrderMetrics(salesRows)
+
+  const changes = computeChanges(
+    periodComparison,
+    inventoryMetrics,
+    orderMetrics,
+    previousReturns,
+    {
+      sourceProvenance: sourceComp.label,
+      comparisonPeriod: compPeriodStr,
+      expenses:
+        datedExpenses.length > 0
+          ? {
+              current: currentExpTotal,
+              previous: hasExpenseBaseline ? previousExpTotal : null,
+              hasBaseline: hasExpenseBaseline,
+              currentCount: currentExpItems.length,
+              previousCount: previousExpItems.length,
+            }
+          : undefined,
+    }
+  )
+
+  // Product revenue shifts
+  const currentProdSales = new Map<string, number>()
+  const previousProdSales = new Map<string, number>()
+
+  currentSalesItems.forEach((item) => {
+    const pName = salesSchema?.product
+      ? text(item.row[salesSchema.product])
+      : text(item.row.product ?? item.row.name ?? "Unknown Product")
+    const rev = salesSchema?.revenue
+      ? num(item.row[salesSchema.revenue])
+      : num(item.row.revenue ?? item.row.amount ?? 0)
+    currentProdSales.set(pName, (currentProdSales.get(pName) ?? 0) + rev)
+  })
+
+  if (hasSalesBaseline) {
+    previousSalesItems.forEach((item) => {
+      const pName = salesSchema?.product
+        ? text(item.row[salesSchema.product])
+        : text(item.row.product ?? item.row.name ?? "Unknown Product")
+      const rev = salesSchema?.revenue
+        ? num(item.row[salesSchema.revenue])
+        : num(item.row.revenue ?? item.row.amount ?? 0)
+      previousProdSales.set(pName, (previousProdSales.get(pName) ?? 0) + rev)
+    })
+  }
+
+  const allProdNames = Array.from(
+    new Set([...currentProdSales.keys(), ...previousProdSales.keys()])
+  )
+  const prodDiffs = allProdNames.map((name) => {
+    const cRev = currentProdSales.get(name) ?? 0
+    const pRev = previousProdSales.get(name) ?? 0
+    const diff = cRev - pRev
+    const pct = pRev > 0 ? ((cRev - pRev) / pRev) * 100 : null
+    return { name, currentRevenue: cRev, previousRevenue: pRev, diff, pctChange: pct }
+  })
+
+  const topRising = hasSalesBaseline
+    ? prodDiffs
+        .filter((p) => p.diff > 0)
+        .sort((a, b) => b.diff - a.diff)
+        .slice(0, 5)
+    : []
+
+  const topDeclining = hasSalesBaseline
+    ? prodDiffs
+        .filter((p) => p.diff < 0)
+        .sort((a, b) => a.diff - b.diff)
+        .slice(0, 5)
+    : []
+
+  const topProducts = computeProductMetrics(salesRows).topProducts.slice(0, 5)
+  const topCustomers = computeCustomerMetrics(salesRows).topCustomers.slice(0, 5)
+
+  const summary = {
+    totalChanges: changes.length,
+    verifiedIncreases: changes.filter((c) => c.statusClassification === "Verified Increase").length,
+    verifiedDecreases: changes.filter((c) => c.statusClassification === "Verified Decrease").length,
+    noMaterialChange: changes.filter((c) => c.statusClassification === "No Material Change").length,
+    baselineUnavailable: changes.filter((c) => c.statusClassification === "Insufficient Historical Evidence").length,
+  }
+
+  return {
+    changes,
+    comparisonPeriod: {
+      currentStart,
+      currentEnd,
+      previousStart,
+      previousEnd,
+      windowDays,
+      hasHistoricalBaseline: hasHistoricalData,
+      isPartialCurrentWindow,
+    },
+    summary,
+    productShifts: {
+      topRising,
+      topDeclining,
+      topProducts,
+      hasProductHistory: hasSalesBaseline,
+    },
+    customerShifts: {
+      topCustomers,
+    },
+    sourceComposition: sourceComp,
+  }
 }

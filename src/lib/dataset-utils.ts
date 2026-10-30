@@ -394,7 +394,8 @@ export function detectRowSchema(row: Record<string, unknown>) {
     actualEndDate: keyOf(row, ["actual_end_date", "actualEndDate", "completion_date", "completed_date"]),
     progress: keyOf(row, ["progress", "completion", "percent_complete", "pct_complete"]),
     priority: keyOf(row, ["priority", "urgency", "importance"]),
-    budget: keyOf(row, ["budget", "estimated_cost", "contract_value", "planned_cost", "estimated_budget"]),
+    budget: keyOf(row, ["budget", "estimated_cost", "planned_cost", "estimated_budget"]),
+    contractValue: keyOf(row, ["contract_value", "contractValue", "contract_amount", "contract_size"]),
     actualCost: keyOf(row, ["actual_cost", "actual_spend", "spend", "cost", "expenditure"]),
     // Entity-specific
     entityName: keyOf(row, ["name", "entity_name", "company_name"]),
