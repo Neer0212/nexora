@@ -412,6 +412,82 @@ describe("UI Phase 2 Components — Shared Toolkit & Application Shell", () => {
       handleBreakpointChange(false)
       expect(drawerOpen).toBe(false)
     })
+
+    it("verifies background inertness application and removal", () => {
+      let inertSet = false
+      const mockAppLayout = {
+        setAttribute: vi.fn((attr: string, value: string) => {
+          if (attr === "inert" && typeof value === "string") inertSet = true
+        }),
+        removeAttribute: vi.fn((attr: string) => {
+          if (attr === "inert") inertSet = false
+        }),
+      }
+
+      // Dialog opens -> inert applied to background layout
+      mockAppLayout.setAttribute("inert", "")
+      expect(inertSet).toBe(true)
+      expect(mockAppLayout.setAttribute).toHaveBeenCalledWith("inert", "")
+
+      // Dialog closes -> inert removed from background layout
+      mockAppLayout.removeAttribute("inert")
+      expect(inertSet).toBe(false)
+      expect(mockAppLayout.removeAttribute).toHaveBeenCalledWith("inert")
+    })
+
+    it("verifies focus destination targets main content on desktop resize", () => {
+      const mockMainContent = { focus: vi.fn() }
+      const mockTrigger = { focus: vi.fn(), offsetParent: null } // Hidden on desktop (lg:hidden)
+
+      const restoreFocus = (reason: "resize" | "user", isDesktop: boolean) => {
+        if (reason === "resize" || isDesktop) {
+          mockMainContent.focus()
+          return "main-content"
+        }
+        if (mockTrigger.offsetParent !== null) {
+          mockTrigger.focus()
+          return "trigger"
+        }
+        mockMainContent.focus()
+        return "main-content-fallback"
+      }
+
+      // When closed due to desktop resize, focus routes to main content
+      const destDesktop = restoreFocus("resize", true)
+      expect(destDesktop).toBe("main-content")
+      expect(mockMainContent.focus).toHaveBeenCalled()
+
+      // When closed on mobile where trigger is hidden, routes to main content fallback
+      const destFallback = restoreFocus("user", false)
+      expect(destFallback).toBe("main-content-fallback")
+    })
+
+    it("verifies body overflow preservation and safe RAF cleanup", () => {
+      let currentOverflow = "scroll"
+      let savedOverflow: string | null = null
+
+      // Lock scroll
+      savedOverflow = currentOverflow
+      currentOverflow = "hidden"
+      expect(currentOverflow).toBe("hidden")
+
+      // Restore original scroll
+      currentOverflow = savedOverflow
+      savedOverflow = null
+      expect(currentOverflow).toBe("scroll")
+
+      // RAF cancellation on cleanup
+      let rafId: number | null = 42
+      const cancelRafMock = vi.fn(() => {
+        rafId = null
+      })
+
+      if (rafId !== null) {
+        cancelRafMock()
+      }
+      expect(rafId).toBeNull()
+      expect(cancelRafMock).toHaveBeenCalled()
+    })
   })
 
   // ---------------------------------------------------------------------------

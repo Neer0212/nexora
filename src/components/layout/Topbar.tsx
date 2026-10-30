@@ -1,6 +1,7 @@
 "use client"
 
-import React, { useState, useRef, useEffect, useCallback } from "react"
+import React, { useState, useRef, useEffect, useCallback, useSyncExternalStore } from "react"
+import { createPortal } from "react-dom"
 import { useRouter, usePathname } from "next/navigation"
 import Link from "next/link"
 import { Bell, Menu, User, LogOut, Building2, X, Sparkles } from "lucide-react"
@@ -9,6 +10,15 @@ import type { IndustryConfig } from "@/lib/industries"
 import { getIndustryConfig } from "@/lib/industries"
 import { SidebarNavContent, NavItem } from "./Sidebar"
 
+const emptySubscribe = () => () => {}
+function useIsHydrated() {
+  return useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  )
+}
+
 export interface TopbarProps {
   industryConfig?: IndustryConfig
 }
@@ -16,16 +26,40 @@ export interface TopbarProps {
 export default function Topbar({ industryConfig }: TopbarProps) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
+  const isHydrated = useIsHydrated()
 
   const menuRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const drawerRef = useRef<HTMLDivElement>(null)
   const closeButtonRef = useRef<HTMLButtonElement>(null)
   const previousFocusedElementRef = useRef<HTMLElement | null>(null)
+  const rafIdRef = useRef<number | null>(null)
 
   const router = useRouter()
   const pathname = usePathname()
   const resolvedIndustry = industryConfig ?? getIndustryConfig(null)
+
+  // Safely schedule and cancel requestAnimationFrame calls
+  const safeRaf = useCallback((callback: () => void) => {
+    if (typeof window === "undefined") return
+    if (rafIdRef.current !== null) {
+      cancelAnimationFrame(rafIdRef.current)
+    }
+    rafIdRef.current = requestAnimationFrame(() => {
+      rafIdRef.current = null
+      callback()
+    })
+  }, [])
+
+  // Cancel any pending animation frames on unmount
+  useEffect(() => {
+    return () => {
+      if (rafIdRef.current !== null) {
+        cancelAnimationFrame(rafIdRef.current)
+        rafIdRef.current = null
+      }
+    }
+  }, [])
 
   // Close profile menu when clicking outside
   useEffect(() => {
@@ -48,32 +82,75 @@ export default function Topbar({ industryConfig }: TopbarProps) {
     setMobileNavOpen(true)
   }
 
-  // Close mobile nav and restore trigger focus
-  const handleCloseMobileNav = useCallback(() => {
-    setMobileNavOpen(false)
-    // Return focus to the trigger button that opened the drawer
-    const trigger = triggerRef.current
-    if (trigger && typeof trigger.focus === "function") {
-      // Use requestAnimationFrame or timeout to ensure focus returns after unmount
-      requestAnimationFrame(() => {
-        trigger.focus()
-      })
-    } else if (previousFocusedElementRef.current) {
-      requestAnimationFrame(() => {
-        previousFocusedElementRef.current?.focus()
-      })
-    }
-  }, [])
+  // Determine if viewport is currently at or above desktop breakpoint (1024px)
+  const isDesktopViewport = () => {
+    if (typeof window === "undefined") return false
+    return window.matchMedia("(min-width: 1024px)").matches
+  }
 
-  // Focus management: move focus into the drawer when opened
-  useEffect(() => {
-    if (mobileNavOpen) {
-      // Focus close button on open for immediate keyboard dismissal access
-      requestAnimationFrame(() => {
-        closeButtonRef.current?.focus()
+  // Close mobile nav and restore focus appropriately
+  const handleCloseMobileNav = useCallback(
+    (reason: "resize" | "user" = "user") => {
+      setMobileNavOpen(false)
+
+      safeRaf(() => {
+        // If closed because of desktop resize, the hamburger trigger is hidden (lg:hidden).
+        // Transfer focus to main content so keyboard navigation continues sensibly on desktop.
+        if (reason === "resize" || isDesktopViewport()) {
+          const mainContent = document.getElementById("main-content")
+          if (mainContent) {
+            mainContent.focus()
+            return
+          }
+        }
+
+        // On mobile, return focus to the trigger button if it is visible
+        const trigger = triggerRef.current
+        if (trigger && typeof trigger.focus === "function" && trigger.offsetParent !== null) {
+          trigger.focus()
+        } else if (
+          previousFocusedElementRef.current &&
+          previousFocusedElementRef.current.offsetParent !== null
+        ) {
+          previousFocusedElementRef.current.focus()
+        } else {
+          const mainContent = document.getElementById("main-content")
+          mainContent?.focus()
+        }
       })
+    },
+    [safeRaf]
+  )
+
+  // Combined effect: body scroll locking, background inertness, and focus entry
+  useEffect(() => {
+    if (!mobileNavOpen) return
+
+    const originalOverflow = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+
+    // Make background application content inert while drawer is open
+    const appLayout = document.getElementById("nexora-app-layout")
+    if (appLayout) {
+      appLayout.setAttribute("inert", "")
     }
-  }, [mobileNavOpen])
+
+    // Move focus into drawer
+    safeRaf(() => {
+      closeButtonRef.current?.focus()
+    })
+
+    return () => {
+      document.body.style.overflow = originalOverflow
+      if (appLayout) {
+        appLayout.removeAttribute("inert")
+      }
+      if (rafIdRef.current !== null) {
+        cancelAnimationFrame(rafIdRef.current)
+        rafIdRef.current = null
+      }
+    }
+  }, [mobileNavOpen, safeRaf])
 
   // Keyboard navigation: Escape dismissal & Tab focus containment (Focus Trap)
   useEffect(() => {
@@ -82,7 +159,7 @@ export default function Topbar({ industryConfig }: TopbarProps) {
         if (mobileNavOpen) {
           event.preventDefault()
           event.stopPropagation()
-          handleCloseMobileNav()
+          handleCloseMobileNav("user")
         } else if (menuOpen) {
           setMenuOpen(false)
         }
@@ -104,12 +181,18 @@ export default function Topbar({ industryConfig }: TopbarProps) {
         const lastElement = focusableElements[focusableElements.length - 1]
 
         if (event.shiftKey) {
-          if (document.activeElement === firstElement || !drawerRef.current.contains(document.activeElement)) {
+          if (
+            document.activeElement === firstElement ||
+            !drawerRef.current.contains(document.activeElement)
+          ) {
             event.preventDefault()
             lastElement.focus()
           }
         } else {
-          if (document.activeElement === lastElement || !drawerRef.current.contains(document.activeElement)) {
+          if (
+            document.activeElement === lastElement ||
+            !drawerRef.current.contains(document.activeElement)
+          ) {
             event.preventDefault()
             firstElement.focus()
           }
@@ -123,27 +206,15 @@ export default function Topbar({ industryConfig }: TopbarProps) {
     }
   }, [mobileNavOpen, menuOpen, handleCloseMobileNav])
 
-  // Prevent background scroll when mobile navigation is open
-  useEffect(() => {
-    if (mobileNavOpen) {
-      document.body.style.overflow = "hidden"
-    } else {
-      document.body.style.overflow = ""
-    }
-    return () => {
-      document.body.style.overflow = ""
-    }
-  }, [mobileNavOpen])
-
-  // Responsive edge case: close drawer when viewport crosses into desktop (>= 1024px)
+  // Responsive edge case: close drawer and restore desktop focus when crossing into >= 1024px
   useEffect(() => {
     if (typeof window === "undefined") return
 
     const mediaQuery = window.matchMedia("(min-width: 1024px)")
 
     const handleBreakpointChange = (e: MediaQueryListEvent | MediaQueryList) => {
-      if (e.matches) {
-        setMobileNavOpen(false)
+      if (e.matches && mobileNavOpen) {
+        handleCloseMobileNav("resize")
       }
     }
 
@@ -151,11 +222,10 @@ export default function Topbar({ industryConfig }: TopbarProps) {
       mediaQuery.addEventListener("change", handleBreakpointChange)
       return () => mediaQuery.removeEventListener("change", handleBreakpointChange)
     } catch {
-      // Fallback for older WebKit / Safari
       mediaQuery.addListener(handleBreakpointChange)
       return () => mediaQuery.removeListener(handleBreakpointChange)
     }
-  }, [])
+  }, [mobileNavOpen, handleCloseMobileNav])
 
   async function handleLogout() {
     const supabase = createClient()
@@ -163,6 +233,72 @@ export default function Topbar({ industryConfig }: TopbarProps) {
     router.push("/login")
     router.refresh()
   }
+
+  const drawerContent = (
+    <div className="lg:hidden" aria-live="polite">
+      {/* Backdrop overlay */}
+      <div
+        className="fixed inset-0 z-40 bg-shadow/40 backdrop-blur-xs transition-opacity"
+        onClick={() => handleCloseMobileNav("user")}
+        aria-hidden="true"
+      />
+
+      {/* Modal drawer panel */}
+      <div
+        ref={drawerRef}
+        id="mobile-navigation-drawer"
+        className="fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col border-r border-bone bg-surface shadow-lg focus:outline-none"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Navigation Menu"
+        tabIndex={-1}
+      >
+        {/* Drawer header */}
+        <div className="flex h-16 items-center justify-between border-b border-bone px-5">
+          <Link
+            href="/dashboard"
+            onClick={() => handleCloseMobileNav("user")}
+            className="flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shadow rounded-lg p-1"
+          >
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-shadow shadow-xs">
+              <Sparkles className="h-4 w-4 text-parchment" />
+            </div>
+            <span className="text-[15px] font-semibold tracking-tight text-shadow">
+              nexora
+            </span>
+          </Link>
+          <button
+            ref={closeButtonRef}
+            type="button"
+            onClick={() => handleCloseMobileNav("user")}
+            className="rounded-lg p-1.5 text-taupe hover:bg-parchment hover:text-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shadow"
+            aria-label="Close navigation"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        {/* Scrollable nav items */}
+        <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4 [scrollbar-gutter:stable] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-bone hover:[&::-webkit-scrollbar-thumb]:bg-taupe/50">
+          <SidebarNavContent
+            industryConfig={resolvedIndustry}
+            onNavigate={() => handleCloseMobileNav("user")}
+          />
+        </div>
+
+        {/* Drawer footer */}
+        <div className="border-t border-bone p-3">
+          <NavItem
+            href="/profile"
+            label="Profile"
+            icon={User}
+            pathname={pathname}
+            onNavigate={() => handleCloseMobileNav("user")}
+          />
+        </div>
+      </div>
+    </div>
+  )
 
   return (
     <>
@@ -235,72 +371,10 @@ export default function Topbar({ industryConfig }: TopbarProps) {
         </div>
       </header>
 
-      {/* Mobile navigation slide-out modal drawer */}
-      {mobileNavOpen && (
-        <div className="lg:hidden" aria-live="polite">
-          {/* Backdrop overlay */}
-          <div
-            className="fixed inset-0 z-40 bg-shadow/40 backdrop-blur-xs transition-opacity"
-            onClick={handleCloseMobileNav}
-            aria-hidden="true"
-          />
-
-          {/* Modal drawer panel */}
-          <div
-            ref={drawerRef}
-            id="mobile-navigation-drawer"
-            className="fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col border-r border-bone bg-surface shadow-lg focus:outline-none"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Navigation Menu"
-            tabIndex={-1}
-          >
-            {/* Drawer header */}
-            <div className="flex h-16 items-center justify-between border-b border-bone px-5">
-              <Link
-                href="/dashboard"
-                onClick={handleCloseMobileNav}
-                className="flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shadow rounded-lg p-1"
-              >
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-shadow shadow-xs">
-                  <Sparkles className="h-4 w-4 text-parchment" />
-                </div>
-                <span className="text-[15px] font-semibold tracking-tight text-shadow">
-                  nexora
-                </span>
-              </Link>
-              <button
-                ref={closeButtonRef}
-                type="button"
-                onClick={handleCloseMobileNav}
-                className="rounded-lg p-1.5 text-taupe hover:bg-parchment hover:text-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shadow"
-                aria-label="Close navigation"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            {/* Scrollable nav items */}
-            <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4 [scrollbar-gutter:stable] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-bone hover:[&::-webkit-scrollbar-thumb]:bg-taupe/50">
-              <SidebarNavContent
-                industryConfig={resolvedIndustry}
-                onNavigate={handleCloseMobileNav}
-              />
-            </div>
-
-            {/* Drawer footer */}
-            <div className="border-t border-bone p-3">
-              <NavItem
-                href="/profile"
-                label="Profile"
-                icon={User}
-                pathname={pathname}
-                onNavigate={handleCloseMobileNav}
-              />
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Render mobile navigation drawer outside background application content via Portal */}
+      {mobileNavOpen && (isHydrated && typeof document !== "undefined"
+        ? createPortal(drawerContent, document.body)
+        : drawerContent)}
     </>
   )
 }

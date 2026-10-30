@@ -39,13 +39,13 @@ export default async function AppShell({
   const industryConfig = getIndustryConfig(rawIndustry)
 
   return (
-    <div className="flex min-h-screen bg-canvas text-shadow">
+    <div id="nexora-app-layout" className="flex min-h-screen bg-canvas text-shadow">
       <Sidebar industryConfig={industryConfig} />
 
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar industryConfig={industryConfig} />
 
-        <main className="min-w-0 flex-1">
+        <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 focus:outline-none">
           {children}
         </main>
       </div>
