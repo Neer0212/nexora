@@ -37,7 +37,7 @@ describe("Phase 3C — Analytics & Performance Overview UI Redesign", () => {
     datasetCount: 2,
     readyDatasetCount: 2,
     trend: [
-      { label: "01 Oct", value: 3400 },
+      { label: "01 Oct", value: 0 },
       { label: "15 Oct", value: 4800 },
       { label: "30 Oct", value: 5200 },
     ],
@@ -123,7 +123,8 @@ describe("Phase 3C — Analytics & Performance Overview UI Redesign", () => {
     expect(html).toContain("01 Oct")
     expect(html).toContain("30 Oct")
     expect(html).toContain("30-Day UTC Range")
-    expect(html).toContain("title=\"01 Oct: $3,400\"")
+    expect(html).toContain("title=\"01 Oct: $0 (No sales recorded)\"")
+    expect(html).toContain("title=\"15 Oct: $4,800\"")
   })
 
   it("renders Nexora operational read card with evidence and autopsy action", () => {
@@ -195,6 +196,7 @@ describe("Phase 3C — Analytics & Performance Overview UI Redesign", () => {
     expect(html).toContain("Trailing 30d Gross Sales")
     expect(html).toContain("Net Realized Sales")
     expect(html).toContain("Average Ticket (AOV)")
+    expect(html).toContain("Estimated holding valuation: unit acquisition cost (unit_cost) × stock quantity")
     expect(html).toContain("Net sales formula: Gross Sales")
     expect(html).toContain("across 8 return records")
   })
@@ -213,6 +215,7 @@ describe("Phase 3C — Analytics & Performance Overview UI Redesign", () => {
       suppliersCount: 0,
       atRiskSuppliers: 0,
       customersCount: 0,
+      returnsCount: 0,
       connected: {
         products: true,
         inventory: true,
@@ -234,7 +237,7 @@ describe("Phase 3C — Analytics & Performance Overview UI Redesign", () => {
       },
       trend: [
         { label: "01 Oct", value: 0 },
-        { label: "02 Oct", value: 0 },
+        { label: "02 Oct", value: 150 },
       ],
     }
 
@@ -254,8 +257,12 @@ describe("Phase 3C — Analytics & Performance Overview UI Redesign", () => {
     expect(html).toContain("0 active suppliers registered")
     expect(html).toContain("0 net sales recorded in period")
 
-    // Daily Sales Velocity chart tooltip for $0 days
+    // Connected Modules: genuine zero returns
+    expect(html).toContain("Processed return records")
+
+    // Daily Sales Velocity chart tooltip for $0 days alongside positive days
     expect(html).toContain("title=\"01 Oct: $0 (No sales recorded)\"")
+    expect(html).toContain("title=\"02 Oct: $150\"")
   })
 
   it("renders calm empty states and dash indicators when data is disconnected", () => {
@@ -305,6 +312,7 @@ describe("Phase 3C — Analytics & Performance Overview UI Redesign", () => {
     expect(html).toContain("No inventory added yet")
     expect(html).toContain("Connect supplier data")
     expect(html).toContain("Connect finance data")
+    expect(html).toContain("Awaiting order records")
     expect(html).toContain("No revenue movement detected")
     expect(html).toContain("No product sales recorded")
     expect(html).toContain("No transaction records")

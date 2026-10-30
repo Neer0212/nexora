@@ -145,20 +145,32 @@ export default function DashboardOverview({
   const evidenceItems: EvidenceItem[] = [
     {
       metric: "Trailing 30d Gross Sales",
-      value: formatCurrency(data.revenue, data.currencyCode),
+      value:
+        data.hasData || data.ordersCount > 0
+          ? formatCurrency(data.revenue, data.currencyCode)
+          : "—",
       period: "Current 30-Day UTC Window",
       source: "orders",
-      explanation: `Calculated from ${data.ordersCount} completed sales order records prior to returns or deductions.`,
+      explanation:
+        data.hasData || data.ordersCount > 0
+          ? `Calculated from ${data.ordersCount} completed sales order records prior to returns or deductions.`
+          : "Gross sales unavailable until order records are connected.",
     },
     {
       metric: "Net Realized Sales",
-      value: formatCurrency(
-        data.ops?.netSales ?? (data.revenue - (data.ops?.returns ?? 0)),
-        data.currencyCode
-      ),
+      value:
+        data.hasData || data.ordersCount > 0
+          ? formatCurrency(
+              data.ops?.netSales ?? (data.revenue - (data.ops?.returns ?? 0)),
+              data.currencyCode
+            )
+          : "—",
       period: "Current 30-Day UTC Window",
       source: "orders",
-      explanation: `Net sales formula: Gross Sales (${formatCompactCurrency(data.revenue, data.currencyCode)}) − Returns (${formatCompactCurrency(data.ops?.returns ?? 0, data.currencyCode)} across ${data.returnsCount} return records).`,
+      explanation:
+        data.hasData || data.ordersCount > 0
+          ? `Net sales formula: Gross Sales (${formatCompactCurrency(data.revenue, data.currencyCode)}) − Returns (${formatCompactCurrency(data.ops?.returns ?? 0, data.currencyCode)} across ${data.returnsCount} return records).`
+          : "Net realized sales unavailable until order records are connected.",
     },
     {
       metric: "Average Ticket (AOV)",
@@ -175,24 +187,42 @@ export default function DashboardOverview({
     },
     {
       metric: "Warehouse Stock Valuation",
-      value: formatCurrency(data.inventoryValue, data.currencyCode),
+      value:
+        data.connected.inventory || data.inventoryCount > 0
+          ? formatCurrency(data.inventoryValue, data.currencyCode)
+          : "—",
       period: "Active Snapshot",
       source: "inventory",
-      explanation: `Valuation from ${data.inventoryCount} tracked catalog items (${data.lowStockCount} below reorder threshold, ${data.ops?.outOfStockCount ?? 0} out of stock).`,
+      explanation:
+        data.connected.inventory || data.inventoryCount > 0
+          ? `Estimated holding valuation: unit acquisition cost (unit_cost) × stock quantity across ${data.inventoryCount} catalogued items (${data.lowStockCount} below reorder threshold, ${data.ops?.outOfStockCount ?? 0} out of stock).`
+          : "Inventory valuation unavailable until product stock records are connected.",
     },
     {
       metric: "Active Supplier Ledger",
-      value: `${data.suppliersCount} suppliers`,
+      value:
+        data.connected.suppliers || data.suppliersCount > 0
+          ? `${data.suppliersCount} suppliers`
+          : "—",
       period: "Operational Ledger",
       source: "suppliers",
-      explanation: `${data.suppliersCount} active vendor profiles monitored in workspace (${data.atRiskSuppliers} flagged for lead-time extension).`,
+      explanation:
+        data.connected.suppliers || data.suppliersCount > 0
+          ? `${data.suppliersCount} active vendor profiles monitored in workspace (${data.atRiskSuppliers} flagged for lead-time extension).`
+          : "Supplier data unavailable until vendor profiles are connected.",
     },
     {
       metric: "Customer Registry",
-      value: `${data.customersCount} customers`,
+      value:
+        data.connected.customers || data.customersCount > 0
+          ? `${data.customersCount} customers`
+          : "—",
       period: "Active Registry",
       source: "customers",
-      explanation: `Active client and purchaser profiles registered in workspace database.`,
+      explanation:
+        data.connected.customers || data.customersCount > 0
+          ? `Active client and purchaser profiles registered in workspace database.`
+          : "Customer records unavailable until client profiles are connected.",
     },
   ]
 
@@ -323,7 +353,7 @@ export default function DashboardOverview({
             </div>
 
             <div className="pt-6 pb-2">
-              {data.trend.length > 0 && data.trend.some((point) => point.value >= 0) ? (
+              {data.trend.some((point) => point.value > 0) ? (
                 <div>
                   <div className="flex h-52 items-end gap-1 sm:gap-1.5">
                     {data.trend.map((point, index) => {
@@ -734,8 +764,14 @@ export default function DashboardOverview({
             </div>
             <div>
               <p className="text-xs font-semibold text-shadow">Returns & Deductions</p>
-              <p className="text-sm font-mono font-bold text-shadow mt-0.5">{data.returnsCount}</p>
-              <p className="text-[11px] text-taupe mt-0.5">Processed return records</p>
+              <p className="text-sm font-mono font-bold text-shadow mt-0.5">
+                {data.hasData || data.ordersCount > 0 ? data.returnsCount : "—"}
+              </p>
+              <p className="text-[11px] text-taupe mt-0.5">
+                {data.hasData || data.ordersCount > 0
+                  ? "Processed return records"
+                  : "Awaiting order records"}
+              </p>
             </div>
           </div>
 
