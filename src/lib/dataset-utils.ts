@@ -377,7 +377,7 @@ export function detectRowSchema(row: Record<string, unknown>) {
     status: keyOf(row, ["order_status", "status", "state"]),
     channel: keyOf(row, ["sales_channel", "channel", "source", "platform"]),
     // Inventory-specific
-    stockQty: keyOf(row, ["stock_qty", "stock", "quantity_in_stock", "inventory", "quantity", "available_qty", "on_hand", "current_stock"]),
+    stockQty: keyOf(row, ["stock_qty", "stock_quantity", "stock", "quantity_in_stock", "inventory", "quantity", "available_qty", "on_hand", "current_stock"]),
     reorderLevel: keyOf(row, ["reorder_level", "reorder_point", "minimum_stock", "min_stock"]),
     unitCost: keyOf(row, ["unit_cost", "cost", "cost_price", "purchase_price", "cost_per_unit"]),
     warehouse: keyOf(row, ["warehouse", "location", "store", "branch"]),

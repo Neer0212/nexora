@@ -818,7 +818,11 @@ export function computeSupplierMetrics(
   // 1. Collect all purchase-related records
   const allPurchases: Row[] = []
   if (purchasesOrTransactions && purchasesOrTransactions.length > 0) {
-    allPurchases.push(...purchasesOrTransactions)
+    for (const r of purchasesOrTransactions) {
+      if (isPurchaseRow(r)) {
+        allPurchases.push(r)
+      }
+    }
   }
   for (const r of rows) {
     if (isPurchaseRow(r)) {
