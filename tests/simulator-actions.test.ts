@@ -37,7 +37,7 @@ import { SIMULATOR_MODEL_VERSION } from "../src/lib/simulator-calc"
 // ---------------------------------------------------------------------------
 
 let mockUser: { id: string; email: string } | null = { id: "user-1", email: "ceo@biz-a.com" }
-let mockMembership: { business_id: string; role: string } | null = { business_id: "biz-a", role: "owner" }
+let mockMemberships: Array<{ business_id: string; role: string }> = [{ business_id: "biz-a", role: "owner" }]
 let mockBusiness: { id: string; name: string; currency_code: string } | null = {
   id: "biz-a",
   name: "Business Alpha",
@@ -115,8 +115,9 @@ const createMockSupabase = () => {
         limit: vi.fn().mockReturnThis(),
         single: vi.fn(async () => {
           if (table === "business_users") {
-            if (mockMembership && (!filterUserId || mockMembership.role)) {
-              return { data: mockMembership, error: null }
+            const found = mockMemberships.find((m) => !filterBusinessId || m.business_id === filterBusinessId)
+            if (found) {
+              return { data: found, error: null }
             }
             return { data: null, error: { message: "No membership found" } }
           }
@@ -136,13 +137,8 @@ const createMockSupabase = () => {
         }),
         maybeSingle: vi.fn(async () => {
           if (table === "business_users") {
-            if (mockMembership) {
-              if (filterBusinessId && mockMembership.business_id !== filterBusinessId) {
-                return { data: null, error: null }
-              }
-              return { data: mockMembership, error: null }
-            }
-            return { data: null, error: null }
+            const found = mockMemberships.find((m) => !filterBusinessId || m.business_id === filterBusinessId)
+            return { data: found || null, error: null }
           }
           return { data: null, error: null }
         }),
@@ -231,6 +227,12 @@ const createMockSupabase = () => {
 
       // Default resolution for select queries
       const resolveQuery = async () => {
+        if (table === "business_users") {
+          return {
+            data: mockMemberships.filter((m) => !filterBusinessId || m.business_id === filterBusinessId),
+            error: null,
+          }
+        }
         if (table === "orders") {
           if (mockOrdersError) {
             return { data: null, error: mockOrdersError }
@@ -291,7 +293,7 @@ describe("Phase 3D.3 — Scenario Persistence, RLS & Server Actions", () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mockUser = { id: "user-1", email: "ceo@biz-a.com" }
-    mockMembership = { business_id: "biz-a", role: "owner" }
+    mockMemberships = [{ business_id: "biz-a", role: "owner" }]
     mockBusiness = { id: "biz-a", name: "Business Alpha", currency_code: "USD" }
 
     inMemoryScenarios = []
@@ -536,7 +538,7 @@ describe("Phase 3D.3 — Scenario Persistence, RLS & Server Actions", () => {
   })
 
   it("9. rejects operations when user has no business membership", async () => {
-    mockMembership = null
+    mockMemberships = []
     const { getScenarios } = await import("../src/app/simulator/actions")
 
     const res = await getScenarios()
@@ -647,24 +649,42 @@ describe("Phase 3D.3 — Scenario Persistence, RLS & Server Actions", () => {
     expect((res.data as any).projectedTotals).toBeUndefined()
   })
 
-  it("14. supports explicit multi-business context and rejects businesses where user is not a member", async () => {
-    const { getScenarios, createScenario } = await import("../src/app/simulator/actions")
+  it("14. handles deterministic workspace context: single business, multi-business requiring selection, and unauthorized selection", async () => {
+    const { getScenarios } = await import("../src/app/simulator/actions")
 
-    // User is authorized in biz-a, but requests biz-b explicitly
-    const resForbidden = await getScenarios("biz-b")
-    expect(resForbidden.success).toBe(false)
-    if (!resForbidden.success) {
-      expect(resForbidden.error).toBe("BUSINESS_REQUIRED")
+    // Case 1: Exactly one membership resolves unambiguously
+    mockMemberships = [{ business_id: "biz-a", role: "owner" }]
+    const singleRes = await getScenarios()
+    expect(singleRes.success).toBe(true)
+
+    // Case 2: Multiple memberships with NO explicit business ID -> WORKSPACE_SELECTION_REQUIRED
+    mockMemberships = [
+      { business_id: "biz-a", role: "owner" },
+      { business_id: "biz-b", role: "member" },
+    ]
+    const multiNoIdRes = await getScenarios()
+    expect(multiNoIdRes.success).toBe(false)
+    if (!multiNoIdRes.success) {
+      expect(multiNoIdRes.error).toBe("WORKSPACE_SELECTION_REQUIRED")
     }
 
-    // Creating scenario in an unauthorized business fails
-    const createForbidden = await createScenario({
-      name: "Cross-Biz Hack",
-      businessId: "biz-b",
-    })
-    expect(createForbidden.success).toBe(false)
-    if (!createForbidden.success) {
-      expect(createForbidden.error).toBe("BUSINESS_REQUIRED")
+    // Case 3: Multiple memberships with valid explicit business ID -> succeeds
+    const multiWithValidId = await getScenarios("biz-b")
+    expect(multiWithValidId.success).toBe(true)
+
+    // Case 4: Multiple memberships with unauthorized explicit business ID -> BUSINESS_ACCESS_DENIED
+    const multiUnauthorized = await getScenarios("biz-alien")
+    expect(multiUnauthorized.success).toBe(false)
+    if (!multiUnauthorized.success) {
+      expect(multiUnauthorized.error).toBe("BUSINESS_ACCESS_DENIED")
+    }
+
+    // Case 5: Zero memberships -> BUSINESS_REQUIRED
+    mockMemberships = []
+    const zeroRes = await getScenarios()
+    expect(zeroRes.success).toBe(false)
+    if (!zeroRes.success) {
+      expect(zeroRes.error).toBe("BUSINESS_REQUIRED")
     }
   })
 

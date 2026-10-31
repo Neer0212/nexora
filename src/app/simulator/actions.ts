@@ -55,33 +55,45 @@ async function getAuthorizedContext(explicitBusinessId?: string | null): Promise
     throw new Error("AUTH_REQUIRED")
   }
 
-  // If a specific business is requested (e.g. workspace switcher), verify membership for that specific business.
-  // Otherwise, retrieve the user's primary/active membership.
-  let membershipQuery = supabase
+  // Retrieve all memberships for this user to avoid non-deterministic arbitrary selection
+  const { data: memberships, error: membershipError } = await supabase
     .from("business_users")
     .select("business_id, role")
     .eq("user_id", user.id)
-
-  if (explicitBusinessId) {
-    membershipQuery = membershipQuery.eq("business_id", explicitBusinessId)
-  }
-
-  const { data: membership, error: membershipError } = await membershipQuery
-    .limit(1)
-    .maybeSingle()
 
   if (membershipError) {
     throw new Error(membershipError.message)
   }
 
-  if (!membership) {
+  const userMemberships = memberships ?? []
+
+  if (userMemberships.length === 0) {
     throw new Error("BUSINESS_REQUIRED")
+  }
+
+  let selectedBusinessId: string
+
+  if (explicitBusinessId) {
+    const verified = userMemberships.find((m) => m.business_id === explicitBusinessId)
+    if (!verified) {
+      throw new Error("BUSINESS_ACCESS_DENIED")
+    }
+    selectedBusinessId = verified.business_id
+  } else {
+    // If the user belongs to exactly one business, unambiguously resolve that business.
+    // If the user belongs to multiple businesses and no authoritative explicit context was provided,
+    // reject non-deterministic execution and require explicit business selection.
+    if (userMemberships.length === 1) {
+      selectedBusinessId = userMemberships[0].business_id
+    } else {
+      throw new Error("WORKSPACE_SELECTION_REQUIRED")
+    }
   }
 
   const { data: business, error: businessError } = await supabase
     .from("businesses")
     .select("id, currency_code")
-    .eq("id", membership.business_id)
+    .eq("id", selectedBusinessId)
     .single()
 
   if (businessError || !business) {

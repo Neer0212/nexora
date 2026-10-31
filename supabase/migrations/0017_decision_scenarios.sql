@@ -70,9 +70,11 @@ USING (
 );
 
 -- 5. Immutability Enforcement Trigger:
--- Guarantees that neither business_id, created_by, baseline_snapshot,
--- baseline_period, nor model_version can ever be mutated after creation,
--- even if an update request directly hits Supabase PostgREST APIs.
+-- Guarantees that neither business_id, baseline_snapshot, baseline_period,
+-- nor model_version can ever be mutated after creation.
+-- created_by cannot be reassigned or spoofed to another user ID; however,
+-- foreign-key cascaded deletion (auth.users ON DELETE SET NULL) is permitted
+-- by allowing a transition strictly to NULL.
 CREATE OR REPLACE FUNCTION public.enforce_decision_scenario_immutability()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -84,8 +86,12 @@ BEGIN
     RAISE EXCEPTION 'Immutable field business_id cannot be changed.';
   END IF;
 
+  -- Disallow creator reassignment to another user ID.
+  -- Allow OLD.created_by -> NULL specifically for ON DELETE SET NULL foreign-key handling.
   IF NEW.created_by IS DISTINCT FROM OLD.created_by THEN
-    RAISE EXCEPTION 'Immutable field created_by cannot be changed.';
+    IF NOT (OLD.created_by IS NOT NULL AND NEW.created_by IS NULL) THEN
+      RAISE EXCEPTION 'Immutable field created_by cannot be changed.';
+    END IF;
   END IF;
 
   IF NEW.baseline_snapshot IS DISTINCT FROM OLD.baseline_snapshot THEN
