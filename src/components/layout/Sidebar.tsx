@@ -10,7 +10,7 @@ import {
   MessageCircleQuestion, PackageSearch, Sparkles, Target, TrendingUp,
   User, Users, Package, LineChart, ShoppingCart, Receipt, Store,
   Truck, Wallet, UserCircle, UtensilsCrossed, Scissors, Dumbbell,
-  Stethoscope, Car, GraduationCap, Hotel, CalendarCheck
+  Stethoscope, Car, GraduationCap, Hotel, CalendarCheck, SlidersHorizontal
 } from "lucide-react"
 
 // Icon map — maps string icon names from IndustryConfig to Lucide components
@@ -47,6 +47,7 @@ const investigateNav = [
 ]
 
 const decideNav = [
+  { label: "Decision Simulator", href: "/simulator", icon: SlidersHorizontal },
   { label: "Actions", href: "/actions", icon: ClipboardCheck },
   { label: "Alerts", href: "/alerts", icon: Bell },
   { label: "Ask Nexora", href: "/ask", icon: MessageCircleQuestion },
