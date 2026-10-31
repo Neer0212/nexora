@@ -49,7 +49,6 @@ WITH CHECK (
 );
 
 -- 3. UPDATE Policy: Members can update scenarios in their business workspace
--- Restricts reassignment of business_id or created_by
 CREATE POLICY "members can update decision scenarios"
 ON public.decision_scenarios
 FOR UPDATE
@@ -70,7 +69,46 @@ USING (
   public.is_business_member(business_id)
 );
 
--- Updated at trigger
+-- 5. Immutability Enforcement Trigger:
+-- Guarantees that neither business_id, created_by, baseline_snapshot,
+-- baseline_period, nor model_version can ever be mutated after creation,
+-- even if an update request directly hits Supabase PostgREST APIs.
+CREATE OR REPLACE FUNCTION public.enforce_decision_scenario_immutability()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  IF NEW.business_id IS DISTINCT FROM OLD.business_id THEN
+    RAISE EXCEPTION 'Immutable field business_id cannot be changed.';
+  END IF;
+
+  IF NEW.created_by IS DISTINCT FROM OLD.created_by THEN
+    RAISE EXCEPTION 'Immutable field created_by cannot be changed.';
+  END IF;
+
+  IF NEW.baseline_snapshot IS DISTINCT FROM OLD.baseline_snapshot THEN
+    RAISE EXCEPTION 'Immutable field baseline_snapshot cannot be changed.';
+  END IF;
+
+  IF NEW.baseline_period IS DISTINCT FROM OLD.baseline_period THEN
+    RAISE EXCEPTION 'Immutable field baseline_period cannot be changed.';
+  END IF;
+
+  IF NEW.model_version IS DISTINCT FROM OLD.model_version THEN
+    RAISE EXCEPTION 'Immutable field model_version cannot be changed.';
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER decision_scenarios_enforce_immutability
+  BEFORE UPDATE ON public.decision_scenarios
+  FOR EACH ROW EXECUTE FUNCTION public.enforce_decision_scenario_immutability();
+
+-- 6. Updated at trigger
 CREATE TRIGGER decision_scenarios_set_updated_at
   BEFORE UPDATE ON public.decision_scenarios
   FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();

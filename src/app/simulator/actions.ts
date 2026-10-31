@@ -44,7 +44,7 @@ interface AuthorizedContext {
   currencyCode: string
 }
 
-async function getAuthorizedContext(): Promise<AuthorizedContext> {
+async function getAuthorizedContext(explicitBusinessId?: string | null): Promise<AuthorizedContext> {
   const supabase = await createClient()
 
   const {
@@ -55,10 +55,18 @@ async function getAuthorizedContext(): Promise<AuthorizedContext> {
     throw new Error("AUTH_REQUIRED")
   }
 
-  const { data: membership, error: membershipError } = await supabase
+  // If a specific business is requested (e.g. workspace switcher), verify membership for that specific business.
+  // Otherwise, retrieve the user's primary/active membership.
+  let membershipQuery = supabase
     .from("business_users")
     .select("business_id, role")
     .eq("user_id", user.id)
+
+  if (explicitBusinessId) {
+    membershipQuery = membershipQuery.eq("business_id", explicitBusinessId)
+  }
+
+  const { data: membership, error: membershipError } = await membershipQuery
     .limit(1)
     .maybeSingle()
 
@@ -151,9 +159,11 @@ function hydrateScenario(record: DecisionScenarioRecord): DecisionScenarioWithCa
  * Lists all decision scenarios for the authenticated user's authorized business workspace.
  * Recalculates projections dynamically from the frozen baseline snapshot and persisted assumptions.
  */
-export async function getScenarios(): Promise<ScenarioActionResult<DecisionScenarioWithCalculations[]>> {
+export async function getScenarios(
+  explicitBusinessId?: string | null
+): Promise<ScenarioActionResult<DecisionScenarioWithCalculations[]>> {
   try {
-    const { businessId } = await getAuthorizedContext()
+    const { businessId } = await getAuthorizedContext(explicitBusinessId)
     const supabase = await createClient()
 
     const { data, error } = await supabase
@@ -186,7 +196,7 @@ export async function createScenario(
   input: CreateScenarioInput
 ): Promise<ScenarioActionResult<DecisionScenarioWithCalculations>> {
   try {
-    const { userId, businessId, currencyCode } = await getAuthorizedContext()
+    const { userId, businessId, currencyCode } = await getAuthorizedContext(input.businessId)
     const name = sanitizeName(input.name)
     const description = sanitizeDescription(input.description)
     const assumptions = validateAssumptions(input.assumptions)
@@ -239,7 +249,7 @@ export async function updateScenario(
   input: UpdateScenarioInput
 ): Promise<ScenarioActionResult<DecisionScenarioWithCalculations>> {
   try {
-    const { businessId } = await getAuthorizedContext()
+    const { businessId } = await getAuthorizedContext(input.businessId)
 
     if (!input.id || typeof input.id !== "string") {
       return { success: false, error: "Valid scenario ID is required." }
@@ -313,10 +323,11 @@ export async function updateScenario(
  * Never touches operational data (orders, inventory, expenses).
  */
 export async function deleteScenario(
-  scenarioId: string
+  scenarioId: string,
+  explicitBusinessId?: string | null
 ): Promise<ScenarioActionResult<{ id: string }>> {
   try {
-    const { businessId } = await getAuthorizedContext()
+    const { businessId } = await getAuthorizedContext(explicitBusinessId)
 
     if (!scenarioId || typeof scenarioId !== "string") {
       return { success: false, error: "Valid scenario ID is required." }
@@ -352,7 +363,7 @@ export async function duplicateScenario(
   input: DuplicateScenarioInput
 ): Promise<ScenarioActionResult<DecisionScenarioWithCalculations>> {
   try {
-    const { userId, businessId } = await getAuthorizedContext()
+    const { userId, businessId } = await getAuthorizedContext(input.businessId)
 
     if (!input.sourceScenarioId || typeof input.sourceScenarioId !== "string") {
       return { success: false, error: "Valid source scenario ID is required." }

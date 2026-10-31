@@ -50,6 +50,7 @@ export interface CreateScenarioInput {
   name: string
   description?: string | null
   assumptions?: Partial<ScenarioAssumptions> | null
+  businessId?: string | null
 }
 
 export interface UpdateScenarioInput {
@@ -57,11 +58,13 @@ export interface UpdateScenarioInput {
   name?: string
   description?: string | null
   assumptions?: Partial<ScenarioAssumptions> | null
+  businessId?: string | null
 }
 
 export interface DuplicateScenarioInput {
   sourceScenarioId: string
   name?: string
+  businessId?: string | null
 }
 
 export type ScenarioActionResult<T> =

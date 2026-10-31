@@ -50,6 +50,7 @@ let inMemoryOrders: Array<{ id: string; business_id: string; total_amount: numbe
 let inMemoryOrderItems: Array<{ product_id: string; product_name_snapshot: string; quantity: number; total_amount: number; order: { business_id: string; status: string; order_date: string } }> = []
 let inMemoryProducts: Array<{ id: string; business_id: string; name: string; unit_cost: number | null; stock_quantity: number | null }> = []
 let inMemoryExpenses: Array<{ id: string; business_id: string; amount: number; expense_date: string }> = []
+let mockOrdersError: { message: string } | null = null
 
 function createSampleBaselineSnapshot(): StoredBaselineSnapshot {
   return {
@@ -135,7 +136,13 @@ const createMockSupabase = () => {
         }),
         maybeSingle: vi.fn(async () => {
           if (table === "business_users") {
-            return { data: mockMembership, error: null }
+            if (mockMembership) {
+              if (filterBusinessId && mockMembership.business_id !== filterBusinessId) {
+                return { data: null, error: null }
+              }
+              return { data: mockMembership, error: null }
+            }
+            return { data: null, error: null }
           }
           return { data: null, error: null }
         }),
@@ -225,6 +232,9 @@ const createMockSupabase = () => {
       // Default resolution for select queries
       const resolveQuery = async () => {
         if (table === "orders") {
+          if (mockOrdersError) {
+            return { data: null, error: mockOrdersError }
+          }
           return {
             data: inMemoryOrders.filter((o) => !filterBusinessId || o.business_id === filterBusinessId),
             error: null,
@@ -635,5 +645,82 @@ describe("Phase 3D.3 — Scenario Persistence, RLS & Server Actions", () => {
     // Server completely ignores client-supplied baseline_snapshot and uses operational orders
     expect(res.data.baseline_snapshot.baseline.grossSales).toBe(1000)
     expect((res.data as any).projectedTotals).toBeUndefined()
+  })
+
+  it("14. supports explicit multi-business context and rejects businesses where user is not a member", async () => {
+    const { getScenarios, createScenario } = await import("../src/app/simulator/actions")
+
+    // User is authorized in biz-a, but requests biz-b explicitly
+    const resForbidden = await getScenarios("biz-b")
+    expect(resForbidden.success).toBe(false)
+    if (!resForbidden.success) {
+      expect(resForbidden.error).toBe("BUSINESS_REQUIRED")
+    }
+
+    // Creating scenario in an unauthorized business fails
+    const createForbidden = await createScenario({
+      name: "Cross-Biz Hack",
+      businessId: "biz-b",
+    })
+    expect(createForbidden.success).toBe(false)
+    if (!createForbidden.success) {
+      expect(createForbidden.error).toBe("BUSINESS_REQUIRED")
+    }
+  })
+
+  it("15. prevents direct update mutation of baseline_snapshot, business_id, created_by, and model_version", async () => {
+    const { updateScenario } = await import("../src/app/simulator/actions")
+
+    const originalSnapshot = createSampleBaselineSnapshot()
+    inMemoryScenarios.push({
+      id: "sc-immutable",
+      business_id: "biz-a",
+      name: "Locked Scenario",
+      description: null,
+      baseline_period: "trailing_30d",
+      baseline_snapshot: originalSnapshot,
+      assumptions: { priceDelta: 0, volumeDelta: 0, unitCostDelta: 0, expenseDelta: 0 },
+      model_version: SIMULATOR_MODEL_VERSION,
+      created_by: "user-1",
+      created_at: "2026-10-31T00:00:00Z",
+      updated_at: "2026-10-31T00:00:00Z",
+    })
+
+    // Attempt to pass immutable fields via untyped payload
+    const maliciousUpdate: any = {
+      id: "sc-immutable",
+      name: "Legit Rename",
+      business_id: "biz-b",
+      created_by: "user-hacker",
+      baseline_period: "all_time",
+      model_version: "9.9.9",
+      baseline_snapshot: { baseline: { grossSales: 999999 } },
+    }
+
+    const res = await updateScenario(maliciousUpdate)
+    expect(res.success).toBe(true)
+    if (!res.success) return
+
+    expect(res.data.name).toBe("Legit Rename")
+    expect(res.data.business_id).toBe("biz-a")
+    expect(res.data.created_by).toBe("user-1")
+    expect(res.data.baseline_period).toBe("trailing_30d")
+    expect(res.data.model_version).toBe(SIMULATOR_MODEL_VERSION)
+    expect(res.data.baseline_snapshot).toEqual(originalSnapshot)
+  })
+
+  it("16. propagates operational query failures cleanly without fabricating zero values", async () => {
+    const { createScenario } = await import("../src/app/simulator/actions")
+
+    // Simulate database error when querying orders
+    mockOrdersError = { message: "Operational database connection failed." }
+
+    const res = await createScenario({ name: "Failing Query" })
+    expect(res.success).toBe(false)
+    if (!res.success) {
+      expect(res.error).toContain("Failed to load operational orders for baseline")
+    }
+
+    mockOrdersError = null
   })
 })
