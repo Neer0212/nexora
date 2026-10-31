@@ -97,7 +97,6 @@ const createMockSupabase = () => {
     from: vi.fn((table: string) => {
       let filterBusinessId: string | null = null
       let filterId: string | null = null
-      let filterUserId: string | null = null
       let updatePayload: Record<string, unknown> | null = null
 
       const queryBuilder: any = {
@@ -105,7 +104,6 @@ const createMockSupabase = () => {
         eq: vi.fn((col: string, val: string) => {
           if (col === "business_id" || col === "order.business_id") filterBusinessId = val
           if (col === "id") filterId = val
-          if (col === "user_id") filterUserId = val
           return queryBuilder
         }),
         not: vi.fn().mockReturnThis(),
@@ -706,7 +704,7 @@ describe("Phase 3D.3 — Scenario Persistence, RLS & Server Actions", () => {
       updated_at: "2026-10-31T00:00:00Z",
     })
 
-    // Attempt to pass immutable fields via untyped payload
+    // Attempt to pass immutable fields via untyped payload (including reassignment of created_by or nullifying created_by)
     const maliciousUpdate: any = {
       id: "sc-immutable",
       name: "Legit Rename",
@@ -727,6 +725,16 @@ describe("Phase 3D.3 — Scenario Persistence, RLS & Server Actions", () => {
     expect(res.data.baseline_period).toBe("trailing_30d")
     expect(res.data.model_version).toBe(SIMULATOR_MODEL_VERSION)
     expect(res.data.baseline_snapshot).toEqual(originalSnapshot)
+
+    // Direct attempt to nullify created_by in an update request
+    const nullifyCreatorUpdate: any = {
+      id: "sc-immutable",
+      created_by: null,
+    }
+    const nullifyRes = await updateScenario(nullifyCreatorUpdate)
+    expect(nullifyRes.success).toBe(true)
+    if (!nullifyRes.success) return
+    expect(nullifyRes.data.created_by).toBe("user-1") // Remains unchanged
   })
 
   it("16. propagates operational query failures cleanly without fabricating zero values", async () => {

@@ -70,11 +70,9 @@ USING (
 );
 
 -- 5. Immutability Enforcement Trigger:
--- Guarantees that neither business_id, baseline_snapshot, baseline_period,
--- nor model_version can ever be mutated after creation.
--- created_by cannot be reassigned or spoofed to another user ID; however,
--- foreign-key cascaded deletion (auth.users ON DELETE SET NULL) is permitted
--- by allowing a transition strictly to NULL.
+-- Guarantees that neither business_id, created_by, baseline_snapshot,
+-- baseline_period, nor model_version can ever be mutated after creation.
+-- Any direct update attempt to reassign or nullify created_by is strictly rejected.
 CREATE OR REPLACE FUNCTION public.enforce_decision_scenario_immutability()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -86,12 +84,8 @@ BEGIN
     RAISE EXCEPTION 'Immutable field business_id cannot be changed.';
   END IF;
 
-  -- Disallow creator reassignment to another user ID.
-  -- Allow OLD.created_by -> NULL specifically for ON DELETE SET NULL foreign-key handling.
   IF NEW.created_by IS DISTINCT FROM OLD.created_by THEN
-    IF NOT (OLD.created_by IS NOT NULL AND NEW.created_by IS NULL) THEN
-      RAISE EXCEPTION 'Immutable field created_by cannot be changed.';
-    END IF;
+    RAISE EXCEPTION 'Immutable field created_by cannot be changed.';
   END IF;
 
   IF NEW.baseline_snapshot IS DISTINCT FROM OLD.baseline_snapshot THEN
@@ -114,7 +108,17 @@ CREATE TRIGGER decision_scenarios_enforce_immutability
   BEFORE UPDATE ON public.decision_scenarios
   FOR EACH ROW EXECUTE FUNCTION public.enforce_decision_scenario_immutability();
 
--- 6. Updated at trigger
+-- 6. Column-Level Permissions (Least Privilege):
+-- Revoke all table-level UPDATE privileges on decision_scenarios from authenticated and anon roles,
+-- then explicitly grant UPDATE only on the mutable columns (name, description, assumptions).
+-- Direct UPDATE on immutable columns (business_id, created_by, baseline_snapshot, baseline_period, model_version)
+-- is rejected at the PostgreSQL SQL parser / privilege checking boundary before triggers execute.
+-- Note: PostgreSQL executes foreign key referential actions (such as ON DELETE SET NULL)
+-- with table-owner / superuser system privileges, allowing referential integrity to proceed cleanly.
+REVOKE UPDATE ON public.decision_scenarios FROM authenticated, anon;
+GRANT UPDATE (name, description, assumptions) ON public.decision_scenarios TO authenticated;
+
+-- 7. Updated at trigger
 CREATE TRIGGER decision_scenarios_set_updated_at
   BEFORE UPDATE ON public.decision_scenarios
   FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
