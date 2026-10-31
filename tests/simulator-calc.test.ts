@@ -24,6 +24,7 @@ import { describe, it, expect } from "vitest"
 import {
   calculateScenario,
   roundCurrency,
+  roundUnits,
   SIMULATOR_MODEL_VERSION,
   SIMULATOR_MODEL_NAME,
   type ScenarioBaselineInput,
@@ -579,8 +580,221 @@ describe("Phase 3D.2 — Scenario Calculation Engine", () => {
       expect(beta.hasStockoutRisk).toBe(true)
 
       // Aggregate feasibility metrics
+      expect(feasibility.coverage).toBe("complete")
+      expect(feasibility.untrackedProductCount).toBe(0)
       expect(feasibility.totalPotentialShortfallUnits).toBe(260)
       expect(feasibility.productsAtRiskCount).toBe(1)
+    }
+  })
+
+  // 17. Baseline availability contract & explicit null handling
+  it("17. distinguishes genuine zero from null/undefined/unavailable baseline metrics", () => {
+    // When grossSales and returns are null, sales are unavailable, but engine does not coerce to zero
+    const unavailableSalesBaseline: ScenarioBaselineInput = {
+      grossSales: null,
+      returns: null,
+      unitsSold: 500,
+      operatingExpenses: 5000,
+      products: [
+        {
+          productId: "p1",
+          productName: "Alpha",
+          baselineUnitsSold: 500,
+          currentProductUnitCost: 10,
+        },
+      ],
+    }
+
+    const res = calculateScenario(unavailableSalesBaseline, { priceDelta: 0.1, volumeDelta: 0 })
+    expect(res.baseline.grossSales.status).toBe("unavailable")
+    expect(res.baseline.returns.status).toBe("unavailable")
+    expect(res.baseline.netSales.status).toBe("unavailable")
+    expect(res.projected.grossSales.status).toBe("unavailable")
+    expect(res.projected.netSales.status).toBe("unavailable")
+    expect(res.deltas.grossSales.status).toBe("unavailable")
+    expect(res.deltas.netSales.status).toBe("unavailable")
+
+    // But COGS and units are valid and available
+    expect(res.baseline.unitsSold).toEqual({ status: "available", value: 500 })
+    expect(res.baseline.estimatedCOGS).toEqual({ status: "available", value: 5000 })
+    expect(res.projected.unitsSold).toEqual({ status: "available", value: 500 })
+    expect(res.projected.estimatedCOGS).toEqual({ status: "available", value: 5000 })
+  })
+
+  // 18. Product units reconciliation tolerance & over/under coverage
+  it("18. enforces product sales reconciliation tolerance and rejects duplicate product IDs", () => {
+    // Exactly within tolerance (0.0005 discrepancy)
+    const withinToleranceBaseline: ScenarioBaselineInput = {
+      grossSales: 10000,
+      returns: 0,
+      unitsSold: 100,
+      products: [
+        {
+          productId: "p1",
+          productName: "A",
+          baselineUnitsSold: 99.9995,
+          currentProductUnitCost: 10,
+        },
+      ],
+    }
+    const tolRes = calculateScenario(withinToleranceBaseline)
+    expect(tolRes.baseline.estimatedCOGS.status).toBe("available")
+
+    // Exceeding aggregate units sold by more than tolerance
+    const overCoveredBaseline: ScenarioBaselineInput = {
+      grossSales: 10000,
+      returns: 0,
+      unitsSold: 100,
+      products: [
+        {
+          productId: "p1",
+          productName: "A",
+          baselineUnitsSold: 105,
+          currentProductUnitCost: 10,
+        },
+      ],
+    }
+    const overRes = calculateScenario(overCoveredBaseline)
+    expect(overRes.baseline.estimatedCOGS.status).toBe("insufficient_evidence")
+    expect(overRes.baseline.estimatedCOGS.reason).toContain("exceeds aggregate units sold (100) by 5 units")
+
+    // Duplicate product IDs rejected at validation
+    const duplicateIdBaseline: ScenarioBaselineInput = {
+      grossSales: 10000,
+      returns: 0,
+      unitsSold: 100,
+      products: [
+        {
+          productId: "p1",
+          productName: "A",
+          baselineUnitsSold: 50,
+          currentProductUnitCost: 10,
+        },
+        {
+          productId: "p1", // Duplicate ID!
+          productName: "A clone",
+          baselineUnitsSold: 50,
+          currentProductUnitCost: 10,
+        },
+      ],
+    }
+    expect(() => calculateScenario(duplicateIdBaseline)).toThrow(Error)
+    expect(() => calculateScenario(duplicateIdBaseline)).toThrow(/Duplicate productId 'p1'/)
+  })
+
+  // 19. Inventory feasibility coverage discrimination: complete vs partial vs none
+  it("19. discriminates complete, partial, and unavailable inventory feasibility coverage without exposing partial shortfall as total", () => {
+    // Partial inventory coverage: one product has currentStock tracked, one does not
+    const partialStockBaseline: ScenarioBaselineInput = {
+      grossSales: 20000,
+      returns: 0,
+      unitsSold: 200,
+      products: [
+        {
+          productId: "p1",
+          productName: "Alpha",
+          baselineUnitsSold: 100,
+          currentProductUnitCost: 20,
+          currentStock: 80, // shortfall = 20
+        },
+        {
+          productId: "p2",
+          productName: "Beta",
+          baselineUnitsSold: 100,
+          currentProductUnitCost: 25,
+          currentStock: null, // Untracked stock!
+        },
+      ],
+    }
+
+    const res = calculateScenario(partialStockBaseline, { volumeDelta: 0 })
+    const feasibility = res.inventoryFeasibility
+
+    expect(feasibility.status).toBe("insufficient_evidence")
+    expect(feasibility.coverage).toBe("partial")
+    if (feasibility.coverage === "partial") {
+      expect(feasibility.untrackedProductCount).toBe(1)
+      expect(feasibility.trackedShortfallUnits).toBe(20)
+      expect(feasibility.productsAtRiskCount).toBe(1)
+      // totalPotentialShortfallUnits is not present on partial coverage to prevent presenting incomplete sum as total
+      expect((feasibility as Record<string, unknown>).totalPotentialShortfallUnits).toBeUndefined()
+    }
+
+    // Completely untracked products (empty list or null)
+    const noneStockBaseline: ScenarioBaselineInput = {
+      grossSales: 20000,
+      returns: 0,
+      unitsSold: 200,
+      products: null,
+    }
+    const resNone = calculateScenario(noneStockBaseline)
+    expect(resNone.inventoryFeasibility.status).toBe("unavailable")
+    expect(resNone.inventoryFeasibility.coverage).toBe("none")
+  })
+
+  // 20. Mathematical identity reconciliation across the entire chain
+  it("20. strictly obeys fundamental accounting identities across baseline, projected, and deltas", () => {
+    const assumptions: ScenarioAssumptions = {
+      priceDelta: 0.08,
+      volumeDelta: 0.15,
+      unitCostDelta: -0.04,
+      expenseDelta: 0.05,
+    }
+
+    const res = calculateScenario(standardBaseline, assumptions)
+
+    // Identity 1: Net Sales = Gross Sales - Returns
+    expect(res.baseline.netSales.value).toBe(
+      roundCurrency(res.baseline.grossSales.value! - res.baseline.returns.value!)
+    )
+    expect(res.projected.netSales.value).toBe(
+      roundCurrency(res.projected.grossSales.value! - res.projected.returns.value!)
+    )
+
+    // Identity 2: Gross Profit = Net Sales - COGS
+    expect(res.baseline.grossProfit.value).toBe(
+      roundCurrency(res.baseline.netSales.value! - res.baseline.estimatedCOGS.value!)
+    )
+    expect(res.projected.grossProfit.value).toBe(
+      roundCurrency(res.projected.netSales.value! - res.projected.estimatedCOGS.value!)
+    )
+
+    // Identity 3: Operating Profit = Gross Profit - Operating Expenses
+    expect(res.baseline.operatingProfit.value).toBe(
+      roundCurrency(res.baseline.grossProfit.value! - res.baseline.operatingExpenses.value!)
+    )
+    expect(res.projected.operatingProfit.value).toBe(
+      roundCurrency(res.projected.grossProfit.value! - res.projected.operatingExpenses.value!)
+    )
+
+    // Identity 4: Delta = Projected - Baseline
+    expect(res.deltas.grossSales.value).toBe(
+      roundCurrency(res.projected.grossSales.value! - res.baseline.grossSales.value!)
+    )
+    expect(res.deltas.netSales.value).toBe(
+      roundCurrency(res.projected.netSales.value! - res.baseline.netSales.value!)
+    )
+    expect(res.deltas.unitsSold.value).toBe(
+      roundUnits(res.projected.unitsSold.value! - res.baseline.unitsSold.value!)
+    )
+    expect(res.deltas.estimatedCOGS.value).toBe(
+      roundCurrency(res.projected.estimatedCOGS.value! - res.baseline.estimatedCOGS.value!)
+    )
+    expect(res.deltas.operatingProfit.value).toBe(
+      roundCurrency(res.projected.operatingProfit.value! - res.baseline.operatingProfit.value!)
+    )
+
+    // Identity 5: Product line-item COGS sum equals aggregate COGS
+    if (res.inventoryFeasibility.status === "available") {
+      const sumBaselineProductCogs = res.inventoryFeasibility.products.reduce((acc, p) => {
+        return acc + (p.baselineEstimatedCOGS.status === "available" ? p.baselineEstimatedCOGS.value : 0)
+      }, 0)
+      expect(roundCurrency(sumBaselineProductCogs)).toBe(res.baseline.estimatedCOGS.value)
+
+      const sumProjectedProductCogs = res.inventoryFeasibility.products.reduce((acc, p) => {
+        return acc + (p.projectedEstimatedCOGS.status === "available" ? p.projectedEstimatedCOGS.value : 0)
+      }, 0)
+      expect(roundCurrency(sumProjectedProductCogs)).toBe(res.projected.estimatedCOGS.value)
     }
   })
 

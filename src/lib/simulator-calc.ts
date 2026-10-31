@@ -24,6 +24,9 @@ export const ASSUMPTION_BOUNDS = {
   MAX_DELTA: 0.50,  // +50%
 } as const
 
+/** Allowed floating-point tolerance for product units vs aggregate units reconciliation. */
+export const RECONCILIATION_TOLERANCE = 0.001 as const
+
 // ---------------------------------------------------------------------------
 // Discriminated Result Types
 // ---------------------------------------------------------------------------
@@ -100,9 +103,9 @@ export interface ProductBaselineInput {
 }
 
 export interface ScenarioBaselineInput {
-  grossSales: number
-  returns: number
-  unitsSold: number
+  grossSales?: number | null
+  returns?: number | null
+  unitsSold?: number | null
   operatingExpenses?: number | null
   products?: readonly ProductBaselineInput[] | null
   currencyCode?: string
@@ -117,24 +120,44 @@ export interface ProductFeasibilityResult {
   productName: string
   baselineUnitsSold: number
   projectedDemand: number
+  currentProductUnitCost: number | null
+  baselineEstimatedCOGS: MetricResult<number>
+  projectedEstimatedCOGS: MetricResult<number>
   currentStock: number | null
   potentialShortfall: MetricResult<number>
   hasStockoutRisk: boolean
 }
 
+export type InventoryCoverageStatus = "complete" | "partial" | "none"
+
 export type InventoryFeasibilityResult =
   | {
       status: "available"
+      coverage: "complete"
       products: ProductFeasibilityResult[]
       totalPotentialShortfallUnits: number
       productsAtRiskCount: number
+      untrackedProductCount: 0
     }
   | {
-      status: "unavailable" | "insufficient_evidence"
+      status: "insufficient_evidence"
+      coverage: "partial"
       reason: string
-      products?: ProductFeasibilityResult[]
-      totalPotentialShortfallUnits?: number
-      productsAtRiskCount?: number
+      products: ProductFeasibilityResult[]
+      trackedShortfallUnits: number
+      productsAtRiskCount: number
+      untrackedProductCount: number
+      totalPotentialShortfallUnits?: never
+    }
+  | {
+      status: "unavailable"
+      coverage: "none"
+      reason: string
+      products?: never
+      totalPotentialShortfallUnits?: never
+      trackedShortfallUnits?: never
+      productsAtRiskCount?: never
+      untrackedProductCount?: never
     }
 
 export interface ScenarioFinancialBlock {
@@ -236,23 +259,30 @@ export function validateAssumptions(input?: Partial<ScenarioAssumptions> | null)
 
 /**
  * Validates baseline input structure and numeric constraints.
- * Rejects negative values, non-finite quantities, and malformed product objects.
+ * Rejects negative values, non-finite quantities, duplicate product IDs, and malformed product objects.
+ * Allows null/undefined for uncollected or disconnected operational metrics without coercing them to zero.
  */
 export function validateBaseline(input: ScenarioBaselineInput): void {
   if (!input || typeof input !== "object") {
     throw new TypeError("Scenario baseline input must be a valid object.")
   }
 
-  if (typeof input.grossSales !== "number" || !Number.isFinite(input.grossSales) || input.grossSales < 0) {
-    throw new RangeError(`baseline.grossSales must be a finite number >= 0. Received: ${String(input.grossSales)}`)
+  if (input.grossSales !== null && input.grossSales !== undefined) {
+    if (typeof input.grossSales !== "number" || !Number.isFinite(input.grossSales) || input.grossSales < 0) {
+      throw new RangeError(`baseline.grossSales must be a finite number >= 0 when provided. Received: ${String(input.grossSales)}`)
+    }
   }
 
-  if (typeof input.returns !== "number" || !Number.isFinite(input.returns) || input.returns < 0) {
-    throw new RangeError(`baseline.returns must be a finite number >= 0. Received: ${String(input.returns)}`)
+  if (input.returns !== null && input.returns !== undefined) {
+    if (typeof input.returns !== "number" || !Number.isFinite(input.returns) || input.returns < 0) {
+      throw new RangeError(`baseline.returns must be a finite number >= 0 when provided. Received: ${String(input.returns)}`)
+    }
   }
 
-  if (typeof input.unitsSold !== "number" || !Number.isFinite(input.unitsSold) || input.unitsSold < 0) {
-    throw new RangeError(`baseline.unitsSold must be a finite number >= 0. Received: ${String(input.unitsSold)}`)
+  if (input.unitsSold !== null && input.unitsSold !== undefined) {
+    if (typeof input.unitsSold !== "number" || !Number.isFinite(input.unitsSold) || input.unitsSold < 0) {
+      throw new RangeError(`baseline.unitsSold must be a finite number >= 0 when provided. Received: ${String(input.unitsSold)}`)
+    }
   }
 
   if (input.operatingExpenses !== null && input.operatingExpenses !== undefined) {
@@ -268,6 +298,8 @@ export function validateBaseline(input: ScenarioBaselineInput): void {
       throw new TypeError("baseline.products must be an array when provided.")
     }
 
+    const seenProductIds = new Set<string>()
+
     for (const [index, p] of input.products.entries()) {
       if (!p || typeof p !== "object") {
         throw new TypeError(`Product at index ${index} must be a valid object.`)
@@ -275,6 +307,11 @@ export function validateBaseline(input: ScenarioBaselineInput): void {
       if (typeof p.productId !== "string" || !p.productId.trim()) {
         throw new TypeError(`Product at index ${index} must have a non-empty string productId.`)
       }
+      if (seenProductIds.has(p.productId)) {
+        throw new Error(`Duplicate productId '${p.productId}' detected in baseline.products. Product IDs must be unique.`)
+      }
+      seenProductIds.add(p.productId)
+
       if (typeof p.baselineUnitsSold !== "number" || !Number.isFinite(p.baselineUnitsSold) || p.baselineUnitsSold < 0) {
         throw new RangeError(`Product '${p.productId}' baselineUnitsSold must be a finite number >= 0.`)
       }
@@ -300,10 +337,11 @@ export function validateBaseline(input: ScenarioBaselineInput): void {
  * Computes baseline estimated COGS from product-level sold quantities and current unit costs.
  *
  * Strict completeness rules:
- * - If products are missing or empty while unitsSold > 0: returns unavailable.
  * - If unitsSold === 0: returns available(0).
+ * - If products are missing or empty while unitsSold > 0: returns unavailable.
  * - If any product with baselineUnitsSold > 0 lacks unit cost: returns insufficient_evidence.
- * - If product unit quantities do not cover the reported aggregate unitsSold: returns insufficient_evidence.
+ * - If product unit quantities do not reconcile with aggregate units sold within RECONCILIATION_TOLERANCE
+ *   (either total is below OR exceeds aggregate): returns insufficient_evidence.
  */
 function computeBaselineEstimatedCOGS(
   unitsSold: number,
@@ -339,11 +377,17 @@ function computeBaselineEstimatedCOGS(
     )
   }
 
-  // Check coverage against aggregate units sold (allowing for small floating point tolerance)
-  if (totalCoveredUnits < unitsSold - 0.001) {
-    return insufficientEvidence(
-      `Product records account for ${roundUnits(totalCoveredUnits)} units, which does not fully cover aggregate units sold (${unitsSold}).`
-    )
+  const discrepancy = Math.abs(totalCoveredUnits - unitsSold)
+  if (discrepancy > RECONCILIATION_TOLERANCE) {
+    if (totalCoveredUnits < unitsSold) {
+      return insufficientEvidence(
+        `Product records account for ${roundUnits(totalCoveredUnits)} units, which does not fully cover aggregate units sold (${unitsSold}) by ${roundUnits(unitsSold - totalCoveredUnits)} units.`
+      )
+    } else {
+      return insufficientEvidence(
+        `Product records account for ${roundUnits(totalCoveredUnits)} units, which exceeds aggregate units sold (${unitsSold}) by ${roundUnits(totalCoveredUnits - unitsSold)} units.`
+      )
+    }
   }
 
   return available(roundCurrency(totalCogs))
@@ -355,33 +399,48 @@ function computeBaselineEstimatedCOGS(
 
 function computeInventoryFeasibility(
   products: readonly ProductBaselineInput[] | null | undefined,
-  volumeDelta: number
+  volumeDelta: number,
+  unitCostDelta: number
 ): InventoryFeasibilityResult {
   if (!products || products.length === 0) {
     return {
       status: "unavailable",
+      coverage: "none",
       reason: "Product-level sales and inventory records are not connected.",
     }
   }
 
   const results: ProductFeasibilityResult[] = []
-  let totalShortfall = 0
+  let totalTrackedShortfall = 0
   let atRiskCount = 0
-  let hasUntrackedStock = false
+  let untrackedStockCount = 0
 
   for (const p of products) {
     // Projected demand cannot be negative
     const projectedDemand = roundUnits(Math.max(0, p.baselineUnitsSold * (1 + volumeDelta)))
 
+    // Line-item baseline and projected estimated COGS
+    const hasCost = p.currentProductUnitCost !== null && p.currentProductUnitCost !== undefined
+    const baselineEstimatedCOGS: MetricResult<number> = hasCost
+      ? available(roundCurrency(p.baselineUnitsSold * p.currentProductUnitCost!))
+      : unavailable("Product unit cost not tracked or unavailable.")
+
+    const projectedEstimatedCOGS: MetricResult<number> = hasCost
+      ? available(roundCurrency(p.baselineUnitsSold * (1 + volumeDelta) * p.currentProductUnitCost! * (1 + unitCostDelta)))
+      : unavailable("Product unit cost not tracked or unavailable.")
+
     if (p.currentStock === null || p.currentStock === undefined) {
-      hasUntrackedStock = true
+      untrackedStockCount++
       results.push({
         productId: p.productId,
         productName: p.productName,
         baselineUnitsSold: p.baselineUnitsSold,
         projectedDemand,
+        currentProductUnitCost: p.currentProductUnitCost ?? null,
+        baselineEstimatedCOGS,
+        projectedEstimatedCOGS,
         currentStock: null,
-        potentialShortfall: unavailable("Current stock level is not tracked or unavailable."),
+        potentialShortfall: unavailable(`Current stock level is not tracked for product '${p.productName || p.productId}'.`),
         hasStockoutRisk: false,
       })
     } else {
@@ -390,7 +449,7 @@ function computeInventoryFeasibility(
 
       if (hasRisk) {
         atRiskCount++
-        totalShortfall += shortfall
+        totalTrackedShortfall += shortfall
       }
 
       results.push({
@@ -398,6 +457,9 @@ function computeInventoryFeasibility(
         productName: p.productName,
         baselineUnitsSold: p.baselineUnitsSold,
         projectedDemand,
+        currentProductUnitCost: p.currentProductUnitCost ?? null,
+        baselineEstimatedCOGS,
+        projectedEstimatedCOGS,
         currentStock: p.currentStock,
         potentialShortfall: available(shortfall),
         hasStockoutRisk: hasRisk,
@@ -405,21 +467,25 @@ function computeInventoryFeasibility(
     }
   }
 
-  if (hasUntrackedStock) {
+  if (untrackedStockCount > 0) {
     return {
       status: "insufficient_evidence",
-      reason: "Stock levels are not tracked for some products, preventing complete inventory feasibility analysis.",
+      coverage: "partial",
+      reason: `Inventory feasibility is partially tracked (${untrackedStockCount} of ${products.length} products lack stock tracking). Tracked shortfall of ${roundUnits(totalTrackedShortfall)} units cannot be verified as a complete total.`,
       products: results,
-      totalPotentialShortfallUnits: roundUnits(totalShortfall),
+      trackedShortfallUnits: roundUnits(totalTrackedShortfall),
       productsAtRiskCount: atRiskCount,
+      untrackedProductCount: untrackedStockCount,
     }
   }
 
   return {
     status: "available",
+    coverage: "complete",
     products: results,
-    totalPotentialShortfallUnits: roundUnits(totalShortfall),
+    totalPotentialShortfallUnits: roundUnits(totalTrackedShortfall),
     productsAtRiskCount: atRiskCount,
+    untrackedProductCount: 0,
   }
 }
 
@@ -448,18 +514,35 @@ export function calculateScenario(
   const currencyCode = baseline.currencyCode || "USD"
 
   // ── Baseline Block ───────────────────────────────────────────────────────────
-  const baseGrossSales = available(roundCurrency(baseline.grossSales))
-  const baseReturns = available(roundCurrency(baseline.returns))
-  const baseNetSalesValue = roundCurrency(baseline.grossSales - baseline.returns)
-  const baseNetSales = available(baseNetSalesValue)
-  const baseUnitsSold = available(roundUnits(baseline.unitsSold))
+  const baseGrossSales: MetricResult<number> =
+    baseline.grossSales !== null && baseline.grossSales !== undefined
+      ? available(roundCurrency(baseline.grossSales))
+      : unavailable("Baseline gross sales data is not connected or unavailable.")
 
-  const baseEstimatedCOGS = computeBaselineEstimatedCOGS(baseline.unitsSold, baseline.products)
+  const baseReturns: MetricResult<number> =
+    baseline.returns !== null && baseline.returns !== undefined
+      ? available(roundCurrency(baseline.returns))
+      : unavailable("Baseline returns data is not connected or unavailable.")
+
+  const baseNetSales: MetricResult<number> =
+    baseGrossSales.status === "available" && baseReturns.status === "available"
+      ? available(roundCurrency(baseGrossSales.value - baseReturns.value))
+      : unavailable("Baseline net sales requires both gross sales and returns data.")
+
+  const baseUnitsSold: MetricResult<number> =
+    baseline.unitsSold !== null && baseline.unitsSold !== undefined
+      ? available(roundUnits(baseline.unitsSold))
+      : unavailable("Baseline units sold data is not connected or unavailable.")
+
+  const baseEstimatedCOGS: MetricResult<number> =
+    baseUnitsSold.status === "available"
+      ? computeBaselineEstimatedCOGS(baseUnitsSold.value, baseline.products)
+      : unavailable("Baseline COGS requires available units sold.")
 
   const baseGrossProfit: MetricResult<number> =
-    baseEstimatedCOGS.status === "available"
-      ? available(roundCurrency(baseNetSalesValue - baseEstimatedCOGS.value))
-      : unavailable(`Gross profit requires available COGS: ${baseEstimatedCOGS.reason}`)
+    baseNetSales.status === "available" && baseEstimatedCOGS.status === "available"
+      ? available(roundCurrency(baseNetSales.value - baseEstimatedCOGS.value))
+      : unavailable("Gross profit requires both net sales and COGS to be available.")
 
   const baseOpEx: MetricResult<number> =
     baseline.operatingExpenses !== null && baseline.operatingExpenses !== undefined
@@ -472,18 +555,18 @@ export function calculateScenario(
       : unavailable("Operating profit requires both gross profit and operating expenses.")
 
   const baseGrossMarginPercent: MetricResult<number> =
-    baseGrossProfit.status === "available"
-      ? baseNetSalesValue === 0
+    baseGrossProfit.status === "available" && baseNetSales.status === "available"
+      ? baseNetSales.value === 0
         ? undefinedCalculation("Gross margin is undefined when net sales is zero.")
-        : available(roundPercent((baseGrossProfit.value / baseNetSalesValue) * 100))
-      : unavailable(`Gross margin requires available gross profit: ${baseGrossProfit.reason}`)
+        : available(roundPercent((baseGrossProfit.value / baseNetSales.value) * 100))
+      : unavailable("Gross margin requires available gross profit and net sales.")
 
   const baseOperatingMarginPercent: MetricResult<number> =
-    baseOperatingProfit.status === "available"
-      ? baseNetSalesValue === 0
+    baseOperatingProfit.status === "available" && baseNetSales.status === "available"
+      ? baseNetSales.value === 0
         ? undefinedCalculation("Operating margin is undefined when net sales is zero.")
-        : available(roundPercent((baseOperatingProfit.value / baseNetSalesValue) * 100))
-      : unavailable(`Operating margin requires available operating profit: ${baseOperatingProfit.reason}`)
+        : available(roundPercent((baseOperatingProfit.value / baseNetSales.value) * 100))
+      : unavailable("Operating margin requires available operating profit and net sales.")
 
   const baselineBlock: ScenarioFinancialBlock = {
     grossSales: baseGrossSales,
@@ -500,24 +583,28 @@ export function calculateScenario(
 
   // ── Projected Block ──────────────────────────────────────────────────────────
   // Approved formula: projectedGrossSales = baselineGrossSales * (1 + priceDelta) * (1 + volumeDelta)
-  const projGrossSalesValue = roundCurrency(
-    baseline.grossSales * (1 + assumptions.priceDelta) * (1 + assumptions.volumeDelta)
-  )
-  const projGrossSales = available(projGrossSalesValue)
+  const projGrossSales: MetricResult<number> =
+    baseGrossSales.status === "available"
+      ? available(roundCurrency(baseGrossSales.value * (1 + assumptions.priceDelta) * (1 + assumptions.volumeDelta)))
+      : baseGrossSales
 
   // Approved formula: projectedReturns = baselineReturns * (1 + volumeDelta)
-  const projReturnsValue = roundCurrency(
-    baseline.returns * (1 + assumptions.volumeDelta)
-  )
-  const projReturns = available(projReturnsValue)
+  const projReturns: MetricResult<number> =
+    baseReturns.status === "available"
+      ? available(roundCurrency(baseReturns.value * (1 + assumptions.volumeDelta)))
+      : baseReturns
 
   // Approved formula: projectedNetSales = projectedGrossSales - projectedReturns
-  const projNetSalesValue = roundCurrency(projGrossSalesValue - projReturnsValue)
-  const projNetSales = available(projNetSalesValue)
+  const projNetSales: MetricResult<number> =
+    projGrossSales.status === "available" && projReturns.status === "available"
+      ? available(roundCurrency(projGrossSales.value - projReturns.value))
+      : unavailable("Projected net sales requires both projected gross sales and projected returns.")
 
   // Approved formula: projectedUnits = baselineUnitsSold * (1 + volumeDelta)
-  const projUnitsValue = roundUnits(Math.max(0, baseline.unitsSold * (1 + assumptions.volumeDelta)))
-  const projUnits = available(projUnitsValue)
+  const projUnits: MetricResult<number> =
+    baseUnitsSold.status === "available"
+      ? available(roundUnits(Math.max(0, baseUnitsSold.value * (1 + assumptions.volumeDelta))))
+      : baseUnitsSold
 
   // Approved formula: projectedEstimatedCOGS = baselineEstimatedCOGS * (1 + volumeDelta) * (1 + unitCostDelta)
   const projEstimatedCOGS: MetricResult<number> =
@@ -531,9 +618,9 @@ export function calculateScenario(
 
   // Approved formula: projectedGrossProfit = projectedNetSales - projectedEstimatedCOGS
   const projGrossProfit: MetricResult<number> =
-    projEstimatedCOGS.status === "available"
-      ? available(roundCurrency(projNetSalesValue - projEstimatedCOGS.value))
-      : unavailable(`Projected gross profit requires available COGS: ${projEstimatedCOGS.reason}`)
+    projNetSales.status === "available" && projEstimatedCOGS.status === "available"
+      ? available(roundCurrency(projNetSales.value - projEstimatedCOGS.value))
+      : unavailable("Projected gross profit requires both projected net sales and COGS.")
 
   // Approved formula: projectedOperatingExpenses = baselineOperatingExpenses * (1 + expenseDelta)
   const projOpEx: MetricResult<number> =
@@ -549,19 +636,19 @@ export function calculateScenario(
 
   // Approved formula: Gross margin = projectedGrossProfit / projectedNetSales * 100
   const projGrossMarginPercent: MetricResult<number> =
-    projGrossProfit.status === "available"
-      ? projNetSalesValue === 0
+    projGrossProfit.status === "available" && projNetSales.status === "available"
+      ? projNetSales.value === 0
         ? undefinedCalculation("Gross margin is undefined when projected net sales is zero.")
-        : available(roundPercent((projGrossProfit.value / projNetSalesValue) * 100))
-      : unavailable(`Projected gross margin requires available gross profit: ${projGrossProfit.reason}`)
+        : available(roundPercent((projGrossProfit.value / projNetSales.value) * 100))
+      : unavailable("Projected gross margin requires available gross profit and net sales.")
 
   // Approved formula: Operating margin = projectedOperatingProfit / projectedNetSales * 100
   const projOperatingMarginPercent: MetricResult<number> =
-    projOperatingProfit.status === "available"
-      ? projNetSalesValue === 0
+    projOperatingProfit.status === "available" && projNetSales.status === "available"
+      ? projNetSales.value === 0
         ? undefinedCalculation("Operating margin is undefined when projected net sales is zero.")
-        : available(roundPercent((projOperatingProfit.value / projNetSalesValue) * 100))
-      : unavailable(`Projected operating margin requires available operating profit: ${projOperatingProfit.reason}`)
+        : available(roundPercent((projOperatingProfit.value / projNetSales.value) * 100))
+      : unavailable("Projected operating margin requires available operating profit and net sales.")
 
   const projectedBlock: ScenarioFinancialBlock = {
     grossSales: projGrossSales,
@@ -605,7 +692,11 @@ export function calculateScenario(
   }
 
   // ── Inventory Feasibility ────────────────────────────────────────────────────
-  const inventoryFeasibility = computeInventoryFeasibility(baseline.products, assumptions.volumeDelta)
+  const inventoryFeasibility = computeInventoryFeasibility(
+    baseline.products,
+    assumptions.volumeDelta,
+    assumptions.unitCostDelta
+  )
 
   return {
     metadata: {
