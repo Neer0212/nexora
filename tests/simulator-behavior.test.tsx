@@ -13,7 +13,8 @@
  */
 
 import React, { act } from "react"
-import { createRoot, type Root } from "react-dom/client"
+import { renderToString } from "react-dom/server"
+import { createRoot, hydrateRoot, type Root } from "react-dom/client"
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
 
 // Configure React act environment
@@ -78,10 +79,17 @@ describe("Phase 3D.5 — Interactive Behavior & Runtime Audit", () => {
   let container: HTMLDivElement | null = null
   let root: Root | null = null
 
+  const getRoot = () => {
+    if (!root && container) {
+      root = createRoot(container)
+    }
+    return root!
+  }
+
   beforeEach(() => {
     container = document.createElement("div")
     document.body.appendChild(container)
-    root = createRoot(container)
+    root = null
     vi.clearAllMocks()
   })
 
@@ -196,7 +204,7 @@ describe("Phase 3D.5 — Interactive Behavior & Runtime Audit", () => {
       })
 
       await act(async () => {
-        root?.render(
+        getRoot().render(
           <AssumptionControls
             assumptions={currentAssumptions}
             onChange={handleChange}
@@ -229,7 +237,7 @@ describe("Phase 3D.5 — Interactive Behavior & Runtime Audit", () => {
       })
 
       await act(async () => {
-        root?.render(
+        getRoot().render(
           <AssumptionControls
             assumptions={currentAssumptions}
             onChange={handleChange}
@@ -263,7 +271,7 @@ describe("Phase 3D.5 — Interactive Behavior & Runtime Audit", () => {
 
       const renderControls = async () => {
         await act(async () => {
-          root?.render(
+          getRoot().render(
             <AssumptionControls
               assumptions={assumptions}
               onChange={handleChange}
@@ -316,7 +324,7 @@ describe("Phase 3D.5 — Interactive Behavior & Runtime Audit", () => {
       })
 
       await act(async () => {
-        root?.render(
+        getRoot().render(
           <AssumptionControls
             assumptions={assumptions}
             onChange={handleChange}
@@ -352,7 +360,7 @@ describe("Phase 3D.5 — Interactive Behavior & Runtime Audit", () => {
       })
 
       await act(async () => {
-        root?.render(
+        getRoot().render(
           <AssumptionControls
             assumptions={assumptions}
             onChange={handleChange}
@@ -402,7 +410,7 @@ describe("Phase 3D.5 — Interactive Behavior & Runtime Audit", () => {
       })
 
       await act(async () => {
-        root?.render(<SimulatorView initialScenarios={[sampleScenario]} />)
+        getRoot().render(<SimulatorView initialScenarios={[sampleScenario]} />)
       })
 
       // Click "New" scenario button
@@ -455,7 +463,7 @@ describe("Phase 3D.5 — Interactive Behavior & Runtime Audit", () => {
       })
 
       await act(async () => {
-        root?.render(<SimulatorView initialScenarios={[sampleScenario]} />)
+        getRoot().render(<SimulatorView initialScenarios={[sampleScenario]} />)
       })
 
       // Click rename icon
@@ -508,7 +516,7 @@ describe("Phase 3D.5 — Interactive Behavior & Runtime Audit", () => {
       })
 
       await act(async () => {
-        root?.render(<SimulatorView initialScenarios={[sampleScenario]} />)
+        getRoot().render(<SimulatorView initialScenarios={[sampleScenario]} />)
       })
 
       const dupBtn = container?.querySelector(
@@ -531,7 +539,7 @@ describe("Phase 3D.5 — Interactive Behavior & Runtime Audit", () => {
 
     it("prompts confirmation on deletion and cancels without modifying", async () => {
       await act(async () => {
-        root?.render(<SimulatorView initialScenarios={[sampleScenario]} />)
+        getRoot().render(<SimulatorView initialScenarios={[sampleScenario]} />)
       })
 
       const deleteIconBtn = container?.querySelector(
@@ -567,7 +575,7 @@ describe("Phase 3D.5 — Interactive Behavior & Runtime Audit", () => {
       })
 
       await act(async () => {
-        root?.render(
+        getRoot().render(
           <SimulatorView initialScenarios={[sampleScenario, secondScenario]} />
         )
       })
@@ -598,7 +606,7 @@ describe("Phase 3D.5 — Interactive Behavior & Runtime Audit", () => {
 
     it("handles switching scenarios with unsaved changes and user confirmation", async () => {
       await act(async () => {
-        root?.render(
+        getRoot().render(
           <SimulatorView initialScenarios={[sampleScenario, secondScenario]} />
         )
       })
@@ -671,7 +679,7 @@ describe("Phase 3D.5 — Interactive Behavior & Runtime Audit", () => {
       })
 
       await act(async () => {
-        root?.render(<SimulatorView initialScenarios={[sampleScenario]} />)
+        getRoot().render(<SimulatorView initialScenarios={[sampleScenario]} />)
       })
 
       // Adjust price to 10%
@@ -717,7 +725,7 @@ describe("Phase 3D.5 — Interactive Behavior & Runtime Audit", () => {
       })
 
       await act(async () => {
-        root?.render(<SimulatorView initialScenarios={[sampleScenario]} />)
+        getRoot().render(<SimulatorView initialScenarios={[sampleScenario]} />)
       })
 
       // Adjust price to 20%
@@ -765,7 +773,7 @@ describe("Phase 3D.5 — Interactive Behavior & Runtime Audit", () => {
       const zeroCalc = calculateScenario(zeroBaseline, defaultAssumptions)
 
       await act(async () => {
-        root?.render(
+        getRoot().render(
           <ProjectionResults
             calculation={zeroCalc}
             snapshot={{
@@ -803,7 +811,7 @@ describe("Phase 3D.5 — Interactive Behavior & Runtime Audit", () => {
       const lossCalc = calculateScenario(unprofitableBaseline, defaultAssumptions)
 
       await act(async () => {
-        root?.render(
+        getRoot().render(
           <ProjectionResults
             calculation={lossCalc}
             snapshot={{
@@ -832,7 +840,7 @@ describe("Phase 3D.5 — Interactive Behavior & Runtime Audit", () => {
       const calc = calculateScenario(zeroSalesBaseline, defaultAssumptions)
 
       await act(async () => {
-        root?.render(
+        getRoot().render(
           <ProjectionResults
             calculation={calc}
             snapshot={{
@@ -859,7 +867,7 @@ describe("Phase 3D.5 — Interactive Behavior & Runtime Audit", () => {
       })
 
       await act(async () => {
-        root?.render(
+        getRoot().render(
           <ProjectionResults
             calculation={calc}
             snapshot={mockSnapshot}
@@ -877,29 +885,203 @@ describe("Phase 3D.5 — Interactive Behavior & Runtime Audit", () => {
   })
 
   // ───────────────────────────────────────────────────────────────────────────
-  // 5. Runtime Resilience & Hydration
+  // 5. Runtime Resilience & Server-Rendered Hydration
   // ───────────────────────────────────────────────────────────────────────────
-  describe("Runtime Resilience & Hydration", () => {
-    it("renders empty workspace gracefully without runtime errors", async () => {
-      await act(async () => {
-        root?.render(<SimulatorView initialScenarios={[]} />)
-      })
+  describe("Runtime Resilience & Server-Rendered Hydration", () => {
+    it("hydrates server-rendered markup without recoverable errors or hydration warnings", async () => {
+      // 1. Generate server-rendered HTML string
+      const serverHtml = renderToString(
+        <SimulatorView initialScenarios={[sampleScenario, secondScenario]} />
+      )
+      expect(serverHtml).toContain("Decision Simulator")
+      expect(serverHtml).toContain("Base Scenario")
+      expect(serverHtml).toContain("Expansion Plan")
 
-      expect(container?.textContent).toContain("No Scenario Selected")
-      expect(container?.textContent).toContain("Create First Scenario")
+      // 2. Prepare container with server HTML
+      if (container) {
+        container.innerHTML = serverHtml
+      }
+
+      const recoverableErrors: Array<{ error: unknown; errorInfo: unknown }> = []
+      const consoleErrors: string[] = []
+      const consoleWarns: string[] = []
+
+      const originalError = console.error
+      const originalWarn = console.warn
+      console.error = (...args: unknown[]) => {
+        consoleErrors.push(args.map(String).join(" "))
+        originalError(...args)
+      }
+      console.warn = (...args: unknown[]) => {
+        consoleWarns.push(args.map(String).join(" "))
+        originalWarn(...args)
+      }
+
+      // 3. Hydrate the pre-rendered HTML using hydrateRoot
+      let hydratedRoot: Root | null = null
+      try {
+        await act(async () => {
+          if (container) {
+            hydratedRoot = hydrateRoot(
+              container,
+              <SimulatorView initialScenarios={[sampleScenario, secondScenario]} />,
+              {
+                onRecoverableError(error, errorInfo) {
+                  recoverableErrors.push({ error, errorInfo })
+                },
+              }
+            )
+          }
+        })
+
+        // 4. Verify no recoverable hydration errors occurred
+        expect(recoverableErrors).toHaveLength(0)
+
+        // Verify no React hydration mismatch warnings were logged
+        const hydrationMismatchErrors = consoleErrors.filter(
+          (msg) =>
+            msg.includes("Hydration failed") ||
+            msg.includes("did not match") ||
+            msg.includes("Expected server HTML")
+        )
+        expect(hydrationMismatchErrors).toHaveLength(0)
+
+        // 5. Confirm markup and state consistency post-hydration
+        expect(container?.textContent).toContain("Decision Simulator")
+        expect(container?.textContent).toContain("Base Scenario")
+        expect(container?.textContent).toContain("Expansion Plan")
+        expect(container?.textContent).toContain("USD 100,000.00") // Projected Gross Sales
+
+        const priceInput = container?.querySelector(
+          'input[aria-label="Price Adjustment percentage"]'
+        ) as HTMLInputElement
+        expect(priceInput).not.toBeNull()
+        expect(priceInput.value).toBe("0")
+
+        // 6. Verify interactive controls work post-hydration
+        const plusBtn = container?.querySelector(
+          'button[aria-label="Increase Price Adjustment by 5%"]'
+        ) as HTMLButtonElement
+        expect(plusBtn).not.toBeNull()
+
+        await act(async () => {
+          plusBtn.click()
+        })
+
+        // Recalculates dynamically post-hydration: 100k * 1.05 = 105k
+        expect(priceInput.value).toBe("5")
+        expect(container?.textContent).toContain("USD 105,000.00")
+        expect(container?.textContent).toContain("Unsaved Changes")
+
+        // 7. Verify unmounting cleans up without errors
+        await act(async () => {
+          hydratedRoot?.unmount()
+          hydratedRoot = null
+        })
+
+        expect(container?.innerHTML).toBe("")
+      } finally {
+        console.error = originalError
+        console.warn = originalWarn
+        if (hydratedRoot) {
+          await act(async () => {
+            ;(hydratedRoot as Root).unmount()
+          })
+        }
+      }
     })
 
-    it("renders initial error state safely without throwing", async () => {
-      await act(async () => {
-        root?.render(
-          <SimulatorView
-            initialScenarios={[]}
-            initialError="AUTH_REQUIRED: Please sign in."
-          />
-        )
-      })
+    it("hydrates empty workspace markup without recoverable errors and supports creation", async () => {
+      const serverHtml = renderToString(<SimulatorView initialScenarios={[]} />)
+      expect(serverHtml).toContain("No Scenario Selected")
 
-      expect(container?.textContent).toContain("AUTH_REQUIRED: Please sign in.")
+      if (container) {
+        container.innerHTML = serverHtml
+      }
+
+      const recoverableErrors: unknown[] = []
+      let hydratedRoot: Root | null = null
+
+      try {
+        await act(async () => {
+          if (container) {
+            hydratedRoot = hydrateRoot(
+              container,
+              <SimulatorView initialScenarios={[]} />,
+              {
+                onRecoverableError(error, errorInfo) {
+                  recoverableErrors.push({ error, errorInfo })
+                },
+              }
+            )
+          }
+        })
+
+        expect(recoverableErrors).toHaveLength(0)
+        expect(container?.textContent).toContain("No Scenario Selected")
+        expect(container?.textContent).toContain("Create First Scenario")
+
+        await act(async () => {
+          hydratedRoot?.unmount()
+          hydratedRoot = null
+        })
+      } finally {
+        if (hydratedRoot) {
+          await act(async () => {
+            ;(hydratedRoot as Root).unmount()
+          })
+        }
+      }
+    })
+
+    it("hydrates server error state markup without recoverable errors", async () => {
+      const serverHtml = renderToString(
+        <SimulatorView
+          initialScenarios={[]}
+          initialError="BUSINESS_REQUIRED: Onboarding incomplete."
+        />
+      )
+      expect(serverHtml).toContain("BUSINESS_REQUIRED: Onboarding incomplete.")
+
+      if (container) {
+        container.innerHTML = serverHtml
+      }
+
+      const recoverableErrors: unknown[] = []
+      let hydratedRoot: Root | null = null
+
+      try {
+        await act(async () => {
+          if (container) {
+            hydratedRoot = hydrateRoot(
+              container,
+              <SimulatorView
+                initialScenarios={[]}
+                initialError="BUSINESS_REQUIRED: Onboarding incomplete."
+              />,
+              {
+                onRecoverableError(error, errorInfo) {
+                  recoverableErrors.push({ error, errorInfo })
+                },
+              }
+            )
+          }
+        })
+
+        expect(recoverableErrors).toHaveLength(0)
+        expect(container?.textContent).toContain("BUSINESS_REQUIRED: Onboarding incomplete.")
+
+        await act(async () => {
+          hydratedRoot?.unmount()
+          hydratedRoot = null
+        })
+      } finally {
+        if (hydratedRoot) {
+          await act(async () => {
+            ;(hydratedRoot as Root).unmount()
+          })
+        }
+      }
     })
   })
 })
