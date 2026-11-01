@@ -274,4 +274,79 @@ describe("Phase 3E — Recommendations Server Actions", () => {
       expect(res.data[0].notes).toBe("Authorized for execution")
     }
   })
+
+  it("rejects invalid transition from dismissed directly to in_progress", async () => {
+    const mockSupabase = {
+      from: vi.fn().mockReturnValue({
+        select: vi.fn().mockReturnValue({
+          eq: vi.fn().mockReturnValue({
+            eq: vi.fn().mockReturnValue({
+              maybeSingle: vi.fn().mockResolvedValue({
+                data: {
+                  id: "rec-dismissed",
+                  business_id: "biz-1",
+                  status: "dismissed",
+                },
+                error: null,
+              }),
+            }),
+          }),
+        }),
+      }),
+    }
+
+    vi.spyOn(supabaseServerModule, "createClient").mockResolvedValue(mockSupabase as unknown as MockSupabaseClient)
+
+    const res = await updateRecommendationStatus({
+      recommendationId: "rec-dismissed",
+      newStatus: "in_progress",
+    })
+
+    expect(res.success).toBe(false)
+    if (!res.success) {
+      expect(res.error).toContain("Invalid status transition")
+    }
+  })
+
+  it("rejects updating recommendation when explicit business ID does not match active workspace", async () => {
+    const res = await updateRecommendationStatus({
+      recommendationId: "rec-1",
+      newStatus: "accepted",
+      explicitBusinessId: "foreign-biz-999",
+    })
+
+    expect(res.success).toBe(false)
+    if (!res.success) {
+      expect(res.error).toContain("Access denied")
+    }
+  })
+
+  it("returns not found error when recommendation does not exist in business workspace", async () => {
+    const mockSupabase = {
+      from: vi.fn().mockReturnValue({
+        select: vi.fn().mockReturnValue({
+          eq: vi.fn().mockReturnValue({
+            eq: vi.fn().mockReturnValue({
+              maybeSingle: vi.fn().mockResolvedValue({
+                data: null,
+                error: null,
+              }),
+            }),
+          }),
+        }),
+      }),
+    }
+
+    vi.spyOn(supabaseServerModule, "createClient").mockResolvedValue(mockSupabase as unknown as MockSupabaseClient)
+
+    const res = await updateRecommendationStatus({
+      recommendationId: "rec-missing",
+      newStatus: "accepted",
+    })
+
+    expect(res.success).toBe(false)
+    if (!res.success) {
+      expect(res.error).toContain("Recommendation not found or access denied")
+    }
+  })
 })

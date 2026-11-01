@@ -80,6 +80,73 @@ describe("Phase 3E — Recommendations Pure Engine", () => {
       // Low score < 30
       expect(calculatePriorityScore(10, 10, 30, "high").priority).toBe("low")
     })
+
+    it("verifies exact boundary condition: score 70 with urgency 60 becomes critical", () => {
+      // 70*0.35 (24.5) + 60*0.30 (18) + 70*0.25 (17.5) + 100*0.10 (10) = 70
+      const res = calculatePriorityScore(70, 60, 70, "low")
+      expect(res.score).toBe(70)
+      expect(res.priority).toBe("critical")
+    })
+
+    it("verifies exact boundary condition: score 70 with urgency 59 does NOT become critical", () => {
+      // 71*0.35 (24.85) + 59*0.30 (17.7) + 70*0.25 (17.5) + 100*0.10 (10) = 70.05 -> 70
+      const res = calculatePriorityScore(71, 59, 70, "low")
+      expect(res.score).toBe(70)
+      expect(res.priority).toBe("high")
+    })
+
+    it("verifies score below 70 with maximum urgency does not become critical", () => {
+      // 60*0.35 (21) + 100*0.30 (30) + 62*0.25 (15.5) + 25*0.10 (2.5) = 69
+      const res = calculatePriorityScore(60, 100, 62, "high")
+      expect(res.score).toBe(69)
+      expect(res.priority).toBe("high")
+    })
+
+    it("verifies exact boundaries for high (50 vs 49) and medium (30 vs 29)", () => {
+      // Score 50 -> high
+      const at50 = calculatePriorityScore(47, 50, 50, "medium")
+      expect(at50.score).toBe(50)
+      expect(at50.priority).toBe("high")
+
+      // Score 49 -> medium
+      const at49 = calculatePriorityScore(44, 50, 50, "medium")
+      expect(at49.score).toBe(49)
+      expect(at49.priority).toBe("medium")
+
+      // Score 30 -> medium
+      const at30 = calculatePriorityScore(35, 25, 31, "high")
+      expect(at30.score).toBe(30)
+      expect(at30.priority).toBe("medium")
+
+      // Score 29 -> low
+      const at29 = calculatePriorityScore(32, 25, 31, "high")
+      expect(at29.score).toBe(29)
+      expect(at29.priority).toBe("low")
+    })
+
+    it("clamps negative and out-of-bound inputs deterministically", () => {
+      // Negative inputs clamped to 0; effort suitability = 25 -> 2.5 rounded to 3
+      const under = calculatePriorityScore(-50, -100, -20, "high")
+      expect(under.score).toBe(3)
+      expect(under.priority).toBe("low")
+
+      // Over 100 clamped to 100; total = 35 + 30 + 25 + 10 = 100
+      const over = calculatePriorityScore(200, 300, 500, "low")
+      expect(over.score).toBe(100)
+      expect(over.priority).toBe("critical")
+    })
+
+    it("maintains strict separation between confidence and priority", () => {
+      // High urgency and impact with low confidence does not inflate confidence
+      const lowConfCritical = calculatePriorityScore(90, 90, 30, "low")
+      expect(lowConfCritical.score).toBe(76)
+      expect(lowConfCritical.priority).toBe("critical")
+
+      // 100% confidence on low urgency and impact does not masquerade as high priority
+      const highConfLowPriority = calculatePriorityScore(10, 10, 100, "high")
+      expect(highConfLowPriority.score).toBe(34)
+      expect(highConfLowPriority.priority).toBe("medium")
+    })
   })
 
   // ───────────────────────────────────────────────────────────────────────────
