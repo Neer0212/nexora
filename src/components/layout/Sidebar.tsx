@@ -47,6 +47,7 @@ const investigateNav = [
 ]
 
 const decideNav = [
+  { label: "Recommendations", href: "/recommendations", icon: Sparkles },
   { label: "Decision Simulator", href: "/simulator", icon: SlidersHorizontal },
   { label: "Actions", href: "/actions", icon: ClipboardCheck },
   { label: "Alerts", href: "/alerts", icon: Bell },
