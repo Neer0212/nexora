@@ -212,5 +212,39 @@ describe("Autopilot Action Engine (Phase 3G)", () => {
       expect(mockWorkspaceData.rows[0].row.stock_quantity).toBe(4)
       expect(mockWorkspaceData.rows[1].row.stock_quantity).toBe(2)
     })
+
+    it("strictly isolates simulations across all domains with zero mutations to source operational records", () => {
+      // Snapshot full workspace data before any operations
+      const snapshotBefore = JSON.parse(JSON.stringify(mockWorkspaceData))
+
+      const actions = generateAutopilotActions(mockWorkspaceData, mockRecommendations)
+
+      // Test simulation of inventory reorder
+      const invAction = { ...actions[0], status: "approved" as const }
+      const invSim = executeSimulatedAction(invAction, {
+        type: "inventory_reorder",
+        reorderQuantity: 100,
+        unitCost: 15,
+        retailPrice: 30,
+      })
+      expect(invSim.updatedAction.status).toBe("simulated")
+      expect(invSim.updatedAction.simulationResult?.disclaimer).toBe(
+        "Simulated Projection — No Actual Business Data Modified"
+      )
+
+      // Test simulation of supplier terms
+      const supAction = { ...actions[1], status: "approved" as const }
+      const supSim = executeSimulatedAction(supAction, {
+        type: "supplier_terms_adjustment",
+        supplierName: "Coffee Importers LLC",
+        currentOnTimeRate: 68,
+        targetOnTimeRate: 90,
+        reorderBufferDays: 5,
+      })
+      expect(supSim.updatedAction.status).toBe("simulated")
+
+      // Verify workspace data after simulations is identical to snapshotBefore
+      expect(mockWorkspaceData).toEqual(snapshotBefore)
+    })
   })
 })

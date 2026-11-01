@@ -99,6 +99,33 @@ describe("Autopilot State Machine & Calculation Engine (Phase 3G)", () => {
       const unitsMetric = result.projectedMetrics.find((m) => m.metricName === "Available Units")
       expect(unitsMetric?.simulatedValue).toBe(1)
     })
+
+    it("handles zero historical demand without NaN or division by zero", () => {
+      const result = calculateSimulatedInventoryReorder(params, 10, 0, "2026-11-01T12:00:00Z")
+
+      expect(result.isSimulated).toBe(true)
+      const daysMetric = result.projectedMetrics.find((m) => m.metricName === "Days of Inventory Buffer")
+      expect(daysMetric?.baselineValue).toBe("No recorded demand")
+      expect(daysMetric?.simulatedValue).toBe("No recorded demand")
+      expect(daysMetric?.delta).toBe("0 days")
+
+      const potentialMetric = result.projectedMetrics.find((m) => m.metricName === "Potential Retail Value")
+      expect(potentialMetric?.simulatedValue).toBe("$2,000.00")
+    })
+
+    it("clamps negative stock and reorder inputs to zero", () => {
+      const result = calculateSimulatedInventoryReorder(
+        { ...params, reorderQuantity: -20 },
+        -5,
+        2,
+        "2026-11-01T12:00:00Z"
+      )
+
+      const unitsMetric = result.projectedMetrics.find((m) => m.metricName === "Available Units")
+      expect(unitsMetric?.baselineValue).toBe(0)
+      expect(unitsMetric?.simulatedValue).toBe(0)
+      expect(result.financialImpact.estimatedCapitalOutlay).toBe(0)
+    })
   })
 
   describe("calculateSimulatedSupplierAdjustment", () => {
@@ -110,7 +137,7 @@ describe("Autopilot State Machine & Calculation Engine (Phase 3G)", () => {
       reorderBufferDays: 7,
     }
 
-    it("projects on-time delivery improvements and protected order value", () => {
+    it("projects on-time delivery improvements and protected order value with percentage point (pp) delta", () => {
       const result = calculateSimulatedSupplierAdjustment(params, 50, 1000, "2026-11-01T12:00:00Z")
 
       expect(result.isSimulated).toBe(true)
@@ -121,7 +148,28 @@ describe("Autopilot State Machine & Calculation Engine (Phase 3G)", () => {
       const targetMetric = result.projectedMetrics.find((m) => m.metricName === "On-Time Delivery Target")
       expect(targetMetric?.baselineValue).toBe("70.0%")
       expect(targetMetric?.simulatedValue).toBe("90.0%")
-      expect(targetMetric?.delta).toBe("+20.0%")
+      expect(targetMetric?.delta).toBe("+20.0 pp")
+
+      const protectedMetric = result.projectedMetrics.find((m) => m.metricName === "Estimated Protected Order Value")
+      expect(protectedMetric?.simulatedValue).toBe("$10,000.00")
+    })
+
+    it("prevents negative avoided delays when target rate is below current rate", () => {
+      const degradedParams: AutopilotSupplierSimulationParams = {
+        ...params,
+        currentOnTimeRate: 85,
+        targetOnTimeRate: 75, // Lower than current
+      }
+
+      const result = calculateSimulatedSupplierAdjustment(degradedParams, 40, 500, "2026-11-01T12:00:00Z")
+      expect(result.financialImpact.projectedSavingsOrRevenuePreserved).toBe(0)
+      const ordersMetric = result.projectedMetrics.find((m) => m.metricName === "Estimated Late Deliveries Prevented")
+      expect(ordersMetric?.simulatedValue).toBe("0 orders")
+    })
+
+    it("handles zero historical deliveries safely", () => {
+      const result = calculateSimulatedSupplierAdjustment(params, 0, 1000, "2026-11-01T12:00:00Z")
+      expect(result.financialImpact.projectedSavingsOrRevenuePreserved).toBe(0)
     })
   })
 
@@ -145,6 +193,22 @@ describe("Autopilot State Machine & Calculation Engine (Phase 3G)", () => {
       expect(runRateMetric?.baselineValue).toBe("$5000.00")
       expect(runRateMetric?.simulatedValue).toBe("$4000.00")
       expect(runRateMetric?.delta).toBe("-$1000.00 / mo")
+
+      const savingsMetric = result.projectedMetrics.find((m) => m.metricName === "Estimated Modeled Annual Savings")
+      expect(savingsMetric?.simulatedValue).toBe("$12,000.00")
+    })
+
+    it("prevents negative savings if proposed cap exceeds current run rate", () => {
+      const excessCapParams: AutopilotExpenseSimulationParams = {
+        ...params,
+        currentMonthlyRunRate: 3000,
+        monthlyCap: 4500, // Higher than spend
+      }
+
+      const result = calculateSimulatedExpenseBudgetCap(excessCapParams, "2026-11-01T12:00:00Z")
+      expect(result.financialImpact.projectedSavingsOrRevenuePreserved).toBe(0)
+      const runRateMetric = result.projectedMetrics.find((m) => m.metricName === "Monthly Run Rate")
+      expect(runRateMetric?.delta).toBe("-$0.00 / mo")
     })
   })
 
@@ -169,10 +233,36 @@ describe("Autopilot State Machine & Calculation Engine (Phase 3G)", () => {
       expect(priceMetric?.baselineValue).toBe("$20.00")
       expect(priceMetric?.simulatedValue).toBe("$22.00")
 
-      const revMetric = result.projectedMetrics.find((m) => m.metricName === "Projected Monthly Revenue")
+      const revMetric = result.projectedMetrics.find((m) => m.metricName === "Estimated Modeled Monthly Revenue")
       expect(revMetric?.baselineValue).toBe("$2000.00")
       expect(revMetric?.simulatedValue).toBe("$2090.00")
       expect(revMetric?.delta).toBe("+$90.00")
+    })
+
+    it("strictly enforces standard negative elasticity convention when positive elasticity is input", () => {
+      const positiveElasticityParams: AutopilotPricingSimulationParams = {
+        ...params,
+        estimatedElasticity: 0.5, // Mistakenly positive
+      }
+
+      const result = calculateSimulatedPricingAdjustment(positiveElasticityParams, 100, "2026-11-01T12:00:00Z")
+      const volumeMetric = result.projectedMetrics.find((m) => m.metricName === "Projected Sales Volume")
+      // Should still model reduction in units from 100 to 95
+      expect(volumeMetric?.simulatedValue).toBe("95 units")
+      expect(volumeMetric?.delta).toBe("-5 units")
+    })
+
+    it("clamps projected sales volume to >= 0 on extreme price hikes", () => {
+      const extremePriceParams: AutopilotPricingSimulationParams = {
+        ...params,
+        currentPrice: 10,
+        proposedPrice: 100, // +900% price increase
+        estimatedElasticity: -2.0, // High elasticity
+      }
+
+      const result = calculateSimulatedPricingAdjustment(extremePriceParams, 50, "2026-11-01T12:00:00Z")
+      const volumeMetric = result.projectedMetrics.find((m) => m.metricName === "Projected Sales Volume")
+      expect(volumeMetric?.simulatedValue).toBe("0 units")
     })
   })
 })

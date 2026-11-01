@@ -57,7 +57,11 @@ export function isValidAutopilotTransition(
 
 /**
  * Models simulated inventory replenishment purchase order.
- * Projects new inventory position, days of inventory, and preserved revenue without mutating live stock.
+ * Projects new inventory position, days of inventory, and potential retail value without mutating live stock.
+ *
+ * NOTE ON REVENUE TERMINOLOGY:
+ * Reorder quantity multiplied by retail price represents the "Potential Retail Value"
+ * of replenished inventory, NOT realized or guaranteed revenue.
  */
 export function calculateSimulatedInventoryReorder(
   params: AutopilotInventorySimulationParams,
@@ -65,15 +69,25 @@ export function calculateSimulatedInventoryReorder(
   avgDailySales: number,
   simulatedAt: string = new Date().toISOString()
 ): AutopilotSimulationResult {
-  const safeDailySales = avgDailySales > 0 ? avgDailySales : 1
-  const reorderQty = Math.max(0, Math.round(params.reorderQuantity))
-  const newProjectedStock = currentStock + reorderQty
-  const baselineDaysOfStock = Math.round((currentStock / safeDailySales) * 10) / 10
-  const projectedDaysOfStock = Math.round((newProjectedStock / safeDailySales) * 10) / 10
-  const estimatedCapitalOutlay = Math.round(reorderQty * params.unitCost * 100) / 100
-  const projectedRevenuePreserved = Math.round(reorderQty * params.retailPrice * 100) / 100
+  const safeCurrentStock = Math.max(0, Math.round(currentStock))
+  const reorderQty = Math.max(0, Math.round(params.reorderQuantity || 0))
+  const unitCost = Math.max(0, Number(params.unitCost) || 0)
+  const retailPrice = Math.max(0, Number(params.retailPrice) || 0)
 
-  const daysAdded = Math.max(0, Math.round((projectedDaysOfStock - baselineDaysOfStock) * 10) / 10)
+  const newProjectedStock = safeCurrentStock + reorderQty
+  const hasDemand = avgDailySales > 0
+  const baselineDaysOfStock = hasDemand
+    ? Math.round((safeCurrentStock / avgDailySales) * 10) / 10
+    : 0
+  const projectedDaysOfStock = hasDemand
+    ? Math.round((newProjectedStock / avgDailySales) * 10) / 10
+    : 0
+  const estimatedCapitalOutlay = Math.round(reorderQty * unitCost * 100) / 100
+  const potentialRetailValue = Math.round(reorderQty * retailPrice * 100) / 100
+
+  const daysAdded = hasDemand
+    ? Math.max(0, Math.round((projectedDaysOfStock - baselineDaysOfStock) * 10) / 10)
+    : 0
 
   return {
     simulatedAt,
@@ -82,16 +96,16 @@ export function calculateSimulatedInventoryReorder(
     projectedMetrics: [
       {
         metricName: "Available Units",
-        baselineValue: currentStock,
+        baselineValue: safeCurrentStock,
         simulatedValue: newProjectedStock,
         delta: `+${reorderQty} units`,
         unit: "units",
       },
       {
         metricName: "Days of Inventory Buffer",
-        baselineValue: `${baselineDaysOfStock} days`,
-        simulatedValue: `${projectedDaysOfStock} days`,
-        delta: `+${daysAdded} days`,
+        baselineValue: hasDemand ? `${baselineDaysOfStock} days` : "No recorded demand",
+        simulatedValue: hasDemand ? `${projectedDaysOfStock} days` : "No recorded demand",
+        delta: hasDemand ? `+${daysAdded} days` : "0 days",
         unit: "days",
       },
       {
@@ -102,17 +116,19 @@ export function calculateSimulatedInventoryReorder(
         unit: "currency",
       },
       {
-        metricName: "Revenue Safeguarded",
+        metricName: "Potential Retail Value",
         baselineValue: "$0.00",
-        simulatedValue: `$${projectedRevenuePreserved.toLocaleString("en-US", { minimumFractionDigits: 2 })}`,
-        delta: `+$${projectedRevenuePreserved.toFixed(2)}`,
+        simulatedValue: `$${potentialRetailValue.toLocaleString("en-US", { minimumFractionDigits: 2 })}`,
+        delta: `+$${potentialRetailValue.toFixed(2)}`,
         unit: "currency",
       },
     ],
-    operationalSafeguard: `Safeguards ${projectedDaysOfStock} days of operational coverage, mitigating out-of-stock risk.`,
+    operationalSafeguard: hasDemand
+      ? `Safeguards an estimated ${projectedDaysOfStock} days of operational coverage, mitigating out-of-stock risk.`
+      : `Replenishes stock by ${reorderQty} units. Days of coverage unavailable due to zero historical demand.`,
     financialImpact: {
       estimatedCapitalOutlay,
-      projectedSavingsOrRevenuePreserved: projectedRevenuePreserved,
+      projectedSavingsOrRevenuePreserved: potentialRetailValue,
     },
   }
 }
@@ -120,6 +136,10 @@ export function calculateSimulatedInventoryReorder(
 /**
  * Models simulated supplier lead time / buffer adjustment.
  * Projects improved on-time delivery resilience without modifying vendor agreements.
+ *
+ * NOTE ON PERCENTAGE POINT (pp) SEMANTICS:
+ * Shift from e.g. 70% to 90% is an improvement of 20.0 percentage points (pp).
+ * Avoided delays are strictly bounded >= 0 and require positive historical deliveries.
  */
 export function calculateSimulatedSupplierAdjustment(
   params: AutopilotSupplierSimulationParams,
@@ -127,13 +147,18 @@ export function calculateSimulatedSupplierAdjustment(
   avgOrderValue: number,
   simulatedAt: string = new Date().toISOString()
 ): AutopilotSimulationResult {
-  const currentRate = Math.min(100, Math.max(0, params.currentOnTimeRate))
-  const targetRate = Math.min(100, Math.max(currentRate, params.targetOnTimeRate))
-  const lateDeliveriesAvoided = Math.max(
-    1,
-    Math.round((totalDeliveries * (targetRate - currentRate)) / 100)
-  )
-  const estimatedOrderValueSafeguarded = Math.round(lateDeliveriesAvoided * avgOrderValue * 100) / 100
+  const safeDeliveries = Math.max(0, Math.round(totalDeliveries || 0))
+  const safeAvgOrderValue = Math.max(0, Number(avgOrderValue) || 0)
+  const currentRate = Math.min(100, Math.max(0, Number(params.currentOnTimeRate) || 0))
+  const targetRate = Math.min(100, Math.max(currentRate, Number(params.targetOnTimeRate) || currentRate))
+  const rateDeltaPP = Math.round((targetRate - currentRate) * 10) / 10
+
+  const lateDeliveriesAvoided = safeDeliveries > 0 && rateDeltaPP > 0
+    ? Math.max(0, Math.round((safeDeliveries * rateDeltaPP) / 100))
+    : 0
+
+  const estimatedOrderValueProtected = Math.round(lateDeliveriesAvoided * safeAvgOrderValue * 100) / 100
+  const bufferDays = Math.max(0, Math.round(params.reorderBufferDays || 0))
 
   return {
     simulatedAt,
@@ -144,34 +169,34 @@ export function calculateSimulatedSupplierAdjustment(
         metricName: "On-Time Delivery Target",
         baselineValue: `${currentRate.toFixed(1)}%`,
         simulatedValue: `${targetRate.toFixed(1)}%`,
-        delta: `+${(targetRate - currentRate).toFixed(1)}%`,
+        delta: `+${rateDeltaPP.toFixed(1)} pp`,
         unit: "%",
       },
       {
         metricName: "Reorder Buffer",
         baselineValue: "0 days",
-        simulatedValue: `${params.reorderBufferDays} days`,
-        delta: `+${params.reorderBufferDays} days`,
+        simulatedValue: `${bufferDays} days`,
+        delta: `+${bufferDays} days`,
         unit: "days",
       },
       {
-        metricName: "Late Deliveries Prevented",
+        metricName: "Estimated Late Deliveries Prevented",
         baselineValue: "0",
         simulatedValue: `${lateDeliveriesAvoided} orders`,
         delta: `-${lateDeliveriesAvoided} delayed`,
         unit: "orders",
       },
       {
-        metricName: "Order Value Protected",
+        metricName: "Estimated Protected Order Value",
         baselineValue: "$0.00",
-        simulatedValue: `$${estimatedOrderValueSafeguarded.toLocaleString("en-US", { minimumFractionDigits: 2 })}`,
-        delta: `+$${estimatedOrderValueSafeguarded.toFixed(2)}`,
+        simulatedValue: `$${estimatedOrderValueProtected.toLocaleString("en-US", { minimumFractionDigits: 2 })}`,
+        delta: `+$${estimatedOrderValueProtected.toFixed(2)}`,
         unit: "currency",
       },
     ],
-    operationalSafeguard: `Incorporates a ${params.reorderBufferDays}-day buffer window to insulate inventory against supplier delivery variance.`,
+    operationalSafeguard: `Incorporates a ${bufferDays}-day buffer window to insulate inventory against supplier delivery variance (modeled from ${safeDeliveries} historical shipments).`,
     financialImpact: {
-      projectedSavingsOrRevenuePreserved: estimatedOrderValueSafeguarded,
+      projectedSavingsOrRevenuePreserved: estimatedOrderValueProtected,
     },
   }
 }
@@ -179,13 +204,15 @@ export function calculateSimulatedSupplierAdjustment(
 /**
  * Models simulated monthly expense category budget capping.
  * Projects annualized savings without modifying expense transaction histories.
+ *
+ * NOTE: Modeled savings reflect theoretical run-rate limitations and cannot guarantee realized cost cuts.
  */
 export function calculateSimulatedExpenseBudgetCap(
   params: AutopilotExpenseSimulationParams,
   simulatedAt: string = new Date().toISOString()
 ): AutopilotSimulationResult {
-  const currentSpend = params.currentMonthlyRunRate
-  const cap = Math.min(currentSpend, params.monthlyCap)
+  const currentSpend = Math.max(0, Number(params.currentMonthlyRunRate) || 0)
+  const cap = Math.min(currentSpend, Math.max(0, Number(params.monthlyCap) || 0))
   const monthlySavings = Math.max(0, currentSpend - cap)
   const annualSavings = Math.round(monthlySavings * 12 * 100) / 100
   const reductionPct = currentSpend > 0 ? Math.round((monthlySavings / currentSpend) * 1000) / 10 : 0
@@ -203,14 +230,14 @@ export function calculateSimulatedExpenseBudgetCap(
         unit: "currency",
       },
       {
-        metricName: "Expenditure Reduction",
-        baselineValue: "0%",
+        metricName: "Modeled Expenditure Reduction",
+        baselineValue: "0.0%",
         simulatedValue: `${reductionPct.toFixed(1)}%`,
         delta: `-${reductionPct.toFixed(1)}%`,
         unit: "%",
       },
       {
-        metricName: "Projected Annual Savings",
+        metricName: "Estimated Modeled Annual Savings",
         baselineValue: "$0.00",
         simulatedValue: `$${annualSavings.toLocaleString("en-US", { minimumFractionDigits: 2 })}`,
         delta: `+$${annualSavings.toFixed(2)} / yr`,
@@ -226,18 +253,36 @@ export function calculateSimulatedExpenseBudgetCap(
 
 /**
  * Models simulated pricing adjustments and elasticity.
+ *
+ * ELASTICITY SIGN CONVENTION:
+ * Standard economics price elasticity of demand (Ed) is negative: Ed = (%ΔQ) / (%ΔP).
+ * A negative elasticity (e.g. -0.5) implies that a price increase reduces unit demand.
+ * If user passes an absolute positive elasticity (e.g. 0.5), it is automatically treated as -0.5
+ * unless explicitly zero. Projected units are strictly clamped to >= 0.
  */
 export function calculateSimulatedPricingAdjustment(
   params: AutopilotPricingSimulationParams,
   baselineMonthlyUnits: number,
   simulatedAt: string = new Date().toISOString()
 ): AutopilotSimulationResult {
-  const baselineRevenue = baselineMonthlyUnits * params.currentPrice
-  const priceChangeFraction = params.priceChangePct / 100
-  const unitChangeFraction = priceChangeFraction * params.estimatedElasticity
-  const projectedUnits = Math.max(0, Math.round(baselineMonthlyUnits * (1 + unitChangeFraction)))
-  const projectedRevenue = projectedUnits * params.proposedPrice
-  const revenueVariance = projectedRevenue - baselineRevenue
+  const safeUnits = Math.max(0, Math.round(baselineMonthlyUnits || 0))
+  const currentPrice = Math.max(0.01, Number(params.currentPrice) || 0.01)
+  const proposedPrice = Math.max(0.01, Number(params.proposedPrice) || currentPrice)
+
+  // Derive percent price change if not directly aligned
+  const priceChangeFraction = currentPrice > 0 ? (proposedPrice - currentPrice) / currentPrice : 0
+  const priceChangePct = Math.round(priceChangeFraction * 1000) / 10
+
+  // Enforce negative elasticity convention for standard downward-sloping demand
+  const rawElasticity = Number(params.estimatedElasticity) || 0
+  const signedElasticity = rawElasticity > 0 ? -rawElasticity : rawElasticity
+
+  const unitChangeFraction = priceChangeFraction * signedElasticity
+  const projectedUnits = Math.max(0, Math.round(safeUnits * (1 + unitChangeFraction)))
+
+  const baselineRevenue = Math.round(safeUnits * currentPrice * 100) / 100
+  const projectedRevenue = Math.round(projectedUnits * proposedPrice * 100) / 100
+  const revenueVariance = Math.round((projectedRevenue - baselineRevenue) * 100) / 100
 
   return {
     simulatedAt,
@@ -246,27 +291,27 @@ export function calculateSimulatedPricingAdjustment(
     projectedMetrics: [
       {
         metricName: "Unit Price",
-        baselineValue: `$${params.currentPrice.toFixed(2)}`,
-        simulatedValue: `$${params.proposedPrice.toFixed(2)}`,
-        delta: `${params.priceChangePct >= 0 ? "+" : ""}${params.priceChangePct.toFixed(1)}%`,
+        baselineValue: `$${currentPrice.toFixed(2)}`,
+        simulatedValue: `$${proposedPrice.toFixed(2)}`,
+        delta: `${priceChangePct >= 0 ? "+" : ""}${priceChangePct.toFixed(1)}%`,
         unit: "currency",
       },
       {
         metricName: "Projected Sales Volume",
-        baselineValue: `${baselineMonthlyUnits} units`,
+        baselineValue: `${safeUnits} units`,
         simulatedValue: `${projectedUnits} units`,
-        delta: `${projectedUnits - baselineMonthlyUnits >= 0 ? "+" : ""}${projectedUnits - baselineMonthlyUnits} units`,
+        delta: `${projectedUnits - safeUnits >= 0 ? "+" : ""}${projectedUnits - safeUnits} units`,
         unit: "units",
       },
       {
-        metricName: "Projected Monthly Revenue",
+        metricName: "Estimated Modeled Monthly Revenue",
         baselineValue: `$${baselineRevenue.toFixed(2)}`,
         simulatedValue: `$${projectedRevenue.toFixed(2)}`,
         delta: `${revenueVariance >= 0 ? "+" : ""}$${revenueVariance.toFixed(2)}`,
         unit: "currency",
       },
     ],
-    operationalSafeguard: `Simulates price elasticity (${params.estimatedElasticity}) to test margin resilience prior to commercial rollout.`,
+    operationalSafeguard: `Simulates price elasticity (${signedElasticity.toFixed(2)}) to model revenue resilience prior to commercial rollout.`,
     financialImpact: {
       projectedSavingsOrRevenuePreserved: revenueVariance > 0 ? revenueVariance * 12 : undefined,
     },

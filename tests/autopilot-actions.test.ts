@@ -116,6 +116,7 @@ describe("Phase 3G — Autopilot Server Actions", () => {
       select: vi.fn().mockReturnThis(),
       eq: vi.fn().mockReturnThis(),
       order: vi.fn().mockReturnThis(),
+      maybeSingle: vi.fn().mockImplementation(() => Promise.resolve({ data: null, error: { message: "table not found" } })),
       limit: vi.fn().mockImplementation(() => Promise.resolve({ data: null, error: { message: "table not found" } })),
       then: (resolve: (value: unknown) => void) =>
         Promise.resolve({ data: null, error: { message: "table not found" } }).then(resolve),
@@ -126,7 +127,7 @@ describe("Phase 3G — Autopilot Server Actions", () => {
         getUser: vi.fn().mockResolvedValue({ data: { user: { id: "user-1" } }, error: null }),
       },
       from: vi.fn().mockReturnValue(mockQueryBuilder),
-      rpc: vi.fn().mockResolvedValue({ data: null, error: { message: "rpc not found" } }),
+      // In local unit test fixture, rpc is omitted by default so fallback store is exercised
     }
 
     vi.spyOn(supabaseServerModule, "createClient").mockResolvedValue(
@@ -263,5 +264,170 @@ describe("Phase 3G — Autopilot Server Actions", () => {
       expect(cancelEvt).toBeDefined()
       expect(cancelEvt?.notes).toBe("Superseded by alternative plan")
     }
+  })
+
+  describe("Phase 3G — Production Persistence Guarantees & RPC Security", () => {
+    it("rejects status transition when RPC is unavailable in production (prevents silent non-atomic fallback)", async () => {
+      const originalNodeEnv = process.env.NODE_ENV
+      try {
+        // @ts-expect-error mutating NODE_ENV for test
+        process.env.NODE_ENV = "production"
+
+        const mockSupabase = {
+          auth: {
+            getUser: vi.fn().mockResolvedValue({ data: { user: { id: "user-1" } }, error: null }),
+          },
+          from: vi.fn().mockReturnValue({
+            select: vi.fn().mockReturnThis(),
+            eq: vi.fn().mockReturnThis(),
+            maybeSingle: vi.fn().mockResolvedValue({ data: null, error: null }),
+          }),
+          // rpc is completely absent
+        }
+
+        vi.spyOn(supabaseServerModule, "createClient").mockResolvedValue(
+          mockSupabase as unknown as MockSupabaseClient
+        )
+
+        const approveRes = await approveAction("act-rec-test-1")
+        expect(approveRes.success).toBe(false)
+        if (!approveRes.success) {
+          expect(approveRes.error).toContain("Database transition RPC is unavailable")
+        }
+
+        const rejectRes = await rejectAction("act-rec-test-1")
+        expect(rejectRes.success).toBe(false)
+        if (!rejectRes.success) {
+          expect(rejectRes.error).toContain("Database transition RPC is unavailable")
+        }
+
+        const simRes = await runSimulatedExecution("act-rec-test-1")
+        expect(simRes.success).toBe(false)
+        if (!simRes.success) {
+          expect(simRes.error).toContain("Action not found")
+        }
+      } finally {
+        // @ts-expect-error restoring NODE_ENV
+        process.env.NODE_ENV = originalNodeEnv
+      }
+    })
+
+    it("surfaces database RPC failure directly without falling back to in-memory state", async () => {
+      const rpcSpy = vi.fn().mockResolvedValue({
+        data: null,
+        error: { message: "Database trigger violation: action locked by concurrent transaction." },
+      })
+
+      const mockSupabase = {
+        auth: {
+          getUser: vi.fn().mockResolvedValue({ data: { user: { id: "user-1" } }, error: null }),
+        },
+        rpc: rpcSpy,
+      }
+
+      vi.spyOn(supabaseServerModule, "createClient").mockResolvedValue(
+        mockSupabase as unknown as MockSupabaseClient
+      )
+
+      const approveRes = await approveAction("act-rec-test-1")
+      expect(approveRes.success).toBe(false)
+      if (!approveRes.success) {
+        expect(approveRes.error).toBe(
+          "Database trigger violation: action locked by concurrent transaction."
+        )
+      }
+      expect(rpcSpy).toHaveBeenCalledTimes(1)
+    })
+
+    it("successfully persists and revalidates when database transition RPC succeeds", async () => {
+      const mockUpdatedRow = {
+        id: "act-rec-test-1",
+        business_id: "biz-actions-test",
+        title: "Reorder Espresso Beans",
+        description: "Submit replenishment PO",
+        domain: "inventory",
+        action_type: "inventory_reorder",
+        entity_type: "product",
+        entity_id: "p1",
+        entity_name: "Espresso Beans",
+        priority: "critical",
+        priority_score: 90,
+        confidence: 95,
+        expected_impact: "Safeguard $1,200 in sales",
+        impact_value: 1200,
+        evidence_summary: "Stock is low.",
+        evidence: [],
+        status: "approved",
+        approval_status: "approved",
+        execution_status: "not_started",
+        approved_by: "user-1",
+        approved_at: "2026-11-01T12:00:00Z",
+        rejection_reason: null,
+        simulation_parameters: null,
+        simulation_result: null,
+        simulated_at: null,
+        created_at: "2026-10-25T10:00:00Z",
+        updated_at: "2026-11-01T12:00:00Z",
+      }
+
+      const rpcSpy = vi.fn().mockResolvedValue({
+        data: mockUpdatedRow,
+        error: null,
+      })
+
+      const mockSupabase = {
+        auth: {
+          getUser: vi.fn().mockResolvedValue({ data: { user: { id: "user-1" } }, error: null }),
+        },
+        rpc: rpcSpy,
+      }
+
+      vi.spyOn(supabaseServerModule, "createClient").mockResolvedValue(
+        mockSupabase as unknown as MockSupabaseClient
+      )
+
+      const approveRes = await approveAction("act-rec-test-1", "Approved via authoritative procedure")
+      expect(approveRes.success).toBe(true)
+      if (approveRes.success) {
+        expect(approveRes.data.status).toBe("approved")
+        expect(approveRes.data.approvedBy).toBe("user-1")
+      }
+      expect(rpcSpy).toHaveBeenCalledWith("transition_autopilot_action_status", {
+        p_action_id: "act-rec-test-1",
+        p_new_status: "approved",
+        p_notes: "Approved via authoritative procedure",
+      })
+    })
+
+    it("verifies fallback store isolation across different business workspaces", async () => {
+      // Initialize business 1 store
+      const res1 = await getAutopilotData()
+      expect(res1.success).toBe(true)
+      await approveAction("act-rec-test-1")
+
+      // Change workspace context to business 2
+      const mockContext2: WorkspaceContext = {
+        ...mockContext,
+        businessId: "biz-actions-test-2",
+        businessName: "Different Business",
+      }
+      vi.spyOn(workspaceDataModule, "getWorkspaceContext").mockResolvedValue(mockContext2)
+
+      const res2 = await getAutopilotData()
+      expect(res2.success).toBe(true)
+      if (res2.success) {
+        // Business 2 has its own freshly generated actions in pending_approval
+        expect(res2.data.actions[0].status).toBe("pending_approval")
+      }
+
+      // Restore workspace context to business 1
+      vi.spyOn(workspaceDataModule, "getWorkspaceContext").mockResolvedValue(mockContext)
+      const res1Check = await getAutopilotData()
+      expect(res1Check.success).toBe(true)
+      if (res1Check.success) {
+        // Business 1 action remains approved, isolated from business 2
+        expect(res1Check.data.actions[0].status).toBe("approved")
+      }
+    })
   })
 })
