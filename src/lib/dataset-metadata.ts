@@ -173,7 +173,7 @@ export function getConnectedFeatures(kindOrType?: string | null): ConnectedFeatu
       return [
         { name: "Overview Dashboard", href: "/dashboard" },
         { name: "Business Autopsy", href: "/autopsy" },
-        { name: "What Changed", href: "/changes" },
+        { name: "What Changed", href: "/what-changed" },
         { name: "Ask Nexora", href: "/ask" },
       ]
     case "inventory":

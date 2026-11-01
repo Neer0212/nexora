@@ -43,7 +43,7 @@ const investigateNav = [
   { label: "Inventory", href: "/inventory", icon: Boxes },
   { label: "Suppliers", href: "/suppliers", icon: PackageSearch },
   { label: "Projects", href: "/projects", icon: FolderKanban },
-  { label: "What Changed", href: "/changes", icon: TrendingUp },
+  { label: "What Changed", href: "/what-changed", icon: TrendingUp },
 ]
 
 const decideNav = [
@@ -77,7 +77,7 @@ export function NavItem({
 }) {
   const isActive = href === "/pos"
     ? pathname === "/pos"
-    : pathname === href || pathname.startsWith(`${href}/`)
+    : pathname === href || pathname.startsWith(`${href}/`) || (href === "/what-changed" && (pathname === "/changes" || pathname.startsWith("/changes/")))
 
   return (
     <Link
