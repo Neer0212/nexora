@@ -93,6 +93,14 @@ FOR INSERT
 TO authenticated
 WITH CHECK (
   public.is_business_member(business_id)
+  AND status = 'pending_approval'
+  AND approval_status = 'pending'
+  AND execution_status = 'not_started'
+  AND approved_by IS NULL
+  AND approved_at IS NULL
+  AND rejection_reason IS NULL
+  AND simulation_result IS NULL
+  AND simulated_at IS NULL
 );
 
 CREATE POLICY "members can update autopilot actions"
@@ -297,7 +305,6 @@ $$;
 CREATE OR REPLACE FUNCTION public.enforce_autopilot_action_event_append_only()
 RETURNS trigger
 LANGUAGE plpgsql
-SECURITY DEFINER
 SET search_path = pg_catalog, public, pg_temp
 AS $$
 BEGIN
@@ -310,10 +317,10 @@ CREATE TRIGGER autopilot_action_events_no_update_delete
   FOR EACH ROW EXECUTE FUNCTION public.enforce_autopilot_action_event_append_only();
 
 -- 9. Immutability Enforcement Trigger for autopilot_actions
+-- Executed as SECURITY INVOKER so current_user reflects the actual caller
 CREATE OR REPLACE FUNCTION public.enforce_autopilot_action_immutability()
 RETURNS trigger
 LANGUAGE plpgsql
-SECURITY DEFINER
 SET search_path = pg_catalog, public, pg_temp
 AS $$
 BEGIN
@@ -335,7 +342,8 @@ BEGIN
      OR NEW.rejection_reason IS DISTINCT FROM OLD.rejection_reason
      OR NEW.simulated_at IS DISTINCT FROM OLD.simulated_at THEN
     -- Direct application callers (authenticated/anon) must never update these columns directly
-    IF current_user IN ('authenticated', 'anon') THEN
+    IF current_user IN ('authenticated', 'anon')
+       OR coalesce(auth.role(), current_user) IN ('authenticated', 'anon') THEN
       RAISE EXCEPTION 'Action governance status and execution audit columns cannot be updated directly. Call transition_autopilot_action_status() instead.';
     END IF;
 
@@ -385,16 +393,17 @@ GRANT UPDATE (
 ) ON public.autopilot_actions TO authenticated;
 
 -- 11. Initial State Enforcement Trigger for autopilot_actions
--- Guarantees that application callers cannot bypass governance by inserting actions in approved or simulated states
+-- Executed as SECURITY INVOKER so caller identity (authenticated/anon) is preserved accurately
 CREATE OR REPLACE FUNCTION public.enforce_autopilot_action_initial_state()
 RETURNS trigger
 LANGUAGE plpgsql
-SECURITY DEFINER
 SET search_path = pg_catalog, public, pg_temp
 AS $$
 BEGIN
   -- Direct application callers (authenticated/anon) must always propose actions in pending_approval status
-  IF current_user IN ('authenticated', 'anon') THEN
+  IF current_user IN ('authenticated', 'anon')
+     OR coalesce(auth.role(), current_user) IN ('authenticated', 'anon')
+     OR auth.uid() IS NOT NULL THEN
     IF NEW.status IS DISTINCT FROM 'pending_approval'
        OR NEW.approval_status IS DISTINCT FROM 'pending'
        OR NEW.execution_status IS DISTINCT FROM 'not_started'
@@ -417,6 +426,7 @@ CREATE TRIGGER autopilot_actions_enforce_initial_state
 
 -- 12. Initial Proposal Event Trigger (Atomic Lifecycle Audit Event)
 -- Atomically inserts the authoritative 'action_proposed' audit event upon creation
+-- Executes as SECURITY DEFINER to bypass direct INSERT revocation on audit events
 CREATE OR REPLACE FUNCTION public.record_autopilot_action_proposed()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -469,3 +479,11 @@ REVOKE ALL ON FUNCTION public.record_autopilot_action_proposed() FROM PUBLIC, an
 CREATE TRIGGER autopilot_actions_set_updated_at
   BEFORE UPDATE ON public.autopilot_actions
   FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+-- 14. Explicit Function Ownership (Locked to trusted administrative role)
+ALTER FUNCTION public.transition_autopilot_action_status(uuid, text, text, jsonb, jsonb) OWNER TO postgres;
+ALTER FUNCTION public.record_autopilot_action_proposed() OWNER TO postgres;
+ALTER FUNCTION public.enforce_autopilot_action_initial_state() OWNER TO postgres;
+ALTER FUNCTION public.enforce_autopilot_action_immutability() OWNER TO postgres;
+ALTER FUNCTION public.enforce_autopilot_action_event_append_only() OWNER TO postgres;
+ALTER FUNCTION public.is_valid_autopilot_action_transition(text, text) OWNER TO postgres;

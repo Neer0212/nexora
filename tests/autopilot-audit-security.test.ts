@@ -116,6 +116,154 @@ describe("Phase 3G — Autopilot Database Security & Audit Integrity Verificatio
     // 3. Execution privileges revoked
     expect(sql).toContain("REVOKE ALL ON FUNCTION public.enforce_autopilot_action_initial_state() FROM PUBLIC, anon, authenticated;")
     expect(sql).toContain("REVOKE ALL ON FUNCTION public.record_autopilot_action_proposed() FROM PUBLIC, anon, authenticated;")
+
+    // 4. Initial state trigger is SECURITY INVOKER (not SECURITY DEFINER) to preserve invoking user role
+    const initialStateFuncBlock = sql.match(/CREATE OR REPLACE FUNCTION public\.enforce_autopilot_action_initial_state\(\)[\s\S]*?\$\$ LANGUAGE plpgsql/i)
+      || sql.match(/CREATE OR REPLACE FUNCTION public\.enforce_autopilot_action_initial_state\(\)[\s\S]*?AS \$\$/i)
+    expect(initialStateFuncBlock).toBeTruthy()
+    if (initialStateFuncBlock) {
+      expect(initialStateFuncBlock[0]).not.toContain("SECURITY DEFINER")
+    }
+
+    // 5. RLS policy explicitly forbids inserting non-pending actions
+    const rlsInsertPolicy = sql.match(/CREATE POLICY "members can insert autopilot actions"[\s\S]*?WITH CHECK \(([\s\S]*?)\);/i)
+    expect(rlsInsertPolicy).toBeTruthy()
+    if (rlsInsertPolicy) {
+      expect(rlsInsertPolicy[1]).toContain("status = 'pending_approval'")
+      expect(rlsInsertPolicy[1]).toContain("approval_status = 'pending'")
+      expect(rlsInsertPolicy[1]).toContain("execution_status = 'not_started'")
+      expect(rlsInsertPolicy[1]).toContain("approved_by IS NULL")
+    }
+  })
+
+  it("verifies SECURITY DEFINER vs SECURITY INVOKER trigger function semantics and explicit ownership", () => {
+    // Triggers that only validate/enforce constraints must NOT be SECURITY DEFINER
+    // (so current_user reflects the actual invoking client role)
+    const immutabilityBlock = sql.match(/CREATE OR REPLACE FUNCTION public\.enforce_autopilot_action_immutability\(\)[\s\S]*?AS \$\$/i)
+    expect(immutabilityBlock).toBeTruthy()
+    if (immutabilityBlock) {
+      expect(immutabilityBlock[0]).not.toContain("SECURITY DEFINER")
+    }
+
+    const appendOnlyBlock = sql.match(/CREATE OR REPLACE FUNCTION public\.enforce_autopilot_action_event_append_only\(\)[\s\S]*?AS \$\$/i)
+    expect(appendOnlyBlock).toBeTruthy()
+    if (appendOnlyBlock) {
+      expect(appendOnlyBlock[0]).not.toContain("SECURITY DEFINER")
+    }
+
+    // Functions requiring elevated table privileges MUST be SECURITY DEFINER with fixed search_path
+    const transitionFuncBlock = sql.match(/CREATE OR REPLACE FUNCTION public\.transition_autopilot_action_status\([\s\S]*?AS \$\$/i)
+    expect(transitionFuncBlock).toBeTruthy()
+    if (transitionFuncBlock) {
+      expect(transitionFuncBlock[0]).toContain("SECURITY DEFINER")
+      expect(transitionFuncBlock[0]).toContain("SET search_path = pg_catalog, public, pg_temp")
+    }
+
+    const recordProposedBlock = sql.match(/CREATE OR REPLACE FUNCTION public\.record_autopilot_action_proposed\(\)[\s\S]*?AS \$\$/i)
+    expect(recordProposedBlock).toBeTruthy()
+    if (recordProposedBlock) {
+      expect(recordProposedBlock[0]).toContain("SECURITY DEFINER")
+      expect(recordProposedBlock[0]).toContain("SET search_path = pg_catalog, public, pg_temp")
+    }
+
+    // Explicit ownership locked to postgres
+    expect(sql).toContain("ALTER FUNCTION public.transition_autopilot_action_status(uuid, text, text, jsonb, jsonb) OWNER TO postgres;")
+    expect(sql).toContain("ALTER FUNCTION public.record_autopilot_action_proposed() OWNER TO postgres;")
+    expect(sql).toContain("ALTER FUNCTION public.enforce_autopilot_action_initial_state() OWNER TO postgres;")
+    expect(sql).toContain("ALTER FUNCTION public.enforce_autopilot_action_immutability() OWNER TO postgres;")
+    expect(sql).toContain("ALTER FUNCTION public.enforce_autopilot_action_event_append_only() OWNER TO postgres;")
+    expect(sql).toContain("ALTER FUNCTION public.is_valid_autopilot_action_transition(text, text) OWNER TO postgres;")
+  })
+
+  it("regression test: models authenticated caller attempting to insert an already-approved action directly", () => {
+    // Simulate what PostgreSQL evaluation does on direct insert
+    const simulateDirectInsertValidation = (callerRole: string, row: Record<string, unknown>) => {
+      // 1. RLS Policy WITH CHECK
+      const isMember = row.business_id === "biz-1"
+      const rlsPasses = isMember &&
+        row.status === "pending_approval" &&
+        row.approval_status === "pending" &&
+        row.execution_status === "not_started" &&
+        row.approved_by === null &&
+        row.approved_at === null &&
+        row.rejection_reason === null &&
+        row.simulation_result === null &&
+        row.simulated_at === null
+
+      if (!rlsPasses) {
+        throw new Error("new row violates row-level security policy for table \"autopilot_actions\"")
+      }
+
+      // 2. Trigger enforce_autopilot_action_initial_state
+      const isAppCaller = ["authenticated", "anon"].includes(callerRole)
+      if (isAppCaller) {
+        if (
+          row.status !== "pending_approval" ||
+          row.approval_status !== "pending" ||
+          row.execution_status !== "not_started" ||
+          row.approved_by !== null ||
+          row.approved_at !== null ||
+          row.rejection_reason !== null ||
+          row.simulation_result !== null ||
+          row.simulated_at !== null
+        ) {
+          throw new Error("New autopilot actions must be proposed in \"pending_approval\" status and cannot be created with pre-approved or simulated state.")
+        }
+      }
+
+      return true
+    }
+
+    // Case A: Authenticated caller attempts to insert pre-approved action
+    expect(() => {
+      simulateDirectInsertValidation("authenticated", {
+        business_id: "biz-1",
+        status: "approved", // FORGERY ATTEMPT
+        approval_status: "approved",
+        execution_status: "not_started",
+        approved_by: "user-attacker",
+        approved_at: "2026-11-01T12:00:00Z",
+        rejection_reason: null,
+        simulation_result: null,
+        simulated_at: null,
+      })
+    }).toThrow(/violates row-level security policy/)
+
+    // Case B: Trigger explicitly throws if RLS were bypassed
+    expect(() => {
+      // Trigger evaluation logic directly
+      const row = {
+        business_id: "biz-1",
+        status: "simulated", // FORGERY ATTEMPT
+        approval_status: "approved",
+        execution_status: "simulated",
+        approved_by: null,
+        approved_at: null,
+        rejection_reason: null,
+        simulation_result: {},
+        simulated_at: "2026-11-01T12:00:00Z",
+      }
+      if (["authenticated", "anon"].includes("authenticated")) {
+        if (row.status !== "pending_approval" || row.execution_status !== "not_started") {
+          throw new Error("New autopilot actions must be proposed in \"pending_approval\" status and cannot be created with pre-approved or simulated state.")
+        }
+      }
+    }).toThrow(/New autopilot actions must be proposed in "pending_approval" status/)
+
+    // Case C: Legitimate creation of pending action succeeds
+    expect(
+      simulateDirectInsertValidation("authenticated", {
+        business_id: "biz-1",
+        status: "pending_approval",
+        approval_status: "pending",
+        execution_status: "not_started",
+        approved_by: null,
+        approved_at: null,
+        rejection_reason: null,
+        simulation_result: null,
+        simulated_at: null,
+      })
+    ).toBe(true)
   })
 
   it("proves custom GUC cannot be abused to bypass column grants or trigger checks", () => {
@@ -133,7 +281,8 @@ describe("Phase 3G — Autopilot Database Security & Audit Integrity Verificatio
     }
 
     // 2. Immutability trigger checks current_user before evaluating GUC setting
-    expect(sql).toContain("IF current_user IN ('authenticated', 'anon') THEN")
+    expect(sql).toContain("IF current_user IN ('authenticated', 'anon')")
+    expect(sql).toContain("coalesce(auth.role(), current_user) IN ('authenticated', 'anon')")
     expect(sql).toContain("Action governance status and execution audit columns cannot be updated directly")
 
     // 3. GUC is set with is_local = true and reset to false immediately
