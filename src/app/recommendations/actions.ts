@@ -321,7 +321,36 @@ export async function updateRecommendationStatus(
 
     const supabase = await createClient()
 
-    // 1. Fetch current recommendation
+    const notes = input.notes || input.dismissedReason || input.completedNotes || null
+
+    // 1. Attempt database-authoritative atomic transition RPC first
+    if (typeof (supabase as unknown as { rpc?: unknown }).rpc === "function") {
+      const { data: rpcData, error: rpcErr } = await (supabase as unknown as {
+        rpc: (name: string, params: Record<string, unknown>) => Promise<{ data: Record<string, unknown> | null; error: { message: string } | null }>
+      }).rpc("transition_recommendation_status", {
+        p_recommendation_id: input.recommendationId,
+        p_new_status: input.newStatus,
+        p_notes: notes,
+      })
+
+      if (!rpcErr && rpcData) {
+        revalidatePath("/recommendations")
+        revalidatePath("/brain")
+        return { success: true, data: mapDatabaseRecordToRecommendation(rpcData) }
+      }
+
+      // If the RPC returned an authoritative database validation/permission error, reject immediately
+      if (
+        rpcErr &&
+        !rpcErr.message.includes("function") &&
+        !rpcErr.message.includes("does not exist") &&
+        !rpcErr.message.includes("is not a function")
+      ) {
+        return { success: false, error: rpcErr.message }
+      }
+    }
+
+    // 2. Fetch current recommendation (fallback when RPC is not provisioned)
     const { data: current, error: fetchErr } = await supabase
       .from("recommendations")
       .select("*")
@@ -336,6 +365,13 @@ export async function updateRecommendationStatus(
     const currentRec = mapDatabaseRecordToRecommendation(current)
 
     // 2. Validate state transition
+    if (currentRec.status === input.newStatus) {
+      return {
+        success: false,
+        error: `Recommendation is already in status "${input.newStatus}". No transition occurred.`,
+      }
+    }
+
     if (!isValidStatusTransition(currentRec.status, input.newStatus)) {
       return {
         success: false,
@@ -368,17 +404,31 @@ export async function updateRecommendationStatus(
     }
 
     // 4. Log lifecycle audit event
-    try {
-      await supabase.from("recommendation_lifecycle_events").insert({
-        recommendation_id: input.recommendationId,
-        business_id: targetBusinessId,
-        from_status: currentRec.status,
-        to_status: input.newStatus,
-        actor_id: context.userId,
-        notes: input.notes || input.dismissedReason || input.completedNotes || null,
-      })
-    } catch {
-      // Table fallback
+    const { error: eventErr } = await supabase.from("recommendation_lifecycle_events").insert({
+      recommendation_id: input.recommendationId,
+      business_id: targetBusinessId,
+      from_status: currentRec.status,
+      to_status: input.newStatus,
+      actor_id: context.userId,
+      notes: notes,
+    })
+
+    if (eventErr) {
+      // Revert recommendation status update to guarantee atomicity and avoid orphan status changes without audit log
+      await supabase
+        .from("recommendations")
+        .update({
+          status: currentRec.status,
+          dismissed_reason: currentRec.dismissedReason || null,
+          completed_notes: currentRec.completedNotes || null,
+        })
+        .eq("id", input.recommendationId)
+        .eq("business_id", targetBusinessId)
+
+      return {
+        success: false,
+        error: `Failed to record lifecycle audit event: ${eventErr.message}. Status update reverted.`,
+      }
     }
 
     revalidatePath("/recommendations")

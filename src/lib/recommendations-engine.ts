@@ -870,6 +870,6 @@ export function isValidStatusTransition(
   from: RecommendationStatus,
   to: RecommendationStatus
 ): boolean {
-  if (from === to) return true
+  if (from === to) return false
   return VALID_TRANSITIONS[from]?.includes(to) ?? false
 }

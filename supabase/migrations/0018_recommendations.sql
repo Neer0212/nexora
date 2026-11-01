@@ -107,6 +107,9 @@ USING (
 );
 
 -- 5. Lifecycle Events RLS Policies
+-- Members can view lifecycle events for their business workspace.
+-- Direct INSERT, UPDATE, and DELETE are strictly REVOKED from application roles.
+-- Audit events are generated exclusively through the atomic transition_recommendation_status() function.
 CREATE POLICY "members can view recommendation lifecycle events"
 ON public.recommendation_lifecycle_events
 FOR SELECT
@@ -115,59 +118,132 @@ USING (
   public.is_business_member(business_id)
 );
 
-CREATE POLICY "members can insert recommendation lifecycle events"
-ON public.recommendation_lifecycle_events
-FOR INSERT
-TO authenticated
-WITH CHECK (
-  public.is_business_member(business_id)
-  AND (actor_id IS NULL OR actor_id = auth.uid())
-);
+-- 6. Authoritative Status Transition State Machine Helper
+CREATE OR REPLACE FUNCTION public.is_valid_recommendation_transition(
+  p_from text,
+  p_to text
+)
+RETURNS boolean
+LANGUAGE sql
+IMMUTABLE
+PARALLEL SAFE
+AS $$
+  SELECT CASE
+    WHEN p_from = p_to THEN false
+    WHEN p_from = 'pending' AND p_to IN ('accepted', 'in_progress', 'dismissed', 'expired') THEN true
+    WHEN p_from = 'accepted' AND p_to IN ('in_progress', 'completed', 'dismissed', 'pending') THEN true
+    WHEN p_from = 'in_progress' AND p_to IN ('completed', 'dismissed', 'accepted', 'pending') THEN true
+    WHEN p_from = 'completed' AND p_to IN ('pending', 'in_progress') THEN true
+    WHEN p_from = 'dismissed' AND p_to = 'pending' THEN true
+    WHEN p_from = 'expired' AND p_to = 'pending' THEN true
+    ELSE false
+  END;
+$$;
 
--- 6. Lifecycle Event Authoritative Insert Enforcement Trigger
-CREATE OR REPLACE FUNCTION public.enforce_lifecycle_event_insert_integrity()
-RETURNS trigger
+-- 7. Database-Authoritative Atomic Status Transition Function
+CREATE OR REPLACE FUNCTION public.transition_recommendation_status(
+  p_recommendation_id uuid,
+  p_new_status text,
+  p_notes text DEFAULT NULL
+)
+RETURNS public.recommendations
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = public
 AS $$
 DECLARE
-  v_rec_status text;
+  v_rec public.recommendations;
+  v_actor_id uuid;
+  v_old_status text;
+  v_dismissed_reason text;
+  v_completed_notes text;
 BEGIN
-  -- Enforce database-authoritative actor_id (cannot spoof another user)
-  IF auth.uid() IS NOT NULL THEN
-    IF NEW.actor_id IS NOT NULL AND NEW.actor_id <> auth.uid() THEN
-      RAISE EXCEPTION 'Cannot spoof actor_id: event actor must match authenticated user identity.';
-    END IF;
-    NEW.actor_id := auth.uid();
+  -- 1. Validate authenticated caller
+  v_actor_id := auth.uid();
+  IF v_actor_id IS NULL THEN
+    RAISE EXCEPTION 'Authentication required.';
   END IF;
 
-  -- Force server-authoritative timestamp
-  NEW.created_at := now();
+  -- 2. Validate input status domain
+  IF p_new_status NOT IN ('pending', 'accepted', 'in_progress', 'completed', 'dismissed', 'expired') THEN
+    RAISE EXCEPTION 'Invalid status domain: %', p_new_status;
+  END IF;
 
-  -- Verify recommendation exists and matches the event transition
-  SELECT status INTO v_rec_status
+  -- 3. Lock recommendation row to prevent concurrent race conditions
+  SELECT * INTO v_rec
   FROM public.recommendations
-  WHERE id = NEW.recommendation_id AND business_id = NEW.business_id;
+  WHERE id = p_recommendation_id
+  FOR UPDATE;
 
   IF NOT FOUND THEN
-    RAISE EXCEPTION 'Referenced recommendation not found in business workspace.';
+    RAISE EXCEPTION 'Recommendation not found.';
   END IF;
 
-  -- Audit event to_status must match the recommendation status
-  IF v_rec_status <> NEW.to_status THEN
-    RAISE EXCEPTION 'Lifecycle event to_status (%) does not match current recommendation status (%).', NEW.to_status, v_rec_status;
+  -- 4. Validate workspace business membership
+  IF NOT public.is_business_member(v_rec.business_id) THEN
+    RAISE EXCEPTION 'Access denied to recommendation workspace.';
   END IF;
 
-  RETURN NEW;
+  -- 5. Capture authoritative current status and validate transition
+  v_old_status := v_rec.status;
+  IF v_old_status = p_new_status THEN
+    RAISE EXCEPTION 'Recommendation is already in status "%". No state transition occurred.', v_old_status;
+  END IF;
+
+  IF NOT public.is_valid_recommendation_transition(v_old_status, p_new_status) THEN
+    RAISE EXCEPTION 'Invalid status transition from "%" to "%".', v_old_status, p_new_status;
+  END IF;
+
+  -- 6. Prepare user decision notes
+  v_dismissed_reason := v_rec.dismissed_reason;
+  v_completed_notes := v_rec.completed_notes;
+
+  IF p_new_status = 'dismissed' THEN
+    v_dismissed_reason := COALESCE(p_notes, 'Dismissed by user');
+  ELSIF p_new_status = 'completed' THEN
+    v_completed_notes := COALESCE(p_notes, 'Completed by user');
+  ELSIF p_new_status = 'pending' THEN
+    -- Clear decision notes when restored to pending
+    v_dismissed_reason := NULL;
+    v_completed_notes := NULL;
+  END IF;
+
+  -- 7. Execute update with local transaction bypass for immutability trigger
+  PERFORM set_config('nexora.allow_status_update', 'true', true);
+
+  UPDATE public.recommendations
+  SET
+    status = p_new_status,
+    dismissed_reason = v_dismissed_reason,
+    completed_notes = v_completed_notes,
+    updated_at = now()
+  WHERE id = v_rec.id
+  RETURNING * INTO v_rec;
+
+  -- 8. Insert authoritative lifecycle audit event in the same atomic transaction
+  INSERT INTO public.recommendation_lifecycle_events (
+    recommendation_id,
+    business_id,
+    from_status,
+    to_status,
+    actor_id,
+    notes,
+    created_at
+  ) VALUES (
+    v_rec.id,
+    v_rec.business_id,
+    v_old_status,
+    p_new_status,
+    v_actor_id,
+    p_notes,
+    now()
+  );
+
+  RETURN v_rec;
 END;
 $$;
 
-CREATE TRIGGER recommendation_lifecycle_events_before_insert
-  BEFORE INSERT ON public.recommendation_lifecycle_events
-  FOR EACH ROW EXECUTE FUNCTION public.enforce_lifecycle_event_insert_integrity();
-
--- 7. Lifecycle Event Append-Only Immutability Trigger
+-- 8. Lifecycle Event Append-Only Immutability Trigger
 CREATE OR REPLACE FUNCTION public.enforce_lifecycle_event_append_only()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -183,7 +259,7 @@ CREATE TRIGGER recommendation_lifecycle_events_no_update_delete
   BEFORE UPDATE OR DELETE ON public.recommendation_lifecycle_events
   FOR EACH ROW EXECUTE FUNCTION public.enforce_lifecycle_event_append_only();
 
--- 8. Immutability Enforcement Trigger for recommendations
+-- 9. Immutability Enforcement Trigger for recommendations
 CREATE OR REPLACE FUNCTION public.enforce_recommendation_immutability()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -207,6 +283,13 @@ BEGIN
     RAISE EXCEPTION 'Immutable field created_at cannot be changed.';
   END IF;
 
+  -- Enforce that status can only be modified via transition_recommendation_status()
+  IF NEW.status IS DISTINCT FROM OLD.status THEN
+    IF current_setting('nexora.allow_status_update', true) IS DISTINCT FROM 'true' THEN
+      RAISE EXCEPTION 'Recommendation status cannot be updated directly. Call transition_recommendation_status() instead.';
+    END IF;
+  END IF;
+
   RETURN NEW;
 END;
 $$;
@@ -215,7 +298,15 @@ CREATE TRIGGER recommendations_enforce_immutability
   BEFORE UPDATE ON public.recommendations
   FOR EACH ROW EXECUTE FUNCTION public.enforce_recommendation_immutability();
 
--- 9. Column-Level Permissions (Least Privilege):
+-- 10. Role Grants & Permissions (Least Privilege):
+-- Revoke direct mutation on lifecycle events entirely (append-only via transition function)
+REVOKE INSERT, UPDATE, DELETE ON public.recommendation_lifecycle_events FROM authenticated, anon;
+
+-- Grant execution on atomic transition function to authenticated members
+GRANT EXECUTE ON FUNCTION public.transition_recommendation_status(uuid, text, text) TO authenticated;
+REVOKE EXECUTE ON FUNCTION public.transition_recommendation_status(uuid, text, text) FROM anon;
+
+-- Column-Level Permissions on recommendations
 REVOKE UPDATE ON public.recommendations FROM authenticated, anon;
 GRANT UPDATE (
   title,
@@ -239,10 +330,7 @@ GRANT UPDATE (
   expires_at
 ) ON public.recommendations TO authenticated;
 
--- Lifecycle events are strictly append-only
-REVOKE UPDATE, DELETE ON public.recommendation_lifecycle_events FROM authenticated, anon;
-
--- 10. Updated at trigger
+-- 11. Updated at trigger
 CREATE TRIGGER recommendations_set_updated_at
   BEFORE UPDATE ON public.recommendations
   FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();

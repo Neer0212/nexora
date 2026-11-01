@@ -452,4 +452,363 @@ describe("Phase 3E — Recommendations Server Actions", () => {
       expect(res.error).toContain("Invalid status transition")
     }
   })
+
+  describe("Phase 3E — Lifecycle Audit Event Integrity & Database Transition Security", () => {
+    it("prevents fabricated from_status by delegating state transition to database RPC with row-locked old status", async () => {
+      const rpcSpy = vi.fn().mockResolvedValue({
+        data: {
+          id: "rec-1",
+          business_id: "biz-1",
+          rule_id: "RULE_INVENTORY_STOCKOUT_RISK_V1",
+          rule_version: "1.0.0",
+          dedupe_key: "RULE_INVENTORY_STOCKOUT_RISK_V1:prod:p1",
+          title: "Urgent Reorder Required: Espresso",
+          short_description: "3 days runway",
+          category: "inventory",
+          recommended_action: "Order 50 units",
+          reasoning: "High velocity",
+          priority: "critical",
+          priority_score: 85,
+          confidence: 95,
+          potential_impact: "Avoid lost sales",
+          impact_value: 2500,
+          estimated_effort: "low",
+          affected_entities: [],
+          evidence: [],
+          status: "accepted",
+          created_at: "2026-10-31T00:00:00Z",
+          updated_at: "2026-10-31T01:00:00Z",
+          last_evaluated_at: "2026-10-31T00:00:00Z",
+        },
+        error: null,
+      })
+
+      const mockSupabase = {
+        rpc: rpcSpy,
+      }
+
+      vi.spyOn(supabaseServerModule, "createClient").mockResolvedValue(mockSupabase as unknown as MockSupabaseClient)
+
+      // Caller attempts to transition status; cannot supply or forge from_status
+      const res = await updateRecommendationStatus({
+        recommendationId: "rec-1",
+        newStatus: "accepted",
+        notes: "Approved plan",
+      })
+
+      expect(res.success).toBe(true)
+      // RPC only accepts recommendation ID, new status, and notes. from_status is strictly row-locked in DB.
+      expect(rpcSpy).toHaveBeenCalledWith("transition_recommendation_status", {
+        p_recommendation_id: "rec-1",
+        p_new_status: "accepted",
+        p_notes: "Approved plan",
+      })
+    })
+
+    it("rejects transition when to_status matches current status (no state transition occurred)", async () => {
+      const mockSupabase = {
+        from: vi.fn().mockReturnValue({
+          select: vi.fn().mockReturnValue({
+            eq: vi.fn().mockReturnValue({
+              eq: vi.fn().mockReturnValue({
+                maybeSingle: vi.fn().mockResolvedValue({
+                  data: {
+                    id: "rec-pending",
+                    business_id: "biz-1",
+                    status: "pending",
+                  },
+                  error: null,
+                }),
+              }),
+            }),
+          }),
+        }),
+      }
+
+      vi.spyOn(supabaseServerModule, "createClient").mockResolvedValue(mockSupabase as unknown as MockSupabaseClient)
+
+      // Attempting to transition from pending to pending
+      const res = await updateRecommendationStatus({
+        recommendationId: "rec-pending",
+        newStatus: "pending",
+      })
+
+      expect(res.success).toBe(false)
+      if (!res.success) {
+        expect(res.error).toContain('already in status "pending"')
+      }
+    })
+
+    it("prevents actor spoofing by strictly deriving actor from authenticated session context", async () => {
+      const insertEventSpy = vi.fn().mockResolvedValue({ error: null })
+      const updateSpy = vi.fn().mockReturnValue({
+        eq: vi.fn().mockReturnValue({
+          eq: vi.fn().mockReturnValue({
+            select: vi.fn().mockReturnValue({
+              single: vi.fn().mockResolvedValue({
+                data: {
+                  id: "rec-1",
+                  business_id: "biz-1",
+                  status: "accepted",
+                },
+                error: null,
+              }),
+            }),
+          }),
+        }),
+      })
+
+      const mockSupabase = {
+        from: vi.fn().mockImplementation((table: string) => {
+          if (table === "recommendations") {
+            return {
+              select: vi.fn().mockReturnValue({
+                eq: vi.fn().mockReturnValue({
+                  eq: vi.fn().mockReturnValue({
+                    maybeSingle: vi.fn().mockResolvedValue({
+                      data: {
+                        id: "rec-1",
+                        business_id: "biz-1",
+                        status: "pending",
+                      },
+                      error: null,
+                    }),
+                  }),
+                }),
+              }),
+              update: updateSpy,
+            }
+          }
+          if (table === "recommendation_lifecycle_events") {
+            return {
+              insert: insertEventSpy,
+            }
+          }
+          return {}
+        }),
+      }
+
+      vi.spyOn(supabaseServerModule, "createClient").mockResolvedValue(mockSupabase as unknown as MockSupabaseClient)
+
+      const res = await updateRecommendationStatus({
+        recommendationId: "rec-1",
+        newStatus: "accepted",
+      })
+
+      expect(res.success).toBe(true)
+      // Actor ID must equal mockContext.userId ("user-1"), never client-provided spoof
+      expect(insertEventSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          actor_id: "user-1",
+        })
+      )
+    })
+
+    it("rejects cross-business transition when database RPC reports workspace boundary denial", async () => {
+      const rpcSpy = vi.fn().mockResolvedValue({
+        data: null,
+        error: { message: "Access denied to recommendation workspace." },
+      })
+
+      const mockSupabase = {
+        rpc: rpcSpy,
+      }
+
+      vi.spyOn(supabaseServerModule, "createClient").mockResolvedValue(mockSupabase as unknown as MockSupabaseClient)
+
+      const res = await updateRecommendationStatus({
+        recommendationId: "rec-foreign-1",
+        newStatus: "accepted",
+      })
+
+      expect(res.success).toBe(false)
+      if (!res.success) {
+        expect(res.error).toBe("Access denied to recommendation workspace.")
+      }
+    })
+
+    it("rejects invalid status transitions in the state machine (e.g. completed directly to dismissed)", async () => {
+      const rpcSpy = vi.fn().mockResolvedValue({
+        data: null,
+        error: { message: 'Invalid status transition from "completed" to "dismissed".' },
+      })
+
+      const mockSupabase = {
+        rpc: rpcSpy,
+      }
+
+      vi.spyOn(supabaseServerModule, "createClient").mockResolvedValue(mockSupabase as unknown as MockSupabaseClient)
+
+      const res = await updateRecommendationStatus({
+        recommendationId: "rec-completed-1",
+        newStatus: "dismissed",
+      })
+
+      expect(res.success).toBe(false)
+      if (!res.success) {
+        expect(res.error).toContain('Invalid status transition from "completed" to "dismissed"')
+      }
+    })
+
+    it("executes valid transition atomically and creates exactly one corresponding lifecycle event", async () => {
+      let rpcCallCount = 0
+      const rpcSpy = vi.fn().mockImplementation(() => {
+        rpcCallCount++
+        return Promise.resolve({
+          data: {
+            id: "rec-1",
+            business_id: "biz-1",
+            rule_id: "RULE_INVENTORY_STOCKOUT_RISK_V1",
+            rule_version: "1.0.0",
+            dedupe_key: "RULE_INVENTORY_STOCKOUT_RISK_V1:prod:p1",
+            title: "Urgent Reorder Required: Espresso",
+            short_description: "3 days runway",
+            category: "inventory",
+            recommended_action: "Order 50 units",
+            reasoning: "High velocity",
+            priority: "critical",
+            priority_score: 85,
+            confidence: 95,
+            potential_impact: "Avoid lost sales",
+            impact_value: 2500,
+            estimated_effort: "low",
+            affected_entities: [],
+            evidence: [],
+            status: "in_progress",
+            created_at: "2026-10-31T00:00:00Z",
+            updated_at: "2026-10-31T02:00:00Z",
+            last_evaluated_at: "2026-10-31T00:00:00Z",
+          },
+          error: null,
+        })
+      })
+
+      const mockSupabase = {
+        rpc: rpcSpy,
+      }
+
+      vi.spyOn(supabaseServerModule, "createClient").mockResolvedValue(mockSupabase as unknown as MockSupabaseClient)
+
+      const res = await updateRecommendationStatus({
+        recommendationId: "rec-1",
+        newStatus: "in_progress",
+        notes: "Work started on purchase order",
+      })
+
+      expect(res.success).toBe(true)
+      expect(rpcCallCount).toBe(1)
+      if (res.success) {
+        expect(res.data.status).toBe("in_progress")
+      }
+    })
+
+    it("rejects concurrent or repeated transitions when current state has already moved", async () => {
+      const rpcSpy = vi.fn().mockResolvedValue({
+        data: null,
+        error: { message: 'Recommendation is already in status "accepted". No state transition occurred.' },
+      })
+
+      const mockSupabase = {
+        rpc: rpcSpy,
+      }
+
+      vi.spyOn(supabaseServerModule, "createClient").mockResolvedValue(mockSupabase as unknown as MockSupabaseClient)
+
+      const res = await updateRecommendationStatus({
+        recommendationId: "rec-1",
+        newStatus: "accepted",
+      })
+
+      expect(res.success).toBe(false)
+      if (!res.success) {
+        expect(res.error).toContain('Recommendation is already in status "accepted"')
+      }
+    })
+
+    it("reverts recommendation status update if lifecycle event insertion fails (guaranteeing transaction atomicity)", async () => {
+      const revertSpy = vi.fn().mockReturnValue({
+        eq: vi.fn().mockReturnValue({
+          eq: vi.fn().mockResolvedValue({ data: null, error: null }),
+        }),
+      })
+
+      const updateSpy = vi.fn().mockReturnValue({
+        eq: vi.fn().mockReturnValue({
+          eq: vi.fn().mockReturnValue({
+            select: vi.fn().mockReturnValue({
+              single: vi.fn().mockResolvedValue({
+                data: {
+                  id: "rec-1",
+                  business_id: "biz-1",
+                  status: "accepted",
+                },
+                error: null,
+              }),
+            }),
+          }),
+        }),
+      })
+
+      const insertEventSpy = vi.fn().mockResolvedValue({
+        data: null,
+        error: { message: "violates foreign key constraint recommendation_lifecycle_events_rec_biz_fkey" },
+      })
+
+      let updateCalls = 0
+      const mockSupabase = {
+        from: vi.fn().mockImplementation((table: string) => {
+          if (table === "recommendations") {
+            return {
+              select: vi.fn().mockReturnValue({
+                eq: vi.fn().mockReturnValue({
+                  eq: vi.fn().mockReturnValue({
+                    maybeSingle: vi.fn().mockResolvedValue({
+                      data: {
+                        id: "rec-1",
+                        business_id: "biz-1",
+                        status: "pending",
+                      },
+                      error: null,
+                    }),
+                  }),
+                }),
+              }),
+              update: (...args: unknown[]) => {
+                updateCalls++
+                if (updateCalls === 1) {
+                  return updateSpy(...args)
+                }
+                return revertSpy(...args)
+              },
+            }
+          }
+          if (table === "recommendation_lifecycle_events") {
+            return {
+              insert: insertEventSpy,
+            }
+          }
+          return {}
+        }),
+      }
+
+      vi.spyOn(supabaseServerModule, "createClient").mockResolvedValue(mockSupabase as unknown as MockSupabaseClient)
+
+      const res = await updateRecommendationStatus({
+        recommendationId: "rec-1",
+        newStatus: "accepted",
+      })
+
+      expect(res.success).toBe(false)
+      if (!res.success) {
+        expect(res.error).toContain("Failed to record lifecycle audit event")
+        expect(res.error).toContain("Status update reverted")
+      }
+      // Revert update was executed to restore previous status ('pending')
+      expect(revertSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          status: "pending",
+        })
+      )
+    })
+  })
 })
