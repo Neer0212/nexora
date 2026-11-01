@@ -811,4 +811,123 @@ describe("Phase 3E — Recommendations Server Actions", () => {
       )
     })
   })
+
+  describe("Phase 3E — RPC Privilege & Status-Guard Security Audit", () => {
+    it("rejects direct status update when RPC is unavailable in production (prevents silent non-atomic fallback)", async () => {
+      const originalNodeEnv = process.env.NODE_ENV
+      try {
+        // @ts-expect-error mutating NODE_ENV for test
+        process.env.NODE_ENV = "production"
+
+        const mockSupabase = {
+          from: vi.fn(),
+          // rpc is completely absent
+        }
+
+        vi.spyOn(supabaseServerModule, "createClient").mockResolvedValue(mockSupabase as unknown as MockSupabaseClient)
+
+        const res = await updateRecommendationStatus({
+          recommendationId: "rec-1",
+          newStatus: "accepted",
+        })
+
+        expect(res.success).toBe(false)
+        if (!res.success) {
+          expect(res.error).toContain("Database transition RPC is unavailable")
+        }
+      } finally {
+        // @ts-expect-error restoring NODE_ENV
+        process.env.NODE_ENV = originalNodeEnv
+      }
+    })
+
+    it("surfaces database-level permission denied error if unauthorized role attempts RPC execution", async () => {
+      const mockSupabase = {
+        rpc: vi.fn().mockResolvedValue({
+          data: null,
+          error: { message: "permission denied for function transition_recommendation_status" },
+        }),
+      }
+
+      vi.spyOn(supabaseServerModule, "createClient").mockResolvedValue(mockSupabase as unknown as MockSupabaseClient)
+
+      const res = await updateRecommendationStatus({
+        recommendationId: "rec-1",
+        newStatus: "accepted",
+      })
+
+      expect(res.success).toBe(false)
+      if (!res.success) {
+        expect(res.error).toBe("permission denied for function transition_recommendation_status")
+      }
+    })
+
+    it("surfaces database-level authentication required error for unauthenticated RPC execution", async () => {
+      const mockSupabase = {
+        rpc: vi.fn().mockResolvedValue({
+          data: null,
+          error: { message: "Authentication required." },
+        }),
+      }
+
+      vi.spyOn(supabaseServerModule, "createClient").mockResolvedValue(mockSupabase as unknown as MockSupabaseClient)
+
+      const res = await updateRecommendationStatus({
+        recommendationId: "rec-1",
+        newStatus: "accepted",
+      })
+
+      expect(res.success).toBe(false)
+      if (!res.success) {
+        expect(res.error).toBe("Authentication required.")
+      }
+    })
+
+    it("verifies static SQL migration 0018 schema grants, execution privileges, search_path, and immutability guards", async () => {
+      const fs = await import("fs")
+      const path = await import("path")
+      const migrationSql = fs.readFileSync(
+        path.join(process.cwd(), "supabase/migrations/0018_recommendations.sql"),
+        "utf8"
+      )
+
+      // 1. Verify search_path is safe and fixed
+      expect(migrationSql).toContain("SET search_path = pg_catalog, public, pg_temp")
+
+      // 2. Verify EXECUTE privilege is revoked from PUBLIC and anon, granted only to authenticated
+      expect(migrationSql).toMatch(
+        /REVOKE ALL ON FUNCTION public\.transition_recommendation_status\([^)]*\) FROM PUBLIC;/
+      )
+      expect(migrationSql).toMatch(
+        /REVOKE ALL ON FUNCTION public\.transition_recommendation_status\([^)]*\) FROM anon;/
+      )
+      expect(migrationSql).toMatch(
+        /GRANT EXECUTE ON FUNCTION public\.transition_recommendation_status\([^)]*\) TO authenticated;/
+      )
+
+      // 3. Verify status, dismissed_reason, and completed_notes are excluded from direct UPDATE grants
+      const grantUpdateMatch = migrationSql.match(/GRANT UPDATE \(([\s\S]*?)\) ON public\.recommendations TO authenticated;/i)
+      expect(grantUpdateMatch).toBeTruthy()
+      if (grantUpdateMatch) {
+        const grantedColumns = grantUpdateMatch[1]
+          .split(",")
+          .map((c) => c.trim().toLowerCase())
+        expect(grantedColumns).not.toContain("status")
+        expect(grantedColumns).not.toContain("dismissed_reason")
+        expect(grantedColumns).not.toContain("completed_notes")
+        expect(grantedColumns).toContain("title")
+        expect(grantedColumns).toContain("priority_score")
+      }
+
+      // 4. Verify immutability trigger blocks direct updates by authenticated/anon roles
+      expect(migrationSql).toContain("current_user IN ('authenticated', 'anon')")
+      expect(migrationSql).toContain("Recommendation status and lifecycle notes cannot be updated directly")
+
+      // 5. Verify immutability trigger checks transaction session guard
+      expect(migrationSql).toContain("current_setting('nexora.allow_status_update', true)")
+
+      // 6. Verify transition function resets the guard immediately after updating
+      expect(migrationSql).toContain("set_config('nexora.allow_status_update', 'false', true)")
+    })
+  })
 })

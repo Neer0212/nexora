@@ -127,6 +127,7 @@ RETURNS boolean
 LANGUAGE sql
 IMMUTABLE
 PARALLEL SAFE
+SET search_path = pg_catalog, public, pg_temp
 AS $$
   SELECT CASE
     WHEN p_from = p_to THEN false
@@ -149,7 +150,7 @@ CREATE OR REPLACE FUNCTION public.transition_recommendation_status(
 RETURNS public.recommendations
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = pg_catalog, public, pg_temp
 AS $$
 DECLARE
   v_rec public.recommendations;
@@ -199,9 +200,9 @@ BEGIN
   v_completed_notes := v_rec.completed_notes;
 
   IF p_new_status = 'dismissed' THEN
-    v_dismissed_reason := COALESCE(p_notes, 'Dismissed by user');
+    v_dismissed_reason := pg_catalog.coalesce(p_notes, 'Dismissed by user');
   ELSIF p_new_status = 'completed' THEN
-    v_completed_notes := COALESCE(p_notes, 'Completed by user');
+    v_completed_notes := pg_catalog.coalesce(p_notes, 'Completed by user');
   ELSIF p_new_status = 'pending' THEN
     -- Clear decision notes when restored to pending
     v_dismissed_reason := NULL;
@@ -209,16 +210,19 @@ BEGIN
   END IF;
 
   -- 7. Execute update with local transaction bypass for immutability trigger
-  PERFORM set_config('nexora.allow_status_update', 'true', true);
+  PERFORM pg_catalog.set_config('nexora.allow_status_update', 'true', true);
 
   UPDATE public.recommendations
   SET
     status = p_new_status,
     dismissed_reason = v_dismissed_reason,
     completed_notes = v_completed_notes,
-    updated_at = now()
+    updated_at = pg_catalog.now()
   WHERE id = v_rec.id
   RETURNING * INTO v_rec;
+
+  -- Close bypass guard immediately following authoritative update
+  PERFORM pg_catalog.set_config('nexora.allow_status_update', 'false', true);
 
   -- 8. Insert authoritative lifecycle audit event in the same atomic transaction
   INSERT INTO public.recommendation_lifecycle_events (
@@ -236,7 +240,7 @@ BEGIN
     p_new_status,
     v_actor_id,
     p_notes,
-    now()
+    pg_catalog.now()
   );
 
   RETURN v_rec;
@@ -248,7 +252,7 @@ CREATE OR REPLACE FUNCTION public.enforce_lifecycle_event_append_only()
 RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = pg_catalog, public, pg_temp
 AS $$
 BEGIN
   RAISE EXCEPTION 'Recommendation lifecycle events are strictly append-only audit records and cannot be updated or deleted.';
@@ -264,7 +268,7 @@ CREATE OR REPLACE FUNCTION public.enforce_recommendation_immutability()
 RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = pg_catalog, public, pg_temp
 AS $$
 BEGIN
   IF NEW.business_id IS DISTINCT FROM OLD.business_id THEN
@@ -283,10 +287,18 @@ BEGIN
     RAISE EXCEPTION 'Immutable field created_at cannot be changed.';
   END IF;
 
-  -- Enforce that status can only be modified via transition_recommendation_status()
-  IF NEW.status IS DISTINCT FROM OLD.status THEN
-    IF current_setting('nexora.allow_status_update', true) IS DISTINCT FROM 'true' THEN
-      RAISE EXCEPTION 'Recommendation status cannot be updated directly. Call transition_recommendation_status() instead.';
+  -- Enforce that status, dismissed_reason, and completed_notes can only be modified via transition_recommendation_status()
+  IF NEW.status IS DISTINCT FROM OLD.status
+     OR NEW.dismissed_reason IS DISTINCT FROM OLD.dismissed_reason
+     OR NEW.completed_notes IS DISTINCT FROM OLD.completed_notes THEN
+    -- Direct application callers (authenticated/anon) must never update these columns directly
+    IF current_user IN ('authenticated', 'anon') THEN
+      RAISE EXCEPTION 'Recommendation status and lifecycle notes cannot be updated directly. Call transition_recommendation_status() instead.';
+    END IF;
+
+    -- In addition, verify that the caller is executing within transition_recommendation_status() via transaction guard
+    IF pg_catalog.current_setting('nexora.allow_status_update', true) IS DISTINCT FROM 'true' THEN
+      RAISE EXCEPTION 'Recommendation status and lifecycle notes cannot be updated directly. Call transition_recommendation_status() instead.';
     END IF;
   END IF;
 
@@ -300,14 +312,28 @@ CREATE TRIGGER recommendations_enforce_immutability
 
 -- 10. Role Grants & Permissions (Least Privilege):
 -- Revoke direct mutation on lifecycle events entirely (append-only via transition function)
-REVOKE INSERT, UPDATE, DELETE ON public.recommendation_lifecycle_events FROM authenticated, anon;
+REVOKE ALL ON public.recommendation_lifecycle_events FROM PUBLIC;
+REVOKE ALL ON public.recommendation_lifecycle_events FROM anon;
+REVOKE INSERT, UPDATE, DELETE ON public.recommendation_lifecycle_events FROM authenticated;
 
--- Grant execution on atomic transition function to authenticated members
+-- Revoke all function execution privileges from PUBLIC and anon
+REVOKE ALL ON FUNCTION public.transition_recommendation_status(uuid, text, text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.transition_recommendation_status(uuid, text, text) FROM anon;
 GRANT EXECUTE ON FUNCTION public.transition_recommendation_status(uuid, text, text) TO authenticated;
-REVOKE EXECUTE ON FUNCTION public.transition_recommendation_status(uuid, text, text) FROM anon;
+
+REVOKE ALL ON FUNCTION public.is_valid_recommendation_transition(text, text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.is_valid_recommendation_transition(text, text) FROM anon;
+GRANT EXECUTE ON FUNCTION public.is_valid_recommendation_transition(text, text) TO authenticated;
+
+REVOKE ALL ON FUNCTION public.enforce_recommendation_immutability() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.enforce_lifecycle_event_append_only() FROM PUBLIC, anon, authenticated;
 
 -- Column-Level Permissions on recommendations
-REVOKE UPDATE ON public.recommendations FROM authenticated, anon;
+-- Strictly revoke UPDATE on recommendations table from all roles, then grant only non-lifecycle fields to authenticated
+REVOKE UPDATE ON public.recommendations FROM PUBLIC;
+REVOKE UPDATE ON public.recommendations FROM anon;
+REVOKE UPDATE ON public.recommendations FROM authenticated;
+
 GRANT UPDATE (
   title,
   short_description,
@@ -322,9 +348,6 @@ GRANT UPDATE (
   estimated_effort,
   affected_entities,
   evidence,
-  status,
-  dismissed_reason,
-  completed_notes,
   updated_at,
   last_evaluated_at,
   expires_at

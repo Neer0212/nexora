@@ -322,8 +322,9 @@ export async function updateRecommendationStatus(
     const supabase = await createClient()
 
     const notes = input.notes || input.dismissedReason || input.completedNotes || null
+    const isProduction = process.env.NODE_ENV === "production"
 
-    // 1. Attempt database-authoritative atomic transition RPC first
+    // 1. Database-authoritative atomic transition RPC (required in production)
     if (typeof (supabase as unknown as { rpc?: unknown }).rpc === "function") {
       const { data: rpcData, error: rpcErr } = await (supabase as unknown as {
         rpc: (name: string, params: Record<string, unknown>) => Promise<{ data: Record<string, unknown> | null; error: { message: string } | null }>
@@ -333,24 +334,28 @@ export async function updateRecommendationStatus(
         p_notes: notes,
       })
 
-      if (!rpcErr && rpcData) {
+      if (rpcErr) {
+        return { success: false, error: rpcErr.message || "Failed to execute database transition procedure." }
+      }
+
+      if (rpcData) {
         revalidatePath("/recommendations")
         revalidatePath("/brain")
         return { success: true, data: mapDatabaseRecordToRecommendation(rpcData) }
       }
 
-      // If the RPC returned an authoritative database validation/permission error, reject immediately
-      if (
-        rpcErr &&
-        !rpcErr.message.includes("function") &&
-        !rpcErr.message.includes("does not exist") &&
-        !rpcErr.message.includes("is not a function")
-      ) {
-        return { success: false, error: rpcErr.message }
+      return { success: false, error: "Database transition procedure returned no record." }
+    }
+
+    // In production or live environments, silent fallback to client-side updates is strictly prohibited
+    if (isProduction) {
+      return {
+        success: false,
+        error: "Database transition RPC is unavailable. Status transitions require authoritative transition_recommendation_status.",
       }
     }
 
-    // 2. Fetch current recommendation (fallback when RPC is not provisioned)
+    // 2. Test-Only Mock Fallback (executed only in local test environments where supabase client mocks lack RPC)
     const { data: current, error: fetchErr } = await supabase
       .from("recommendations")
       .select("*")
