@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useState, useEffect } from "react"
+import Link from "next/link"
 import type {
   RecommendationRecord,
   RecommendationStatus,
@@ -26,6 +27,7 @@ import {
   X,
   History,
   RotateCcw,
+  Bot,
 } from "lucide-react"
 
 export interface RecommendationDetailDrawerProps {
@@ -325,6 +327,14 @@ export function RecommendationDetailDrawer({
 
       {/* ── Footer Actions Bar ────────────────────────────────────────────── */}
       <div className="p-4 border-t border-bone bg-canvas/30 flex flex-wrap items-center justify-between gap-2">
+        <Link
+          href="/autopilot"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-sky-300 dark:border-sky-800 bg-sky-50 dark:bg-sky-950/40 hover:bg-sky-100 dark:hover:bg-sky-900/50 text-xs font-semibold text-sky-800 dark:text-sky-300 transition"
+        >
+          <Bot className="w-3.5 h-3.5" />
+          <span>Govern in Autopilot</span>
+        </Link>
+
         <div className="flex items-center gap-1.5">
           {recommendation.status === "pending" && (
             <>

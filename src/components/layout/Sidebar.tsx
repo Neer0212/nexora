@@ -5,7 +5,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import type { IndustryConfig } from "@/lib/industries"
 import {
-  Activity, Bell, Brain, Boxes, Building2, ChevronDown,
+  Activity, Bell, Bot, Brain, Boxes, Building2, ChevronDown,
   ClipboardCheck, Database, FileSearch, FileText, FolderKanban,
   MessageCircleQuestion, PackageSearch, Sparkles, Target, TrendingUp,
   User, Users, Package, LineChart, ShoppingCart, Receipt, Store,
@@ -15,7 +15,7 @@ import {
 
 // Icon map — maps string icon names from IndustryConfig to Lucide components
 const ICON_MAP: Record<string, React.ElementType> = {
-  Activity, Bell, Brain, Boxes, Building2, ChevronDown,
+  Activity, Bell, Bot, Brain, Boxes, Building2, ChevronDown,
   ClipboardCheck, Database, FileSearch, FileText, FolderKanban,
   MessageCircleQuestion, PackageSearch, Sparkles, Target, TrendingUp,
   User, Users, Package, LineChart, ShoppingCart, Receipt, Store,
@@ -47,9 +47,9 @@ const investigateNav = [
 ]
 
 const decideNav = [
+  { label: "Autopilot", href: "/autopilot", icon: Bot },
   { label: "Recommendations", href: "/recommendations", icon: Sparkles },
   { label: "Decision Simulator", href: "/simulator", icon: SlidersHorizontal },
-  { label: "Actions", href: "/actions", icon: ClipboardCheck },
   { label: "Alerts", href: "/alerts", icon: Bell },
   { label: "Ask Nexora", href: "/ask", icon: MessageCircleQuestion },
   { label: "Reports", href: "/reports", icon: FileText },
@@ -77,7 +77,10 @@ export function NavItem({
 }) {
   const isActive = href === "/pos"
     ? pathname === "/pos"
-    : pathname === href || pathname.startsWith(`${href}/`) || (href === "/what-changed" && (pathname === "/changes" || pathname.startsWith("/changes/")))
+    : pathname === href ||
+      pathname.startsWith(`${href}/`) ||
+      (href === "/what-changed" && (pathname === "/changes" || pathname.startsWith("/changes/"))) ||
+      (href === "/autopilot" && (pathname === "/actions" || pathname.startsWith("/actions/")))
 
   return (
     <Link

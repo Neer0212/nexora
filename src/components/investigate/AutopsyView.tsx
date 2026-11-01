@@ -18,6 +18,7 @@ import {
   ShieldCheck,
   Truck,
   Wallet,
+  Bot,
 } from "lucide-react"
 import type { IndustryConfig } from "@/lib/industries"
 import type { WorkspaceSourceComposition } from "@/lib/provenance"
@@ -366,6 +367,14 @@ export default function AutopsyView(props: AutopsyProps) {
             ({expenseMetrics.count})
           </span>
         </button>
+
+        <Link
+          href="/autopilot"
+          className="ml-auto hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-sky-300 dark:border-sky-800 bg-sky-50 dark:bg-sky-950/40 hover:bg-sky-100 text-xs font-semibold text-sky-800 dark:text-sky-300 transition"
+        >
+          <Bot className="w-3.5 h-3.5" />
+          <span>Autopilot</span>
+        </Link>
       </div>
 
       {/* 4. CONDITIONAL STATES: EMPTY OR INSUFFICIENT EVIDENCE */}

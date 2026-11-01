@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useState, useTransition } from "react"
+import Link from "next/link"
 import type { DecisionScenarioWithCalculations } from "@/app/simulator/types"
 import {
   createScenario,
@@ -20,7 +21,7 @@ import { EmptyState } from "@/components/ui/empty-state"
 import { ScenarioWorkspaceList } from "./ScenarioWorkspaceList"
 import { AssumptionControls } from "./AssumptionControls"
 import { ProjectionResults } from "./ProjectionResults"
-import { SlidersHorizontal, AlertCircle, Info } from "lucide-react"
+import { SlidersHorizontal, AlertCircle, Info, Bot } from "lucide-react"
 
 export interface SimulatorViewProps {
   initialScenarios: DecisionScenarioWithCalculations[]
@@ -280,9 +281,18 @@ export default function SimulatorView({
         title="Decision Simulator"
         description="Model the deterministic financial and operational impact of pricing, volume, supplier cost, and expense adjustments against frozen business baselines."
         badge={
-          <ProvenancePill variant="accent">
-            Trailing 30-Day Frozen Baseline
-          </ProvenancePill>
+          <div className="flex items-center gap-2">
+            <ProvenancePill variant="accent">
+              Trailing 30-Day Frozen Baseline
+            </ProvenancePill>
+            <Link
+              href="/autopilot"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-sky-300 dark:border-sky-800 bg-sky-50 dark:bg-sky-950/40 text-[11px] font-semibold text-sky-800 dark:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-900/40 transition"
+            >
+              <Bot className="w-3 h-3" />
+              <span>Autopilot</span>
+            </Link>
+          </div>
         }
       />
 

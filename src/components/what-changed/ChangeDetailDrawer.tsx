@@ -8,6 +8,7 @@ import {
   ExternalLink,
   ShieldCheck,
   Info,
+  Bot,
 } from "lucide-react"
 import type { ChangeRecord, RelatedChangeAssociation } from "@/lib/what-changed-types"
 import { formatCurrency } from "@/lib/data-utils"
@@ -263,8 +264,16 @@ export default function ChangeDetailDrawer({
           </div>
 
           {/* Footer Action */}
-          {change.destinationRoute && (
-            <div className="p-4 border-t border-stone-200 dark:border-stone-800 bg-stone-50/50 dark:bg-stone-900/50 flex justify-end">
+          <div className="p-4 border-t border-stone-200 dark:border-stone-800 bg-stone-50/50 dark:bg-stone-900/50 flex items-center justify-between gap-2">
+            <Link
+              href="/autopilot"
+              className="px-3.5 py-2 rounded-xl border border-sky-300 dark:border-sky-800 bg-sky-50 dark:bg-sky-950/40 hover:bg-sky-100 dark:hover:bg-sky-900/50 text-xs font-semibold text-sky-800 dark:text-sky-300 inline-flex items-center gap-1.5 transition-colors"
+            >
+              <Bot className="w-3.5 h-3.5" />
+              <span>Govern in Autopilot</span>
+            </Link>
+
+            {change.destinationRoute && (
               <Link
                 href={change.destinationRoute}
                 className="px-4 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-white text-xs font-semibold inline-flex items-center gap-2 transition-colors shadow-sm"
@@ -272,8 +281,8 @@ export default function ChangeDetailDrawer({
                 {change.destinationLabel || "Investigate Operational Records"}
                 <ExternalLink className="w-3.5 h-3.5" />
               </Link>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       </div>
     </div>
