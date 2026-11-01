@@ -384,7 +384,88 @@ GRANT UPDATE (
   updated_at
 ) ON public.autopilot_actions TO authenticated;
 
--- 11. Updated at trigger
+-- 11. Initial State Enforcement Trigger for autopilot_actions
+-- Guarantees that application callers cannot bypass governance by inserting actions in approved or simulated states
+CREATE OR REPLACE FUNCTION public.enforce_autopilot_action_initial_state()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp
+AS $$
+BEGIN
+  -- Direct application callers (authenticated/anon) must always propose actions in pending_approval status
+  IF current_user IN ('authenticated', 'anon') THEN
+    IF NEW.status IS DISTINCT FROM 'pending_approval'
+       OR NEW.approval_status IS DISTINCT FROM 'pending'
+       OR NEW.execution_status IS DISTINCT FROM 'not_started'
+       OR NEW.approved_by IS NOT NULL
+       OR NEW.approved_at IS NOT NULL
+       OR NEW.rejection_reason IS NOT NULL
+       OR NEW.simulation_result IS NOT NULL
+       OR NEW.simulated_at IS NOT NULL THEN
+      RAISE EXCEPTION 'New autopilot actions must be proposed in "pending_approval" status and cannot be created with pre-approved or simulated state.';
+    END IF;
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER autopilot_actions_enforce_initial_state
+  BEFORE INSERT ON public.autopilot_actions
+  FOR EACH ROW EXECUTE FUNCTION public.enforce_autopilot_action_initial_state();
+
+-- 12. Initial Proposal Event Trigger (Atomic Lifecycle Audit Event)
+-- Atomically inserts the authoritative 'action_proposed' audit event upon creation
+CREATE OR REPLACE FUNCTION public.record_autopilot_action_proposed()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp
+AS $$
+BEGIN
+  INSERT INTO public.autopilot_action_events (
+    action_id,
+    business_id,
+    event_type,
+    from_status,
+    to_status,
+    actor_id,
+    notes,
+    metadata,
+    created_at
+  ) VALUES (
+    NEW.id,
+    NEW.business_id,
+    'action_proposed',
+    NULL,
+    NEW.status,
+    auth.uid(),
+    'Proposed action derived from verified operational evidence.',
+    jsonb_build_object(
+      'domain', NEW.domain,
+      'action_type', NEW.action_type,
+      'priority', NEW.priority,
+      'priority_score', NEW.priority_score,
+      'confidence', NEW.confidence,
+      'recommendation_id', NEW.recommendation_id,
+      'scenario_id', NEW.scenario_id
+    ),
+    NEW.created_at
+  );
+
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER autopilot_actions_record_proposed_event
+  AFTER INSERT ON public.autopilot_actions
+  FOR EACH ROW EXECUTE FUNCTION public.record_autopilot_action_proposed();
+
+REVOKE ALL ON FUNCTION public.enforce_autopilot_action_initial_state() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.record_autopilot_action_proposed() FROM PUBLIC, anon, authenticated;
+
+-- 13. Updated at trigger
 CREATE TRIGGER autopilot_actions_set_updated_at
   BEFORE UPDATE ON public.autopilot_actions
   FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
