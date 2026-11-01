@@ -314,6 +314,9 @@ export default function ModulesSection() {
                   <span>Explore {activeModule.name} in demo</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
+                <span className="text-[11px] text-[#756D74] block mt-1.5">
+                  Direct module route · Requires workspace authentication
+                </span>
               </div>
             </div>
 
@@ -346,8 +349,8 @@ export default function ModulesSection() {
               </div>
 
               <div className="mt-4 pt-3 border-t border-[#ECE9DF] flex items-center justify-between text-[11px] font-mono text-[#756D74]">
-                <span>Deterministic output</span>
-                <span>Verified by engine</span>
+                <span>Illustrative demo fixture</span>
+                <span>Deterministic logic</span>
               </div>
             </div>
           </div>

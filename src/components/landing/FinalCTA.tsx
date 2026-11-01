@@ -34,12 +34,12 @@ export default function FinalCTA() {
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
             </Link>
 
-            <Link
-              href="/dashboard"
+            <a
+              href="#product-story"
               className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-[#E0DDCF] bg-[#FFFFFF] px-7 py-3.5 text-sm font-semibold text-[#2D232E] shadow-2xs transition-all hover:bg-[#F1F0EA] hover:border-[#C4BFB0] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D232E] focus-visible:ring-offset-2"
             >
               <span>View live demo</span>
-            </Link>
+            </a>
           </div>
         </motion.div>
       </div>

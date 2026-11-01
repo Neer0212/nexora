@@ -202,7 +202,7 @@ export default function InteractiveStorySection() {
               </div>
               <div>
                 <span className="text-xs font-mono text-[#756D74] uppercase tracking-wider">
-                  Step {step.number} of 6 · Powered by {step.moduleName}
+                  Step {step.number} of 6 · Powered by {step.moduleName} · Illustrative Scenario
                 </span>
                 <h3 className="text-xl font-semibold text-[#2D232E] sm:text-2xl mt-0.5">
                   {step.title}

@@ -69,12 +69,12 @@ export default function Hero() {
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
             </Link>
 
-            <Link
-              href="/dashboard"
+            <a
+              href="#product-story"
               className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-[#E0DDCF] bg-[#FFFFFF] px-6 py-3.5 text-sm font-semibold text-[#2D232E] shadow-2xs transition-all hover:bg-[#F1F0EA] hover:border-[#C4BFB0] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D232E] focus-visible:ring-offset-2"
             >
               <span>View live demo</span>
-            </Link>
+            </a>
           </motion.div>
         </div>
 
@@ -96,12 +96,12 @@ export default function Hero() {
                   <span className="h-2.5 w-2.5 rounded-full bg-[#E0DDCF] border border-[#C4BFB0]" />
                 </div>
                 <span className="text-xs font-mono text-[#534B52] border-l border-[#E0DDCF] pl-3 hidden sm:inline">
-                  workspace / apex-retail-group
+                  demo-workspace / apex-retail-group (illustrative fixture)
                 </span>
               </div>
               <div className="flex items-center gap-2 text-xs font-medium text-[#204A27] bg-[#EDF4ED] px-2.5 py-0.5 rounded-md border border-[#C8DEC9]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#204A27]" />
-                <span>Telemetry: 4 streams active</span>
+                <span>Demo Telemetry: 4 streams active</span>
               </div>
             </div>
 
@@ -233,6 +233,11 @@ export default function Hero() {
                     </div>
                   </div>
                 </div>
+              </div>
+
+              {/* Explicit Illustrative Data Label */}
+              <div className="pt-2 text-center border-t border-[#ECE9DF] text-[11px] font-mono text-[#756D74]">
+                Illustrative demo fixture · Sample scenario demonstrating Business Autopsy &amp; Autopilot governance
               </div>
             </div>
           </div>
