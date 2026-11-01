@@ -91,7 +91,7 @@ function SliderRow({
               className="w-12 bg-transparent text-right text-sm font-semibold text-shadow outline-none focus:ring-1 focus:ring-shadow rounded"
               aria-label={`${label} percentage`}
             />
-            <span className="text-sm font-medium text-taupe ml-0.5">%</span>
+            <span className="text-sm font-medium text-taupe ml-0.5" aria-hidden="true">%</span>
           </div>
           <button
             type="button"
@@ -107,7 +107,7 @@ function SliderRow({
       </div>
 
       <div className="mt-3 flex items-center gap-4">
-        <span className="text-[11px] font-medium text-taupe w-8 text-left">-50%</span>
+        <span className="text-[11px] font-medium text-taupe w-8 text-left" aria-hidden="true">-50%</span>
         <input
           id={inputId}
           type="range"
@@ -121,8 +121,9 @@ function SliderRow({
           aria-valuemin={-50}
           aria-valuemax={50}
           aria-valuenow={percentValue}
+          aria-label={`${label} slider`}
         />
-        <span className="text-[11px] font-medium text-taupe w-8 text-right">+50%</span>
+        <span className="text-[11px] font-medium text-taupe w-8 text-right" aria-hidden="true">+50%</span>
       </div>
     </div>
   )

@@ -193,8 +193,15 @@ export function ScenarioWorkspaceList({
                     </button>
                   </div>
                 ) : isConfirmingDelete ? (
-                  <div className="flex items-center justify-between p-1 bg-rose-50 border border-rose-200 rounded">
-                    <span className="text-[11px] text-rose-800 font-medium">Delete scenario?</span>
+                  <div
+                    role="alertdialog"
+                    aria-label="Confirm deleting scenario"
+                    aria-describedby={`delete-confirm-${sc.id}`}
+                    className="flex items-center justify-between p-1 bg-rose-50 border border-rose-200 rounded"
+                  >
+                    <span id={`delete-confirm-${sc.id}`} className="text-[11px] text-rose-800 font-medium">
+                      Delete scenario?
+                    </span>
                     <div className="flex items-center gap-1">
                       <button
                         type="button"
