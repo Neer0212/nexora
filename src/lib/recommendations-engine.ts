@@ -492,20 +492,35 @@ export function evaluateHighReturnRateRule(
 ): RecommendationRecord[] {
   const ruleId = "RULE_REVENUE_HIGH_RETURNS_V1"
 
+  // Denominator and evidence validation:
   if (
     context.currentRevenue === null ||
+    context.currentRevenue === undefined ||
     context.currentRevenue <= 0 ||
     context.returnsAmount === null ||
-    context.returnsAmount <= 0
+    context.returnsAmount === undefined
   ) {
     return []
   }
 
-  const grossSales = context.currentRevenue + context.returnsAmount
-  const returnRatePercent = (context.returnsAmount / grossSales) * 100
+  const absReturns = Math.abs(context.returnsAmount)
+  if (absReturns <= 0) {
+    return []
+  }
+
+  // Exact sign convention:
+  // currentRevenue represents net sales.
+  // grossSales = netSales + Math.abs(returnsAmount)
+  const grossSales = context.currentRevenue + absReturns
+  if (!Number.isFinite(grossSales) || grossSales <= 0) {
+    return []
+  }
+
+  // returnRate = Math.abs(returnsAmount) / grossSales * 100
+  const returnRatePercent = (absReturns / grossSales) * 100
 
   // Trigger: Return rate >= 8% of gross sales and returns exceed 1,000
-  if (returnRatePercent >= 8 && context.returnsAmount >= 1000) {
+  if (returnRatePercent >= 8 && absReturns >= 1000) {
     const urgency = returnRatePercent >= 15 ? 85 : 65
     const impactScore = Math.min(100, Math.max(35, Math.round(returnRatePercent * 3)))
     const confidence = 95
@@ -530,7 +545,7 @@ export function evaluateHighReturnRateRule(
         source: "orders",
         type: "historical_aggregate",
         label: "Total Refunds Issued",
-        value: `${context.currencyCode} ${context.returnsAmount.toLocaleString("en-US", { maximumFractionDigits: 0 })}`,
+        value: `${context.currencyCode} ${absReturns.toLocaleString("en-US", { maximumFractionDigits: 0 })}`,
         timeWindow: `${context.observationWindowStart} to ${context.observationWindowEnd}`,
         availability: "available",
         detail: "Negative total_amount mirror transactions in sales ledger.",
@@ -545,22 +560,22 @@ export function evaluateHighReturnRateRule(
         ruleVersion: RECOMMENDATIONS_ENGINE_VERSION,
         dedupeKey,
         title: `Audit High Customer Return Rate (${returnRatePercent.toFixed(1)}%)`,
-        shortDescription: `Returns represent ${returnRatePercent.toFixed(1)}% of gross sales, eroding ${context.currencyCode} ${context.returnsAmount.toLocaleString("en-US", { maximumFractionDigits: 0 })} in topline revenue.`,
+        shortDescription: `Returns represent ${returnRatePercent.toFixed(1)}% of gross sales, eroding ${context.currencyCode} ${absReturns.toLocaleString("en-US", { maximumFractionDigits: 0 })} in topline revenue.`,
         category: "revenue",
         recommendedAction: `Inspect line-item return reasons in POS records to isolate whether defects, sizing issues, or damaged goods are driving refunds.`,
         reasoning: `An 8%+ return rate severely compresses net operating margin and increases restocking labor overhead.`,
         priority,
         priorityScore: score,
         confidence,
-        potentialImpact: `Recover up to ${context.currencyCode} ${(context.returnsAmount * 0.5).toLocaleString("en-US", { maximumFractionDigits: 0 })} by resolving top return defect causes.`,
-        impactValue: Math.round(context.returnsAmount * 0.5),
+        potentialImpact: `Recover up to ${context.currencyCode} ${(absReturns * 0.5).toLocaleString("en-US", { maximumFractionDigits: 0 })} by resolving top return defect causes.`,
+        impactValue: Math.round(absReturns * 0.5),
         estimatedEffort: effort,
         affectedEntities: [
           {
             id: "returns-ledger",
             name: "Customer Returns Ledger",
             type: "general",
-            detail: `Total refunds: ${context.currencyCode} ${context.returnsAmount.toLocaleString("en-US")}`,
+            detail: `Total refunds: ${context.currencyCode} ${absReturns.toLocaleString("en-US")}`,
           },
         ],
         evidence,

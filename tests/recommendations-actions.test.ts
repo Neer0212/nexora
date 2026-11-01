@@ -349,4 +349,107 @@ describe("Phase 3E — Recommendations Server Actions", () => {
       expect(res.error).toContain("Recommendation not found or access denied")
     }
   })
+
+  it("enforces that actor_id in lifecycle event is server-authoritative from context and cannot be spoofed", async () => {
+    const insertEventSpy = vi.fn().mockResolvedValue({ error: null })
+    const updateSpy = vi.fn().mockReturnValue({
+      eq: vi.fn().mockReturnValue({
+        eq: vi.fn().mockReturnValue({
+          select: vi.fn().mockReturnValue({
+            single: vi.fn().mockResolvedValue({
+              data: {
+                id: "rec-1",
+                business_id: "biz-1",
+                status: "in_progress",
+              },
+              error: null,
+            }),
+          }),
+        }),
+      }),
+    })
+
+    const mockSupabase = {
+      from: vi.fn().mockImplementation((table: string) => {
+        if (table === "recommendations") {
+          return {
+            select: vi.fn().mockReturnValue({
+              eq: vi.fn().mockReturnValue({
+                eq: vi.fn().mockReturnValue({
+                  maybeSingle: vi.fn().mockResolvedValue({
+                    data: {
+                      id: "rec-1",
+                      business_id: "biz-1",
+                      status: "accepted",
+                    },
+                    error: null,
+                  }),
+                }),
+              }),
+            }),
+            update: updateSpy,
+          }
+        }
+        if (table === "recommendation_lifecycle_events") {
+          return {
+            insert: insertEventSpy,
+          }
+        }
+        return {}
+      }),
+    }
+
+    vi.spyOn(supabaseServerModule, "createClient").mockResolvedValue(mockSupabase as unknown as MockSupabaseClient)
+
+    const res = await updateRecommendationStatus({
+      recommendationId: "rec-1",
+      newStatus: "in_progress",
+      notes: "Starting implementation",
+    })
+
+    expect(res.success).toBe(true)
+    // Server Action MUST bind actor_id strictly to mockContext.userId ("user-1")
+    expect(insertEventSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        recommendation_id: "rec-1",
+        business_id: "biz-1",
+        actor_id: "user-1",
+        from_status: "accepted",
+        to_status: "in_progress",
+      })
+    )
+  })
+
+  it("rejects fabricated transition from completed to dismissed", async () => {
+    const mockSupabase = {
+      from: vi.fn().mockReturnValue({
+        select: vi.fn().mockReturnValue({
+          eq: vi.fn().mockReturnValue({
+            eq: vi.fn().mockReturnValue({
+              maybeSingle: vi.fn().mockResolvedValue({
+                data: {
+                  id: "rec-done",
+                  business_id: "biz-1",
+                  status: "completed",
+                },
+                error: null,
+              }),
+            }),
+          }),
+        }),
+      }),
+    }
+
+    vi.spyOn(supabaseServerModule, "createClient").mockResolvedValue(mockSupabase as unknown as MockSupabaseClient)
+
+    const res = await updateRecommendationStatus({
+      recommendationId: "rec-done",
+      newStatus: "dismissed",
+    })
+
+    expect(res.success).toBe(false)
+    if (!res.success) {
+      expect(res.error).toContain("Invalid status transition")
+    }
+  })
 })

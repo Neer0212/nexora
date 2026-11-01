@@ -375,30 +375,111 @@ describe("Phase 3E — Recommendations Pure Engine", () => {
   // 6. Rule 5: High Returns Rate
   // ───────────────────────────────────────────────────────────────────────────
   describe("Rule: High Sales Returns Rate", () => {
-    it("triggers when return rate exceeds 8% of gross sales", () => {
-      // Net revenue: 88,000, Returns: 12,000 -> Gross Sales: 100,000 -> Return rate: 12%
+    it("handles positive sales with negative return transactions correctly", () => {
+      // Net revenue: 90,000, Negative return transaction: -10,000
+      // grossSales = 90,000 + 10,000 = 100,000 -> returnRate: 10%
       const context: RecommendationEvaluationContext = {
         ...baseContext,
-        currentRevenue: 88000,
-        returnsAmount: 12000,
+        currentRevenue: 90000,
+        returnsAmount: -10000,
       }
 
       const recs = evaluateHighReturnRateRule(context)
       expect(recs).toHaveLength(1)
-      expect(recs[0].title).toContain("High Customer Return Rate (12.0%)")
+      expect(recs[0].title).toContain("High Customer Return Rate (10.0%)")
+      expect(recs[0].shortDescription).toContain("10.0% of gross sales")
       expect(recs[0].category).toBe("revenue")
+      expect(recs[0].evidence.find((e) => e.label === "Total Refunds Issued")?.value).toContain("10,000")
     })
 
-    it("does not trigger when returns are within healthy boundaries", () => {
-      // Net revenue: 98,000, Returns: 2,000 -> Return rate: 2%
+    it("triggers at exactly the 8.0% return rate threshold", () => {
+      // Gross sales = 100,000. Returns = 8,000. Net sales = 92,000.
+      // returnRate = 8,000 / 100,000 * 100 = 8.0%
       const context: RecommendationEvaluationContext = {
         ...baseContext,
-        currentRevenue: 98000,
-        returnsAmount: 2000,
+        currentRevenue: 92000,
+        returnsAmount: 8000,
+      }
+
+      const recs = evaluateHighReturnRateRule(context)
+      expect(recs).toHaveLength(1)
+      expect(recs[0].title).toContain("8.0%")
+    })
+
+    it("does not trigger when return rate is strictly below 8% threshold", () => {
+      // Gross sales = 100,000. Returns = 7,990. Net sales = 92,010.
+      // returnRate = 7,990 / 100,000 * 100 = 7.99% < 8%
+      const context: RecommendationEvaluationContext = {
+        ...baseContext,
+        currentRevenue: 92010,
+        returnsAmount: 7990,
       }
 
       const recs = evaluateHighReturnRateRule(context)
       expect(recs).toHaveLength(0)
+    })
+
+    it("triggers when return rate is well above 8%", () => {
+      // Gross sales = 50,000. Returns = 6,000. Net sales = 44,000.
+      // returnRate = 6,000 / 50,000 * 100 = 12%
+      const context: RecommendationEvaluationContext = {
+        ...baseContext,
+        currentRevenue: 44000,
+        returnsAmount: -6000,
+      }
+
+      const recs = evaluateHighReturnRateRule(context)
+      expect(recs).toHaveLength(1)
+      expect(recs[0].title).toContain("12.0%")
+      expect(recs[0].impactValue).toBe(3000) // 50% of 6,000
+    })
+
+    it("does not trigger when there are no returns", () => {
+      const zeroReturns: RecommendationEvaluationContext = {
+        ...baseContext,
+        currentRevenue: 100000,
+        returnsAmount: 0,
+      }
+      expect(evaluateHighReturnRateRule(zeroReturns)).toHaveLength(0)
+
+      const nullReturns: RecommendationEvaluationContext = {
+        ...baseContext,
+        currentRevenue: 100000,
+        returnsAmount: null,
+      }
+      expect(evaluateHighReturnRateRule(nullReturns)).toHaveLength(0)
+    })
+
+    it("does not trigger when gross sales is zero or negative", () => {
+      const zeroRev: RecommendationEvaluationContext = {
+        ...baseContext,
+        currentRevenue: 0,
+        returnsAmount: 0,
+      }
+      expect(evaluateHighReturnRateRule(zeroRev)).toHaveLength(0)
+
+      const negativeRev: RecommendationEvaluationContext = {
+        ...baseContext,
+        currentRevenue: -5000,
+        returnsAmount: 1000,
+      }
+      expect(evaluateHighReturnRateRule(negativeRev)).toHaveLength(0)
+    })
+
+    it("does not trigger on insufficient or unavailable transaction data", () => {
+      const missingRev: RecommendationEvaluationContext = {
+        ...baseContext,
+        currentRevenue: null,
+        returnsAmount: 5000,
+      }
+      expect(evaluateHighReturnRateRule(missingRev)).toHaveLength(0)
+
+      const missingReturns: RecommendationEvaluationContext = {
+        ...baseContext,
+        currentRevenue: 50000,
+        returnsAmount: null,
+      }
+      expect(evaluateHighReturnRateRule(missingReturns)).toHaveLength(0)
     })
   })
 

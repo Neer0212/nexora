@@ -40,6 +40,27 @@ export function buildRecommendationContext(
   const supplierMetrics = computeSupplierMetrics(supplierRows)
   const customerMetrics = computeCustomerMetrics(salesRows)
 
+  // Calculate total monetary refunds from salesRows
+  // 1) First check for negative refund transactions (e.g. from 0014_harden_returns.sql where return orders have total_amount < 0)
+  let monetaryReturns = 0
+  let hasNegativeReturns = false
+  for (const r of salesRows) {
+    const amt = num(r.revenue ?? r.total_amount ?? r.amount ?? 0)
+    if (amt < 0) {
+      monetaryReturns += Math.abs(amt)
+      hasNegativeReturns = true
+    }
+  }
+  // 2) If no negative transactions exist, check for rows flagged as returned to avoid double-counting
+  if (!hasNegativeReturns) {
+    for (const r of salesRows) {
+      const st = text(r.status ?? "").toLowerCase()
+      if (st === "returned" || st === "refunded") {
+        monetaryReturns += Math.abs(num(r.revenue ?? r.total_amount ?? r.amount ?? 0))
+      }
+    }
+  }
+
   const today = new Date().toISOString().slice(0, 10)
   const windowStart = comparison.currentStart || comparison.latestDate || today
   const windowEnd = comparison.latestDate || today
@@ -129,7 +150,7 @@ export function buildRecommendationContext(
     currentOrdersCount: comparison.currentOrders || orderMetrics.orders || null,
     previousOrdersCount: comparison.previousOrders || null,
     averageOrderValue: comparison.currentAOV || orderMetrics.averageOrderValue || null,
-    returnsAmount: orderMetrics.returns || null,
+    returnsAmount: monetaryReturns > 0 ? monetaryReturns : null,
     products,
     suppliers,
     expenses,

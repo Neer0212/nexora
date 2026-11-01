@@ -31,6 +31,7 @@ CREATE TABLE IF NOT EXISTS public.recommendations (
 
   -- Constraints
   CONSTRAINT recommendations_business_dedupe_key_unique UNIQUE (business_id, dedupe_key),
+  CONSTRAINT recommendations_id_business_id_unique UNIQUE (id, business_id),
   CONSTRAINT recommendations_title_not_empty CHECK (char_length(trim(title)) > 0)
 );
 
@@ -44,13 +45,19 @@ CREATE INDEX IF NOT EXISTS recommendations_business_category_idx
 -- 2. Recommendation Lifecycle Events Table (Audit Trail)
 CREATE TABLE IF NOT EXISTS public.recommendation_lifecycle_events (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  recommendation_id uuid NOT NULL REFERENCES public.recommendations(id) ON DELETE CASCADE,
+  recommendation_id uuid NOT NULL,
   business_id uuid NOT NULL REFERENCES public.businesses(id) ON DELETE CASCADE,
-  from_status text NOT NULL,
-  to_status text NOT NULL,
+  from_status text NOT NULL CHECK (from_status IN ('pending', 'accepted', 'in_progress', 'completed', 'dismissed', 'expired')),
+  to_status text NOT NULL CHECK (to_status IN ('pending', 'accepted', 'in_progress', 'completed', 'dismissed', 'expired')),
   actor_id uuid REFERENCES auth.users(id) ON DELETE SET NULL,
   notes text,
-  created_at timestamptz NOT NULL DEFAULT now()
+  created_at timestamptz NOT NULL DEFAULT now(),
+
+  -- Composite Foreign Key: Guarantees lifecycle event cannot point to a recommendation belonging to another business
+  CONSTRAINT recommendation_lifecycle_events_rec_biz_fkey
+    FOREIGN KEY (recommendation_id, business_id)
+    REFERENCES public.recommendations(id, business_id)
+    ON DELETE CASCADE
 );
 
 CREATE INDEX IF NOT EXISTS recommendation_lifecycle_events_rec_idx
@@ -114,9 +121,69 @@ FOR INSERT
 TO authenticated
 WITH CHECK (
   public.is_business_member(business_id)
+  AND (actor_id IS NULL OR actor_id = auth.uid())
 );
 
--- 6. Immutability Enforcement Trigger for recommendations
+-- 6. Lifecycle Event Authoritative Insert Enforcement Trigger
+CREATE OR REPLACE FUNCTION public.enforce_lifecycle_event_insert_integrity()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_rec_status text;
+BEGIN
+  -- Enforce database-authoritative actor_id (cannot spoof another user)
+  IF auth.uid() IS NOT NULL THEN
+    IF NEW.actor_id IS NOT NULL AND NEW.actor_id <> auth.uid() THEN
+      RAISE EXCEPTION 'Cannot spoof actor_id: event actor must match authenticated user identity.';
+    END IF;
+    NEW.actor_id := auth.uid();
+  END IF;
+
+  -- Force server-authoritative timestamp
+  NEW.created_at := now();
+
+  -- Verify recommendation exists and matches the event transition
+  SELECT status INTO v_rec_status
+  FROM public.recommendations
+  WHERE id = NEW.recommendation_id AND business_id = NEW.business_id;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Referenced recommendation not found in business workspace.';
+  END IF;
+
+  -- Audit event to_status must match the recommendation status
+  IF v_rec_status <> NEW.to_status THEN
+    RAISE EXCEPTION 'Lifecycle event to_status (%) does not match current recommendation status (%).', NEW.to_status, v_rec_status;
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER recommendation_lifecycle_events_before_insert
+  BEFORE INSERT ON public.recommendation_lifecycle_events
+  FOR EACH ROW EXECUTE FUNCTION public.enforce_lifecycle_event_insert_integrity();
+
+-- 7. Lifecycle Event Append-Only Immutability Trigger
+CREATE OR REPLACE FUNCTION public.enforce_lifecycle_event_append_only()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  RAISE EXCEPTION 'Recommendation lifecycle events are strictly append-only audit records and cannot be updated or deleted.';
+END;
+$$;
+
+CREATE TRIGGER recommendation_lifecycle_events_no_update_delete
+  BEFORE UPDATE OR DELETE ON public.recommendation_lifecycle_events
+  FOR EACH ROW EXECUTE FUNCTION public.enforce_lifecycle_event_append_only();
+
+-- 8. Immutability Enforcement Trigger for recommendations
 CREATE OR REPLACE FUNCTION public.enforce_recommendation_immutability()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -148,7 +215,7 @@ CREATE TRIGGER recommendations_enforce_immutability
   BEFORE UPDATE ON public.recommendations
   FOR EACH ROW EXECUTE FUNCTION public.enforce_recommendation_immutability();
 
--- 7. Column-Level Permissions (Least Privilege):
+-- 9. Column-Level Permissions (Least Privilege):
 REVOKE UPDATE ON public.recommendations FROM authenticated, anon;
 GRANT UPDATE (
   title,
@@ -175,7 +242,7 @@ GRANT UPDATE (
 -- Lifecycle events are strictly append-only
 REVOKE UPDATE, DELETE ON public.recommendation_lifecycle_events FROM authenticated, anon;
 
--- 8. Updated at trigger
+-- 10. Updated at trigger
 CREATE TRIGGER recommendations_set_updated_at
   BEFORE UPDATE ON public.recommendations
   FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
