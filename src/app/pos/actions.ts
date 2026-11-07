@@ -5,7 +5,6 @@ import { z } from "zod"
 import { revalidatePath } from "next/cache"
 import { getWorkspaceContext } from "@/lib/workspace-data"
 
-
 const checkoutSchema = z.object({
   customer_id: z.string().optional(),
   discount: z.number().min(0).default(0),
@@ -135,6 +134,9 @@ export async function processCheckout(businessId: string, payload: CheckoutPaylo
 }
 
 export async function getPOSProducts(businessId: string, query: string) {
+  const context = await getWorkspaceContext().catch(() => null)
+  if (!context || context.businessId !== businessId) return []
+
   const supabase = await createClient()
   
   // Basic search matching name, sku, or barcode
@@ -155,6 +157,11 @@ export async function getPOSProducts(businessId: string, query: string) {
 }
 
 export async function quickCreateCustomer(businessId: string, name: string, phone: string) {
+  const context = await getWorkspaceContext().catch(() => null)
+  if (!context || context.businessId !== businessId) {
+    return { success: false, error: "Unauthorized workspace" }
+  }
+
   const supabase = await createClient()
   const { data, error } = await supabase
     .from('customers')

@@ -77,7 +77,7 @@ CREATE OR REPLACE FUNCTION public.enforce_decision_scenario_immutability()
 RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = pg_catalog, public, pg_temp
 AS $$
 BEGIN
   IF NEW.business_id IS DISTINCT FROM OLD.business_id THEN
@@ -122,3 +122,7 @@ GRANT UPDATE (name, description, assumptions) ON public.decision_scenarios TO au
 CREATE TRIGGER decision_scenarios_set_updated_at
   BEFORE UPDATE ON public.decision_scenarios
   FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+
+-- 8. Explicit Function Ownership
+ALTER FUNCTION public.enforce_decision_scenario_immutability() OWNER TO postgres;

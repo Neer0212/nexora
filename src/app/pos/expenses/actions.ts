@@ -3,6 +3,7 @@
 import { createClient } from "@/lib/supabase/server"
 import { revalidatePath } from "next/cache"
 import { z } from "zod"
+import { getWorkspaceContext } from "@/lib/workspace-data"
 
 const EXPENSE_CATEGORIES = [
   'Rent', 'Utilities', 'Salary', 'Marketing', 'Transport', 
@@ -23,8 +24,12 @@ const expenseSchema = z.object({
 })
 
 export async function saveExpense(businessId: string, values: z.infer<typeof expenseSchema>) {
+  const context = await getWorkspaceContext().catch(() => null)
+  if (!context || context.businessId !== businessId) {
+    throw new Error("Unauthorized workspace")
+  }
+
   const supabase = await createClient()
-  
   const parsed = expenseSchema.parse(values)
   
   const payload = {
@@ -60,6 +65,11 @@ export async function saveExpense(businessId: string, values: z.infer<typeof exp
 }
 
 export async function deleteExpense(businessId: string, expenseId: string) {
+  const context = await getWorkspaceContext().catch(() => null)
+  if (!context || context.businessId !== businessId) {
+    throw new Error("Unauthorized workspace")
+  }
+
   const supabase = await createClient()
   const { error } = await supabase
     .from("expenses")

@@ -1,10 +1,15 @@
+import { redirect } from "next/navigation"
 import { getWorkspaceContext } from "@/lib/workspace-data"
 import { createClient } from "@/lib/supabase/server"
 import ExpensesClient, { type Expense } from "./ExpensesClient"
 
 export default async function ExpensesPage() {
-  const ctx = await getWorkspaceContext()
   const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) redirect("/login")
+
+  const ctx = await getWorkspaceContext().catch(() => null)
+  if (!ctx) redirect("/onboarding")
   
   const { data: expenses, error: expensesError } = await supabase
     .from('expenses')

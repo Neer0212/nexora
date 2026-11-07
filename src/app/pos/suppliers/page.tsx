@@ -1,10 +1,15 @@
+import { redirect } from "next/navigation"
 import { getWorkspaceContext } from "@/lib/workspace-data"
 import { createClient } from "@/lib/supabase/server"
 import SuppliersClient from "./SuppliersClient"
 
 export default async function SuppliersPage() {
-  const ctx = await getWorkspaceContext()
   const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) redirect("/login")
+
+  const ctx = await getWorkspaceContext().catch(() => null)
+  if (!ctx) redirect("/onboarding")
   
   const { data: suppliers, error: suppliersError } = await supabase
     .from('suppliers')

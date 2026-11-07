@@ -343,7 +343,8 @@ BEGIN
      OR NEW.simulated_at IS DISTINCT FROM OLD.simulated_at THEN
     -- Direct application callers (authenticated/anon) must never update these columns directly
     IF current_user IN ('authenticated', 'anon')
-       OR coalesce(auth.role(), current_user) IN ('authenticated', 'anon') THEN
+       OR coalesce(auth.role(), current_user) IN ('authenticated', 'anon')
+       OR auth.uid() IS NOT NULL THEN
       RAISE EXCEPTION 'Action governance status and execution audit columns cannot be updated directly. Call transition_autopilot_action_status() instead.';
     END IF;
 

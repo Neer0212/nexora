@@ -292,7 +292,9 @@ BEGIN
      OR NEW.dismissed_reason IS DISTINCT FROM OLD.dismissed_reason
      OR NEW.completed_notes IS DISTINCT FROM OLD.completed_notes THEN
     -- Direct application callers (authenticated/anon) must never update these columns directly
-    IF current_user IN ('authenticated', 'anon') THEN
+    IF current_user IN ('authenticated', 'anon')
+       OR coalesce(auth.role(), current_user) IN ('authenticated', 'anon')
+       OR auth.uid() IS NOT NULL THEN
       RAISE EXCEPTION 'Recommendation status and lifecycle notes cannot be updated directly. Call transition_recommendation_status() instead.';
     END IF;
 
@@ -357,3 +359,10 @@ GRANT UPDATE (
 CREATE TRIGGER recommendations_set_updated_at
   BEFORE UPDATE ON public.recommendations
   FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+
+-- 12. Explicit Function Ownership
+ALTER FUNCTION public.transition_recommendation_status(uuid, text, text) OWNER TO postgres;
+ALTER FUNCTION public.is_valid_recommendation_transition(text, text) OWNER TO postgres;
+ALTER FUNCTION public.enforce_recommendation_immutability() OWNER TO postgres;
+ALTER FUNCTION public.enforce_lifecycle_event_append_only() OWNER TO postgres;

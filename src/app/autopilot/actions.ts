@@ -1,28 +1,26 @@
 /**
- * Nexora — Autopilot Server Actions (Phase 3G)
+ * Nexora — Autopilot Server Actions (Phase 3G / Phase 2 Security Remediation)
  *
  * Provides authenticated, multi-tenant Server Actions for:
  * - Fetching business-scoped Autopilot actions and overview metrics
  * - Explicit approval and rejection governance workflows
  * - Sandboxed simulated execution without live business mutations
  * - Immutable action audit trail retrieval
+ *
+ * SECURITY: All operations are strictly fail-closed. Database or RPC failures
+ * must NEVER fall back to in-memory state or bypass Row Level Security.
  */
 
 "use server"
 
 import { revalidatePath } from "next/cache"
 import { createClient } from "@/lib/supabase/server"
-import { getWorkspaceContext, getWorkspaceData } from "@/lib/workspace-data"
-import { getRecommendations } from "@/app/recommendations/actions"
-import { getScenarios } from "@/app/simulator/actions"
+import { getWorkspaceContext } from "@/lib/workspace-data"
 import {
-  generateAutopilotActions,
   computeAutopilotOverview,
   filterAutopilotActions,
   executeSimulatedAction,
-  type ScenarioSummary,
 } from "@/lib/autopilot-engine"
-import { isValidAutopilotTransition } from "@/lib/autopilot-calc"
 import type {
   AutopilotActionRecord,
   AutopilotOverview,
@@ -74,67 +72,7 @@ function mapDatabaseRowToActionRecord(r: Record<string, unknown>): AutopilotActi
 }
 
 // ---------------------------------------------------------------------------
-// In-Memory Fallback Stores (active when DB migration 0019 is unapplied)
-// ---------------------------------------------------------------------------
-
-const fallbackActionsByBiz = new Map<string, AutopilotActionRecord[]>()
-const fallbackEventsByBiz = new Map<string, AutopilotActionEvent[]>()
-
-export async function _resetFallbackStoreForTesting(): Promise<void> {
-  fallbackActionsByBiz.clear()
-  fallbackEventsByBiz.clear()
-}
-
-async function ensureFallbackStore(businessId: string): Promise<{
-  actions: AutopilotActionRecord[]
-  events: AutopilotActionEvent[]
-}> {
-  let actions = fallbackActionsByBiz.get(businessId)
-  let events = fallbackEventsByBiz.get(businessId)
-
-  if (!events) {
-    events = []
-    fallbackEventsByBiz.set(businessId, events)
-  }
-
-  if (!actions || actions.length === 0) {
-    const wsData = await getWorkspaceData()
-    const recsResult = await getRecommendations()
-    const recommendations = recsResult.success ? recsResult.data.recommendations : []
-
-    let scenarios: ScenarioSummary[] = []
-    try {
-      const scResult = await getScenarios(businessId)
-      if (scResult.success) {
-        scenarios = scResult.data
-      }
-    } catch {
-      // Gracefully continue without linked scenarios
-    }
-
-    actions = generateAutopilotActions(wsData, recommendations, scenarios)
-    fallbackActionsByBiz.set(businessId, actions)
-
-    for (const act of actions) {
-      events.push({
-        id: `evt-prop-${act.id}`,
-        actionId: act.id,
-        businessId,
-        eventType: "action_proposed",
-        fromStatus: null,
-        toStatus: act.status,
-        actorId: null,
-        notes: "Proposed action derived from verified operational evidence.",
-        createdAt: act.createdAt,
-      })
-    }
-  }
-
-  return { actions, events }
-}
-
-// ---------------------------------------------------------------------------
-// 1. Fetch Autopilot Data
+// 1. Fetch Autopilot Data (Fail-Closed)
 // ---------------------------------------------------------------------------
 
 export async function getAutopilotData(
@@ -156,41 +94,41 @@ export async function getAutopilotData(
 
     const supabase = await createClient()
 
-    // Attempt database query on public.autopilot_actions
+    // Authoritative database query on public.autopilot_actions
     const { data: storedRows, error } = await supabase
       .from("autopilot_actions")
       .select("*")
       .eq("business_id", targetBusinessId)
       .order("priority_score", { ascending: false })
 
-    if (error || !storedRows || storedRows.length === 0) {
-      // In-memory / deterministic evaluation fallback
-      const store = await ensureFallbackStore(targetBusinessId)
-
-      const filtered = filterAutopilotActions(store.actions, filters)
-      const overview = computeAutopilotOverview(store.actions, store.events)
-
+    if (error) {
       return {
-        success: true,
-        data: {
-          actions: filtered,
-          overview,
-        },
+        success: false,
+        error: `Database error querying autopilot actions: ${error.message}`,
+        code: error.code,
       }
     }
 
     // Map database rows to AutopilotActionRecord
-    const actions: AutopilotActionRecord[] = storedRows.map((r: Record<string, unknown>) =>
+    const actions: AutopilotActionRecord[] = (storedRows || []).map((r: Record<string, unknown>) =>
       mapDatabaseRowToActionRecord(r)
     )
 
-    // Fetch recent events
-    const { data: eventRows } = await supabase
+    // Fetch recent events from authoritative audit table
+    const { data: eventRows, error: eventError } = await supabase
       .from("autopilot_action_events")
       .select("*")
       .eq("business_id", targetBusinessId)
       .order("created_at", { ascending: false })
       .limit(20)
+
+    if (eventError) {
+      return {
+        success: false,
+        error: `Database error querying autopilot action events: ${eventError.message}`,
+        code: eventError.code,
+      }
+    }
 
     const recentEvents: AutopilotActionEvent[] = (eventRows || []).map((e: Record<string, unknown>) => ({
       id: String(e.id),
@@ -222,7 +160,7 @@ export async function getAutopilotData(
 }
 
 // ---------------------------------------------------------------------------
-// 2. Approve Action
+// 2. Approve Action (Fail-Closed, Database Authoritative)
 // ---------------------------------------------------------------------------
 
 export async function approveAction(
@@ -230,87 +168,43 @@ export async function approveAction(
   notes?: string
 ): Promise<ActionResult<AutopilotActionRecord>> {
   try {
-    const context = await getWorkspaceContext()
+    await getWorkspaceContext()
     const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
-    const isProduction = process.env.NODE_ENV === "production"
+    const { data: { user }, error: authError } = await supabase.auth.getUser()
 
-    // 1. Database authoritative RPC call
-    if (typeof (supabase as unknown as { rpc?: unknown }).rpc === "function") {
-      const { data: rpcData, error: rpcError } = await (supabase as unknown as {
-        rpc: (name: string, params: Record<string, unknown>) => Promise<{ data: Record<string, unknown> | null; error: { message: string } | null }>
-      }).rpc("transition_autopilot_action_status", {
-        p_action_id: actionId,
-        p_new_status: "approved",
-        p_notes: notes || "Approved by workspace owner",
-      })
-
-      if (rpcError) {
-        return { success: false, error: rpcError.message || "Failed to execute database transition procedure." }
-      }
-
-      if (rpcData) {
-        revalidatePath("/autopilot")
-        return { success: true, data: mapDatabaseRowToActionRecord(rpcData) }
-      }
-
-      return { success: false, error: "Database transition procedure returned no record." }
+    if (authError || !user) {
+      return { success: false, error: "Authentication required." }
     }
 
-    // In production or live environments, silent fallback to client-side updates is strictly prohibited
-    if (isProduction) {
+    if (typeof (supabase as unknown as { rpc?: unknown }).rpc !== "function") {
       return {
         success: false,
         error: "Database transition RPC is unavailable. Status transitions require authoritative transition_autopilot_action_status.",
       }
     }
 
-    // 2. In-memory fallback (isolated to non-production dev/test environments)
-    const store = await ensureFallbackStore(context.businessId)
-    const actionIndex = store.actions.findIndex((a) => a.id === actionId)
-    if (actionIndex === -1) {
-      return { success: false, error: "Action not found." }
-    }
+    const { data: rpcData, error: rpcError } = await (supabase as unknown as {
+      rpc: (name: string, params: Record<string, unknown>) => Promise<{ data: Record<string, unknown> | null; error: { message: string; code?: string } | null }>
+    }).rpc("transition_autopilot_action_status", {
+      p_action_id: actionId,
+      p_new_status: "approved",
+      p_notes: notes || "Approved by workspace owner",
+    })
 
-    const action = store.actions[actionIndex]
-    if (action.status === "approved") {
-      return { success: false, error: "Action is already approved." }
-    }
-
-    if (!isValidAutopilotTransition(action.status, "approved")) {
+    if (rpcError) {
       return {
         success: false,
-        error: `Cannot approve action in "${action.status}" status.`,
+        error: rpcError.message || "Failed to execute database transition procedure.",
+        code: rpcError.code,
       }
     }
 
-    const now = new Date().toISOString()
-    const updatedAction: AutopilotActionRecord = {
-      ...action,
-      status: "approved",
-      approvalStatus: "approved",
-      approvedBy: user?.id || "authenticated-member",
-      approvedAt: now,
-      rejectionReason: null,
-      updatedAt: now,
+    if (!rpcData) {
+      return { success: false, error: "Database transition procedure returned no record." }
     }
 
-    store.actions[actionIndex] = updatedAction
-
-    store.events.unshift({
-      id: `evt-appr-${Date.now()}`,
-      actionId,
-      businessId: context.businessId,
-      eventType: "approval_granted",
-      fromStatus: action.status,
-      toStatus: "approved",
-      actorId: user?.id || null,
-      notes: notes || "Approved by workspace owner",
-      createdAt: now,
-    })
-
     revalidatePath("/autopilot")
-    return { success: true, data: updatedAction }
+    return { success: true, data: mapDatabaseRowToActionRecord(rpcData) }
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Failed to approve action"
     return { success: false, error: message }
@@ -318,7 +212,7 @@ export async function approveAction(
 }
 
 // ---------------------------------------------------------------------------
-// 3. Reject Action
+// 3. Reject Action (Fail-Closed, Database Authoritative)
 // ---------------------------------------------------------------------------
 
 export async function rejectAction(
@@ -326,80 +220,43 @@ export async function rejectAction(
   reason?: string
 ): Promise<ActionResult<AutopilotActionRecord>> {
   try {
-    const context = await getWorkspaceContext()
+    await getWorkspaceContext()
     const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
-    const isProduction = process.env.NODE_ENV === "production"
+    const { data: { user }, error: authError } = await supabase.auth.getUser()
 
-    // 1. Database authoritative RPC call
-    if (typeof (supabase as unknown as { rpc?: unknown }).rpc === "function") {
-      const { data: rpcData, error: rpcError } = await (supabase as unknown as {
-        rpc: (name: string, params: Record<string, unknown>) => Promise<{ data: Record<string, unknown> | null; error: { message: string } | null }>
-      }).rpc("transition_autopilot_action_status", {
-        p_action_id: actionId,
-        p_new_status: "rejected",
-        p_notes: reason || "Rejected by authorized member",
-      })
-
-      if (rpcError) {
-        return { success: false, error: rpcError.message || "Failed to execute database transition procedure." }
-      }
-
-      if (rpcData) {
-        revalidatePath("/autopilot")
-        return { success: true, data: mapDatabaseRowToActionRecord(rpcData) }
-      }
-
-      return { success: false, error: "Database transition procedure returned no record." }
+    if (authError || !user) {
+      return { success: false, error: "Authentication required." }
     }
 
-    if (isProduction) {
+    if (typeof (supabase as unknown as { rpc?: unknown }).rpc !== "function") {
       return {
         success: false,
         error: "Database transition RPC is unavailable. Status transitions require authoritative transition_autopilot_action_status.",
       }
     }
 
-    // 2. In-memory fallback
-    const store = await ensureFallbackStore(context.businessId)
-    const actionIndex = store.actions.findIndex((a) => a.id === actionId)
-    if (actionIndex === -1) {
-      return { success: false, error: "Action not found." }
-    }
+    const { data: rpcData, error: rpcError } = await (supabase as unknown as {
+      rpc: (name: string, params: Record<string, unknown>) => Promise<{ data: Record<string, unknown> | null; error: { message: string; code?: string } | null }>
+    }).rpc("transition_autopilot_action_status", {
+      p_action_id: actionId,
+      p_new_status: "rejected",
+      p_notes: reason || "Rejected by authorized member",
+    })
 
-    const action = store.actions[actionIndex]
-    if (!isValidAutopilotTransition(action.status, "rejected")) {
+    if (rpcError) {
       return {
         success: false,
-        error: `Cannot reject action in "${action.status}" status.`,
+        error: rpcError.message || "Failed to execute database transition procedure.",
+        code: rpcError.code,
       }
     }
 
-    const now = new Date().toISOString()
-    const updatedAction: AutopilotActionRecord = {
-      ...action,
-      status: "rejected",
-      approvalStatus: "rejected",
-      rejectionReason: reason || "Rejected by authorized member",
-      updatedAt: now,
+    if (!rpcData) {
+      return { success: false, error: "Database transition procedure returned no record." }
     }
 
-    store.actions[actionIndex] = updatedAction
-
-    store.events.unshift({
-      id: `evt-rej-${Date.now()}`,
-      actionId,
-      businessId: context.businessId,
-      eventType: "action_rejected",
-      fromStatus: action.status,
-      toStatus: "rejected",
-      actorId: user?.id || null,
-      notes: reason || "Rejected by authorized member",
-      createdAt: now,
-    })
-
     revalidatePath("/autopilot")
-    return { success: true, data: updatedAction }
+    return { success: true, data: mapDatabaseRowToActionRecord(rpcData) }
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Failed to reject action"
     return { success: false, error: message }
@@ -407,7 +264,7 @@ export async function rejectAction(
 }
 
 // ---------------------------------------------------------------------------
-// 4. Run Simulated Execution
+// 4. Run Simulated Execution (Fail-Closed, Database Authoritative)
 // ---------------------------------------------------------------------------
 
 export async function runSimulatedExecution(
@@ -417,53 +274,35 @@ export async function runSimulatedExecution(
   try {
     const context = await getWorkspaceContext()
     const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
-    const isProduction = process.env.NODE_ENV === "production"
+    const { data: { user }, error: authError } = await supabase.auth.getUser()
 
-    let action: AutopilotActionRecord | null = null
-    let fallbackStore: { actions: AutopilotActionRecord[]; events: AutopilotActionEvent[] } | null = null
-    let fallbackActionIndex = -1
+    if (authError || !user) {
+      return { success: false, error: "Authentication required." }
+    }
 
-    // 1. Fetch action from database if client supports table query
-    try {
-      if (typeof (supabase as unknown as { from?: unknown }).from === "function") {
-        const query = supabase
-          .from("autopilot_actions")
-          .select("*")
-          .eq("id", actionId)
-          .eq("business_id", context.businessId)
+    // 1. Fetch action from database
+    const { data: dbAction, error: fetchErr } = await supabase
+      .from("autopilot_actions")
+      .select("*")
+      .eq("id", actionId)
+      .eq("business_id", context.businessId)
+      .maybeSingle()
 
-        if (typeof (query as unknown as { maybeSingle?: unknown }).maybeSingle === "function") {
-          const { data: dbAction, error: fetchErr } = await query.maybeSingle()
-          if (dbAction) {
-            action = mapDatabaseRowToActionRecord(dbAction as Record<string, unknown>)
-          } else if (isProduction && !fetchErr) {
-            return { success: false, error: "Action not found." }
-          }
-        }
-      }
-    } catch {
-      if (isProduction) {
-        return { success: false, error: "Failed to query action from database." }
+    if (fetchErr) {
+      return {
+        success: false,
+        error: `Database error querying action: ${fetchErr.message}`,
+        code: fetchErr.code,
       }
     }
 
-    if (!action) {
-      if (isProduction) {
-        return { success: false, error: "Action not found." }
-      }
-      fallbackStore = await ensureFallbackStore(context.businessId)
-      fallbackActionIndex = fallbackStore.actions.findIndex((a) => a.id === actionId)
-      if (fallbackActionIndex !== -1) {
-        action = fallbackStore.actions[fallbackActionIndex]
-      }
-    }
-
-    if (!action) {
+    if (!dbAction) {
       return { success: false, error: "Action not found." }
     }
 
-    // Strict invariant: Action must be in approved status to simulate!
+    const action = mapDatabaseRowToActionRecord(dbAction as Record<string, unknown>)
+
+    // Strict invariant: Action must be in approved status to simulate
     if (action.status !== "approved") {
       return {
         success: false,
@@ -472,50 +311,40 @@ export async function runSimulatedExecution(
     }
 
     // Execute safe simulation (pure function, does NOT mutate live business data)
-    const { updatedAction, events } = executeSimulatedAction(action, customParams)
+    const { updatedAction } = executeSimulatedAction(action, customParams)
 
     // 2. Authoritative database RPC transition
-    if (typeof (supabase as unknown as { rpc?: unknown }).rpc === "function") {
-      const { data: rpcData, error: rpcError } = await (supabase as unknown as {
-        rpc: (name: string, params: Record<string, unknown>) => Promise<{ data: Record<string, unknown> | null; error: { message: string } | null }>
-      }).rpc("transition_autopilot_action_status", {
-        p_action_id: actionId,
-        p_new_status: "simulated",
-        p_notes: "Simulated execution completed safely in sandbox.",
-        p_simulation_params: updatedAction.simulationParameters,
-        p_simulation_result: updatedAction.simulationResult,
-      })
-
-      if (rpcError) {
-        return { success: false, error: rpcError.message || "Failed to execute database transition procedure." }
-      }
-
-      if (rpcData) {
-        revalidatePath("/autopilot")
-        return { success: true, data: mapDatabaseRowToActionRecord(rpcData) }
-      }
-
-      return { success: false, error: "Database transition procedure returned no record." }
-    }
-
-    if (isProduction) {
+    if (typeof (supabase as unknown as { rpc?: unknown }).rpc !== "function") {
       return {
         success: false,
         error: "Database transition RPC is unavailable. Status transitions require authoritative transition_autopilot_action_status.",
       }
     }
 
-    // 3. Fallback store update (test / non-production only)
-    if (fallbackStore && fallbackActionIndex !== -1) {
-      fallbackStore.actions[fallbackActionIndex] = updatedAction
-      for (const evt of events) {
-        evt.actorId = user?.id || null
-        fallbackStore.events.unshift(evt)
+    const { data: rpcData, error: rpcError } = await (supabase as unknown as {
+      rpc: (name: string, params: Record<string, unknown>) => Promise<{ data: Record<string, unknown> | null; error: { message: string; code?: string } | null }>
+    }).rpc("transition_autopilot_action_status", {
+      p_action_id: actionId,
+      p_new_status: "simulated",
+      p_notes: "Simulated execution completed safely in sandbox.",
+      p_simulation_params: updatedAction.simulationParameters,
+      p_simulation_result: updatedAction.simulationResult,
+    })
+
+    if (rpcError) {
+      return {
+        success: false,
+        error: rpcError.message || "Failed to execute database transition procedure.",
+        code: rpcError.code,
       }
     }
 
+    if (!rpcData) {
+      return { success: false, error: "Database transition procedure returned no record." }
+    }
+
     revalidatePath("/autopilot")
-    return { success: true, data: updatedAction }
+    return { success: true, data: mapDatabaseRowToActionRecord(rpcData) }
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Failed to run simulation"
     return { success: false, error: message }
@@ -523,7 +352,7 @@ export async function runSimulatedExecution(
 }
 
 // ---------------------------------------------------------------------------
-// 5. Cancel Action
+// 5. Cancel Action (Fail-Closed, Database Authoritative)
 // ---------------------------------------------------------------------------
 
 export async function cancelAction(
@@ -531,79 +360,43 @@ export async function cancelAction(
   notes?: string
 ): Promise<ActionResult<AutopilotActionRecord>> {
   try {
-    const context = await getWorkspaceContext()
+    await getWorkspaceContext()
     const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
-    const isProduction = process.env.NODE_ENV === "production"
+    const { data: { user }, error: authError } = await supabase.auth.getUser()
 
-    // 1. Authoritative database RPC transition
-    if (typeof (supabase as unknown as { rpc?: unknown }).rpc === "function") {
-      const { data: rpcData, error: rpcError } = await (supabase as unknown as {
-        rpc: (name: string, params: Record<string, unknown>) => Promise<{ data: Record<string, unknown> | null; error: { message: string } | null }>
-      }).rpc("transition_autopilot_action_status", {
-        p_action_id: actionId,
-        p_new_status: "cancelled",
-        p_notes: notes || "Cancelled by authorized member",
-      })
-
-      if (rpcError) {
-        return { success: false, error: rpcError.message || "Failed to execute database transition procedure." }
-      }
-
-      if (rpcData) {
-        revalidatePath("/autopilot")
-        return { success: true, data: mapDatabaseRowToActionRecord(rpcData) }
-      }
-
-      return { success: false, error: "Database transition procedure returned no record." }
+    if (authError || !user) {
+      return { success: false, error: "Authentication required." }
     }
 
-    if (isProduction) {
+    if (typeof (supabase as unknown as { rpc?: unknown }).rpc !== "function") {
       return {
         success: false,
         error: "Database transition RPC is unavailable. Status transitions require authoritative transition_autopilot_action_status.",
       }
     }
 
-    // 2. In-memory fallback
-    const store = await ensureFallbackStore(context.businessId)
-    const actionIndex = store.actions.findIndex((a) => a.id === actionId)
-    if (actionIndex === -1) {
-      return { success: false, error: "Action not found." }
-    }
+    const { data: rpcData, error: rpcError } = await (supabase as unknown as {
+      rpc: (name: string, params: Record<string, unknown>) => Promise<{ data: Record<string, unknown> | null; error: { message: string; code?: string } | null }>
+    }).rpc("transition_autopilot_action_status", {
+      p_action_id: actionId,
+      p_new_status: "cancelled",
+      p_notes: notes || "Cancelled by authorized member",
+    })
 
-    const action = store.actions[actionIndex]
-    if (!isValidAutopilotTransition(action.status, "cancelled")) {
+    if (rpcError) {
       return {
         success: false,
-        error: `Cannot cancel action in "${action.status}" status.`,
+        error: rpcError.message || "Failed to execute database transition procedure.",
+        code: rpcError.code,
       }
     }
 
-    const now = new Date().toISOString()
-    const updatedAction: AutopilotActionRecord = {
-      ...action,
-      status: "cancelled",
-      approvalStatus: "cancelled",
-      updatedAt: now,
+    if (!rpcData) {
+      return { success: false, error: "Database transition procedure returned no record." }
     }
 
-    store.actions[actionIndex] = updatedAction
-
-    store.events.unshift({
-      id: `evt-canc-${Date.now()}`,
-      actionId,
-      businessId: context.businessId,
-      eventType: "action_cancelled",
-      fromStatus: action.status,
-      toStatus: "cancelled",
-      actorId: user?.id || null,
-      notes: notes || "Cancelled by authorized member",
-      createdAt: now,
-    })
-
     revalidatePath("/autopilot")
-    return { success: true, data: updatedAction }
+    return { success: true, data: mapDatabaseRowToActionRecord(rpcData) }
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Failed to cancel action"
     return { success: false, error: message }
@@ -611,90 +404,50 @@ export async function cancelAction(
 }
 
 // ---------------------------------------------------------------------------
-// 6. Reopen Action
+// 6. Reopen Action (Fail-Closed, Database Authoritative)
 // ---------------------------------------------------------------------------
 
 export async function reopenAction(
   actionId: string
 ): Promise<ActionResult<AutopilotActionRecord>> {
   try {
-    const context = await getWorkspaceContext()
+    await getWorkspaceContext()
     const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
-    const isProduction = process.env.NODE_ENV === "production"
+    const { data: { user }, error: authError } = await supabase.auth.getUser()
 
-    // 1. Authoritative database RPC transition
-    if (typeof (supabase as unknown as { rpc?: unknown }).rpc === "function") {
-      const { data: rpcData, error: rpcError } = await (supabase as unknown as {
-        rpc: (name: string, params: Record<string, unknown>) => Promise<{ data: Record<string, unknown> | null; error: { message: string } | null }>
-      }).rpc("transition_autopilot_action_status", {
-        p_action_id: actionId,
-        p_new_status: "pending_approval",
-        p_notes: "Action reopened to pending approval",
-      })
-
-      if (rpcError) {
-        return { success: false, error: rpcError.message || "Failed to execute database transition procedure." }
-      }
-
-      if (rpcData) {
-        revalidatePath("/autopilot")
-        return { success: true, data: mapDatabaseRowToActionRecord(rpcData) }
-      }
-
-      return { success: false, error: "Database transition procedure returned no record." }
+    if (authError || !user) {
+      return { success: false, error: "Authentication required." }
     }
 
-    if (isProduction) {
+    if (typeof (supabase as unknown as { rpc?: unknown }).rpc !== "function") {
       return {
         success: false,
         error: "Database transition RPC is unavailable. Status transitions require authoritative transition_autopilot_action_status.",
       }
     }
 
-    // 2. In-memory fallback
-    const store = await ensureFallbackStore(context.businessId)
-    const actionIndex = store.actions.findIndex((a) => a.id === actionId)
-    if (actionIndex === -1) {
-      return { success: false, error: "Action not found." }
-    }
+    const { data: rpcData, error: rpcError } = await (supabase as unknown as {
+      rpc: (name: string, params: Record<string, unknown>) => Promise<{ data: Record<string, unknown> | null; error: { message: string; code?: string } | null }>
+    }).rpc("transition_autopilot_action_status", {
+      p_action_id: actionId,
+      p_new_status: "pending_approval",
+      p_notes: "Action reopened to pending approval",
+    })
 
-    const action = store.actions[actionIndex]
-    if (!isValidAutopilotTransition(action.status, "pending_approval")) {
+    if (rpcError) {
       return {
         success: false,
-        error: `Cannot reopen action in "${action.status}" status.`,
+        error: rpcError.message || "Failed to execute database transition procedure.",
+        code: rpcError.code,
       }
     }
 
-    const now = new Date().toISOString()
-    const updatedAction: AutopilotActionRecord = {
-      ...action,
-      status: "pending_approval",
-      approvalStatus: "pending",
-      executionStatus: "not_started",
-      approvedBy: null,
-      approvedAt: null,
-      rejectionReason: null,
-      updatedAt: now,
+    if (!rpcData) {
+      return { success: false, error: "Database transition procedure returned no record." }
     }
 
-    store.actions[actionIndex] = updatedAction
-
-    store.events.unshift({
-      id: `evt-reop-${Date.now()}`,
-      actionId,
-      businessId: context.businessId,
-      eventType: "action_reopened",
-      fromStatus: action.status,
-      toStatus: "pending_approval",
-      actorId: user?.id || null,
-      notes: "Action reopened to pending approval",
-      createdAt: now,
-    })
-
     revalidatePath("/autopilot")
-    return { success: true, data: updatedAction }
+    return { success: true, data: mapDatabaseRowToActionRecord(rpcData) }
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Failed to reopen action"
     return { success: false, error: message }
@@ -702,7 +455,7 @@ export async function reopenAction(
 }
 
 // ---------------------------------------------------------------------------
-// 7. Get Action Audit History
+// 7. Get Action Audit History (Fail-Closed, Database Authoritative)
 // ---------------------------------------------------------------------------
 
 export async function getActionAuditHistory(
@@ -711,7 +464,6 @@ export async function getActionAuditHistory(
   try {
     const context = await getWorkspaceContext()
     const supabase = await createClient()
-    const isProduction = process.env.NODE_ENV === "production"
 
     const { data: eventRows, error } = await supabase
       .from("autopilot_action_events")
@@ -720,16 +472,15 @@ export async function getActionAuditHistory(
       .eq("business_id", context.businessId)
       .order("created_at", { ascending: false })
 
-    if (error || !eventRows) {
-      if (isProduction) {
-        return { success: false, error: error?.message || "Failed to query audit history from database." }
+    if (error) {
+      return {
+        success: false,
+        error: `Database error querying audit history: ${error.message}`,
+        code: error.code,
       }
-      const store = await ensureFallbackStore(context.businessId)
-      const actionEvents = store.events.filter((e) => e.actionId === actionId)
-      return { success: true, data: actionEvents }
     }
 
-    const events: AutopilotActionEvent[] = eventRows.map((e: Record<string, unknown>) => ({
+    const events: AutopilotActionEvent[] = (eventRows || []).map((e: Record<string, unknown>) => ({
       id: String(e.id),
       actionId: String(e.action_id),
       businessId: String(e.business_id),

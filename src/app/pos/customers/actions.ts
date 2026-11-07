@@ -3,6 +3,7 @@
 import { createClient } from "@/lib/supabase/server"
 import { z } from "zod"
 import { revalidatePath } from "next/cache"
+import { getWorkspaceContext } from "@/lib/workspace-data"
 
 const customerSchema = z.object({
   id: z.string().optional().nullable(),
@@ -20,6 +21,11 @@ export async function saveCustomer(businessId: string, values: CustomerFormValue
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return { success: false, error: "Unauthorized" }
+
+  const context = await getWorkspaceContext().catch(() => null)
+  if (!context || context.businessId !== businessId) {
+    return { success: false, error: "Unauthorized" }
+  }
 
   const parsed = customerSchema.safeParse(values)
   if (!parsed.success) return { success: false, error: parsed.error.issues[0].message }
@@ -47,6 +53,9 @@ export async function saveCustomer(businessId: string, values: CustomerFormValue
 }
 
 export async function getCustomerHistory(businessId: string, customerId: string) {
+  const context = await getWorkspaceContext().catch(() => null)
+  if (!context || context.businessId !== businessId) return []
+
   const supabase = await createClient()
   const { data, error } = await supabase
     .from('orders')
