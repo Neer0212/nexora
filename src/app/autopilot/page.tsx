@@ -45,6 +45,7 @@ export default async function AutopilotPage() {
       <AutopilotView
         initialActions={actions}
         overview={overview}
+        initialError={result.success ? null : result.error}
         currencyCode={context.currencyCode || "USD"}
         businessName={context.businessName}
       />

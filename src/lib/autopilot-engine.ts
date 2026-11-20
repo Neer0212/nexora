@@ -28,8 +28,7 @@ import {
   calculateSimulatedPricingAdjustment,
   isValidAutopilotTransition,
 } from "./autopilot-calc"
-import { num, text } from "./data-utils"
-import { rowsForDomain } from "./dataset-utils"
+import { validateSimulationParameters } from "./autopilot-simulation"
 
 export interface ScenarioSummary {
   id: string
@@ -42,124 +41,19 @@ export interface ScenarioSummary {
  * Derives the most suitable AutopilotActionType and initial simulation parameters
  * based on recommendation category, ruleId, and evidence.
  */
-function deriveActionTypeAndParameters(
-  rec: RecommendationRecord,
-  wsData: WorkspaceData
-): { actionType: AutopilotActionType; params: AutopilotSimulationParams } {
-  const primaryEntity = rec.affectedEntities[0]
-
-  switch (rec.category) {
-    case "inventory": {
-      // Find matching product in inventory rows if available
-      const inventoryRows = rowsForDomain(wsData.rows, "inventory")
-      const matchedRow = inventoryRows.find(
-        (r) =>
-          text(r.id) === primaryEntity?.id ||
-          text(r.name)?.toLowerCase() === primaryEntity?.name?.toLowerCase() ||
-          text(r.product_name)?.toLowerCase() === primaryEntity?.name?.toLowerCase()
-      )
-
-      const currentStock = matchedRow ? num(matchedRow.stock_quantity ?? matchedRow.quantity ?? 0) : 0
-      const unitCost = matchedRow ? num(matchedRow.cost_price ?? matchedRow.unit_cost ?? 25) : 25
-      const retailPrice = matchedRow ? num(matchedRow.selling_price ?? matchedRow.retail_price ?? 50) : 50
-      const reorderLevel = matchedRow ? num(matchedRow.reorder_level ?? 10) : 10
-      const reorderQty = Math.max(20, Math.max(reorderLevel * 2, (reorderLevel - currentStock) + 20) || 25)
-
-      return {
-        actionType: "inventory_reorder",
-        params: {
-          type: "inventory_reorder",
-          reorderQuantity: reorderQty,
-          unitCost: unitCost > 0 ? unitCost : 25,
-          retailPrice: retailPrice > 0 ? retailPrice : 50,
-          supplierName: "Primary Vendor",
-          targetLeadDays: 7,
-        },
-      }
-    }
-
-    case "supplier": {
-      const supplierRows = rowsForDomain(wsData.rows, "suppliers")
-      const matchedRow = supplierRows.find(
-        (r) =>
-          text(r.id) === primaryEntity?.id ||
-          text(r.name)?.toLowerCase() === primaryEntity?.name?.toLowerCase() ||
-          text(r.supplier_name)?.toLowerCase() === primaryEntity?.name?.toLowerCase()
-      )
-
-      const onTimeRate = matchedRow ? num(matchedRow.on_time_delivery_rate ?? matchedRow.on_time_rate ?? 75) : 75
-
-      return {
-        actionType: "supplier_terms_adjustment",
-        params: {
-          type: "supplier_terms_adjustment",
-          supplierName: primaryEntity?.name || "Supplier",
-          currentOnTimeRate: onTimeRate,
-          targetOnTimeRate: Math.min(98, Math.max(90, onTimeRate + 15)),
-          reorderBufferDays: 5,
-        },
-      }
-    }
-
-    case "expense": {
-      const categoryName = primaryEntity?.name || "Operational Expenses"
-      const impactVal = rec.impactValue ? Math.abs(rec.impactValue) : 2500
-      const currentRunRate = impactVal > 0 ? impactVal : 3000
-      const cap = Math.round(currentRunRate * 0.85)
-
-      return {
-        actionType: "expense_budget_cap",
-        params: {
-          type: "expense_budget_cap",
-          category: categoryName,
-          currentMonthlyRunRate: currentRunRate,
-          monthlyCap: cap,
-          targetReductionPct: 15,
-        },
-      }
-    }
-
-    case "revenue": {
-      return {
-        actionType: "pricing_adjustment",
-        params: {
-          type: "pricing_adjustment",
-          product: primaryEntity?.name || "Core Product Line",
-          priceChangePct: 5,
-          currentPrice: 50,
-          proposedPrice: 52.5,
-          estimatedElasticity: -0.8,
-        },
-      }
-    }
-
-    case "customer": {
-      return {
-        actionType: "customer_outreach",
-        params: {
-          type: "customer_outreach",
-          parameters: {
-            customerSegment: primaryEntity?.name || "Key Accounts",
-            targetOutreachDays: 14,
-            inactivityThresholdDays: 30,
-          },
-        },
-      }
-    }
-
-    default: {
-      return {
-        actionType: "general_investigation",
-        params: {
-          type: "general_investigation",
-          parameters: {
-            scope: "Operational review",
-            ruleId: rec.ruleId,
-          },
-        },
-      }
-    }
+function deriveActionTypeAndParameters(rec: RecommendationRecord): {
+  actionType: AutopilotActionType; params: AutopilotSimulationParams | null
+} {
+  const types: Partial<Record<RecommendationRecord["category"], AutopilotActionType>> = {
+    inventory: "inventory_reorder", supplier: "supplier_terms_adjustment",
+    expense: "expense_budget_cap", revenue: "pricing_adjustment", pricing: "pricing_adjustment",
+    customer: "customer_outreach",
   }
+  const actionType = types[rec.category] || "general_investigation"
+  // Baselines, targets and elasticities require explicit operator assumptions.
+  // A recommendation's potential impact is not an observed financial baseline.
+  return { actionType, params: actionType === "general_investigation" || actionType === "customer_outreach"
+    ? { type: actionType, parameters: { ruleId: rec.ruleId } } : null }
 }
 
 /**
@@ -174,7 +68,11 @@ export function generateAutopilotActions(
   const actions: AutopilotActionRecord[] = []
 
   for (const rec of recommendations) {
-    const { actionType, params } = deriveActionTypeAndParameters(rec, wsData)
+    if (["completed", "dismissed", "expired"].includes(rec.status)) continue
+    if (!wsData.context.businessId || rec.businessId !== wsData.context.businessId) {
+      throw new Error("Recommendation does not belong to the active workspace.")
+    }
+    const { actionType, params } = deriveActionTypeAndParameters(rec)
 
     // Check if any simulator scenario matches this domain or recommendation
     const matchingScenario = scenarios.find((s) => {
@@ -190,32 +88,15 @@ export function generateAutopilotActions(
 
     const primaryEntity = rec.affectedEntities[0]
 
-    // Map recommendation status to initial autopilot status
-    let initialStatus: AutopilotActionRecord["status"] = "pending_approval"
-    let approvalStatus: AutopilotActionRecord["approvalStatus"] = "pending"
-    let executionStatus: AutopilotActionRecord["executionStatus"] = "not_started"
-
-    if (rec.status === "accepted" || rec.status === "in_progress") {
-      initialStatus = "approved"
-      approvalStatus = "approved"
-    } else if (rec.status === "dismissed") {
-      initialStatus = "rejected"
-      approvalStatus = "rejected"
-    } else if (rec.status === "completed") {
-      initialStatus = "simulated"
-      approvalStatus = "approved"
-      executionStatus = "simulated"
-    }
-
     actions.push({
       id: `act-${rec.id}`,
-      businessId: wsData.context.businessId || "default-business",
+      businessId: wsData.context.businessId,
       recommendationId: rec.id,
       ruleId: rec.ruleId,
       scenarioId: matchingScenario?.id || null,
       title: rec.title,
       description: rec.recommendedAction,
-      domain: rec.category,
+      domain: rec.category === "pricing" ? "revenue" : rec.category === "marketing" ? "customer" : rec.category === "staffing" ? "operations" : rec.category,
       actionType,
       entityType: primaryEntity?.type || "general",
       entityId: primaryEntity?.id || null,
@@ -227,11 +108,12 @@ export function generateAutopilotActions(
       impactValue: rec.impactValue,
       evidenceSummary: rec.reasoning,
       evidence: rec.evidence,
-      status: initialStatus,
-      approvalStatus,
-      executionStatus,
-      approvedBy: approvalStatus === "approved" ? "system-governance" : null,
-      approvedAt: approvalStatus === "approved" ? rec.updatedAt : null,
+      legacyEvidence: rec.legacyEvidence,
+      status: "pending_approval",
+      approvalStatus: "pending",
+      executionStatus: "not_started",
+      approvedBy: null,
+      approvedAt: null,
       rejectionReason: rec.dismissedReason || null,
       simulationParameters: params,
       simulationResult: null,
@@ -309,7 +191,8 @@ export function filterAutopilotActions(
  */
 export function executeSimulatedAction(
   action: AutopilotActionRecord,
-  customParams?: AutopilotSimulationParams
+  customParams?: AutopilotSimulationParams,
+  currencyCode = "USD"
 ): {
   updatedAction: AutopilotActionRecord
   events: AutopilotActionEvent[]
@@ -326,6 +209,8 @@ export function executeSimulatedAction(
     throw new Error("Missing simulation parameters for action.")
   }
 
+  validateSimulationParameters(effectiveParams, action.actionType)
+
   const simulatedAt = new Date().toISOString()
   let result: AutopilotActionRecord["simulationResult"] = null
 
@@ -333,9 +218,10 @@ export function executeSimulatedAction(
     case "inventory_reorder": {
       result = calculateSimulatedInventoryReorder(
         effectiveParams,
-        15, // current stock baseline
-        2.5, // avg daily sales
-        simulatedAt
+        effectiveParams.currentStock!,
+        effectiveParams.avgDailySales!,
+        simulatedAt,
+        currencyCode
       )
       break
     }
@@ -343,20 +229,21 @@ export function executeSimulatedAction(
     case "supplier_terms_adjustment": {
       result = calculateSimulatedSupplierAdjustment(
         effectiveParams,
-        25, // total deliveries baseline
-        1200, // avg order value
-        simulatedAt
+        effectiveParams.totalDeliveries!,
+        effectiveParams.avgOrderValue!,
+        simulatedAt,
+        currencyCode
       )
       break
     }
 
     case "expense_budget_cap": {
-      result = calculateSimulatedExpenseBudgetCap(effectiveParams, simulatedAt)
+      result = calculateSimulatedExpenseBudgetCap(effectiveParams, simulatedAt, currencyCode)
       break
     }
 
     case "pricing_adjustment": {
-      result = calculateSimulatedPricingAdjustment(effectiveParams, 120, simulatedAt)
+      result = calculateSimulatedPricingAdjustment(effectiveParams, effectiveParams.baselineMonthlyUnits!, simulatedAt, currencyCode)
       break
     }
 
@@ -365,15 +252,8 @@ export function executeSimulatedAction(
         simulatedAt,
         isSimulated: true,
         disclaimer: "Simulated Projection — No Actual Business Data Modified",
-        projectedMetrics: [
-          {
-            metricName: "Operational Resilience",
-            baselineValue: "Standard",
-            simulatedValue: "Monitored",
-            delta: "Supervised",
-          },
-        ],
-        operationalSafeguard: "Hypothetical execution parameters evaluated safely in sandboxed simulator.",
+        projectedMetrics: [],
+        operationalSafeguard: "Qualitative review only. No quantified projection is available for this action.",
         financialImpact: {},
       }
       break

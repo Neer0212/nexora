@@ -3,174 +3,95 @@
 import { createClient } from "@/lib/supabase/server"
 import { z } from "zod"
 import { revalidatePath } from "next/cache"
-import { getWorkspaceContext } from "@/lib/workspace-data"
+import { actionError, moneySchema, quantitySchema, requestKeySchema, requirePOSPermission, validRpcId } from "./action-utils"
 
 const checkoutSchema = z.object({
-  customer_id: z.string().optional(),
-  discount: z.number().min(0).default(0),
-  payment_method: z.string().min(1, "Payment method required"),
-  idempotency_key: z.string().uuid().optional(),
+  customer_id: z.string().uuid().optional(),
+  discount: moneySchema.default(0),
+  payment_method: z.string().trim().min(1).max(50),
+  idempotency_key: requestKeySchema,
   items: z.array(z.object({
-    product_id: z.string().nullable(),
-    name: z.string(),
-    sku: z.string().nullable().optional(),
-    barcode: z.string().nullable().optional(),
-    quantity: z.number().positive(),
-    price: z.number().min(0),
-    cost: z.number().min(0),
-    tax: z.number().min(0),
-  })).min(1, "Cart cannot be empty"),
+    product_id: z.string().uuid().nullable(),
+    name: z.string().trim().min(1).max(500),
+    sku: z.string().max(200).nullable().optional(),
+    barcode: z.string().max(200).nullable().optional(),
+    quantity: quantitySchema,
+    price: moneySchema,
+    cost: moneySchema,
+    tax: moneySchema,
+  })).min(1).max(500),
+}).superRefine((data, ctx) => {
+  const ids = data.items.flatMap(item => item.product_id ? [item.product_id] : [])
+  if (new Set(ids).size !== ids.length) ctx.addIssue({ code: "custom", message: "Duplicate product in cart" })
+  for (const item of data.items) {
+    if (!item.product_id && item.tax > item.price * item.quantity) {
+      ctx.addIssue({ code: "custom", message: "Custom item tax exceeds its subtotal" })
+    }
+  }
 })
 
 export type CheckoutPayload = z.infer<typeof checkoutSchema>
 
 export async function processCheckout(businessId: string, payload: CheckoutPayload) {
-  const context = await getWorkspaceContext().catch(() => null)
-  if (!context || context.businessId !== businessId) return { success: false, error: "Unauthorized workspace" }
-  
-  const supabase = await createClient()
-
-  // Validate payload structure
-  const parsed = checkoutSchema.safeParse(payload)
-  if (!parsed.success) return { success: false, error: "Invalid checkout data" }
-  
-  const data = parsed.data
-
-  // Calculate totals and validate stock server-side
-  let calcSubtotal = 0
-  let calcTax = 0
-  const productIds = data.items.map(i => i.product_id).filter(Boolean) as string[]
-
-  const productMap = new Map<string, { id: string, name: string, selling_price: number, unit_cost: number, tax_rate: number, stock_quantity: number | null }>()
-  if (productIds.length > 0) {
-    const { data: products } = await supabase
-      .from('products')
-      .select('id, name, selling_price, unit_cost, tax_rate, stock_quantity')
-      .eq('business_id', businessId)
-      .in('id', productIds)
-    
-    products?.forEach(p => productMap.set(p.id, p))
-  }
-
-  const validatedItems = []
-  
-  for (const item of data.items) {
-    if (item.product_id && productMap.has(item.product_id)) {
-      const dbProduct = productMap.get(item.product_id)!
-      
-      // Validate stock availability server-side
-      if (dbProduct.stock_quantity !== null && dbProduct.stock_quantity < item.quantity) {
-        return { success: false, error: `Insufficient stock for ${item.name}. Available: ${dbProduct.stock_quantity}` }
-      }
-      
-      // Use DB cost and tax rate to prevent client tampering
-      const unitCost = dbProduct.unit_cost || 0
-      const itemSubtotal = dbProduct.selling_price * item.quantity
-      const taxRate = dbProduct.tax_rate || 0
-      const itemTax = (itemSubtotal * taxRate) / 100
-      
-      calcSubtotal += itemSubtotal
-      calcTax += itemTax
-      
-      validatedItems.push({
-        ...item,
-        price: dbProduct.selling_price,
-        cost: unitCost,
-        tax: itemTax,
-        discount: 0,
-        total: itemSubtotal + itemTax
-      })
-    } else if (!item.product_id) {
-      // Custom item
-      const itemSubtotal = item.price * item.quantity
-      calcSubtotal += itemSubtotal
-      calcTax += item.tax
-      validatedItems.push({
-        ...item,
-        discount: 0,
-        total: itemSubtotal + item.tax
-      })
-    } else {
-      return { success: false, error: `Product ${item.name} not found in database.` }
-    }
-  }
-
-  // Recalculate totals server-side
-  const calcDiscount = Math.min(data.discount, calcSubtotal) // Discount cannot exceed subtotal
-  const calcTotal = calcSubtotal + calcTax - calcDiscount
-
-  // Retry up to 3 times in case of order number collision
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const dateStr = new Date().toISOString().replace(/[-T:.Z]/g, "").slice(0, 8)
-    const randomStr = Math.random().toString(36).substring(2, 10).toUpperCase()
-    const orderNumber = `ORD-${dateStr}-${randomStr}`
-
-    const { data: orderId, error } = await supabase.rpc("process_pos_checkout", {
+  try {
+    await requirePOSPermission(businessId, "sales.create")
+    const parsed = checkoutSchema.safeParse(payload)
+    if (!parsed.success) return { success: false, error: "Invalid checkout data" }
+    const data = parsed.data
+    const supabase = await createClient()
+    // The database owns catalog pricing, arithmetic, stock locks and replay.
+    // A current-stock precheck would reject a retry of an already committed sale.
+    const { data: orderId, error } = await supabase.rpc("process_pos_checkout_v26a", {
       p_business_id: businessId,
-      p_customer_id: data.customer_id || null,
-      p_order_number: orderNumber,
-      p_subtotal: calcSubtotal,
-      p_discount: calcDiscount,
-      p_tax: calcTax,
-      p_total: calcTotal,
+      p_customer_id: data.customer_id ?? null,
+      p_discount: data.discount,
       p_payment_method: data.payment_method,
-      p_items: validatedItems,
-      p_idempotency_key: data.idempotency_key || null,
+      p_items: data.items,
+      p_idempotency_key: data.idempotency_key,
     })
-
-    if (error) {
-      // If unique violation on order_number, retry
-      if (error.message.includes("unique") || error.message.includes("duplicate")) {
-        continue
-      }
-      return { success: false, error: error.message }
+    if (error) return { success: false, error: error.message }
+    if (!validRpcId(orderId)) return { success: false, error: "Checkout did not return an order. Retry with the same request." }
+    const { data: order, error: receiptError } = await supabase.from("orders")
+      .select("order_number, total_amount").eq("business_id", businessId).eq("id", orderId).single()
+    if (receiptError || !order?.order_number || order.total_amount == null || !Number.isFinite(Number(order.total_amount))) {
+      return { success: false, error: "Unable to load the checkout receipt. Retry the same checkout to recover it safely." }
     }
-
     revalidatePath("/pos/orders")
-    return { success: true, orderId: orderId as string, orderNumber }
-  }
-
-  return { success: false, error: "Failed to generate unique order number. Please try again." }
+    revalidatePath("/pos/inventory")
+    revalidatePath("/pos/products")
+    return { success: true, orderId, orderNumber: order.order_number as string, total: Number(order.total_amount) }
+  } catch (error) { return { success: false, error: actionError(error) } }
 }
 
 export async function getPOSProducts(businessId: string, query: string) {
-  const context = await getWorkspaceContext().catch(() => null)
-  if (!context || context.businessId !== businessId) return []
-
+  await requirePOSPermission(businessId, "read")
   const supabase = await createClient()
-  
-  // Basic search matching name, sku, or barcode
-  let q = supabase
-    .from("products")
+  let q = supabase.from("products")
     .select("id, name, sku, barcode, selling_price, unit_cost, tax_rate, stock_quantity, low_stock_threshold")
-    .eq("business_id", businessId)
-    .eq("active", true)
-  
-  if (query) {
-    q = q.or(`name.ilike.%${query}%,sku.ilike.%${query}%,barcode.eq.${query}`)
+    .eq("business_id", businessId).eq("active", true)
+  // Quote filter values so punctuation cannot introduce additional predicates.
+  const term = query.trim().slice(0, 200).replace(/[\\%_]/g, "\\$&")
+  if (term) {
+    const pattern = JSON.stringify("%" + term + "%")
+    q = q.or("name.ilike." + pattern + ",sku.ilike." + pattern + ",barcode.ilike." + pattern)
   }
-  
   const { data, error } = await q.limit(20)
-  
-  if (error) return []
+  if (error) throw new Error("Unable to search products: " + error.message)
+  if (!data) throw new Error("Unable to search products")
   return data
 }
 
 export async function quickCreateCustomer(businessId: string, name: string, phone: string) {
-  const context = await getWorkspaceContext().catch(() => null)
-  if (!context || context.businessId !== businessId) {
-    return { success: false, error: "Unauthorized workspace" }
-  }
-
-  const supabase = await createClient()
-  const { data, error } = await supabase
-    .from('customers')
-    .insert({ business_id: businessId, name, phone })
-    .select('id, name, phone')
-    .single()
-  if (error) return { success: false, error: error.message }
-  
-  revalidatePath('/pos/customers')
-  
-  return { success: true, customer: data }
+  try {
+    await requirePOSPermission(businessId, "customers.write")
+    const parsed = z.object({ name: z.string().trim().min(1).max(200), phone: z.string().trim().max(50) }).safeParse({ name, phone })
+    if (!parsed.success) return { success: false, error: "Invalid customer data" }
+    const supabase = await createClient()
+    const { data, error } = await supabase.from("customers")
+      .insert({ business_id: businessId, ...parsed.data }).select("id, name, phone").single()
+    if (error) return { success: false, error: error.message }
+    if (!data) return { success: false, error: "Customer was not created" }
+    revalidatePath("/pos/customers")
+    return { success: true, customer: data }
+  } catch (error) { return { success: false, error: actionError(error) } }
 }

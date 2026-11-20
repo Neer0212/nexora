@@ -140,7 +140,7 @@ export async function getWorkspaceDatasets(
  * 3. Append operational data (POS sales, expenses, products, suppliers, projects)
  * 4. Classify each row by its dataset's domain
  */
-export async function getWorkspaceData(): Promise<WorkspaceData> {
+export async function getWorkspaceData(options: { strict?: boolean } = {}): Promise<WorkspaceData> {
   const context = await getWorkspaceContext()
   const datasets = await getWorkspaceDatasets(context.businessId)
   const datasetIds = datasets.map((d) => d.id)
@@ -168,7 +168,7 @@ export async function getWorkspaceData(): Promise<WorkspaceData> {
   }))
 
   const { appendOperationalData } = await import("@/lib/pos-integration")
-  unifiedRows = await appendOperationalData(context.businessId, unifiedRows)
+  unifiedRows = await appendOperationalData(context.businessId, unifiedRows, options)
 
   // Map back to RawStoredRow shape for classification
   const rowsToClassify: RawStoredRow[] = unifiedRows.map((r, i) => ({

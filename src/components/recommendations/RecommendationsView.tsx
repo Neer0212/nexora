@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState, useTransition } from "react"
+import React, { useState, useTransition, useCallback } from "react"
 import type {
   RecommendationRecord,
   RecommendationOverviewMetrics,
@@ -9,10 +9,12 @@ import type {
   RecommendationLifecycleEvent,
 } from "@/lib/recommendations-types"
 import {
+  getRecommendations,
   refreshRecommendations,
   updateRecommendationStatus,
   getRecommendationLifecycleHistory,
 } from "@/app/recommendations/actions"
+import { ACTIVE_RECOMMENDATION_STATUSES, computeRecommendationOverview } from "@/lib/recommendations-persistence"
 import { SectionHeader } from "@/components/ui/section-header"
 import { ProvenancePill } from "@/components/ui/badge"
 import { MetricGrid } from "@/components/ui/metric-grid"
@@ -67,6 +69,7 @@ export default function RecommendationsView({
   })
 
   const [errorMessage, setErrorMessage] = useState<string | null>(initialError ?? null)
+  const [loadFailed, setLoadFailed] = useState(Boolean(initialError))
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
   const [isPending, startTransition] = useTransition()
 
@@ -75,7 +78,7 @@ export default function RecommendationsView({
     // Status filter
     if (filters.status && filters.status !== "all") {
       if (filters.status === "active") {
-        if (rec.status !== "pending" && rec.status !== "accepted" && rec.status !== "in_progress") {
+        if (!ACTIVE_RECOMMENDATION_STATUSES.some((status) => rec.status === status)) {
           return false
         }
       } else if (rec.status !== filters.status) {
@@ -118,14 +121,17 @@ export default function RecommendationsView({
     setSuccessMessage(null)
 
     startTransition(async () => {
+      try {
       const res = await refreshRecommendations()
       if (res.success) {
+        setLoadFailed(false)
         setRecommendations(res.data.recommendations)
         setOverview(res.data.overview)
         setSuccessMessage("Recommendations re-evaluated against latest operational data.")
       } else {
         setErrorMessage(res.error)
       }
+      } catch (err) { setErrorMessage(err instanceof Error ? err.message : "Failed to refresh recommendations.") }
     })
   }
 
@@ -139,6 +145,7 @@ export default function RecommendationsView({
 
     return new Promise((resolve) => {
       startTransition(async () => {
+        try {
         const res = await updateRecommendationStatus({
           recommendationId: id,
           newStatus: status,
@@ -151,39 +158,39 @@ export default function RecommendationsView({
           setRecommendations((prev) =>
             prev.map((r) => (r.id === res.data.id ? res.data : r))
           )
-          // Update overview counts
-          setOverview((prev) => ({
-            ...prev,
-            totalActive:
-              status === "completed" || status === "dismissed"
-                ? Math.max(0, prev.totalActive - 1)
-                : prev.totalActive,
-            completedCount:
-              status === "completed" ? prev.completedCount + 1 : prev.completedCount,
-          }))
+          setOverview(computeRecommendationOverview(recommendations.map((rec) => rec.id === res.data.id ? res.data : rec)))
 
-          const statusLabel =
-            status === "accepted"
-              ? "accepted"
-              : status === "in_progress"
-              ? "started"
-              : status === "completed"
-              ? "completed"
-              : "dismissed"
-
-          setSuccessMessage(`Recommendation successfully ${statusLabel}.`)
+          setSuccessMessage(`Recommendation status changed to ${res.data.status.replaceAll("_", " ")}.`)
           resolve(true)
         } else {
           setErrorMessage(res.error)
+          resolve(false)
+        }
+        } catch (err) {
+          setErrorMessage(err instanceof Error ? err.message : "Failed to update recommendation.")
           resolve(false)
         }
       })
     })
   }
 
-  const handleFetchHistory = async (id: string): Promise<RecommendationLifecycleEvent[]> => {
+  const handleFetchHistory = useCallback(async (id: string): Promise<RecommendationLifecycleEvent[]> => {
     const res = await getRecommendationLifecycleHistory(id)
-    return res.success ? res.data : []
+    if (!res.success) throw new Error(res.error)
+    return res.data
+  }, [])
+
+  const handleRetry = () => {
+    startTransition(async () => {
+      try {
+        const result = await getRecommendations()
+        if (!result.success) { setErrorMessage(result.error); return }
+        setRecommendations(result.data.recommendations)
+        setOverview(result.data.overview)
+        setLoadFailed(false)
+        setErrorMessage(null)
+      } catch (err) { setErrorMessage(err instanceof Error ? err.message : "Failed to load recommendations.") }
+    })
   }
 
   return (
@@ -242,6 +249,9 @@ export default function RecommendationsView({
         </div>
       )}
 
+      {loadFailed && <Button onClick={handleRetry} disabled={isPending}>{isPending ? "Loading..." : "Retry loading"}</Button>}
+
+      {!loadFailed && <>
       {/* ── Overview Metric Cards ────────────────────────────────────────── */}
       <MetricGrid columns={4}>
         <MetricCard
@@ -320,6 +330,7 @@ export default function RecommendationsView({
         {/* Right Column: Sticky Detail Inspection Drawer */}
         <div className="lg:col-span-5 sticky top-6">
           <RecommendationDetailDrawer
+            key={selectedRecommendation ? `${selectedRecommendation.id}:${selectedRecommendation.status}` : "empty"}
             recommendation={selectedRecommendation}
             onClose={() => setIsDrawerOpen(false)}
             onUpdateStatus={handleUpdateStatus}
@@ -329,6 +340,7 @@ export default function RecommendationsView({
           />
         </div>
       </div>
+      </>}
     </div>
   )
 }

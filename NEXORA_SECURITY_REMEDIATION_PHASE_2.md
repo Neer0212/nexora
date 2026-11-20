@@ -179,17 +179,55 @@ Migrations must be executed in strict numerical sequence due to foreign key cons
   ```
 - [ ] Confirm no in-memory fallbacks are invoked in application logs.
 
-### 5.4 Rollback Strategy
-If any DDL statement fails during execution:
-- Roll back the current transaction.
-- Drop newly created tables in reverse dependency order:
-  ```sql
-  DROP TABLE IF EXISTS public.autopilot_action_events CASCADE;
-  DROP TABLE IF EXISTS public.autopilot_actions CASCADE;
-  DROP TABLE IF EXISTS public.recommendation_lifecycle_events CASCADE;
-  DROP TABLE IF EXISTS public.recommendations CASCADE;
-  DROP TABLE IF EXISTS public.decision_scenarios CASCADE;
-  ```
+### 5.4 Data-Preserving Recovery Policy (Non-Destructive)
+
+> [!CAUTION]
+> **DATA PRESERVATION MANDATE:**
+> - **NEVER** drop the foundational `public.recommendations` table created in Phase A (`0001_nexora_foundation.sql`). Dropping this table permanently destroys historical business records and violates tenant data integrity.
+> - **NEVER** execute `DROP TABLE ... CASCADE` as a routine rollback strategy. `CASCADE` will silently destroy dependent views, foreign keys, and relationships across the entire database.
+> - Forward-fix migrations and transaction rollbacks are the **strictly required** remediation paths.
+
+#### 5.4.1 Pre-Deployment Snapshot Requirement
+Before executing any migration DDL in staging or production:
+1. Create a verified, point-in-time database snapshot via the Supabase Dashboard or automated backup CLI.
+2. Verify that the backup is complete and restorable before running any migration statements.
+
+#### 5.4.2 Transactional Execution Boundary
+PostgreSQL supports transactional DDL for schema modifications (table creation, column addition, index creation, constraints, trigger attachment, and function creation):
+- Wrap each migration in a single explicit transaction: `BEGIN; ... COMMIT;`.
+- If any statement in the migration fails (e.g. constraint conflict, syntax error, or permission denial), PostgreSQL automatically aborts the entire transaction block.
+- Upon an error, execute `ROLLBACK;`. The database schema will revert cleanly to its pre-migration state without partial artifacts or data corruption.
+
+#### 5.4.3 Detection of Partial Execution
+If a migration was executed outside an atomic transaction block and failed halfway through:
+1. Inspect `information_schema.tables` and `information_schema.columns` to identify which objects were created:
+   ```sql
+   SELECT table_name, column_name, data_type
+   FROM information_schema.columns
+   WHERE table_schema = 'public' AND table_name IN ('decision_scenarios', 'recommendations', 'recommendation_lifecycle_events', 'autopilot_actions', 'autopilot_action_events');
+   ```
+2. Check `information_schema.routines` for RPC function definitions (`transition_recommendation_status`, `transition_autopilot_action_status`).
+3. Check `pg_constraint` for active unique and foreign key constraints.
+
+#### 5.4.4 Forward-Fix Recovery Strategy
+If partial migration execution is detected or unexpected drift occurs:
+- **Do not drop tables.**
+- Apply an idempotent forward-fix migration that resolves the specific syntax, type, or constraint error.
+- All column additions use `ADD COLUMN IF NOT EXISTS`.
+- All constraint creations verify non-existence via `SELECT 1 FROM pg_constraint WHERE conname = ...`.
+- All trigger and policy definitions use `DROP ... IF EXISTS` prior to creation.
+
+#### 5.4.5 Post-Recovery Data Integrity Verification
+After applying or recovering from any migration:
+1. Verify record counts match pre-migration counts:
+   ```sql
+   SELECT count(*) FROM public.recommendations;
+   ```
+2. Verify all Phase A fields remain intact and uncoerced:
+   ```sql
+   SELECT id, business_id, title, status, confidence, created_at FROM public.recommendations LIMIT 5;
+   ```
+3. Test read accessibility through application RLS policies with an authenticated business user.
 
 ---
 

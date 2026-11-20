@@ -5,11 +5,9 @@ import { PlayCircle, X, ShieldAlert, Sparkles, Sliders } from "lucide-react"
 import type {
   AutopilotActionRecord,
   AutopilotSimulationParams,
-  AutopilotInventorySimulationParams,
-  AutopilotSupplierSimulationParams,
-  AutopilotExpenseSimulationParams,
-  AutopilotPricingSimulationParams,
 } from "@/lib/autopilot-types"
+
+import { SIMULATION_FIELDS, validateSimulationParameters } from "@/lib/autopilot-simulation"
 
 interface AutopilotSimulationModalProps {
   action: AutopilotActionRecord | null
@@ -17,6 +15,8 @@ interface AutopilotSimulationModalProps {
   onClose: () => void
   onConfirm: (actionId: string, params?: AutopilotSimulationParams) => Promise<void>
   isSubmitting: boolean
+  errorMessage?: string | null
+  currencyCode?: string
 }
 
 export default function AutopilotSimulationModal({
@@ -25,16 +25,40 @@ export default function AutopilotSimulationModal({
   onClose,
   onConfirm,
   isSubmitting,
+  errorMessage,
+  currencyCode = "USD",
 }: AutopilotSimulationModalProps) {
-  const [params, setParams] = useState<AutopilotSimulationParams | null>(
-    action?.simulationParameters || null
-  )
+  const fields = action ? SIMULATION_FIELDS[action.actionType] : []
+  const [values, setValues] = useState<Record<string, string>>(() => Object.fromEntries(
+    fields.map((field) => {
+      const value = (action?.simulationParameters as unknown as Record<string, unknown> | null)?.[field.key]
+      return [field.key, typeof value === "number" && Number.isFinite(value) ? String(value) : ""]
+    })
+  ))
+  const [validationError, setValidationError] = useState<string | null>(null)
 
   if (!isOpen || !action) return null
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    await onConfirm(action.id, params || undefined)
+    setValidationError(null)
+    try {
+      if (fields.some((field) => !values[field.key]?.trim())) throw new Error("Enter all required assumptions before simulating.")
+      const numericValues = Object.fromEntries(fields.map((field) => [field.key, Number(values[field.key])]))
+      const params = {
+        type: action.actionType, ...numericValues,
+        supplierName: action.entityName || action.title,
+        category: action.entityName || action.title,
+        product: action.entityName || action.title,
+        priceChangePct: numericValues.currentPrice ? ((numericValues.proposedPrice - numericValues.currentPrice) / numericValues.currentPrice) * 100 : 0,
+        targetReductionPct: numericValues.currentMonthlyRunRate ? ((numericValues.currentMonthlyRunRate - numericValues.monthlyCap) / numericValues.currentMonthlyRunRate) * 100 : 0,
+        parameters: { scope: action.title },
+      } as AutopilotSimulationParams
+      validateSimulationParameters(params, action.actionType)
+      await onConfirm(action.id, params)
+    } catch (err) {
+      setValidationError(err instanceof Error ? err.message : "Failed to simulate action.")
+    }
   }
 
   return (
@@ -69,6 +93,7 @@ export default function AutopilotSimulationModal({
         </div>
 
         <form onSubmit={handleSubmit} className="p-5 space-y-4">
+          {errorMessage && <p role="alert" className="text-sm text-rose-700">{errorMessage}</p>}
           {/* Strict Safety Disclaimer Banner */}
           <div className="rounded-xl border border-emerald-300 dark:border-emerald-800/80 bg-emerald-50/70 dark:bg-emerald-950/30 p-3.5 text-xs text-emerald-900 dark:text-emerald-300 flex items-start gap-2.5">
             <ShieldAlert className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5" />
@@ -93,167 +118,27 @@ export default function AutopilotSimulationModal({
             <div className="text-stone-500 mt-0.5">{action.expectedImpact}</div>
           </div>
 
-          {/* Parameter Configuration based on Action Type */}
-          {params && (
-            <div className="space-y-3 pt-1">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-stone-800 dark:text-stone-200">
-                <Sliders className="w-3.5 h-3.5 text-stone-400" />
-                <span>Simulation Parameters</span>
-              </div>
-
-              {params.type === "inventory_reorder" && (
-                <div className="grid grid-cols-2 gap-3 text-xs">
-                  <div>
-                    <label className="block text-stone-500 mb-1">
-                      Reorder Quantity (Units)
-                    </label>
-                    <input
-                      type="number"
-                      min="1"
-                      value={(params as AutopilotInventorySimulationParams).reorderQuantity}
-                      onChange={(e) =>
-                        setParams({
-                          ...params,
-                          reorderQuantity: parseInt(e.target.value, 10) || 1,
-                        } as AutopilotInventorySimulationParams)
-                      }
-                      className="w-full p-2 text-xs font-mono rounded-lg border border-stone-200 dark:border-stone-800 bg-stone-50/50 dark:bg-stone-950/50 text-stone-900 dark:text-stone-100"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-stone-500 mb-1">
-                      Unit Cost ($)
-                    </label>
-                    <input
-                      type="number"
-                      step="0.01"
-                      min="0.01"
-                      value={(params as AutopilotInventorySimulationParams).unitCost}
-                      onChange={(e) =>
-                        setParams({
-                          ...params,
-                          unitCost: parseFloat(e.target.value) || 1,
-                        } as AutopilotInventorySimulationParams)
-                      }
-                      className="w-full p-2 text-xs font-mono rounded-lg border border-stone-200 dark:border-stone-800 bg-stone-50/50 dark:bg-stone-950/50 text-stone-900 dark:text-stone-100"
-                    />
-                  </div>
-                </div>
-              )}
-
-              {params.type === "supplier_terms_adjustment" && (
-                <div className="grid grid-cols-2 gap-3 text-xs">
-                  <div>
-                    <label className="block text-stone-500 mb-1">
-                      Target On-Time Rate (%)
-                    </label>
-                    <input
-                      type="number"
-                      min="50"
-                      max="100"
-                      value={(params as AutopilotSupplierSimulationParams).targetOnTimeRate}
-                      onChange={(e) =>
-                        setParams({
-                          ...params,
-                          targetOnTimeRate: parseFloat(e.target.value) || 90,
-                        } as AutopilotSupplierSimulationParams)
-                      }
-                      className="w-full p-2 text-xs font-mono rounded-lg border border-stone-200 dark:border-stone-800 bg-stone-50/50 dark:bg-stone-950/50 text-stone-900 dark:text-stone-100"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-stone-500 mb-1">
-                      Reorder Buffer (Days)
-                    </label>
-                    <input
-                      type="number"
-                      min="1"
-                      value={(params as AutopilotSupplierSimulationParams).reorderBufferDays}
-                      onChange={(e) =>
-                        setParams({
-                          ...params,
-                          reorderBufferDays: parseInt(e.target.value, 10) || 5,
-                        } as AutopilotSupplierSimulationParams)
-                      }
-                      className="w-full p-2 text-xs font-mono rounded-lg border border-stone-200 dark:border-stone-800 bg-stone-50/50 dark:bg-stone-950/50 text-stone-900 dark:text-stone-100"
-                    />
-                  </div>
-                </div>
-              )}
-
-              {params.type === "expense_budget_cap" && (
-                <div className="grid grid-cols-2 gap-3 text-xs">
-                  <div>
-                    <label className="block text-stone-500 mb-1">
-                      Current Monthly Run Rate ($)
-                    </label>
-                    <input
-                      type="number"
-                      readOnly
-                      value={(params as AutopilotExpenseSimulationParams).currentMonthlyRunRate}
-                      className="w-full p-2 text-xs font-mono rounded-lg border border-stone-200 dark:border-stone-800 bg-stone-100 dark:bg-stone-800 text-stone-500"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-stone-500 mb-1">
-                      Monthly Cap ($)
-                    </label>
-                    <input
-                      type="number"
-                      min="100"
-                      value={(params as AutopilotExpenseSimulationParams).monthlyCap}
-                      onChange={(e) =>
-                        setParams({
-                          ...params,
-                          monthlyCap: parseFloat(e.target.value) || 100,
-                        } as AutopilotExpenseSimulationParams)
-                      }
-                      className="w-full p-2 text-xs font-mono rounded-lg border border-stone-200 dark:border-stone-800 bg-stone-50/50 dark:bg-stone-950/50 text-stone-900 dark:text-stone-100"
-                    />
-                  </div>
-                </div>
-              )}
-
-              {params.type === "pricing_adjustment" && (
-                <div className="grid grid-cols-2 gap-3 text-xs">
-                  <div>
-                    <label className="block text-stone-500 mb-1">
-                      Proposed Price ($)
-                    </label>
-                    <input
-                      type="number"
-                      step="0.01"
-                      value={(params as AutopilotPricingSimulationParams).proposedPrice}
-                      onChange={(e) =>
-                        setParams({
-                          ...params,
-                          proposedPrice: parseFloat(e.target.value) || 1,
-                        } as AutopilotPricingSimulationParams)
-                      }
-                      className="w-full p-2 text-xs font-mono rounded-lg border border-stone-200 dark:border-stone-800 bg-stone-50/50 dark:bg-stone-950/50 text-stone-900 dark:text-stone-100"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-stone-500 mb-1">
-                      Price Elasticity
-                    </label>
-                    <input
-                      type="number"
-                      step="0.1"
-                      value={(params as AutopilotPricingSimulationParams).estimatedElasticity}
-                      onChange={(e) =>
-                        setParams({
-                          ...params,
-                          estimatedElasticity: parseFloat(e.target.value) || -1,
-                        } as AutopilotPricingSimulationParams)
-                      }
-                      className="w-full p-2 text-xs font-mono rounded-lg border border-stone-200 dark:border-stone-800 bg-stone-50/50 dark:bg-stone-950/50 text-stone-900 dark:text-stone-100"
-                    />
-                  </div>
-                </div>
-              )}
+          <div className="space-y-3 pt-1">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-stone-800 dark:text-stone-200">
+              <Sliders className="w-3.5 h-3.5" />
+              <span>Simulation assumptions</span>
             </div>
-          )}
+            <p className="text-xs text-stone-500">
+              Enter observed baselines and your proposed targets. These inputs are assumptions for this simulation, not verified business measurements.
+              {" "}Monetary assumptions use {currencyCode}.
+              {fields.length === 0 && " This action supports a qualitative review only; no financial projection will be generated."}
+            </p>
+            {validationError && <p role="alert" className="text-sm text-rose-700">{validationError}</p>}
+            <div className="grid grid-cols-2 gap-3 text-xs">
+              {fields.map((field) => <label key={field.key} className="block text-stone-500">
+                {field.label}
+                <input required type="number" min={field.min} max={field.max} step={field.integer ? 1 : "any"}
+                  value={values[field.key] ?? ""}
+                  onChange={(event) => setValues((current) => ({ ...current, [field.key]: event.target.value }))}
+                  className="mt-1 w-full rounded-lg border border-stone-200 bg-stone-50 p-2 text-xs text-stone-900 dark:border-stone-800 dark:bg-stone-950 dark:text-stone-100" />
+              </label>)}
+            </div>
+          </div>
 
           <div className="flex items-center justify-end gap-2 pt-3">
             <button

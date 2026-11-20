@@ -350,7 +350,7 @@ describe("Supplier Intelligence Architecture", () => {
   // -------------------------------------------------------------------------
   // 13. Database and permission failures
   // -------------------------------------------------------------------------
-  it("handles database query failures without throwing exceptions", async () => {
+  it("surfaces database query failures instead of reporting incomplete suppliers", async () => {
     vi.resetModules()
     const mockFrom = vi.fn().mockImplementation(() => ({
       select: vi.fn().mockReturnThis(),
@@ -362,7 +362,7 @@ describe("Supplier Intelligence Architecture", () => {
     }))
 
     const { appendOperationalData } = await import("../src/lib/pos-integration")
-    await expect(appendOperationalData("biz-fail", [])).resolves.not.toThrow()
+    await expect(appendOperationalData("biz-fail", [])).rejects.toThrow("relation purchases does not exist")
   })
 
   // -------------------------------------------------------------------------

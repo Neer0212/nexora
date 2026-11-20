@@ -1,8 +1,9 @@
 "use client"
 
-import { useState, useTransition } from "react"
+import { useState, useTransition, useRef } from "react"
 import { X, Loader2, AlertCircle } from "lucide-react"
 import { saveProduct } from "./actions"
+import { requestKeyFor, type RequestIntent } from "../request-key"
 
 type Product = {
   id?: string
@@ -32,6 +33,7 @@ type ProductModalProps = {
 export default function ProductModal({ isOpen, onClose, businessId, product, prefillBarcode, onSuccess }: ProductModalProps) {
   const [isPending, startTransition] = useTransition()
   const [error, setError] = useState<string | null>(null)
+  const saveIntent = useRef<RequestIntent | null>(null)
 
   const [formData, setFormData] = useState({
     name: "", sku: "", barcode: "", category: "", brand: "", unit: "",
@@ -76,6 +78,7 @@ export default function ProductModal({ isOpen, onClose, businessId, product, pre
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
+    if (isPending) return
     setError(null)
 
     const values = {
@@ -89,18 +92,23 @@ export default function ProductModal({ isOpen, onClose, businessId, product, pre
       unit_cost: formData.unit_cost ? Number(formData.unit_cost) : null,
       selling_price: Number(formData.selling_price),
       tax_rate: formData.tax_rate ? Number(formData.tax_rate) : 0,
-      stock_quantity: formData.stock_quantity ? Number(formData.stock_quantity) : 0,
+      ...(!product?.id ? { opening_stock: formData.stock_quantity ? Number(formData.stock_quantity) : 0 } : {}),
       low_stock_threshold: formData.low_stock_threshold ? Number(formData.low_stock_threshold) : 0,
-      active: product?.active ?? true,
+      ...(!product?.id ? { active: true } : {}),
     }
+    saveIntent.current = requestKeyFor(saveIntent.current, { businessId, ...values })
+    const key = saveIntent.current.key
 
     startTransition(async () => {
-      const res = await saveProduct(businessId, values)
-      if (res.success) {
-        onSuccess()
-      } else {
-        setError(res.error || "Failed to save product.")
-      }
+      try {
+        const res = await saveProduct(businessId, values, key)
+        if (res.success) {
+          saveIntent.current = null
+          onSuccess()
+        } else {
+          setError(res.error || "Failed to save product.")
+        }
+      } catch (cause) { setError(cause instanceof Error ? cause.message : "Product save failed. Retry the same request safely.") }
     })
   }
 
@@ -169,6 +177,7 @@ export default function ProductModal({ isOpen, onClose, businessId, product, pre
                     <span className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 text-sm">₹</span>
                     <input type="number" step="0.01" min="0" name="unit_cost" value={formData.unit_cost} onChange={handleChange} className="w-full rounded-xl border border-zinc-300 pl-7 pr-4 py-2.5 text-sm text-zinc-950 outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600" placeholder="0.00" />
                   </div>
+                  <p className="mt-1 text-xs text-zinc-500">Enter a known cost before selling this product through POS. A blank cost remains unknown.</p>
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-zinc-500 mb-1.5">Tax Rate (%)</label>
@@ -181,8 +190,9 @@ export default function ProductModal({ isOpen, onClose, businessId, product, pre
               <h3 className="text-sm font-semibold uppercase tracking-wider text-zinc-500">Inventory</h3>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-zinc-500 mb-1.5">Current Stock</label>
-                  <input type="number" name="stock_quantity" value={formData.stock_quantity} onChange={handleChange} className="w-full rounded-xl border border-zinc-300 px-4 py-2.5 text-sm text-zinc-950 outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600" />
+                  <label className="block text-xs font-medium text-zinc-500 mb-1.5">{product?.id ? "Current Stock" : "Opening Stock"}</label>
+                  <input type="number" min="0" step="0.001" name="stock_quantity" readOnly={!!product?.id} value={formData.stock_quantity} onChange={handleChange} className="w-full rounded-xl border border-zinc-300 px-4 py-2.5 text-sm text-zinc-950 outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600" />
+                  {product?.id && <p className="mt-1 text-xs text-zinc-500">Use <a href="/pos/inventory" className="text-blue-600 underline">Inventory</a> to record stock adjustments.</p>}
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-zinc-500 mb-1.5">Low Stock Alert</label>

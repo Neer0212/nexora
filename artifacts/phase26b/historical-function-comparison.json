@@ -1,0 +1,1150 @@
+[
+  {
+    "signature": "future_postgres_fn()",
+    "localSHA256": "f16cd63312bb31e64c7a0463d7cedfa2dd4198c9beec7103bec0c855511e3570",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": false,
+    "historicalDefiner": null,
+    "localSettings": null,
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "digest(text,text)",
+    "localSHA256": "124dccf4fa7554899e3c698925fb8818b516daf19a0dd3507dfd94bd52909b88",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": false,
+    "historicalDefiner": null,
+    "localSettings": null,
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "digest(bytea,text)",
+    "localSHA256": "80ee243bb975482cebe0c882dde1cfd062a2d4fe4a66b3f96dfebbf0b29cb5ca",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": false,
+    "historicalDefiner": null,
+    "localSettings": null,
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "future_supabaseadmin_fn()",
+    "localSHA256": "5c73f5e05306be7c7275fe67f0c1875262c8967f2410d4cbcbdd3acc62cb2582",
+    "historicalStagingSHA256": null,
+    "localOwner": "supabase_admin",
+    "historicalOwner": null,
+    "localDefiner": false,
+    "historicalDefiner": null,
+    "localSettings": null,
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "hmac(text,text,text)",
+    "localSHA256": "6b7a87a21f69a4f927b52b636b3b195833e70a89b995b8248a1eb540bf8aebbb",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": false,
+    "historicalDefiner": null,
+    "localSettings": null,
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "hmac(bytea,bytea,text)",
+    "localSHA256": "113fd543511a4b0e578190991d390af2653090d976f498ee65b9c0dedd9e2412",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": false,
+    "historicalDefiner": null,
+    "localSettings": null,
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "crypt(text,text)",
+    "localSHA256": "591f322099cdb2147b414ab6198e871b586a92c3e6d55e922fd57598ef1ebc89",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": false,
+    "historicalDefiner": null,
+    "localSettings": null,
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "gen_salt(text)",
+    "localSHA256": "4804fccf376c05f751913792c8aecff27c8955d6db09902c57d9723cf3db2b10",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": false,
+    "historicalDefiner": null,
+    "localSettings": null,
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "gen_salt(text,integer)",
+    "localSHA256": "18b38955c3d8ac21f639aeefbd6c345134b33e2cbe2e560673c9086015d4f643",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": false,
+    "historicalDefiner": null,
+    "localSettings": null,
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "encrypt(bytea,bytea,text)",
+    "localSHA256": "fd10ad8c5f206ff894fd986863657dfab6f0f6c2311e9a8171d1c8f9185a366f",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": false,
+    "historicalDefiner": null,
+    "localSettings": null,
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "decrypt(bytea,bytea,text)",
+    "localSHA256": "ae2dcb5aec1b71b14a079106473e68332a3cedc9aeb144104695ef4f0129433c",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": false,
+    "historicalDefiner": null,
+    "localSettings": null,
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "encrypt_iv(bytea,bytea,bytea,text)",
+    "localSHA256": "e73397ad3aea7989236b8eb15d3e26e2a535cded042fda51a7ebe03a33680fa3",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": false,
+    "historicalDefiner": null,
+    "localSettings": null,
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "decrypt_iv(bytea,bytea,bytea,text)",
+    "localSHA256": "479caeef667287ff402586793c50b8a731fdf4a416f4c88514f64f7dcc3edf79",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": false,
+    "historicalDefiner": null,
+    "localSettings": null,
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "gen_random_bytes(integer)",
+    "localSHA256": "3e5d4a298efb95a8c94a2e47a06244bb747c33f2400461b01531b7b12bc010b6",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": false,
+    "historicalDefiner": null,
+    "localSettings": null,
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "public.gen_random_uuid()",
+    "localSHA256": "25638e75fc207943fb8c90fd9b288fc578f1895e6efa498bbbb9c348bab75ca3",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": false,
+    "historicalDefiner": null,
+    "localSettings": null,
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "pgp_sym_encrypt(text,text)",
+    "localSHA256": "4363b0ef60e3183efca1bef3a5516f624c4d8a28169580f7a9d78c5155cec303",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": false,
+    "historicalDefiner": null,
+    "localSettings": null,
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "pgp_sym_encrypt_bytea(bytea,text)",
+    "localSHA256": "74a3ff713523d0d61e52a97e51411708826f90d1722e1e7d08d2a9f542b7ec49",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": false,
+    "historicalDefiner": null,
+    "localSettings": null,
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "pgp_sym_encrypt(text,text,text)",
+    "localSHA256": "2f016bc9276f05bc98ff9e5e9677ff83570631649a2513a3f031ec362eb43b4d",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": false,
+    "historicalDefiner": null,
+    "localSettings": null,
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "pgp_sym_encrypt_bytea(bytea,text,text)",
+    "localSHA256": "48aa7cc7acd97708f773bd4f181d95ebba1eeef643011ac3daa8c814a6528ce3",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": false,
+    "historicalDefiner": null,
+    "localSettings": null,
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "pgp_sym_decrypt(bytea,text)",
+    "localSHA256": "5a0c2ceb815303b3cbae7c555191529bde22bc202a1005ad8080d40a7273a0d5",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": false,
+    "historicalDefiner": null,
+    "localSettings": null,
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "pgp_sym_decrypt_bytea(bytea,text)",
+    "localSHA256": "bfbc21b4c0535cccf97d1c0821fb1b0e78cba917cfa23f60a28dc4c5528437f8",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": false,
+    "historicalDefiner": null,
+    "localSettings": null,
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "pgp_sym_decrypt(bytea,text,text)",
+    "localSHA256": "04ea7eb20d69fd20422e1fd16a6a7febfa47509dc0fc3ca27123db8574c06f62",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": false,
+    "historicalDefiner": null,
+    "localSettings": null,
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "pgp_sym_decrypt_bytea(bytea,text,text)",
+    "localSHA256": "38060617cad7da4af3ec3c1aeb23a39f931be5a04050dd961e6a7a9ca6b8e95e",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": false,
+    "historicalDefiner": null,
+    "localSettings": null,
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "pgp_pub_encrypt(text,bytea)",
+    "localSHA256": "6fc65f69a342baaf36cd9acb3377961b7d1ecd511ce3e1634c2baaba438ad2c3",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": false,
+    "historicalDefiner": null,
+    "localSettings": null,
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "pgp_pub_encrypt_bytea(bytea,bytea)",
+    "localSHA256": "27e5da163964c8fc6c7896f0d3225f126f4fd807c1046937d4a131ef9f777773",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": false,
+    "historicalDefiner": null,
+    "localSettings": null,
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "pgp_pub_encrypt(text,bytea,text)",
+    "localSHA256": "690f2a590a982d99dbe8eef3e17fbbee1b1b173ae24d1ca16290690f9f87a2d4",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": false,
+    "historicalDefiner": null,
+    "localSettings": null,
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "pgp_pub_encrypt_bytea(bytea,bytea,text)",
+    "localSHA256": "f0fb74a2f873c08eb994e5cbd4f70850b90cddd19094a19a30783a10a18045a1",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": false,
+    "historicalDefiner": null,
+    "localSettings": null,
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "pgp_pub_decrypt(bytea,bytea)",
+    "localSHA256": "894a93085937fdf29e3a3f5570b9b906f678d59a2c469ae311347c1862967980",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": false,
+    "historicalDefiner": null,
+    "localSettings": null,
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "pgp_pub_decrypt_bytea(bytea,bytea)",
+    "localSHA256": "332805431b8a49290591eac0b42cff25f5839d0c104e34daa0bb8f11d603b0c1",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": false,
+    "historicalDefiner": null,
+    "localSettings": null,
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "pgp_pub_decrypt(bytea,bytea,text)",
+    "localSHA256": "e3cace7ae2a8cb3472125d613935cffa1e520dbbc33c94261156357b05069b2e",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": false,
+    "historicalDefiner": null,
+    "localSettings": null,
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "pgp_pub_decrypt_bytea(bytea,bytea,text)",
+    "localSHA256": "46a1d20972c28adb7fe916b0b5d1c1ee0172fa56e7bcc1a78fde14038c248b54",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": false,
+    "historicalDefiner": null,
+    "localSettings": null,
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "pgp_pub_decrypt(bytea,bytea,text,text)",
+    "localSHA256": "682e9df46a0297830e973abd4a799a8d667f4673d03c7c16c9b07d22c2062878",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": false,
+    "historicalDefiner": null,
+    "localSettings": null,
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "pgp_pub_decrypt_bytea(bytea,bytea,text,text)",
+    "localSHA256": "5116c861b7912d89456065021ae8f917b61cd317aecef33ad7a59d7654941f31",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": false,
+    "historicalDefiner": null,
+    "localSettings": null,
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "pgp_key_id(bytea)",
+    "localSHA256": "d769d3a75aaf5dfdf00f4a1457532c56e65a0e9b04b6e968fb7958d4fc75422e",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": false,
+    "historicalDefiner": null,
+    "localSettings": null,
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "armor(bytea)",
+    "localSHA256": "db4ffff028873da5cb47e8e2269c27ead2e43599842f9eaf1e2aaef684cb4fdf",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": false,
+    "historicalDefiner": null,
+    "localSettings": null,
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "armor(bytea,text[],text[])",
+    "localSHA256": "d7149b80bc9353ae8619d6b30fe2fbf55835b2f0b8d40946a8a2ffed8cd06077",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": false,
+    "historicalDefiner": null,
+    "localSettings": null,
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "dearmor(text)",
+    "localSHA256": "c566a0d63cfdc19f3b793c843dbc5ac7a4efbdcb7a186628f1d8c9a340992c2e",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": false,
+    "historicalDefiner": null,
+    "localSettings": null,
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "pgp_armor_headers(text)",
+    "localSHA256": "ac60bc5af106d5c213df59d56f92e71292cfc39667ef649be6ceac4d02f4d854",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": false,
+    "historicalDefiner": null,
+    "localSettings": null,
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "set_updated_at()",
+    "localSHA256": "199f5c02bd7c5ee76f3d2ba98482eddd62afcaa2b4915baed2a47fe3383b428e",
+    "historicalStagingSHA256": "199f5c02bd7c5ee76f3d2ba98482eddd62afcaa2b4915baed2a47fe3383b428e",
+    "localOwner": "postgres",
+    "historicalOwner": "postgres",
+    "localDefiner": false,
+    "historicalDefiner": false,
+    "localSettings": null,
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": true
+  },
+  {
+    "signature": "enforce_autopilot_action_event_append_only()",
+    "localSHA256": "fe380a222d0a56e4eaef8452a792bb34d41903bd1b4cf626b57fab2dea99b700",
+    "historicalStagingSHA256": "fe380a222d0a56e4eaef8452a792bb34d41903bd1b4cf626b57fab2dea99b700",
+    "localOwner": "postgres",
+    "historicalOwner": "postgres",
+    "localDefiner": false,
+    "historicalDefiner": false,
+    "localSettings": [
+      "search_path=pg_catalog, public, pg_temp"
+    ],
+    "historicalSettings": [
+      "search_path=pg_catalog, public, pg_temp"
+    ],
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": true
+  },
+  {
+    "signature": "create_business(text,text,text)",
+    "localSHA256": "91a3b6aacf6ee311ce0c624dbb36134395286bdc182fedc2405146736cb69926",
+    "historicalStagingSHA256": "6124de16dad3ffcebbf28296f525060f55d7c4a1f520c7bab83d19244ac7682e",
+    "localOwner": "postgres",
+    "historicalOwner": "postgres",
+    "localDefiner": true,
+    "historicalDefiner": true,
+    "localSettings": [
+      "search_path=pg_catalog, public, pg_temp"
+    ],
+    "historicalSettings": [
+      "search_path=public"
+    ],
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "nexora_json_number(jsonb,text,numeric,numeric,integer)",
+    "localSHA256": "a487cb7e501dbf014681365154d430af285de7603ba72b3588fde154beaccb2d",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": false,
+    "historicalDefiner": null,
+    "localSettings": [
+      "search_path=pg_catalog, public, pg_temp"
+    ],
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "enforce_decision_scenario_immutability()",
+    "localSHA256": "0136844f450d7f751304423be4acd9bbc458e01845f1bd5f17372810bf380fb3",
+    "historicalStagingSHA256": "0136844f450d7f751304423be4acd9bbc458e01845f1bd5f17372810bf380fb3",
+    "localOwner": "postgres",
+    "historicalOwner": "postgres",
+    "localDefiner": true,
+    "historicalDefiner": true,
+    "localSettings": [
+      "search_path=pg_catalog, public, pg_temp"
+    ],
+    "historicalSettings": [
+      "search_path=pg_catalog, public, pg_temp"
+    ],
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": true
+  },
+  {
+    "signature": "nexora_tenant_reference_map(text)",
+    "localSHA256": "014e026a6dff2f6f20592f1baa24fc23158a7493c5385237af4700c45683ed62",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": false,
+    "historicalDefiner": null,
+    "localSettings": [
+      "search_path=pg_catalog, public, pg_temp"
+    ],
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "transition_autopilot_action_status(uuid,text,text,jsonb,jsonb)",
+    "localSHA256": "fabb149258079c048c27ffb33b3514c9aadb13e95509cb8fa2b013445a563e06",
+    "historicalStagingSHA256": "6792244227581522c6851fcc75003564ec328e085ef7a5d584ba3ca9aec3d82f",
+    "localOwner": "postgres",
+    "historicalOwner": "postgres",
+    "localDefiner": true,
+    "historicalDefiner": true,
+    "localSettings": [
+      "search_path=pg_catalog, public, pg_temp"
+    ],
+    "historicalSettings": [
+      "search_path=pg_catalog, public, pg_temp"
+    ],
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "check_low_stock_alerts(uuid,uuid[])",
+    "localSHA256": "e4eeee83a686cd5b459700303afca2381dfc05e7c3b2d45e33cdd72a49389069",
+    "historicalStagingSHA256": "e4eeee83a686cd5b459700303afca2381dfc05e7c3b2d45e33cdd72a49389069",
+    "localOwner": "postgres",
+    "historicalOwner": "postgres",
+    "localDefiner": false,
+    "historicalDefiner": false,
+    "localSettings": null,
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": true
+  },
+  {
+    "signature": "is_valid_recommendation_transition(text,text)",
+    "localSHA256": "20e9f88df3ac2c8d2cc9d4c9e14a45a9f19cb823617cb2a88cd2df423e6bb4ac",
+    "historicalStagingSHA256": "20e9f88df3ac2c8d2cc9d4c9e14a45a9f19cb823617cb2a88cd2df423e6bb4ac",
+    "localOwner": "postgres",
+    "historicalOwner": "postgres",
+    "localDefiner": false,
+    "historicalDefiner": false,
+    "localSettings": [
+      "search_path=pg_catalog, public, pg_temp"
+    ],
+    "historicalSettings": [
+      "search_path=pg_catalog, public, pg_temp"
+    ],
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": true
+  },
+  {
+    "signature": "enforce_recommendation_immutability()",
+    "localSHA256": "eeb33fe6c808941cbff0d4d0a3a1486e6793ea26604b21fc38a246397a8382c2",
+    "historicalStagingSHA256": "eeb33fe6c808941cbff0d4d0a3a1486e6793ea26604b21fc38a246397a8382c2",
+    "localOwner": "postgres",
+    "historicalOwner": "postgres",
+    "localDefiner": true,
+    "historicalDefiner": true,
+    "localSettings": [
+      "search_path=pg_catalog, public, pg_temp"
+    ],
+    "historicalSettings": [
+      "search_path=pg_catalog, public, pg_temp"
+    ],
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": true
+  },
+  {
+    "signature": "enforce_lifecycle_event_append_only()",
+    "localSHA256": "ad005511499776d0937d3dd92fd5b152d3a355a5424f3379112bce9a68abbd4d",
+    "historicalStagingSHA256": "ad005511499776d0937d3dd92fd5b152d3a355a5424f3379112bce9a68abbd4d",
+    "localOwner": "postgres",
+    "historicalOwner": "postgres",
+    "localDefiner": true,
+    "historicalDefiner": true,
+    "localSettings": [
+      "search_path=pg_catalog, public, pg_temp"
+    ],
+    "historicalSettings": [
+      "search_path=pg_catalog, public, pg_temp"
+    ],
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": true
+  },
+  {
+    "signature": "is_valid_autopilot_action_transition(text,text)",
+    "localSHA256": "f05fd80f9c669269bcde07be0cf95a69bb221c661963e0eb6958061c30c6d878",
+    "historicalStagingSHA256": "f05fd80f9c669269bcde07be0cf95a69bb221c661963e0eb6958061c30c6d878",
+    "localOwner": "postgres",
+    "historicalOwner": "postgres",
+    "localDefiner": false,
+    "historicalDefiner": false,
+    "localSettings": [
+      "search_path=pg_catalog, public, pg_temp"
+    ],
+    "historicalSettings": [
+      "search_path=pg_catalog, public, pg_temp"
+    ],
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": true
+  },
+  {
+    "signature": "enforce_autopilot_action_immutability()",
+    "localSHA256": "0deb9b42de6de2633c11d1dc3889b10e7200c29c875324fecf2aca5d953169d8",
+    "historicalStagingSHA256": "4b30846fdeaef2bdd1800ca722d94fa009e5b76879c195f818e6b262bb0effd3",
+    "localOwner": "postgres",
+    "historicalOwner": "postgres",
+    "localDefiner": false,
+    "historicalDefiner": true,
+    "localSettings": [
+      "search_path=pg_catalog, public, pg_temp"
+    ],
+    "historicalSettings": [
+      "search_path=pg_catalog, public, pg_temp"
+    ],
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "enforce_autopilot_action_initial_state()",
+    "localSHA256": "e40f446452b72a68a56ec72aaa06f551b3b28cecaa68b555a0c0f2e010b686ac",
+    "historicalStagingSHA256": "e40f446452b72a68a56ec72aaa06f551b3b28cecaa68b555a0c0f2e010b686ac",
+    "localOwner": "postgres",
+    "historicalOwner": "postgres",
+    "localDefiner": false,
+    "historicalDefiner": false,
+    "localSettings": [
+      "search_path=pg_catalog, public, pg_temp"
+    ],
+    "historicalSettings": [
+      "search_path=pg_catalog, public, pg_temp"
+    ],
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": true
+  },
+  {
+    "signature": "record_autopilot_action_proposed()",
+    "localSHA256": "3de0f180c1840585604069326ec4941aa889beee35db7b48b327d756d9a21782",
+    "historicalStagingSHA256": "240f5554834da83291f653271cc288b225d44315bd53d89aba5570f66a72a28b",
+    "localOwner": "postgres",
+    "historicalOwner": "postgres",
+    "localDefiner": true,
+    "historicalDefiner": true,
+    "localSettings": [
+      "search_path=pg_catalog, public, pg_temp"
+    ],
+    "historicalSettings": [
+      "search_path=pg_catalog, public, pg_temp"
+    ],
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "has_business_permission(uuid,text)",
+    "localSHA256": "980b3643a19601d0b7936e53d7a2230028c855bf644fb51d26c6430d390a9e14",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": true,
+    "historicalDefiner": null,
+    "localSettings": [
+      "search_path=pg_catalog, public, pg_temp"
+    ],
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "nexora_require_permission(uuid,text)",
+    "localSHA256": "10e0a664a36ac3529b943d85e0a1d85c2cecf20480050b5f4d9e986b2aeb57ff",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": true,
+    "historicalDefiner": null,
+    "localSettings": [
+      "search_path=pg_catalog, public, pg_temp"
+    ],
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "nexora_replay(uuid,text,uuid,jsonb)",
+    "localSHA256": "4337d8c824f7c6073232c97d550b9a5f222ac24551e13a77363e9b822af1302a",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": true,
+    "historicalDefiner": null,
+    "localSettings": [
+      "search_path=pg_catalog, public, pg_temp"
+    ],
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "nexora_record_receipt(uuid,text,uuid,jsonb,jsonb)",
+    "localSHA256": "fe77ee0ad5ef0051b9c8a83b37c9b8abaa1f1fbb8fe848e072020d7293f3dc75",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": true,
+    "historicalDefiner": null,
+    "localSettings": [
+      "search_path=pg_catalog, public, pg_temp"
+    ],
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "nexora_row_business(text,uuid)",
+    "localSHA256": "c8120640f0953c215cf23f5f7dab3a88ff344e7591246fa30bc1daa3b3f8b71d",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": true,
+    "historicalDefiner": null,
+    "localSettings": [
+      "search_path=pg_catalog, public, pg_temp"
+    ],
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "nexora_check_tenant_row(text,jsonb)",
+    "localSHA256": "ccea9b20fb6a9cbda637204e10a78be20e63a80c3dbce875f7f6d1fd346f26f2",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": true,
+    "historicalDefiner": null,
+    "localSettings": [
+      "search_path=pg_catalog, public, pg_temp"
+    ],
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "nexora_enforce_tenant_row()",
+    "localSHA256": "b757177ffb87187cfbd5e6274fa2289c038d3e234217c1e7f350c75062e807af",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": true,
+    "historicalDefiner": null,
+    "localSettings": [
+      "search_path=pg_catalog, public, pg_temp"
+    ],
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "nexora_immutable_record()",
+    "localSHA256": "314870cf6ecaa48e304c8011b158564e8daf8d75d18e79fed042bfadbb75d7e4",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": false,
+    "historicalDefiner": null,
+    "localSettings": [
+      "search_path=pg_catalog, public, pg_temp"
+    ],
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "is_business_member(uuid)",
+    "localSHA256": "af90680f7120932e1e1ef38c362ac82159e4700ff4324a75a19177ad9cd7878a",
+    "historicalStagingSHA256": "219c6408b13150d8e3556517cdb43638f0c8baa75a5408b1dcb02f9ad59e0dc9",
+    "localOwner": "postgres",
+    "historicalOwner": "postgres",
+    "localDefiner": true,
+    "historicalDefiner": true,
+    "localSettings": [
+      "search_path=pg_catalog, public, pg_temp"
+    ],
+    "historicalSettings": [
+      "search_path=public"
+    ],
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "is_business_admin(uuid)",
+    "localSHA256": "e293dd0105fb7245f1d1eef16a9489c169841b8a7220c93c320eeba2b64eafe9",
+    "historicalStagingSHA256": "6a74e58fb1f53cc30453ea569d315835ceeaeaebe4803c5fad62ba6516e96754",
+    "localOwner": "postgres",
+    "historicalOwner": "postgres",
+    "localDefiner": true,
+    "historicalDefiner": true,
+    "localSettings": [
+      "search_path=pg_catalog, public, pg_temp"
+    ],
+    "historicalSettings": [
+      "search_path=public"
+    ],
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "nexora_apply_stock(uuid,uuid,numeric,inventory_transaction_type,numeric,uuid,text,jsonb)",
+    "localSHA256": "afd3e83c305b6627f64489c35595e44caf52b09b9bdf4e176e7617a4be9c8cfa",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": true,
+    "historicalDefiner": null,
+    "localSettings": [
+      "search_path=pg_catalog, public, pg_temp"
+    ],
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "process_pos_checkout(uuid,uuid,text,numeric,numeric,numeric,numeric,text,jsonb,uuid)",
+    "localSHA256": "8f2207bb9a9df52b9b61df1fb52ee87dfa3c0c45e0dc202878dd6db2951bac3a",
+    "historicalStagingSHA256": "7e2534dca08b94d153d278613c64697561fbe8272d44bbab2b202d14246b4b23",
+    "localOwner": "postgres",
+    "historicalOwner": "postgres",
+    "localDefiner": true,
+    "historicalDefiner": false,
+    "localSettings": [
+      "search_path=pg_catalog, public, pg_temp"
+    ],
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "process_pos_return(uuid,uuid,text,uuid,jsonb)",
+    "localSHA256": "c95420ebf8654935a39dbf5410177f265589e552beb52c336d3a5e125a20691d",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": true,
+    "historicalDefiner": null,
+    "localSettings": [
+      "search_path=pg_catalog, public, pg_temp"
+    ],
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "process_purchase_create(uuid,uuid,jsonb,text,date,uuid)",
+    "localSHA256": "757ecc8d5e3971dacb6ae113ce5a4ec3e5321cfcb726c3ccdd906626160f5797",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": true,
+    "historicalDefiner": null,
+    "localSettings": [
+      "search_path=pg_catalog, public, pg_temp"
+    ],
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "process_stock_in(uuid,uuid,jsonb,uuid)",
+    "localSHA256": "89783b19f557b139dbb19d6c5f2d7032ddf8d163f99b903c3e1b17a8eb3e80a8",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": true,
+    "historicalDefiner": null,
+    "localSettings": [
+      "search_path=pg_catalog, public, pg_temp"
+    ],
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "cancel_purchase(uuid,uuid)",
+    "localSHA256": "76e5015c3b43d12cfcc40b3fad7fceaa7d8feccdc6054fdb54df3a1e1163d0af",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": true,
+    "historicalDefiner": null,
+    "localSettings": [
+      "search_path=pg_catalog, public, pg_temp"
+    ],
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "atomic_stock_adjustment(uuid,uuid,numeric,inventory_transaction_type,numeric,uuid,text,uuid)",
+    "localSHA256": "93f18d91b43474eb3aaab4d56cde1ba118d208af5903463fd0fc0481ff237775",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": true,
+    "historicalDefiner": null,
+    "localSettings": [
+      "search_path=pg_catalog, public, pg_temp"
+    ],
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "enforce_recommendation_initial_state()",
+    "localSHA256": "cd309cddbc1345fc820e1cb253d9949d806126f5dad04edac6cfa6ff03b70d8a",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": false,
+    "historicalDefiner": null,
+    "localSettings": [
+      "search_path=pg_catalog, public, pg_temp"
+    ],
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "nexora_guard_membership()",
+    "localSHA256": "df701a97367a30b2eda1e10047d3d4aaa94105a4dc9f9f9b768cbcbfb938760c",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": false,
+    "historicalDefiner": null,
+    "localSettings": [
+      "search_path=pg_catalog, public, pg_temp"
+    ],
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "nexora_check_single_owner()",
+    "localSHA256": "ae6f5885daa482573b798e6c4a27fc3b9a7c5a29a7d29239819f3093fea756e0",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": true,
+    "historicalDefiner": null,
+    "localSettings": [
+      "search_path=pg_catalog, public, pg_temp"
+    ],
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "save_pos_product(uuid,jsonb,uuid)",
+    "localSHA256": "21a3482f05be61076cb209720a680be980bb05a4c795b0342268eeba4586b5d5",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": true,
+    "historicalDefiner": null,
+    "localSettings": [
+      "search_path=pg_catalog, public, pg_temp"
+    ],
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "refresh_recommendations(uuid,jsonb)",
+    "localSHA256": "f629fb9e55691c9c0c707bd22bf31e08a91c758e81dd15308f48cb59edf6d1be",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": true,
+    "historicalDefiner": null,
+    "localSettings": [
+      "search_path=pg_catalog, public, pg_temp"
+    ],
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "propose_autopilot_actions(uuid,jsonb)",
+    "localSHA256": "2c1770ceeda42d1aa42470324481209bd792922c6ef89bca5fa4a6c51648a3d2",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": true,
+    "historicalDefiner": null,
+    "localSettings": [
+      "search_path=pg_catalog, public, pg_temp"
+    ],
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "transition_recommendation_status(uuid,text,text)",
+    "localSHA256": "d4606d43ea540e81c728af3b9f6c2b412e9dc60093f25afcb8f279d33b5f7a5e",
+    "historicalStagingSHA256": "64f26c9c4587c4e47351876a4364e0a27802a2b526e812ab23c38861c8138d45",
+    "localOwner": "postgres",
+    "historicalOwner": "postgres",
+    "localDefiner": true,
+    "historicalDefiner": true,
+    "localSettings": [
+      "search_path=pg_catalog, public, pg_temp"
+    ],
+    "historicalSettings": [
+      "search_path=pg_catalog, public, pg_temp"
+    ],
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "process_pos_checkout_v26a(uuid,uuid,numeric,text,jsonb,uuid)",
+    "localSHA256": "14f9e78859d7f5cdc5c858cf3310092f1b4116372ebb7b220ded6a4efa1a03cc",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": false,
+    "historicalDefiner": null,
+    "localSettings": [
+      "search_path=pg_catalog, public, pg_temp"
+    ],
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "transfer_business_ownership(uuid,uuid)",
+    "localSHA256": "767deba9d8c852312014ffda09de8be18a4a5871a8ef94d34e43be16f3db4c43",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": true,
+    "historicalDefiner": null,
+    "localSettings": [
+      "search_path=pg_catalog, public, pg_temp"
+    ],
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  },
+  {
+    "signature": "nexora_record_expense_event()",
+    "localSHA256": "a48cb8769f391f5e11134f2a72f221a16b032c907e19deea6c575cee6a7422c9",
+    "historicalStagingSHA256": null,
+    "localOwner": "postgres",
+    "historicalOwner": null,
+    "localDefiner": true,
+    "historicalDefiner": null,
+    "localSettings": [
+      "search_path=pg_catalog, public, pg_temp"
+    ],
+    "historicalSettings": null,
+    "comparisonStatus": "Historical staging catalog dated 2026-11-15; not refreshed",
+    "exactDefinitionEqual": false
+  }
+]

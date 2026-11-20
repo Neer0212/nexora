@@ -4,6 +4,7 @@ import { useState, useRef, useEffect, useMemo, useTransition } from "react"
 import { Search, Plus, Minus, X, CreditCard, Banknote, UserPlus, Package, Loader2, AlertCircle, Receipt, ShoppingBag, Tag, ExternalLink } from "lucide-react"
 import { getPOSProducts, processCheckout, quickCreateCustomer, type CheckoutPayload } from "./actions"
 import { calculateCartTotals } from "@/lib/cart"
+import { requestKeyFor, type RequestIntent } from "./request-key"
 
 type Product = {
   id: string
@@ -46,7 +47,8 @@ export default function POSClient({ businessId, initialProducts, customers }: { 
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [successOrder, setSuccessOrder] = useState<string | null>(null)
-  const idempotencyKeyRef = useRef(crypto.randomUUID())
+  const idempotencyKeyRef = useRef<RequestIntent | null>(null)
+  const [successTotal, setSuccessTotal] = useState<number | null>(null)
   const [unknownBarcode, setUnknownBarcode] = useState<UnknownBarcode | null>(null)
   const [showNewCustomer, setShowNewCustomer] = useState(false)
   const [newCustomerName, setNewCustomerName] = useState("")
@@ -74,15 +76,19 @@ export default function POSClient({ businessId, initialProducts, customers }: { 
       return
     }
 
-    const remote = await getPOSProducts(businessId, code)
-    if (remote.length === 1) {
-      addToCart(remote[0])
-      if (!products.some(p => p.id === remote[0].id)) {
-        setProducts(prev => [remote[0], ...prev])
+    try {
+      const remote = await getPOSProducts(businessId, code)
+      if (remote.length === 1) {
+        addToCart(remote[0])
+        if (!products.some(p => p.id === remote[0].id)) {
+          setProducts(prev => [remote[0], ...prev])
+        }
+      } else {
+        // Unknown barcode — prompt quick-create
+        setUnknownBarcode({ code })
       }
-    } else {
-      // Unknown barcode — prompt quick-create
-      setUnknownBarcode({ code })
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Product lookup failed. Please retry.")
     }
   }
 
@@ -121,11 +127,16 @@ export default function POSClient({ businessId, initialProducts, customers }: { 
 
   useEffect(() => {
     if (search.trim().length > 2) {
+      let cancelled = false
       const timer = setTimeout(async () => {
-        const results = await getPOSProducts(businessId, search)
-        setProducts(results)
+        try {
+          const results = await getPOSProducts(businessId, search)
+          if (!cancelled) setProducts(results)
+        } catch (cause) {
+          if (!cancelled) setError(cause instanceof Error ? cause.message : "Product search failed")
+        }
       }, 300)
-      return () => clearTimeout(timer)
+      return () => { cancelled = true; clearTimeout(timer) }
     } else if (search.trim() === "") {
       const timer = setTimeout(() => setProducts(initialProducts), 0)
       return () => clearTimeout(timer)
@@ -144,10 +155,6 @@ export default function POSClient({ businessId, initialProducts, customers }: { 
     }))
   }
 
-  const updateCustomPrice = (cartId: string, price: number) => {
-    setCart(prev => prev.map(item => item.cartId === cartId ? { ...item, customPrice: price } : item))
-  }
-
   const removeCartItem = (cartId: string) => {
     setCart(prev => prev.filter(item => item.cartId !== cartId))
   }
@@ -162,21 +169,16 @@ export default function POSClient({ businessId, initialProducts, customers }: { 
   }, [cart, discount])
 
   const handleCheckout = (paymentMethod: string) => {
-    if (cart.length === 0) return
-    if (oversellItems.length > 0) {
-      setError(`Cannot checkout: insufficient stock for ${oversellItems.map(i => i.product.name).join(", ")}`)
-      return
-    }
+    if (cart.length === 0 || busy) return
 
     setBusy(true)
     setError(null)
     setSuccessOrder(null)
 
-    const payload: CheckoutPayload = {
+    const request = {
       customer_id: selectedCustomer || undefined,
       discount: discount,
       payment_method: paymentMethod,
-      idempotency_key: idempotencyKeyRef.current,
       items: cart.map(item => {
         const price = item.customPrice
         const cost = item.product.unit_cost || 0
@@ -196,36 +198,45 @@ export default function POSClient({ businessId, initialProducts, customers }: { 
         }
       })
     }
+    idempotencyKeyRef.current = requestKeyFor(idempotencyKeyRef.current, { businessId, ...request })
+    const payload: CheckoutPayload = { ...request, idempotency_key: idempotencyKeyRef.current.key }
 
     startTransition(async () => {
-      const res = await processCheckout(businessId, payload)
-      if (res.success) {
-        setCart([])
-        setSelectedCustomer(null)
-        setDiscount(0)
-        setSuccessOrder(res.orderNumber!)
-        idempotencyKeyRef.current = crypto.randomUUID() // Reset for next order
-      } else {
-        setError(res.error || "Checkout failed")
-      }
-      setBusy(false)
+      try {
+        const res = await processCheckout(businessId, payload)
+        if (res.success) {
+          setCart([])
+          setSelectedCustomer(null)
+          setDiscount(0)
+          setSuccessOrder(res.orderNumber!)
+          setSuccessTotal(res.total ?? null)
+          idempotencyKeyRef.current = null
+        } else {
+          setError(res.error || "Checkout failed")
+        }
+      } catch (cause) {
+        setError(cause instanceof Error ? cause.message : "Checkout failed. Retry the same checkout safely.")
+      } finally { setBusy(false) }
     })
   }
 
   const handleCreateCustomer = async () => {
     if (!newCustomerName) return
     setIsCreatingCustomer(true)
-    const res = await quickCreateCustomer(businessId, newCustomerName, newCustomerPhone)
-    if (res.success && res.customer) {
-      setLocalCustomers(prev => [...prev, { id: res.customer.id, name: res.customer.name, email: null, phone: res.customer.phone }])
-      setSelectedCustomer(res.customer.id)
-      setShowNewCustomer(false)
-      setNewCustomerName("")
-      setNewCustomerPhone("")
-    } else {
-      setError(res.error || "Failed to create customer")
-    }
-    setIsCreatingCustomer(false)
+    try {
+      const res = await quickCreateCustomer(businessId, newCustomerName, newCustomerPhone)
+      if (res.success && res.customer) {
+        setLocalCustomers(prev => [...prev, { id: res.customer.id, name: res.customer.name, email: null, phone: res.customer.phone }])
+        setSelectedCustomer(res.customer.id)
+        setShowNewCustomer(false)
+        setNewCustomerName("")
+        setNewCustomerPhone("")
+      } else {
+        setError(res.error || "Failed to create customer")
+      }
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Failed to create customer")
+    } finally { setIsCreatingCustomer(false) }
   }
 
   return (
@@ -287,6 +298,7 @@ export default function POSClient({ businessId, initialProducts, customers }: { 
                 <div>
                   <p className="font-semibold text-zinc-950">Checkout Successful</p>
                   <p>Order {successOrder} recorded and inventory updated.</p>
+                  {successTotal !== null && <p>Final total: ₹{successTotal.toLocaleString()}</p>}
                 </div>
               </div>
               <button onClick={() => setSuccessOrder(null)}><X className="h-4 w-4" /></button>
@@ -394,19 +406,10 @@ export default function POSClient({ businessId, initialProducts, customers }: { 
                     </div>
                     <button onClick={() => removeCartItem(item.cartId)} className="p-1.5 text-zinc-300 hover:text-rose-600 rounded-md transition-colors"><X className="w-4 h-4" /></button>
                   </div>
-                  {/* Custom price override */}
+                  {/* Catalog prices are authoritative at checkout. */}
                   <div className="mt-2 flex items-center gap-2">
                     <Tag className="w-3 h-3 text-zinc-400 shrink-0" />
-                    <input
-                      type="number"
-                      min="0"
-                      step="0.01"
-                      value={item.customPrice}
-                      onChange={e => updateCustomPrice(item.cartId, Number(e.target.value))}
-                      className="w-24 text-xs px-2 py-1 border border-zinc-300 rounded-lg outline-none focus:border-blue-600 text-zinc-950"
-                      title="Override unit price"
-                    />
-                    <span className="text-xs text-zinc-400">unit price</span>
+                    <span className="text-xs text-zinc-500">₹{item.customPrice.toLocaleString()} catalog unit price</span>
                   </div>
                 </div>
               )
@@ -415,6 +418,7 @@ export default function POSClient({ businessId, initialProducts, customers }: { 
         </div>
 
         <div className="p-5 border-t border-zinc-200 bg-zinc-50/50 space-y-3">
+          <p className="text-xs text-zinc-500">Final prices, stock and totals are confirmed at checkout. Use the order discount for a price reduction.</p>
           <div className="flex justify-between text-sm text-zinc-500">
             <span>Subtotal</span>
             <span>₹{totals.subtotal.toLocaleString()}</span>
@@ -450,14 +454,14 @@ export default function POSClient({ businessId, initialProducts, customers }: { 
           <div className="grid grid-cols-2 gap-3 mt-5">
             <button 
               onClick={() => handleCheckout("Cash")}
-              disabled={cart.length === 0 || busy || oversellItems.length > 0}
+              disabled={cart.length === 0 || busy}
               className="flex items-center justify-center gap-2 w-full py-4 rounded-xl font-semibold text-white bg-emerald-700 hover:bg-[#1C513E] disabled:opacity-50 transition-colors shadow-sm"
             >
               <Banknote className="w-5 h-5" /> Cash
             </button>
             <button 
               onClick={() => handleCheckout("UPI/Card")}
-              disabled={cart.length === 0 || busy || oversellItems.length > 0}
+              disabled={cart.length === 0 || busy}
               className="flex items-center justify-center gap-2 w-full py-4 rounded-xl font-semibold text-white bg-blue-600 hover:bg-blue-800 disabled:opacity-50 transition-colors shadow-sm"
             >
               {busy ? <Loader2 className="w-5 h-5 animate-spin" /> : <CreditCard className="w-5 h-5" />} Digital

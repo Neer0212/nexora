@@ -115,18 +115,15 @@ describe("Autopilot Action Engine (Phase 3G)", () => {
       expect(actions[0].recommendationId).toBe("rec-stockout-1")
       expect(actions[0].ruleId).toBe("RULE_INVENTORY_STOCKOUT_RISK_V1")
 
-      // Check parameter derivation from inventory row
-      expect(actions[0].simulationParameters?.type).toBe("inventory_reorder")
-      if (actions[0].simulationParameters?.type === "inventory_reorder") {
-        expect(actions[0].simulationParameters.unitCost).toBe(15)
-        expect(actions[0].simulationParameters.retailPrice).toBe(30)
-      }
+      // Financial baselines/targets require explicit operator assumptions.
+      expect(actions[0].simulationParameters).toBeNull()
+      expect(actions[0].approvedBy).toBeNull()
 
-      // Check second action (accepted rec -> approved action)
+      // Accepting a recommendation is not Autopilot approval.
       expect(actions[1].id).toBe("act-rec-supplier-1")
       expect(actions[1].domain).toBe("supplier")
-      expect(actions[1].status).toBe("approved")
-      expect(actions[1].approvalStatus).toBe("approved")
+      expect(actions[1].status).toBe("pending_approval")
+      expect(actions[1].approvalStatus).toBe("pending")
     })
 
     it("links matching Decision Simulator scenarios when available", () => {
@@ -151,8 +148,8 @@ describe("Autopilot Action Engine (Phase 3G)", () => {
       const overview = computeAutopilotOverview(actions)
 
       expect(overview.totalActions).toBe(2)
-      expect(overview.pendingApprovalCount).toBe(1)
-      expect(overview.approvedCount).toBe(1)
+      expect(overview.pendingApprovalCount).toBe(2)
+      expect(overview.approvedCount).toBe(0)
       expect(overview.simulatedCount).toBe(0)
       expect(overview.rejectedCount).toBe(0)
     })
@@ -163,7 +160,7 @@ describe("Autopilot Action Engine (Phase 3G)", () => {
       const actions = generateAutopilotActions(mockWorkspaceData, mockRecommendations)
 
       const pendingOnly = filterAutopilotActions(actions, { status: "pending_approval" })
-      expect(pendingOnly).toHaveLength(1)
+      expect(pendingOnly).toHaveLength(2)
       expect(pendingOnly[0].id).toBe("act-rec-stockout-1")
 
       const supplierOnly = filterAutopilotActions(actions, { domain: "supplier" })
@@ -188,9 +185,12 @@ describe("Autopilot Action Engine (Phase 3G)", () => {
 
     it("safely executes simulation on approved actions and outputs non-mutation disclaimer", () => {
       const actions = generateAutopilotActions(mockWorkspaceData, mockRecommendations)
-      const approvedAction = actions[1] // status === 'approved'
+      const approvedAction = { ...actions[1], status: "approved" as const, approvalStatus: "approved" as const }
 
-      const { updatedAction, events } = executeSimulatedAction(approvedAction)
+      const { updatedAction, events } = executeSimulatedAction(approvedAction, {
+        type: "supplier_terms_adjustment", supplierName: "Coffee Importers LLC", currentOnTimeRate: 68,
+        targetOnTimeRate: 90, reorderBufferDays: 5, totalDeliveries: 20, avgOrderValue: 200,
+      })
 
       expect(updatedAction.status).toBe("simulated")
       expect(updatedAction.executionStatus).toBe("simulated")
@@ -226,6 +226,8 @@ describe("Autopilot Action Engine (Phase 3G)", () => {
         reorderQuantity: 100,
         unitCost: 15,
         retailPrice: 30,
+        currentStock: 4,
+        avgDailySales: 2,
       })
       expect(invSim.updatedAction.status).toBe("simulated")
       expect(invSim.updatedAction.simulationResult?.disclaimer).toBe(
@@ -240,11 +242,45 @@ describe("Autopilot Action Engine (Phase 3G)", () => {
         currentOnTimeRate: 68,
         targetOnTimeRate: 90,
         reorderBufferDays: 5,
+        totalDeliveries: 20,
+        avgOrderValue: 200,
       })
       expect(supSim.updatedAction.status).toBe("simulated")
 
       // Verify workspace data after simulations is identical to snapshotBefore
       expect(mockWorkspaceData).toEqual(snapshotBefore)
     })
+  })
+})
+
+describe("Phase 2.5 proposal and simulation integrity", () => {
+  it("never generates proposals for terminal recommendations or invents approval", () => {
+    const recs = ["completed", "dismissed", "expired", "accepted", "in_progress"].map((status) => ({
+      ...mockRecommendations[0], status: status as RecommendationRecord["status"],
+    }))
+    const result = generateAutopilotActions(mockWorkspaceData, recs)
+    expect(result).toHaveLength(2)
+    expect(result.every((action) => action.status === "pending_approval" && action.approvedBy === null && action.simulatedAt === null)).toBe(true)
+  })
+
+  it("preserves nullable confidence and historical object evidence", () => {
+    const rec = { ...mockRecommendations[0], confidence: null, legacyEvidence: { original: { value: 12 } } }
+    expect(generateAutopilotActions(mockWorkspaceData, [rec])[0]).toMatchObject({ confidence: null, legacyEvidence: rec.legacyEvidence })
+  })
+
+  it("rejects cross-workspace source records", () => {
+    expect(() => generateAutopilotActions(mockWorkspaceData, [{ ...mockRecommendations[0], businessId: "foreign" }])).toThrow("active workspace")
+  })
+
+  it("requires missing baselines and rejects invalid or mismatched simulation inputs", () => {
+    const action = { ...generateAutopilotActions(mockWorkspaceData, mockRecommendations)[0], status: "approved" as const }
+    expect(() => executeSimulatedAction(action)).toThrow("Missing simulation")
+    expect(() => executeSimulatedAction(action, { type: "inventory_reorder", reorderQuantity: 20, unitCost: 5, retailPrice: 10 })).toThrow("current stock")
+    const valid = { type: "inventory_reorder" as const, reorderQuantity: 20, unitCost: 5, retailPrice: 10, currentStock: 3, avgDailySales: 2 }
+    for (const unitCost of [-1, NaN, Infinity]) expect(() => executeSimulatedAction(action, { ...valid, unitCost })).toThrow("unit cost")
+    expect(() => executeSimulatedAction(action, { type: "general_investigation", parameters: {} })).toThrow("approved action type")
+    const result = executeSimulatedAction(action, { ...valid, currentStock: 0, avgDailySales: 0, unitCost: 0 })
+    expect(result.updatedAction.simulationResult?.projectedMetrics[0].baselineValue).toBe(0)
+    expect(result.updatedAction.simulationResult?.financialImpact.estimatedCapitalOutlay).toBe(0)
   })
 })

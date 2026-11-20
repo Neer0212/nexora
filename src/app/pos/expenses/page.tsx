@@ -18,9 +18,7 @@ export default async function ExpensesPage() {
     .order('expense_date', { ascending: false })
     .limit(200)
 
-  if (expensesError) {
-    console.error("Error fetching expenses:", expensesError)
-  }
+  if (expensesError) throw new Error("Unable to load expenses: " + expensesError.message)
   
   const { data: suppliers, error: suppliersError } = await supabase
     .from('suppliers')
@@ -28,9 +26,7 @@ export default async function ExpensesPage() {
     .eq('business_id', ctx.businessId)
     .order('name')
 
-  if (suppliersError) {
-    console.error("Error fetching suppliers:", suppliersError)
-  }
+  if (suppliersError) throw new Error("Unable to load suppliers: " + suppliersError.message)
 
   return (
     <ExpensesClient 

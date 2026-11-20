@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState } from "react"
+import React, { useState, useRef } from "react"
 import { useRouter } from "next/navigation"
 import { Plus, Search, Pencil, Mail, Phone, MapPin, ChevronDown, ChevronUp, Package, IndianRupee, X } from "lucide-react"
 import { saveSupplier, getSupplierActivity } from "./actions"
@@ -32,11 +32,14 @@ export default function SuppliersClient({
   const [isLoading, setIsLoading] = useState(false)
   const [expandedId, setExpandedId] = useState<string | null>(null)
   type SupplierActivityData = {
-    purchases: { id: string, description: string, category: string, expense_date: string, amount: number }[],
-    transactions: { id: string, quantity: number, created_at: string, variant: { sku: string, product: { name: string } } }[]
+    purchases: { id: string, purchase_number: string, order_date: string, total_amount: number, status: string }[],
+    transactions: { id: string, quantity: number, created_at: string, product: { name: string; sku: string | null } | null }[]
   }
   const [supplierActivity, setSupplierActivity] = useState<SupplierActivityData | null>(null)
   const [loadingActivity, setLoadingActivity] = useState(false)
+  const [activityError, setActivityError] = useState<string | null>(null)
+  const [saveError, setSaveError] = useState<string | null>(null)
+  const activityRequest = useRef(0)
 
   const [formData, setFormData] = useState({
     name: "",
@@ -56,6 +59,7 @@ export default function SuppliersClient({
   })
 
   const handleOpenModal = (supplier?: Supplier) => {
+    setSaveError(null)
     if (supplier) {
       setEditingSupplier(supplier)
       setFormData({
@@ -94,14 +98,14 @@ export default function SuppliersClient({
       setIsModalOpen(false)
       router.refresh()
     } catch (error) {
-      console.error(error)
-      alert("Failed to save supplier")
+      setSaveError(error instanceof Error ? error.message : "Failed to save supplier")
     } finally {
       setIsLoading(false)
     }
   }
 
   const toggleExpand = async (id: string) => {
+    const request = ++activityRequest.current
     if (expandedId === id) {
       setExpandedId(null)
       return
@@ -109,18 +113,21 @@ export default function SuppliersClient({
     
     setExpandedId(id)
     setLoadingActivity(true)
+    setActivityError(null)
+    setSupplierActivity(null)
     try {
       const activity = await getSupplierActivity(businessId, id)
-      setSupplierActivity(activity)
+      if (request === activityRequest.current) setSupplierActivity(activity)
     } catch (error) {
-      console.error(error)
+      if (request === activityRequest.current) setActivityError(error instanceof Error ? error.message : "Unable to load supplier activity")
     } finally {
-      setLoadingActivity(false)
+      if (request === activityRequest.current) setLoadingActivity(false)
     }
   }
 
   return (
     <div className="p-6 max-w-7xl mx-auto space-y-6">
+      {saveError && <p role="alert" className="rounded-xl bg-rose-50 p-4 text-sm text-rose-700">{saveError}</p>}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h1 className="text-3xl font-semibold tracking-tight text-zinc-950 sm:text-4xl">Suppliers</h1>
@@ -243,15 +250,15 @@ export default function SuppliersClient({
                               </h4>
                               {loadingActivity ? (
                                 <p className="text-sm text-zinc-500">Loading...</p>
-                              ) : (supplierActivity?.purchases?.length ?? 0) > 0 ? (
+                              ) : activityError ? <p role="alert" className="text-sm text-rose-700">{activityError}</p> : (supplierActivity?.purchases?.length ?? 0) > 0 ? (
                                 <ul className="space-y-3">
                                   {supplierActivity?.purchases.map((p) => (
                                     <li key={p.id} className="bg-white p-3 rounded-xl border border-zinc-200 flex justify-between items-center shadow-sm">
                                       <div>
-                                        <p className="text-sm font-medium text-zinc-950">{p.description || p.category}</p>
-                                        <p className="text-xs text-zinc-500">{new Date(p.expense_date).toLocaleDateString()}</p>
+                                        <p className="text-sm font-medium text-zinc-950">{p.purchase_number} · {p.status}</p>
+                                        <p className="text-xs text-zinc-500">{new Date(p.order_date).toLocaleDateString()}</p>
                                       </div>
-                                      <span className="text-sm font-semibold text-zinc-950">₹{Number(p.amount).toFixed(2)}</span>
+                                      <span className="text-sm font-semibold text-zinc-950">₹{Number(p.total_amount).toFixed(2)}</span>
                                     </li>
                                   ))}
                                 </ul>
@@ -262,24 +269,24 @@ export default function SuppliersClient({
                             
                             <div>
                               <h4 className="text-xs font-medium text-blue-600 mb-3 flex items-center gap-2">
-                                <span title="Recent Inventory"><Package className="w-3.5 h-3.5" /></span> Inventory Received
+                                <span title="Recent Inventory"><Package className="w-3.5 h-3.5" /></span> Inventory Movements
                               </h4>
                               {loadingActivity ? (
                                 <p className="text-sm text-zinc-500">Loading...</p>
-                              ) : (supplierActivity?.transactions?.length ?? 0) > 0 ? (
+                              ) : activityError ? <p role="alert" className="text-sm text-rose-700">{activityError}</p> : (supplierActivity?.transactions?.length ?? 0) > 0 ? (
                                 <ul className="space-y-3">
                                   {supplierActivity?.transactions.map((t) => (
                                     <li key={t.id} className="bg-white p-3 rounded-xl border border-zinc-200 flex justify-between items-center shadow-sm">
                                       <div>
-                                        <p className="text-sm font-medium text-zinc-950">{t.variant?.product?.name} ({t.variant?.sku})</p>
+                                        <p className="text-sm font-medium text-zinc-950">{t.product?.name || "Unknown product"} {t.product?.sku && `(${t.product.sku})`}</p>
                                         <p className="text-xs text-zinc-500">{new Date(t.created_at).toLocaleDateString()}</p>
                                       </div>
-                                      <span className="text-sm font-semibold text-emerald-600">+{t.quantity}</span>
+                                      <span className={`text-sm font-semibold ${t.quantity >= 0 ? "text-emerald-600" : "text-rose-600"}`}>{t.quantity > 0 ? "+" : ""}{t.quantity}</span>
                                     </li>
                                   ))}
                                 </ul>
                               ) : (
-                                <p className="text-sm text-zinc-500 bg-white p-3 rounded-xl border border-zinc-200">No inventory received from this supplier.</p>
+                                <p className="text-sm text-zinc-500 bg-white p-3 rounded-xl border border-zinc-200">No inventory movements for this supplier.</p>
                               )}
                             </div>
                           </div>
@@ -310,6 +317,7 @@ export default function SuppliersClient({
             </div>
             
             <form onSubmit={handleSave} className="flex-1 overflow-y-auto p-6">
+              {saveError && <p role="alert" className="mb-4 text-sm text-rose-700">{saveError}</p>}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="col-span-2">
                   <label className="block text-sm font-medium text-zinc-950 mb-1.5">Supplier Name*</label>

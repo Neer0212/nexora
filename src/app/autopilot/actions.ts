@@ -15,11 +15,14 @@
 
 import { revalidatePath } from "next/cache"
 import { createClient } from "@/lib/supabase/server"
-import { getWorkspaceContext } from "@/lib/workspace-data"
+import { getWorkspaceContext, getWorkspaceData } from "@/lib/workspace-data"
+import { assertPermission } from "@/lib/permissions"
+import { refreshRecommendations } from "@/app/recommendations/actions"
 import {
   computeAutopilotOverview,
   filterAutopilotActions,
   executeSimulatedAction,
+  generateAutopilotActions,
 } from "@/lib/autopilot-engine"
 import type {
   AutopilotActionRecord,
@@ -52,11 +55,14 @@ function mapDatabaseRowToActionRecord(r: Record<string, unknown>): AutopilotActi
     entityName: r.entity_name ? String(r.entity_name) : null,
     priority: r.priority as AutopilotActionRecord["priority"],
     priorityScore: Number(r.priority_score || 0),
-    confidence: Number(r.confidence || 0),
+    confidence: r.confidence == null ? null : Number(r.confidence),
     expectedImpact: String(r.expected_impact),
     impactValue: r.impact_value !== null && r.impact_value !== undefined ? Number(r.impact_value) : null,
     evidenceSummary: String(r.evidence_summary),
     evidence: Array.isArray(r.evidence) ? r.evidence : [],
+    legacyEvidence: !Array.isArray(r.evidence) && r.evidence != null && typeof r.evidence === "object"
+      ? r.evidence as Record<string, unknown> : null,
+    ruleId: r.rule_id ? String(r.rule_id) : null,
     status: r.status as AutopilotActionRecord["status"],
     approvalStatus: r.approval_status as AutopilotActionRecord["approvalStatus"],
     executionStatus: r.execution_status as AutopilotActionRecord["executionStatus"],
@@ -86,6 +92,7 @@ export async function getAutopilotData(
 > {
   try {
     const context = await getWorkspaceContext()
+    assertPermission(context.role, "read")
     const targetBusinessId = explicitBusinessId || context.businessId
 
     if (context.businessId !== targetBusinessId) {
@@ -168,7 +175,8 @@ export async function approveAction(
   notes?: string
 ): Promise<ActionResult<AutopilotActionRecord>> {
   try {
-    await getWorkspaceContext()
+    const context = await getWorkspaceContext()
+    assertPermission(context.role, "governance.manage")
     const supabase = await createClient()
     const { data: { user }, error: authError } = await supabase.auth.getUser()
 
@@ -183,12 +191,17 @@ export async function approveAction(
       }
     }
 
+    const { data: scopedAction, error: scopeError } = await supabase.from("autopilot_actions").select("id")
+      .eq("id", actionId).eq("business_id", context.businessId).maybeSingle()
+    if (scopeError) return { success: false, error: scopeError.message, code: scopeError.code }
+    if (!scopedAction) return { success: false, error: "Action not found or access denied." }
+
     const { data: rpcData, error: rpcError } = await (supabase as unknown as {
       rpc: (name: string, params: Record<string, unknown>) => Promise<{ data: Record<string, unknown> | null; error: { message: string; code?: string } | null }>
     }).rpc("transition_autopilot_action_status", {
       p_action_id: actionId,
       p_new_status: "approved",
-      p_notes: notes || "Approved by workspace owner",
+      p_notes: notes || "Approved by authorized workspace administrator",
     })
 
     if (rpcError) {
@@ -220,7 +233,8 @@ export async function rejectAction(
   reason?: string
 ): Promise<ActionResult<AutopilotActionRecord>> {
   try {
-    await getWorkspaceContext()
+    const context = await getWorkspaceContext()
+    assertPermission(context.role, "governance.manage")
     const supabase = await createClient()
     const { data: { user }, error: authError } = await supabase.auth.getUser()
 
@@ -234,6 +248,11 @@ export async function rejectAction(
         error: "Database transition RPC is unavailable. Status transitions require authoritative transition_autopilot_action_status.",
       }
     }
+
+    const { data: scopedAction, error: scopeError } = await supabase.from("autopilot_actions").select("id")
+      .eq("id", actionId).eq("business_id", context.businessId).maybeSingle()
+    if (scopeError) return { success: false, error: scopeError.message, code: scopeError.code }
+    if (!scopedAction) return { success: false, error: "Action not found or access denied." }
 
     const { data: rpcData, error: rpcError } = await (supabase as unknown as {
       rpc: (name: string, params: Record<string, unknown>) => Promise<{ data: Record<string, unknown> | null; error: { message: string; code?: string } | null }>
@@ -273,6 +292,7 @@ export async function runSimulatedExecution(
 ): Promise<ActionResult<AutopilotActionRecord>> {
   try {
     const context = await getWorkspaceContext()
+    assertPermission(context.role, "governance.manage")
     const supabase = await createClient()
     const { data: { user }, error: authError } = await supabase.auth.getUser()
 
@@ -311,7 +331,7 @@ export async function runSimulatedExecution(
     }
 
     // Execute safe simulation (pure function, does NOT mutate live business data)
-    const { updatedAction } = executeSimulatedAction(action, customParams)
+    const { updatedAction } = executeSimulatedAction(action, customParams, context.currencyCode)
 
     // 2. Authoritative database RPC transition
     if (typeof (supabase as unknown as { rpc?: unknown }).rpc !== "function") {
@@ -360,7 +380,8 @@ export async function cancelAction(
   notes?: string
 ): Promise<ActionResult<AutopilotActionRecord>> {
   try {
-    await getWorkspaceContext()
+    const context = await getWorkspaceContext()
+    assertPermission(context.role, "governance.manage")
     const supabase = await createClient()
     const { data: { user }, error: authError } = await supabase.auth.getUser()
 
@@ -374,6 +395,11 @@ export async function cancelAction(
         error: "Database transition RPC is unavailable. Status transitions require authoritative transition_autopilot_action_status.",
       }
     }
+
+    const { data: scopedAction, error: scopeError } = await supabase.from("autopilot_actions").select("id")
+      .eq("id", actionId).eq("business_id", context.businessId).maybeSingle()
+    if (scopeError) return { success: false, error: scopeError.message, code: scopeError.code }
+    if (!scopedAction) return { success: false, error: "Action not found or access denied." }
 
     const { data: rpcData, error: rpcError } = await (supabase as unknown as {
       rpc: (name: string, params: Record<string, unknown>) => Promise<{ data: Record<string, unknown> | null; error: { message: string; code?: string } | null }>
@@ -411,7 +437,8 @@ export async function reopenAction(
   actionId: string
 ): Promise<ActionResult<AutopilotActionRecord>> {
   try {
-    await getWorkspaceContext()
+    const context = await getWorkspaceContext()
+    assertPermission(context.role, "governance.manage")
     const supabase = await createClient()
     const { data: { user }, error: authError } = await supabase.auth.getUser()
 
@@ -425,6 +452,11 @@ export async function reopenAction(
         error: "Database transition RPC is unavailable. Status transitions require authoritative transition_autopilot_action_status.",
       }
     }
+
+    const { data: scopedAction, error: scopeError } = await supabase.from("autopilot_actions").select("id")
+      .eq("id", actionId).eq("business_id", context.businessId).maybeSingle()
+    if (scopeError) return { success: false, error: scopeError.message, code: scopeError.code }
+    if (!scopedAction) return { success: false, error: "Action not found or access denied." }
 
     const { data: rpcData, error: rpcError } = await (supabase as unknown as {
       rpc: (name: string, params: Record<string, unknown>) => Promise<{ data: Record<string, unknown> | null; error: { message: string; code?: string } | null }>
@@ -463,6 +495,7 @@ export async function getActionAuditHistory(
 ): Promise<ActionResult<AutopilotActionEvent[]>> {
   try {
     const context = await getWorkspaceContext()
+    assertPermission(context.role, "read")
     const supabase = await createClient()
 
     const { data: eventRows, error } = await supabase
@@ -497,5 +530,43 @@ export async function getActionAuditHistory(
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Failed to load audit history"
     return { success: false, error: message }
+  }
+}
+
+/** Persist only proposal references; authoritative evidence, actor and lifecycle are derived by SQL. */
+export async function generateAutopilotProposals(
+  explicitBusinessId?: string | null
+): Promise<ActionResult<{ actions: AutopilotActionRecord[]; overview: AutopilotOverview }>> {
+  try {
+    const context = await getWorkspaceContext()
+    const businessId = explicitBusinessId || context.businessId
+    if (businessId !== context.businessId) return { success: false, error: "Access denied to requested business workspace." }
+    assertPermission(context.role, "governance.manage")
+    const refreshed = await refreshRecommendations(businessId)
+    if (!refreshed.success) return refreshed
+    const workspace = await getWorkspaceData({ strict: true })
+    if (workspace.context.businessId !== businessId) return { success: false, error: "Workspace changed during evaluation. Please retry." }
+    const supabase = await createClient()
+    const { data: scenarios, error: scenarioError } = await supabase.from("decision_scenarios")
+      .select("id,name").eq("business_id", businessId)
+    if (scenarioError) return { success: false, error: scenarioError.message, code: scenarioError.code }
+    const proposals = generateAutopilotActions(workspace, refreshed.data.recommendations, scenarios || [])
+    if (typeof supabase.rpc !== "function") return { success: false, error: "Database proposal RPC is unavailable." }
+    const { data, error } = await supabase.rpc("propose_autopilot_actions", {
+      p_business_id: businessId,
+      p_proposals: proposals.map((proposal) => ({
+        recommendation_id: proposal.recommendationId, scenario_id: proposal.scenarioId,
+        action_type: proposal.actionType, simulation_parameters: proposal.simulationParameters,
+      })),
+    })
+    if (error) return { success: false, error: error.message, code: error.code }
+    if (!Array.isArray(data)) return { success: false, error: "Database proposal procedure returned no records." }
+    revalidatePath("/autopilot")
+    // Include the actual audit trail and authoritative UUIDs, including previously proposed actions.
+    const result = await getAutopilotData(undefined, businessId)
+    if (!result.success) return { ...result, error: `Proposals were persisted, but reloading failed: ${result.error}` }
+    return result
+  } catch (err) {
+    return { success: false, error: err instanceof Error ? err.message : "Failed to generate Autopilot proposals." }
   }
 }

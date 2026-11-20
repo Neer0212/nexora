@@ -1,0 +1,220 @@
+{
+  "timestamp": "2026-11-17T05:20:51.044Z",
+  "packageFiles": [
+    {
+      "file": "package.json",
+      "sha256": "9a39bca3e069b00069d226925bc9f3609f35ebefb07970f1116a36991327c08c"
+    },
+    {
+      "file": "package-lock.json",
+      "sha256": "bcea5629e3aaa4027ea4184f07c9bf080a6c97ca43476a30f426160e892eb391"
+    }
+  ],
+  "browserBundle": {
+    "browserEntry": "./dist/exceljs.min.js",
+    "sha256": "7e49da68588e250dbb8bba190d2caa8ab3787cc0284bda1d8b2f805c4df742c9",
+    "sourceMapSha256": "b65fb09908a8e2a3aaa6c751465c1662fc11fdfd59ae970b8b2d544fc18f6ac7",
+    "matchingSources": [
+      "node_modules/jszip/dist/jszip.min.js",
+      "node_modules/uuid/dist/index.js",
+      "node_modules/uuid/dist/md5-browser.js",
+      "node_modules/uuid/dist/nil.js",
+      "node_modules/uuid/dist/parse.js",
+      "node_modules/uuid/dist/regex.js",
+      "node_modules/uuid/dist/rng-browser.js",
+      "node_modules/uuid/dist/sha1-browser.js",
+      "node_modules/uuid/dist/stringify.js",
+      "node_modules/uuid/dist/v1.js",
+      "node_modules/uuid/dist/v3.js",
+      "node_modules/uuid/dist/v35.js",
+      "node_modules/uuid/dist/v4.js",
+      "node_modules/uuid/dist/v5.js",
+      "node_modules/uuid/dist/validate.js",
+      "node_modules/uuid/dist/version.js"
+    ]
+  },
+  "rpcCalls": [
+    {
+      "file": "src/app/pos/actions.ts",
+      "name": "process_pos_checkout_v26a",
+      "keys": [
+        "p_business_id",
+        "p_customer_id",
+        "p_discount",
+        "p_payment_method",
+        "p_items",
+        "p_idempotency_key"
+      ]
+    },
+    {
+      "file": "src/app/pos/orders/actions.ts",
+      "name": "process_pos_return",
+      "keys": [
+        "p_business_id",
+        "p_original_order_id",
+        "p_reason",
+        "p_idempotency_key",
+        "p_items"
+      ]
+    },
+    {
+      "file": "src/app/pos/purchases/actions.ts",
+      "name": "process_purchase_create",
+      "keys": [
+        "p_business_id",
+        "p_supplier_id",
+        "p_items",
+        "p_notes",
+        "p_expected_date",
+        "p_idempotency_key"
+      ]
+    },
+    {
+      "file": "src/app/pos/purchases/actions.ts",
+      "name": "process_stock_in",
+      "keys": [
+        "p_business_id",
+        "p_purchase_id",
+        "p_items",
+        "p_idempotency_key"
+      ]
+    },
+    {
+      "file": "src/app/pos/purchases/actions.ts",
+      "name": "cancel_purchase",
+      "keys": [
+        "p_business_id",
+        "p_purchase_id"
+      ]
+    },
+    {
+      "file": "src/app/pos/products/actions.ts",
+      "name": "save_pos_product",
+      "keys": [
+        "p_business_id",
+        "p_product",
+        "p_idempotency_key"
+      ]
+    },
+    {
+      "file": "src/app/pos/products/actions.ts",
+      "name": "save_pos_product",
+      "keys": [
+        "p_business_id",
+        "p_product",
+        "p_idempotency_key"
+      ]
+    },
+    {
+      "file": "src/app/pos/inventory/actions.ts",
+      "name": "atomic_stock_adjustment",
+      "keys": [
+        "p_business_id",
+        "p_product_id",
+        "p_delta",
+        "p_type",
+        "p_unit_cost",
+        "p_supplier_id",
+        "p_reference",
+        "p_idempotency_key"
+      ]
+    },
+    {
+      "file": "src/app/recommendations/actions.ts",
+      "name": "refresh_recommendations",
+      "keys": [
+        "p_business_id",
+        "p_recommendations"
+      ]
+    },
+    {
+      "file": "src/app/recommendations/actions.ts",
+      "name": "transition_recommendation_status",
+      "keys": [
+        "p_recommendation_id",
+        "p_new_status",
+        "p_notes"
+      ]
+    },
+    {
+      "file": "src/app/autopilot/actions.ts",
+      "name": "transition_autopilot_action_status",
+      "keys": [
+        "p_action_id",
+        "p_new_status",
+        "p_notes"
+      ]
+    },
+    {
+      "file": "src/app/autopilot/actions.ts",
+      "name": "transition_autopilot_action_status",
+      "keys": [
+        "p_action_id",
+        "p_new_status",
+        "p_notes"
+      ]
+    },
+    {
+      "file": "src/app/autopilot/actions.ts",
+      "name": "transition_autopilot_action_status",
+      "keys": [
+        "p_action_id",
+        "p_new_status",
+        "p_notes",
+        "p_simulation_params",
+        "p_simulation_result"
+      ]
+    },
+    {
+      "file": "src/app/autopilot/actions.ts",
+      "name": "transition_autopilot_action_status",
+      "keys": [
+        "p_action_id",
+        "p_new_status",
+        "p_notes"
+      ]
+    },
+    {
+      "file": "src/app/autopilot/actions.ts",
+      "name": "transition_autopilot_action_status",
+      "keys": [
+        "p_action_id",
+        "p_new_status",
+        "p_notes"
+      ]
+    },
+    {
+      "file": "src/app/autopilot/actions.ts",
+      "name": "propose_autopilot_actions",
+      "keys": [
+        "p_business_id",
+        "p_proposals"
+      ]
+    }
+  ],
+  "localCatalogContractFailures": [
+    {
+      "file": "src/app/pos/inventory/actions.ts",
+      "name": "atomic_stock_adjustment",
+      "keys": [
+        "p_business_id",
+        "p_product_id",
+        "p_delta",
+        "p_type",
+        "p_unit_cost",
+        "p_supplier_id",
+        "p_reference",
+        "p_idempotency_key"
+      ],
+      "matching_signatures": []
+    }
+  ],
+  "tests": {
+    "exitCode": 0,
+    "passed": 990,
+    "failed": 0,
+    "total": 990,
+    "files": 62,
+    "success": true
+  }
+}

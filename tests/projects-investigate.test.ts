@@ -12,7 +12,7 @@
  * - Missing deadline handling (no false "overdue" alerts when deadline is null)
  * - Overdue detection (strictly deadline < today && status !== 'completed')
  * - Insufficient Evidence classification when project has no dates, budget, or costs
- * - Database query failures handled gracefully without crashing the page
+ * - Database query failures surfaced instead of incomplete project metrics
  */
 
 import { describe, it, expect, vi } from "vitest"
@@ -405,9 +405,9 @@ describe("Project Intelligence Architecture", () => {
   })
 
   // -------------------------------------------------------------------------
-  // 13. Graceful handling of database query failures
+  // 13. Explicit database query failures
   // -------------------------------------------------------------------------
-  it("handles database query failures without throwing exceptions", async () => {
+  it("surfaces database query failures instead of reporting incomplete projects", async () => {
     vi.resetModules()
     const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {})
 
@@ -427,10 +427,8 @@ describe("Project Intelligence Architecture", () => {
     }))
 
     const { appendOperationalData } = await import("@/lib/pos-integration")
-    const result = await appendOperationalData("test-biz", [])
-
-    expect(Array.isArray(result)).toBe(true)
-    expect(errorSpy).toHaveBeenCalled()
+    await expect(appendOperationalData("test-biz", [])).rejects.toThrow("relation projects does not exist")
+    expect(errorSpy).not.toHaveBeenCalled()
     errorSpy.mockRestore()
   })
 

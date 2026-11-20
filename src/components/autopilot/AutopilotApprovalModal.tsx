@@ -10,6 +10,7 @@ interface AutopilotApprovalModalProps {
   onClose: () => void
   onConfirm: (actionId: string, notes?: string) => Promise<void>
   isSubmitting: boolean
+  errorMessage?: string | null
 }
 
 export default function AutopilotApprovalModal({
@@ -18,6 +19,7 @@ export default function AutopilotApprovalModal({
   onClose,
   onConfirm,
   isSubmitting,
+  errorMessage,
 }: AutopilotApprovalModalProps) {
   const [notes, setNotes] = useState("")
 
@@ -26,7 +28,6 @@ export default function AutopilotApprovalModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     await onConfirm(action.id, notes.trim() || undefined)
-    setNotes("")
   }
 
   return (
@@ -61,6 +62,7 @@ export default function AutopilotApprovalModal({
         </div>
 
         <form onSubmit={handleSubmit} className="p-5 space-y-4">
+          {errorMessage && <p role="alert" className="text-sm text-rose-700">{errorMessage}</p>}
           <div className="rounded-xl border border-stone-200 dark:border-stone-800 bg-stone-50/60 dark:bg-stone-950/40 p-3.5 text-xs">
             <span className="text-[10px] uppercase font-semibold text-stone-400 tracking-wider">
               Selected Proposed Action

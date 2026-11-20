@@ -21,6 +21,8 @@ import AutopilotSimulationModal from "./AutopilotSimulationModal"
 import AutopilotActionDetailDrawer from "./AutopilotActionDetailDrawer"
 import EmptyState from "@/components/shared/EmptyState"
 import {
+  getAutopilotData,
+  generateAutopilotProposals,
   approveAction,
   rejectAction,
   runSimulatedExecution,
@@ -31,6 +33,7 @@ interface AutopilotViewProps {
   initialActions: AutopilotActionRecord[]
   overview: AutopilotOverview
   currencyCode?: string
+  initialError?: string | null
   businessName?: string
 }
 
@@ -39,6 +42,7 @@ export default function AutopilotView({
   overview: initialOverview,
   currencyCode = "USD",
   businessName = "Business",
+  initialError = null,
 }: AutopilotViewProps) {
   const [actions, setActions] = useState<AutopilotActionRecord[]>(initialActions)
   const [filters, setFilters] = useState<AutopilotFilters>({
@@ -54,6 +58,28 @@ export default function AutopilotView({
   const [rejectingAction, setRejectingAction] = useState<AutopilotActionRecord | null>(null)
   const [simulatingAction, setSimulatingAction] = useState<AutopilotActionRecord | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isLoading, setIsLoading] = useState(false)
+  const [loadFailed, setLoadFailed] = useState(Boolean(initialError))
+  const [errorMessage, setErrorMessage] = useState<string | null>(initialError)
+  const [successMessage, setSuccessMessage] = useState<string | null>(null)
+  const [recentActivity, setRecentActivity] = useState(initialOverview.recentActivity)
+
+  const handleLoad = async (generate = false) => {
+    setIsLoading(true)
+    setErrorMessage(null)
+    setSuccessMessage(null)
+    try {
+      const result = await (generate ? generateAutopilotProposals() : getAutopilotData())
+      if (!result.success) { setErrorMessage(result.error); return }
+      setActions(result.data.actions)
+      setRecentActivity(result.data.overview.recentActivity)
+      setSelectedAction(null)
+      setLoadFailed(false)
+      setSuccessMessage(generate ? "Proposals saved. Each proposal requires explicit approval." : "Autopilot data reloaded.")
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : "Failed to load Autopilot.")
+    } finally { setIsLoading(false) }
+  }
 
   // Compute live overview counts from current action state
   const overview: AutopilotOverview = useMemo(() => {
@@ -63,9 +89,9 @@ export default function AutopilotView({
       approvedCount: actions.filter((a) => a.status === "approved").length,
       simulatedCount: actions.filter((a) => a.status === "simulated").length,
       rejectedCount: actions.filter((a) => a.status === "rejected").length,
-      recentActivity: initialOverview.recentActivity,
+      recentActivity,
     }
-  }, [actions, initialOverview.recentActivity])
+  }, [actions, recentActivity])
 
   // Filter actions
   const filteredActions = useMemo(() => {
@@ -99,6 +125,8 @@ export default function AutopilotView({
 
   // Handlers
   const handleApproveConfirm = async (actionId: string, notes?: string) => {
+    setErrorMessage(null)
+    setSuccessMessage(null)
     setIsSubmitting(true)
     try {
       const res = await approveAction(actionId, notes)
@@ -107,15 +135,20 @@ export default function AutopilotView({
           prev.map((a) => (a.id === actionId ? res.data : a))
         )
         setApprovingAction(null)
+        setSuccessMessage("Action approved.")
       } else {
-        alert(res.error || "Failed to approve action.")
+        setErrorMessage(res.error || "Failed to approve action.")
       }
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : "Action could not be completed.")
     } finally {
       setIsSubmitting(false)
     }
   }
 
   const handleRejectConfirm = async (actionId: string, reason?: string) => {
+    setErrorMessage(null)
+    setSuccessMessage(null)
     setIsSubmitting(true)
     try {
       const res = await rejectAction(actionId, reason)
@@ -124,9 +157,12 @@ export default function AutopilotView({
           prev.map((a) => (a.id === actionId ? res.data : a))
         )
         setRejectingAction(null)
+        setSuccessMessage("Action rejected.")
       } else {
-        alert(res.error || "Failed to reject action.")
+        setErrorMessage(res.error || "Failed to reject action.")
       }
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : "Action could not be completed.")
     } finally {
       setIsSubmitting(false)
     }
@@ -136,6 +172,8 @@ export default function AutopilotView({
     actionId: string,
     params?: AutopilotSimulationParams
   ) => {
+    setErrorMessage(null)
+    setSuccessMessage(null)
     setIsSubmitting(true)
     try {
       const res = await runSimulatedExecution(actionId, params)
@@ -144,17 +182,22 @@ export default function AutopilotView({
           prev.map((a) => (a.id === actionId ? res.data : a))
         )
         setSimulatingAction(null)
+        setSuccessMessage("Simulation saved.")
         // Automatically open detail drawer to inspect simulation results
         setSelectedAction(res.data)
       } else {
-        alert(res.error || "Failed to execute simulation.")
+        setErrorMessage(res.error || "Failed to execute simulation.")
       }
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : "Action could not be completed.")
     } finally {
       setIsSubmitting(false)
     }
   }
 
   const handleReopen = async (action: AutopilotActionRecord) => {
+    setErrorMessage(null)
+    setSuccessMessage(null)
     setIsSubmitting(true)
     try {
       const res = await reopenAction(action.id)
@@ -163,8 +206,10 @@ export default function AutopilotView({
           prev.map((a) => (a.id === action.id ? res.data : a))
         )
       } else {
-        alert(res.error || "Failed to reopen action.")
+        setErrorMessage(res.error || "Failed to reopen action.")
       }
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : "Action could not be completed.")
     } finally {
       setIsSubmitting(false)
     }
@@ -217,6 +262,17 @@ export default function AutopilotView({
         </div>
       </div>
 
+      <div className="flex flex-wrap gap-2">
+        <button onClick={() => handleLoad(false)} disabled={isLoading || isSubmitting} className="rounded-xl border border-stone-300 px-4 py-2 text-sm disabled:opacity-50">
+          {isLoading ? "Loading..." : loadFailed ? "Retry loading" : "Reload actions"}
+        </button>
+        <button onClick={() => handleLoad(true)} disabled={isLoading || isSubmitting} className="rounded-xl bg-sky-700 px-4 py-2 text-sm text-white disabled:opacity-50">
+          Generate proposals
+        </button>
+      </div>
+      {errorMessage && <p role="alert" className="rounded-xl border border-rose-300 bg-rose-50 p-3 text-sm text-rose-800">{errorMessage}</p>}
+      {successMessage && <p role="status" className="text-sm text-emerald-700">{successMessage}</p>}
+      {!loadFailed && <>
       {/* Overview KPI Cards */}
       <AutopilotOverviewCards overview={overview} />
 
@@ -249,7 +305,7 @@ export default function AutopilotView({
           title={actions.length === 0 ? "No proposed actions" : "No matching actions"}
           description={
             actions.length === 0
-              ? "All active recommendations and operational findings have been processed or none require immediate governance review."
+              ? "No proposals have been saved. Generate proposals from current recommendations to begin governance review."
               : "Try adjusting your status, domain, or search filters to see matching actions."
           }
           icon={<Bot className="h-6 w-6 text-stone-500" />}
@@ -258,8 +314,11 @@ export default function AutopilotView({
         />
       )}
 
+      </>}
+
       {/* Action Detail Drawer */}
       <AutopilotActionDetailDrawer
+        key={selectedAction ? `${selectedAction.id}:${selectedAction.updatedAt}` : "empty"}
         action={selectedAction}
         onClose={() => setSelectedAction(null)}
         currencyCode={currencyCode}
@@ -267,30 +326,36 @@ export default function AutopilotView({
 
       {/* Approval Modal */}
       <AutopilotApprovalModal
+        key={approvingAction?.id || "approval-empty"}
         action={approvingAction}
         isOpen={!!approvingAction}
         onClose={() => setApprovingAction(null)}
         onConfirm={handleApproveConfirm}
         isSubmitting={isSubmitting}
+        errorMessage={errorMessage}
       />
 
       {/* Rejection Modal */}
       <AutopilotRejectionModal
+        key={rejectingAction?.id || "rejection-empty"}
         action={rejectingAction}
         isOpen={!!rejectingAction}
         onClose={() => setRejectingAction(null)}
         onConfirm={handleRejectConfirm}
         isSubmitting={isSubmitting}
+        errorMessage={errorMessage}
       />
 
       {/* Simulation Modal */}
       <AutopilotSimulationModal
+        currencyCode={currencyCode}
         key={simulatingAction?.id || "sim-modal"}
         action={simulatingAction}
         isOpen={!!simulatingAction}
         onClose={() => setSimulatingAction(null)}
         onConfirm={handleSimulateConfirm}
         isSubmitting={isSubmitting}
+        errorMessage={errorMessage}
       />
     </div>
   )

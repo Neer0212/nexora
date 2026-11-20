@@ -99,7 +99,7 @@ describe("Phase 2 Remediation — POS Multi-Tenant Authorization Security", () =
           amount: 120,
           expense_date: "2026-11-01",
           tax_amount: 0,
-        })
+        }, "40000000-0000-4000-8000-000000000001")
       ).resolves.not.toThrow()
 
       expect(insertSpy).toHaveBeenCalledWith(
@@ -140,18 +140,16 @@ describe("Phase 2 Remediation — POS Multi-Tenant Authorization Security", () =
       expect(res.error).toBe("Unauthorized")
     })
 
-    it("returns empty array for cross-business customer history requests", async () => {
+    it("rejects cross-business customer history requests visibly", async () => {
       vi.spyOn(workspaceDataModule, "getWorkspaceContext").mockResolvedValue(mockContext)
 
-      const history = await getCustomerHistory(attackerBizId, "cust-123")
-      expect(history).toEqual([])
+      await expect(getCustomerHistory(attackerBizId, "cust-123")).rejects.toThrow("Unauthorized workspace")
     })
 
-    it("returns empty array when unauthenticated for customer history", async () => {
+    it("rejects unauthenticated customer history visibly", async () => {
       vi.spyOn(workspaceDataModule, "getWorkspaceContext").mockRejectedValue(new Error("AUTH_REQUIRED"))
 
-      const history = await getCustomerHistory(authorizedBizId, "cust-123")
-      expect(history).toEqual([])
+      await expect(getCustomerHistory(authorizedBizId, "cust-123")).rejects.toThrow("Unauthorized workspace")
     })
   })
 
@@ -162,8 +160,7 @@ describe("Phase 2 Remediation — POS Multi-Tenant Authorization Security", () =
     it("rejects cross-business product lookups via getPOSProducts", async () => {
       vi.spyOn(workspaceDataModule, "getWorkspaceContext").mockResolvedValue(mockContext)
 
-      const products = await getPOSProducts(attackerBizId, "espresso")
-      expect(products).toEqual([])
+      await expect(getPOSProducts(attackerBizId, "espresso")).rejects.toThrow("Unauthorized workspace")
     })
 
     it("rejects quickCreateCustomer when caller businessId does not match context", async () => {
@@ -178,6 +175,7 @@ describe("Phase 2 Remediation — POS Multi-Tenant Authorization Security", () =
       vi.spyOn(workspaceDataModule, "getWorkspaceContext").mockResolvedValue(mockContext)
 
       const res = await processCheckout(attackerBizId, {
+        idempotency_key: "40000000-0000-4000-8000-000000000001",
         discount: 0,
         payment_method: "cash",
         items: [{ product_id: null, name: "Custom item", quantity: 1, price: 10, cost: 5, tax: 0 }],
@@ -199,6 +197,8 @@ describe("Phase 2 Remediation — POS Multi-Tenant Authorization Security", () =
       vi.spyOn(workspaceDataModule, "getWorkspaceContext").mockResolvedValue(mockContext)
 
       const res = await submitInventoryTransaction(attackerBizId, {
+        idempotency_key: "40000000-0000-4000-8000-000000000001",
+        reference: "Count correction",
         product_id: "prod-1",
         transaction_type: "adjustment",
         quantity: 5,

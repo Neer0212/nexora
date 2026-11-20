@@ -20,6 +20,13 @@ import type {
   AutopilotSimulationResult,
 } from "./autopilot-types"
 
+function formatAmount(value: number, currencyCode: string, useGrouping = false): string {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency", currency: currencyCode, useGrouping,
+    minimumFractionDigits: 2, maximumFractionDigits: 2,
+  }).format(value)
+}
+
 /**
  * Validates state transitions in the action governance state machine.
  */
@@ -67,7 +74,8 @@ export function calculateSimulatedInventoryReorder(
   params: AutopilotInventorySimulationParams,
   currentStock: number,
   avgDailySales: number,
-  simulatedAt: string = new Date().toISOString()
+  simulatedAt: string = new Date().toISOString(),
+  currencyCode = "USD"
 ): AutopilotSimulationResult {
   const safeCurrentStock = Math.max(0, Math.round(currentStock))
   const reorderQty = Math.max(0, Math.round(params.reorderQuantity || 0))
@@ -91,6 +99,7 @@ export function calculateSimulatedInventoryReorder(
 
   return {
     simulatedAt,
+    currencyCode,
     isSimulated: true,
     disclaimer: "Simulated Projection — No Actual Business Data Modified",
     projectedMetrics: [
@@ -110,16 +119,16 @@ export function calculateSimulatedInventoryReorder(
       },
       {
         metricName: "Capital Required",
-        baselineValue: "$0.00",
-        simulatedValue: `$${estimatedCapitalOutlay.toLocaleString("en-US", { minimumFractionDigits: 2 })}`,
-        delta: `+$${estimatedCapitalOutlay.toFixed(2)}`,
+        baselineValue: formatAmount(0, currencyCode),
+        simulatedValue: formatAmount(estimatedCapitalOutlay, currencyCode, true),
+        delta: `+${formatAmount(estimatedCapitalOutlay, currencyCode)}`,
         unit: "currency",
       },
       {
         metricName: "Potential Retail Value",
-        baselineValue: "$0.00",
-        simulatedValue: `$${potentialRetailValue.toLocaleString("en-US", { minimumFractionDigits: 2 })}`,
-        delta: `+$${potentialRetailValue.toFixed(2)}`,
+        baselineValue: formatAmount(0, currencyCode),
+        simulatedValue: formatAmount(potentialRetailValue, currencyCode, true),
+        delta: `+${formatAmount(potentialRetailValue, currencyCode)}`,
         unit: "currency",
       },
     ],
@@ -145,7 +154,8 @@ export function calculateSimulatedSupplierAdjustment(
   params: AutopilotSupplierSimulationParams,
   totalDeliveries: number,
   avgOrderValue: number,
-  simulatedAt: string = new Date().toISOString()
+  simulatedAt: string = new Date().toISOString(),
+  currencyCode = "USD"
 ): AutopilotSimulationResult {
   const safeDeliveries = Math.max(0, Math.round(totalDeliveries || 0))
   const safeAvgOrderValue = Math.max(0, Number(avgOrderValue) || 0)
@@ -162,6 +172,7 @@ export function calculateSimulatedSupplierAdjustment(
 
   return {
     simulatedAt,
+    currencyCode,
     isSimulated: true,
     disclaimer: "Simulated Projection — No Actual Business Data Modified",
     projectedMetrics: [
@@ -188,9 +199,9 @@ export function calculateSimulatedSupplierAdjustment(
       },
       {
         metricName: "Estimated Protected Order Value",
-        baselineValue: "$0.00",
-        simulatedValue: `$${estimatedOrderValueProtected.toLocaleString("en-US", { minimumFractionDigits: 2 })}`,
-        delta: `+$${estimatedOrderValueProtected.toFixed(2)}`,
+        baselineValue: formatAmount(0, currencyCode),
+        simulatedValue: formatAmount(estimatedOrderValueProtected, currencyCode, true),
+        delta: `+${formatAmount(estimatedOrderValueProtected, currencyCode)}`,
         unit: "currency",
       },
     ],
@@ -209,7 +220,8 @@ export function calculateSimulatedSupplierAdjustment(
  */
 export function calculateSimulatedExpenseBudgetCap(
   params: AutopilotExpenseSimulationParams,
-  simulatedAt: string = new Date().toISOString()
+  simulatedAt: string = new Date().toISOString(),
+  currencyCode = "USD"
 ): AutopilotSimulationResult {
   const currentSpend = Math.max(0, Number(params.currentMonthlyRunRate) || 0)
   const cap = Math.min(currentSpend, Math.max(0, Number(params.monthlyCap) || 0))
@@ -219,14 +231,15 @@ export function calculateSimulatedExpenseBudgetCap(
 
   return {
     simulatedAt,
+    currencyCode,
     isSimulated: true,
     disclaimer: "Simulated Projection — No Actual Business Data Modified",
     projectedMetrics: [
       {
         metricName: "Monthly Run Rate",
-        baselineValue: `$${currentSpend.toFixed(2)}`,
-        simulatedValue: `$${cap.toFixed(2)}`,
-        delta: `-$${monthlySavings.toFixed(2)} / mo`,
+        baselineValue: formatAmount(currentSpend, currencyCode),
+        simulatedValue: formatAmount(cap, currencyCode),
+        delta: `-${formatAmount(monthlySavings, currencyCode)} / mo`,
         unit: "currency",
       },
       {
@@ -238,9 +251,9 @@ export function calculateSimulatedExpenseBudgetCap(
       },
       {
         metricName: "Estimated Modeled Annual Savings",
-        baselineValue: "$0.00",
-        simulatedValue: `$${annualSavings.toLocaleString("en-US", { minimumFractionDigits: 2 })}`,
-        delta: `+$${annualSavings.toFixed(2)} / yr`,
+        baselineValue: formatAmount(0, currencyCode),
+        simulatedValue: formatAmount(annualSavings, currencyCode, true),
+        delta: `+${formatAmount(annualSavings, currencyCode)} / yr`,
         unit: "currency",
       },
     ],
@@ -263,7 +276,8 @@ export function calculateSimulatedExpenseBudgetCap(
 export function calculateSimulatedPricingAdjustment(
   params: AutopilotPricingSimulationParams,
   baselineMonthlyUnits: number,
-  simulatedAt: string = new Date().toISOString()
+  simulatedAt: string = new Date().toISOString(),
+  currencyCode = "USD"
 ): AutopilotSimulationResult {
   const safeUnits = Math.max(0, Math.round(baselineMonthlyUnits || 0))
   const currentPrice = Math.max(0.01, Number(params.currentPrice) || 0.01)
@@ -286,13 +300,14 @@ export function calculateSimulatedPricingAdjustment(
 
   return {
     simulatedAt,
+    currencyCode,
     isSimulated: true,
     disclaimer: "Simulated Projection — No Actual Business Data Modified",
     projectedMetrics: [
       {
         metricName: "Unit Price",
-        baselineValue: `$${currentPrice.toFixed(2)}`,
-        simulatedValue: `$${proposedPrice.toFixed(2)}`,
+        baselineValue: formatAmount(currentPrice, currencyCode),
+        simulatedValue: formatAmount(proposedPrice, currencyCode),
         delta: `${priceChangePct >= 0 ? "+" : ""}${priceChangePct.toFixed(1)}%`,
         unit: "currency",
       },
@@ -305,9 +320,9 @@ export function calculateSimulatedPricingAdjustment(
       },
       {
         metricName: "Estimated Modeled Monthly Revenue",
-        baselineValue: `$${baselineRevenue.toFixed(2)}`,
-        simulatedValue: `$${projectedRevenue.toFixed(2)}`,
-        delta: `${revenueVariance >= 0 ? "+" : ""}$${revenueVariance.toFixed(2)}`,
+        baselineValue: formatAmount(baselineRevenue, currencyCode),
+        simulatedValue: formatAmount(projectedRevenue, currencyCode),
+        delta: `${revenueVariance >= 0 ? "+" : ""}${formatAmount(revenueVariance, currencyCode)}`,
         unit: "currency",
       },
     ],

@@ -1,9 +1,10 @@
 "use client"
 
-import { useState, useTransition } from "react"
+import { useState, useTransition, useRef } from "react"
 import { useRouter } from "next/navigation"
 import { PackageOpen, ArrowUpRight, ArrowDownRight, RefreshCw, AlertCircle, Loader2 } from "lucide-react"
 import { submitInventoryTransaction, type AdjustmentPayload } from "./actions"
+import { requestKeyFor, type RequestIntent } from "../request-key"
 
 export type Transaction = {
   id: string
@@ -31,9 +32,7 @@ type Supplier = {
 }
 
 const TYPE_LABELS: Record<string, string> = {
-  purchase: "Purchase (Restock)",
   adjustment: "Manual Adjustment",
-  return: "Return",
   transfer: "Transfer",
 }
 
@@ -47,11 +46,12 @@ export default function InventoryClient({ businessId, transactions, products, su
   const [modalOpen, setModalOpen] = useState(false)
   const [isPending, startTransition] = useTransition()
   const [error, setError] = useState<string | null>(null)
+  const adjustmentIntent = useRef<RequestIntent | null>(null)
   
   const [formData, setFormData] = useState({
     product_id: "",
     supplier_id: "",
-    transaction_type: "purchase",
+    transaction_type: "adjustment",
     direction: "add",
     quantity: "",
     unit_cost: "",
@@ -60,6 +60,7 @@ export default function InventoryClient({ businessId, transactions, products, su
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
+    if (isPending) return
     setError(null)
     
     if (!formData.product_id) {
@@ -67,25 +68,30 @@ export default function InventoryClient({ businessId, transactions, products, su
       return
     }
 
-    const payload: AdjustmentPayload = {
+    const request = {
       product_id: formData.product_id,
       supplier_id: formData.supplier_id || null,
-      transaction_type: formData.transaction_type as "purchase" | "adjustment" | "return" | "transfer",
+      transaction_type: formData.transaction_type as "adjustment" | "transfer",
       quantity: Number(formData.quantity),
       is_negative: formData.direction === "remove",
       unit_cost: formData.unit_cost ? Number(formData.unit_cost) : undefined,
-      reference: formData.reference || undefined,
+      reference: formData.reference,
     }
+    adjustmentIntent.current = requestKeyFor(adjustmentIntent.current, { businessId, ...request })
+    const payload: AdjustmentPayload = { ...request, idempotency_key: adjustmentIntent.current.key }
 
     startTransition(async () => {
-      const res = await submitInventoryTransaction(businessId, payload)
-      if (res.success) {
-        setModalOpen(false)
-        setFormData({ product_id: "", supplier_id: "", transaction_type: "purchase", direction: "add", quantity: "", unit_cost: "", reference: "" })
-        router.refresh()
-      } else {
-        setError(res.error || "Failed to record transaction.")
-      }
+      try {
+        const res = await submitInventoryTransaction(businessId, payload)
+        if (res.success) {
+          setModalOpen(false)
+          setFormData({ product_id: "", supplier_id: "", transaction_type: "adjustment", direction: "add", quantity: "", unit_cost: "", reference: "" })
+          adjustmentIntent.current = null
+          router.refresh()
+        } else {
+          setError(res.error || "Failed to record transaction.")
+        }
+      } catch (cause) { setError(cause instanceof Error ? cause.message : "Stock adjustment failed. Retry the same request safely.") }
     })
   }
 

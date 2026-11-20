@@ -1,79 +1,43 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { saveSupplier, getSupplierActivity } from '../src/app/pos/suppliers/actions';
+import { beforeEach, describe, expect, it, vi } from "vitest"
+import { saveSupplier, getSupplierActivity } from "@/app/pos/suppliers/actions"
+import { BIZ, RECORD, client, chain, resetPOSMocks } from "./helpers/pos-action-mocks"
 
-vi.mock('next/cache', () => ({
-  revalidatePath: vi.fn(),
-}));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }))
+vi.mock("@/lib/supabase/server", async () => ({ createClient: (await import("./helpers/pos-action-mocks")).mocks.createClient }))
+vi.mock("@/lib/workspace-data", async () => ({ getWorkspaceContext: (await import("./helpers/pos-action-mocks")).mocks.getWorkspaceContext }))
 
-const mockChain = {
-  select: vi.fn().mockReturnThis(),
-  eq: vi.fn().mockReturnThis(),
-  order: vi.fn().mockReturnThis(),
-  limit: vi.fn().mockReturnThis(),
-  update: vi.fn().mockReturnThis(),
-  insert: vi.fn().mockReturnThis(),
-  then: vi.fn(),
-};
-
-vi.mock('@/lib/supabase/server', () => ({
-  createClient: vi.fn(() => ({
-    from: vi.fn(() => mockChain),
-  })),
-}));
-
-vi.mock('@/lib/workspace-data', () => ({
-  getWorkspaceContext: vi.fn().mockResolvedValue({ businessId: 'b-123' }),
-}));
-
-describe('suppliers actions', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
-  it('rejects supplier creation for invalid workspace', async () => {
-    await expect(saveSupplier('wrong-business', {
-      name: 'Test Supplier',
-      status: 'Active',
-    })).rejects.toThrow('Unauthorized workspace');
-  });
-
-  it('rejects supplier creation with missing name', async () => {
-    await expect(saveSupplier('b-123', {
-      name: '',
-      status: 'Active',
-    })).rejects.toThrow();
-  });
-
-  it('creates supplier successfully', async () => {
-    mockChain.then.mockImplementation((cb) => cb({ error: null }));
-
-    await saveSupplier('b-123', {
-      name: 'New Supplier',
-      email: 'test@example.com',
-      status: 'Active',
-    });
-
-    expect(mockChain.insert).toHaveBeenCalled();
-  });
-
-  it('updates supplier successfully', async () => {
-    mockChain.then.mockImplementation((cb) => cb({ error: null }));
-
-    await saveSupplier('b-123', {
-      id: 'sup-1',
-      name: 'Updated Supplier',
-      status: 'Inactive', // Archive behavior
-    });
-
-    expect(mockChain.update).toHaveBeenCalled();
-  });
-
-  it('retrieves supplier activity correctly isolated', async () => {
-    mockChain.then.mockImplementation((cb) => cb({ data: [], error: null }));
-
-    const res = await getSupplierActivity('b-123', 'sup-1');
-    expect(res.transactions).toEqual([]);
-    expect(res.purchases).toEqual([]);
-    expect(mockChain.eq).toHaveBeenCalledWith('business_id', 'b-123');
-  });
-});
+describe("supplier management (mocked data boundary)", () => {
+  beforeEach(() => resetPOSMocks())
+  it("rejects foreign workspace", async () => {
+    await expect(saveSupplier("other", { name: "Supplier", status: "Active" })).rejects.toThrow("Unauthorized workspace")
+    await expect(getSupplierActivity("other", RECORD)).rejects.toThrow("Unauthorized workspace")
+  })
+  it("rejects missing name", async () => {
+    await expect(saveSupplier(BIZ, { name: "", status: "Active" })).rejects.toThrow()
+    expect(chain.insert).not.toHaveBeenCalled()
+  })
+  it("creates and updates suppliers", async () => {
+    await saveSupplier(BIZ, { name: "Supplier", status: "Active" })
+    expect(chain.insert).toHaveBeenCalled()
+    await saveSupplier(BIZ, { id: RECORD, name: "Supplier", status: "Inactive" })
+    expect(chain.update).toHaveBeenCalledWith(expect.objectContaining({ status: "Inactive", business_id: BIZ }))
+    expect(chain.eq).toHaveBeenCalledWith("business_id", BIZ)
+  })
+  it("loads actual purchases and product inventory with tenant filters", async () => {
+    expect(await getSupplierActivity(BIZ, RECORD)).toEqual({ transactions: [], purchases: [] })
+    expect(client.from).toHaveBeenNthCalledWith(1, "inventory_transactions")
+    expect(client.from).toHaveBeenNthCalledWith(2, "purchases")
+    expect(chain.select).toHaveBeenCalledWith("*, product:products(id, name, sku)")
+    expect(chain.eq).toHaveBeenCalledWith("business_id", BIZ)
+    expect(chain.eq).toHaveBeenCalledWith("supplier_id", RECORD)
+  })
+  it.each([1, 2])("surfaces activity query %s failure", async index => {
+    if (index === 2) chain.limit.mockResolvedValueOnce({ data: [], error: null })
+    chain.limit.mockResolvedValueOnce({ data: null, error: { message: "Database error" } })
+    await expect(getSupplierActivity(BIZ, RECORD)).rejects.toThrow("Database error")
+  })
+  it("fails closed if update matched no row", async () => {
+    chain.single.mockResolvedValue({ data: null, error: null })
+    await expect(saveSupplier(BIZ, { id: RECORD, name: "Supplier", status: "Active" })).rejects.toThrow("not confirmed")
+  })
+})

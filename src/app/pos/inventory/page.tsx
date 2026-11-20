@@ -19,7 +19,7 @@ export default async function POSInventoryPage() {
   if (!context) redirect("/onboarding")
 
   // Fetch recent ledger transactions
-  const { data: ledger } = await supabase
+  const { data: ledger, error: ledgerError } = await supabase
     .from("inventory_transactions")
     .select(`
       id, transaction_type, quantity, unit_cost, reference, transaction_date, created_at,
@@ -31,7 +31,7 @@ export default async function POSInventoryPage() {
     .limit(100)
 
   // Fetch products for dropdown
-  const { data: products } = await supabase
+  const { data: products, error: productsError } = await supabase
     .from("products")
     .select("id, name, stock_quantity, low_stock_threshold, unit_cost")
     .eq("business_id", context.businessId)
@@ -39,12 +39,13 @@ export default async function POSInventoryPage() {
     .order("name")
 
   // Fetch suppliers for dropdown
-  const { data: suppliers } = await supabase
+  const { data: suppliers, error: suppliersError } = await supabase
     .from("suppliers")
     .select("id, name")
     .eq("business_id", context.businessId)
     .order("name")
 
+  if (ledgerError || productsError || suppliersError) throw new Error("Unable to load inventory: " + (ledgerError || productsError || suppliersError)!.message)
   return (
     <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
       <InventoryClient 

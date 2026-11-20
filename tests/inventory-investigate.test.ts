@@ -392,7 +392,7 @@ describe("Inventory Investigation Architecture", () => {
   // -------------------------------------------------------------------------
   // 14. Database and permission failures
   // -------------------------------------------------------------------------
-  it("handles database query failures without throwing exceptions", async () => {
+  it("surfaces database query failures instead of reporting incomplete inventory", async () => {
     vi.resetModules()
     const mockFrom = vi.fn().mockImplementation(() => ({
       select: vi.fn().mockReturnThis(),
@@ -404,8 +404,7 @@ describe("Inventory Investigation Architecture", () => {
     }))
 
     const { appendOperationalData } = await import("../src/lib/pos-integration")
-    // Must not throw despite DB error
-    await expect(appendOperationalData("biz-err", [])).resolves.not.toThrow()
+    await expect(appendOperationalData("biz-err", [])).rejects.toThrow("permission denied for table products")
   })
 
   // -------------------------------------------------------------------------

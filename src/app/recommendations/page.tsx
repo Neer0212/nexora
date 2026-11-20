@@ -33,6 +33,7 @@ export default async function RecommendationsPage() {
       if (err.message === "AUTH_REQUIRED") redirect("/login")
       if (err.message === "BUSINESS_REQUIRED") redirect("/onboarding")
     }
+    throw err
   }
 
   const result = await getRecommendations()

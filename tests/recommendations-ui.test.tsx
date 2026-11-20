@@ -682,4 +682,24 @@ describe("Phase 3E — Recommendations UI & Hydration Tests", () => {
       }
     })
   })
+  it("keeps failed loads distinct from empty success and retries without generating", async () => {
+    vi.mocked(actions.getRecommendations).mockResolvedValue({ success: true, data: { recommendations: mockRecommendations, overview: mockMetrics } })
+    await act(async () => { root = createRoot(container!); root.render(<RecommendationsView initialRecommendations={[]} initialError="Recommendations unavailable" />) })
+    expect(container?.textContent).not.toContain("No Recommendations Found")
+    expect(container?.textContent).not.toContain("Active Recommendations")
+    await act(async () => { Array.from(container!.querySelectorAll("button")).find((b) => b.textContent === "Retry loading")!.click() })
+    expect(actions.getRecommendations).toHaveBeenCalled()
+    expect(actions.refreshRecommendations).not.toHaveBeenCalled()
+    expect(container?.textContent).toContain(mockRecommendations[0].title)
+  })
+
+  it("surfaces audit failures and allows legacy recommendations in active views", async () => {
+    vi.mocked(actions.getRecommendationLifecycleHistory).mockResolvedValue({ success: false, error: "History unavailable" })
+    await act(async () => { root = createRoot(container!); root.render(<RecommendationsView initialRecommendations={[{ ...mockRecommendations[0], status: "new", category: "pricing" }]} />) })
+    expect(container?.textContent).toContain(mockRecommendations[0].title)
+    expect(container?.querySelector('[role="alert"]')?.textContent).toContain("History unavailable")
+    expect(container?.textContent).not.toContain("No historical state transitions recorded")
+    expect(Array.from(container!.querySelectorAll("button")).some((b) => b.textContent === "Accept")).toBe(true)
+  })
+
 })

@@ -3,11 +3,11 @@
 import { createClient } from "@/lib/supabase/server"
 import { revalidatePath } from "next/cache"
 import { z } from "zod"
-import { getWorkspaceContext } from "@/lib/workspace-data"
+import { requirePOSPermission } from "../action-utils"
 
 const supplierSchema = z.object({
-  id: z.string().optional().nullable(),
-  name: z.string().min(1, "Name is required"),
+  id: z.string().uuid().optional().nullable(),
+  name: z.string().trim().min(1, "Name is required").max(200),
   code: z.string().optional().nullable(),
   email: z.string().email("Invalid email").optional().or(z.literal("")).nullable(),
   phone: z.string().optional().nullable(),
@@ -17,8 +17,7 @@ const supplierSchema = z.object({
 })
 
 export async function saveSupplier(businessId: string, values: z.infer<typeof supplierSchema>) {
-  const context = await getWorkspaceContext().catch(() => null)
-  if (!context || context.businessId !== businessId) throw new Error("Unauthorized workspace")
+  await requirePOSPermission(businessId, "suppliers.write")
 
   const supabase = await createClient()
   
@@ -36,13 +35,15 @@ export async function saveSupplier(businessId: string, values: z.infer<typeof su
   }
 
   if (parsed.id) {
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from("suppliers")
       .update(payload)
       .eq("id", parsed.id)
       .eq("business_id", businessId)
+      .select("id").single()
       
     if (error) throw new Error(error.message)
+    if (!data) throw new Error("Supplier update was not confirmed")
   } else {
     const { error } = await supabase
       .from("suppliers")
@@ -55,34 +56,31 @@ export async function saveSupplier(businessId: string, values: z.infer<typeof su
 }
 
 export async function getSupplierActivity(businessId: string, supplierId: string) {
-  const context = await getWorkspaceContext().catch(() => null)
-  if (!context || context.businessId !== businessId) return { transactions: [], purchases: [] }
+  await requirePOSPermission(businessId, "read")
+  if (!z.string().uuid().safeParse(supplierId).success) throw new Error("Invalid supplier")
 
   const supabase = await createClient()
   
   const { data: inventoryTransactions, error: invError } = await supabase
     .from("inventory_transactions")
-    .select("*, variant:product_variants(id, product:products(name), sku, price)")
+    .select("*, product:products(id, name, sku)")
     .eq("business_id", businessId)
     .eq("supplier_id", supplierId)
     .order("created_at", { ascending: false })
     .limit(10)
     
-  if (invError) {
-    console.error("Error fetching supplier inventory transactions:", invError)
-  }
+  if (invError) throw new Error("Unable to load supplier inventory: " + invError.message)
   
   const { data: purchases, error: purError } = await supabase
-    .from("expenses")
-    .select("*")
+    .from("purchases")
+    .select("id, purchase_number, order_date, total_amount, status")
     .eq("business_id", businessId)
     .eq("supplier_id", supplierId)
-    .order("expense_date", { ascending: false })
+    .order("order_date", { ascending: false })
     .limit(10)
 
-  if (purError) {
-    console.error("Error fetching supplier purchases:", purError)
-  }
+  if (purError) throw new Error("Unable to load supplier purchases: " + purError.message)
+  if (!inventoryTransactions || !purchases) throw new Error("Unable to load supplier activity")
 
   return {
     transactions: inventoryTransactions || [],

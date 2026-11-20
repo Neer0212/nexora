@@ -29,6 +29,13 @@ vi.mock("next/cache", () => ({
   revalidatePath: vi.fn(),
 }))
 
+function withWorkspaceScope<T extends object>(client: T) {
+  return { from: vi.fn().mockReturnValue({
+    select: vi.fn().mockReturnThis(), eq: vi.fn().mockReturnThis(),
+    maybeSingle: vi.fn().mockResolvedValue({ data: { id: "act-rec-test-1" }, error: null }),
+  }), ...client }
+}
+
 type MockSupabaseClient = Awaited<ReturnType<typeof supabaseServerModule.createClient>>
 
 describe("Phase 2 Remediation — Autopilot Server Actions Fail-Closed Architecture", () => {
@@ -121,7 +128,7 @@ describe("Phase 2 Remediation — Autopilot Server Actions Fail-Closed Architect
     }
 
     vi.spyOn(supabaseServerModule, "createClient").mockResolvedValue(
-      mockSupabase as unknown as MockSupabaseClient
+      withWorkspaceScope(mockSupabase) as unknown as MockSupabaseClient
     )
 
     const res = await getAutopilotData()
@@ -156,7 +163,7 @@ describe("Phase 2 Remediation — Autopilot Server Actions Fail-Closed Architect
     }
 
     vi.spyOn(supabaseServerModule, "createClient").mockResolvedValue(
-      mockSupabase as unknown as MockSupabaseClient
+      withWorkspaceScope(mockSupabase) as unknown as MockSupabaseClient
     )
 
     const res = await getAutopilotData()
@@ -187,7 +194,7 @@ describe("Phase 2 Remediation — Autopilot Server Actions Fail-Closed Architect
     }
 
     vi.spyOn(supabaseServerModule, "createClient").mockResolvedValue(
-      mockSupabase as unknown as MockSupabaseClient
+      withWorkspaceScope(mockSupabase) as unknown as MockSupabaseClient
     )
 
     const res = await getAutopilotData()
@@ -219,7 +226,7 @@ describe("Phase 2 Remediation — Autopilot Server Actions Fail-Closed Architect
     }
 
     vi.spyOn(supabaseServerModule, "createClient").mockResolvedValue(
-      mockSupabase as unknown as MockSupabaseClient
+      withWorkspaceScope(mockSupabase) as unknown as MockSupabaseClient
     )
 
     const res = await getAutopilotData()
@@ -244,7 +251,7 @@ describe("Phase 2 Remediation — Autopilot Server Actions Fail-Closed Architect
     }
 
     vi.spyOn(supabaseServerModule, "createClient").mockResolvedValue(
-      mockSupabase as unknown as MockSupabaseClient
+      withWorkspaceScope(mockSupabase) as unknown as MockSupabaseClient
     )
 
     const res = await approveAction("act-rec-test-1")
@@ -263,7 +270,7 @@ describe("Phase 2 Remediation — Autopilot Server Actions Fail-Closed Architect
     }
 
     vi.spyOn(supabaseServerModule, "createClient").mockResolvedValue(
-      mockSupabase as unknown as MockSupabaseClient
+      withWorkspaceScope(mockSupabase) as unknown as MockSupabaseClient
     )
 
     const res = await approveAction("act-rec-test-1")
@@ -287,7 +294,7 @@ describe("Phase 2 Remediation — Autopilot Server Actions Fail-Closed Architect
     }
 
     vi.spyOn(supabaseServerModule, "createClient").mockResolvedValue(
-      mockSupabase as unknown as MockSupabaseClient
+      withWorkspaceScope(mockSupabase) as unknown as MockSupabaseClient
     )
 
     const res = await approveAction("act-rec-test-1")
@@ -299,7 +306,7 @@ describe("Phase 2 Remediation — Autopilot Server Actions Fail-Closed Architect
     expect(rpcSpy).toHaveBeenCalledWith("transition_autopilot_action_status", {
       p_action_id: "act-rec-test-1",
       p_new_status: "approved",
-      p_notes: "Approved by workspace owner",
+      p_notes: "Approved by authorized workspace administrator",
     })
   })
 
@@ -325,7 +332,7 @@ describe("Phase 2 Remediation — Autopilot Server Actions Fail-Closed Architect
     }
 
     vi.spyOn(supabaseServerModule, "createClient").mockResolvedValue(
-      mockSupabase as unknown as MockSupabaseClient
+      withWorkspaceScope(mockSupabase) as unknown as MockSupabaseClient
     )
 
     const res = await approveAction("act-rec-test-1", "Approved for replenishing stock")
@@ -360,7 +367,7 @@ describe("Phase 2 Remediation — Autopilot Server Actions Fail-Closed Architect
     }
 
     vi.spyOn(supabaseServerModule, "createClient").mockResolvedValue(
-      mockSupabase as unknown as MockSupabaseClient
+      withWorkspaceScope(mockSupabase) as unknown as MockSupabaseClient
     )
 
     const res = await rejectAction("act-rec-test-1", "Budget freeze")
@@ -386,7 +393,7 @@ describe("Phase 2 Remediation — Autopilot Server Actions Fail-Closed Architect
     }
 
     vi.spyOn(supabaseServerModule, "createClient").mockResolvedValue(
-      mockSupabase as unknown as MockSupabaseClient
+      withWorkspaceScope(mockSupabase) as unknown as MockSupabaseClient
     )
 
     const res = await cancelAction("act-rec-test-1", "Superseded")
@@ -411,7 +418,7 @@ describe("Phase 2 Remediation — Autopilot Server Actions Fail-Closed Architect
     }
 
     vi.spyOn(supabaseServerModule, "createClient").mockResolvedValue(
-      mockSupabase as unknown as MockSupabaseClient
+      withWorkspaceScope(mockSupabase) as unknown as MockSupabaseClient
     )
 
     const res = await reopenAction("act-rec-test-1")
@@ -437,7 +444,7 @@ describe("Phase 2 Remediation — Autopilot Server Actions Fail-Closed Architect
     }
 
     vi.spyOn(supabaseServerModule, "createClient").mockResolvedValue(
-      mockSupabase as unknown as MockSupabaseClient
+      withWorkspaceScope(mockSupabase) as unknown as MockSupabaseClient
     )
 
     const res = await runSimulatedExecution("non-existent-action")
@@ -463,7 +470,7 @@ describe("Phase 2 Remediation — Autopilot Server Actions Fail-Closed Architect
     }
 
     vi.spyOn(supabaseServerModule, "createClient").mockResolvedValue(
-      mockSupabase as unknown as MockSupabaseClient
+      withWorkspaceScope(mockSupabase) as unknown as MockSupabaseClient
     )
 
     const res = await runSimulatedExecution("act-rec-test-1")
@@ -475,6 +482,7 @@ describe("Phase 2 Remediation — Autopilot Server Actions Fail-Closed Architect
   })
 
   it("executes safe simulation on approved action and records it via RPC", async () => {
+    vi.spyOn(workspaceDataModule, "getWorkspaceContext").mockResolvedValue({ ...mockContext, currencyCode: "INR" })
     const approvedDbRow = {
       ...mockDbRow,
       status: "approved",
@@ -507,7 +515,7 @@ describe("Phase 2 Remediation — Autopilot Server Actions Fail-Closed Architect
     }
 
     vi.spyOn(supabaseServerModule, "createClient").mockResolvedValue(
-      mockSupabase as unknown as MockSupabaseClient
+      withWorkspaceScope(mockSupabase) as unknown as MockSupabaseClient
     )
 
     const res = await runSimulatedExecution("act-rec-test-1", {
@@ -515,6 +523,8 @@ describe("Phase 2 Remediation — Autopilot Server Actions Fail-Closed Architect
       reorderQuantity: 40,
       unitCost: 20,
       retailPrice: 40,
+      currentStock: 4,
+      avgDailySales: 2,
     })
 
     expect(res.success).toBe(true)
@@ -525,6 +535,7 @@ describe("Phase 2 Remediation — Autopilot Server Actions Fail-Closed Architect
     expect(rpcSpy).toHaveBeenCalledWith("transition_autopilot_action_status", expect.objectContaining({
       p_action_id: "act-rec-test-1",
       p_new_status: "simulated",
+      p_simulation_result: expect.objectContaining({ currencyCode: "INR" }),
     }))
   })
 
@@ -544,7 +555,7 @@ describe("Phase 2 Remediation — Autopilot Server Actions Fail-Closed Architect
     }
 
     vi.spyOn(supabaseServerModule, "createClient").mockResolvedValue(
-      mockSupabase as unknown as MockSupabaseClient
+      withWorkspaceScope(mockSupabase) as unknown as MockSupabaseClient
     )
 
     const res = await getActionAuditHistory("act-rec-test-1")
@@ -568,7 +579,7 @@ describe("Phase 2 Remediation — Autopilot Server Actions Fail-Closed Architect
     }
 
     vi.spyOn(supabaseServerModule, "createClient").mockResolvedValue(
-      mockSupabase as unknown as MockSupabaseClient
+      withWorkspaceScope(mockSupabase) as unknown as MockSupabaseClient
     )
 
     const res = await getActionAuditHistory("act-rec-test-1")

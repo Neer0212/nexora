@@ -20,6 +20,14 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
 // Configure React act environment
 ;(globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
+import * as actions from "@/app/autopilot/actions"
+import AutopilotActionDetailDrawer from "@/components/autopilot/AutopilotActionDetailDrawer"
+import AutopilotSimulationModal from "@/components/autopilot/AutopilotSimulationModal"
+vi.mock("@/app/autopilot/actions", () => ({
+  getAutopilotData: vi.fn(), generateAutopilotProposals: vi.fn(), getActionAuditHistory: vi.fn(),
+  approveAction: vi.fn(), rejectAction: vi.fn(), runSimulatedExecution: vi.fn(), reopenAction: vi.fn(),
+}))
+
 import AutopilotView from "@/components/autopilot/AutopilotView"
 import AutopilotActionCard from "@/components/autopilot/AutopilotActionCard"
 import type { AutopilotActionRecord, AutopilotOverview } from "@/lib/autopilot-types"
@@ -263,4 +271,49 @@ describe("Phase 3G — Autopilot UI Components & Hydration", () => {
     expect(hydrationErrors).toHaveLength(0)
     expect(container?.textContent).toContain("Reorder Arabica Beans")
   })
+  it("shows load failures instead of empty success and supports a read-only retry", async () => {
+    vi.mocked(actions.getAutopilotData).mockResolvedValue({ success: true, data: { actions: [mockAction], overview: mockOverview } })
+    await act(async () => { root = createRoot(container!); root.render(<AutopilotView initialActions={[]} overview={mockOverview} initialError="Database unavailable" />) })
+    expect(container?.querySelector('[role="alert"]')?.textContent).toContain("Database unavailable")
+    expect(container?.textContent).not.toContain("No proposed actions")
+    expect(container?.textContent).not.toContain("Awaiting authorized decision")
+    await act(async () => { Array.from(container!.querySelectorAll("button")).find((b) => b.textContent === "Retry loading")!.click() })
+    expect(actions.getAutopilotData).toHaveBeenCalled()
+    expect(actions.generateAutopilotProposals).not.toHaveBeenCalled()
+    expect(container?.textContent).toContain(mockAction.title)
+  })
+
+  it("persists generated proposals and shows RPC errors without hiding saved actions", async () => {
+    vi.mocked(actions.generateAutopilotProposals).mockResolvedValueOnce({ success: true, data: { actions: [mockAction], overview: mockOverview } })
+      .mockResolvedValueOnce({ success: false, error: "Proposal persistence denied" })
+    await act(async () => { root = createRoot(container!); root.render(<AutopilotView initialActions={[]} overview={mockOverview} />) })
+    const generate = Array.from(container!.querySelectorAll("button")).find((b) => b.textContent === "Generate proposals")!
+    await act(async () => generate.click())
+    expect(container?.querySelector('[role="status"]')?.textContent).toContain("Proposals saved")
+    expect(container?.textContent).toContain(mockAction.title)
+    await act(async () => generate.click())
+    expect(container?.querySelector('[role="alert"]')?.textContent).toContain("Proposal persistence denied")
+    expect(container?.textContent).toContain(mockAction.title)
+  })
+
+  it("shows audit errors and preserved legacy evidence without claiming an unobserved proposal event", async () => {
+    vi.mocked(actions.getActionAuditHistory).mockResolvedValue({ success: false, error: "Audit unavailable" })
+    await act(async () => { root = createRoot(container!); root.render(<AutopilotActionDetailDrawer action={{ ...mockAction, confidence: null, legacyEvidence: { original: 42 } }} onClose={vi.fn()} />) })
+    expect(container?.textContent).toContain("Uncalculated")
+    expect(container?.textContent).toContain('"original": 42')
+    expect(container?.querySelector('[role="alert"]')?.textContent).toContain("Audit unavailable")
+    expect(container?.textContent).not.toContain("Initial proposal recorded")
+  })
+
+  it("requires explicit missing simulation baselines without inserting fabricated defaults", async () => {
+    const confirm = vi.fn()
+    await act(async () => { root = createRoot(container!); root.render(<AutopilotSimulationModal action={{ ...mockAction, status: "approved", simulationParameters: null }} isOpen onClose={vi.fn()} onConfirm={confirm} isSubmitting={false} />) })
+    const inputs = Array.from(container!.querySelectorAll<HTMLInputElement>('input[type="number"]'))
+    expect(inputs).toHaveLength(5)
+    expect(inputs.every((input) => input.value === "" && input.required)).toBe(true)
+    await act(async () => container!.querySelector("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })))
+    expect(confirm).not.toHaveBeenCalled()
+    expect(container?.textContent).toContain("Enter all required assumptions")
+  })
+
 })

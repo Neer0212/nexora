@@ -3,130 +3,73 @@
 import { createClient } from "@/lib/supabase/server"
 import { revalidatePath } from "next/cache"
 import { z } from "zod"
-import { getWorkspaceContext } from "@/lib/workspace-data"
+import { actionError, moneySchema, optionalDateSchema, quantitySchema, requestKeySchema, requirePOSPermission, validRpcId } from "../action-utils"
 
 const createPurchaseSchema = z.object({
   supplier_id: z.string().uuid(),
-  notes: z.string().optional(),
-  expected_date: z.string().optional(),
-  items: z.array(z.object({
-    product_id: z.string().uuid(),
-    quantity: z.number().positive(),
-    unit_cost: z.number().min(0)
-  })).min(1)
-})
+  notes: z.string().max(4000).optional(),
+  expected_date: optionalDateSchema,
+  idempotency_key: requestKeySchema,
+  items: z.array(z.object({ product_id: z.string().uuid(), quantity: quantitySchema, unit_cost: moneySchema })).min(1).max(500),
+}).refine(data => new Set(data.items.map(item => item.product_id)).size === data.items.length, "Duplicate product")
 
 export async function createPurchase(businessId: string, payload: z.infer<typeof createPurchaseSchema>) {
-  const context = await getWorkspaceContext().catch(() => null)
-  if (!context || context.businessId !== businessId) return { error: "Unauthorized workspace" }
-  
-  const supabase = await createClient()
-  
-  const result = createPurchaseSchema.safeParse(payload)
-  if (!result.success) {
-    return { error: "Invalid data provided" }
-  }
-
-  const { supplier_id, notes, expected_date, items } = result.data
-
-  const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, "")
-  const randomStr = Math.random().toString(36).substring(2, 6).toUpperCase()
-  const purchaseNumber = `PO-${dateStr}-${randomStr}`
-  
-  const totalAmount = items.reduce((sum, item) => sum + (item.quantity * item.unit_cost), 0)
-
-  const { data: purchase, error: purchaseError } = await supabase
-    .from("purchases")
-    .insert({
-      business_id: businessId,
-      supplier_id,
-      purchase_number: purchaseNumber,
-      status: 'draft',
-      payment_status: 'unpaid',
-      total_amount: totalAmount,
-      notes,
-      expected_date: expected_date || null,
-      order_date: new Date().toISOString()
+  try {
+    await requirePOSPermission(businessId, "purchases.write")
+    const parsed = createPurchaseSchema.safeParse(payload)
+    if (!parsed.success) return { error: "Invalid purchase data or missing retry key" }
+    const supabase = await createClient()
+    const data = parsed.data
+    const { data: purchaseId, error } = await supabase.rpc("process_purchase_create", {
+      p_business_id: businessId,
+      p_supplier_id: data.supplier_id,
+      p_items: data.items.map(item => ({ product_id: item.product_id, quantity_ordered: item.quantity, unit_cost: item.unit_cost })),
+      p_notes: data.notes || null,
+      p_expected_date: data.expected_date || null,
+      p_idempotency_key: data.idempotency_key,
     })
-    .select()
-    .single()
-
-  if (purchaseError) {
-    return { error: purchaseError.message }
-  }
-
-  const purchaseItems = items.map(item => ({
-    purchase_id: purchase.id,
-    product_id: item.product_id,
-    quantity: item.quantity,
-    unit_cost: item.unit_cost,
-    total_price: item.quantity * item.unit_cost
-  }))
-
-  const { error: itemsError } = await supabase
-    .from("purchase_items")
-    .insert(purchaseItems)
-
-  if (itemsError) {
-    return { error: itemsError.message }
-  }
-
-  revalidatePath('/pos/purchases')
-  return { success: true }
+    if (error) return { error: error.message }
+    if (!validRpcId(purchaseId)) return { error: "Purchase was not created" }
+    revalidatePath("/pos/purchases")
+    return { success: true, purchaseId }
+  } catch (error) { return { error: actionError(error) } }
 }
 
-export async function receivePurchase(businessId: string, purchaseId: string, items: { product_id: string, quantity_received: number, unit_cost: number }[]) {
-  const context = await getWorkspaceContext().catch(() => null)
-  if (!context || context.businessId !== businessId) return { error: "Unauthorized workspace" }
+const receiveSchema = z.object({
+  purchaseId: z.string().uuid(),
+  idempotencyKey: requestKeySchema,
+  items: z.array(z.object({ product_id: z.string().uuid(), quantity_received: quantitySchema, unit_cost: moneySchema })).min(1).max(500),
+}).refine(data => new Set(data.items.map(item => item.product_id)).size === data.items.length, "Duplicate product")
 
-  const supabase = await createClient()
-
-  const { error } = await supabase.rpc('process_stock_in', {
-    p_business_id: businessId,
-    p_purchase_id: purchaseId,
-    p_items: items
-  })
-
-  if (error) {
-    return { error: error.message }
-  }
-
-  revalidatePath('/pos/purchases')
-  revalidatePath('/pos/inventory')
-  return { success: true }
+export async function receivePurchase(businessId: string, purchaseId: string, items: { product_id: string; quantity_received: number; unit_cost: number }[], idempotencyKey?: string) {
+  try {
+    await requirePOSPermission(businessId, "purchases.receive")
+    const parsed = receiveSchema.safeParse({ purchaseId, items, idempotencyKey })
+    if (!parsed.success) return { error: "Invalid receiving data or missing retry key" }
+    const supabase = await createClient()
+    const { error } = await supabase.rpc("process_stock_in", {
+      p_business_id: businessId,
+      p_purchase_id: parsed.data.purchaseId,
+      p_items: parsed.data.items,
+      p_idempotency_key: parsed.data.idempotencyKey,
+    })
+    if (error) return { error: error.message }
+    revalidatePath("/pos/purchases")
+    revalidatePath("/pos/inventory")
+    revalidatePath("/pos/products")
+    return { success: true }
+  } catch (error) { return { error: actionError(error) } }
 }
 
 export async function cancelPurchase(businessId: string, purchaseId: string) {
-  const context = await getWorkspaceContext().catch(() => null)
-  if (!context || context.businessId !== businessId) return { error: "Unauthorized workspace" }
-
-  const supabase = await createClient()
-
-  const { data: purchase, error: fetchError } = await supabase
-    .from('purchases')
-    .select('status')
-    .eq('id', purchaseId)
-    .eq('business_id', businessId)
-    .single()
-
-  if (fetchError) {
-    return { error: fetchError.message }
-  }
-
-  if (purchase.status !== 'draft' && purchase.status !== 'ordered') {
-    return { error: "Only draft or ordered purchases can be cancelled" }
-  }
-
-  const { error: updateError } = await supabase
-    .from('purchases')
-    .update({ status: 'cancelled' })
-    .eq('id', purchaseId)
-    .eq('business_id', businessId)
-
-  if (updateError) {
-    return { error: updateError.message }
-  }
-
-  revalidatePath('/pos/purchases')
-  return { success: true }
+  try {
+    await requirePOSPermission(businessId, "purchases.write")
+    if (!z.string().uuid().safeParse(purchaseId).success) return { error: "Invalid purchase" }
+    const supabase = await createClient()
+    const { data, error } = await supabase.rpc("cancel_purchase", { p_business_id: businessId, p_purchase_id: purchaseId })
+    if (error) return { error: error.message }
+    if (!validRpcId(data)) return { error: "Purchase cancellation was not confirmed" }
+    revalidatePath("/pos/purchases")
+    return { success: true }
+  } catch (error) { return { error: actionError(error) } }
 }

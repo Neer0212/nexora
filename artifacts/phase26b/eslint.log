@@ -1,0 +1,40 @@
+
+C:\Users\Neer\Desktop\Projects\nexora\.agents\skills\vercel-optimize\lib\budget-summary.mjs
+  116:41  warning  'totalPassed' is defined but never used    @typescript-eslint/no-unused-vars
+  116:54  warning  'currentBudget' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\Neer\Desktop\Projects\nexora\.agents\skills\vercel-optimize\lib\deep-dive.mjs
+  244:20  warning  '_c' is defined but never used  @typescript-eslint/no-unused-vars
+  257:26  warning  '_c' is defined but never used  @typescript-eslint/no-unused-vars
+  262:27  warning  '_c' is defined but never used  @typescript-eslint/no-unused-vars
+  274:36  warning  '_c' is defined but never used  @typescript-eslint/no-unused-vars
+  279:22  warning  '_c' is defined but never used  @typescript-eslint/no-unused-vars
+  284:24  warning  '_c' is defined but never used  @typescript-eslint/no-unused-vars
+  289:20  warning  '_c' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\Neer\Desktop\Projects\nexora\.agents\skills\vercel-optimize\lib\impact-label.mjs
+  24:49  warning  'signals' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\Neer\Desktop\Projects\nexora\.agents\skills\vercel-optimize\lib\render-report.mjs
+  282:9  warning  'disqualified' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\Neer\Desktop\Projects\nexora\.agents\skills\vercel-optimize\lib\sanitizers\missing-citation.mjs
+  10:28  warning  '_ctx' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\Neer\Desktop\Projects\nexora\.agents\skills\vercel-optimize\lib\sanitizers\rate-limit.mjs
+  20:28  warning  '_ctx' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\Neer\Desktop\Projects\nexora\.agents\skills\vercel-optimize\lib\sanitizers\vercel-directive-strip.mjs
+  14:28  warning  '_ctx' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\Neer\Desktop\Projects\nexora\.agents\skills\vercel-optimize\lib\scanners\large-static-asset.mjs
+  6:16  warning  'relative' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\Neer\Desktop\Projects\nexora\.agents\skills\vercel-optimize\lib\vercel.mjs
+  98:12  warning  'err' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\Neer\Desktop\Projects\nexora\.agents\skills\vercel-optimize\scripts\render-report.mjs
+  58:21  warning  'i' is defined but never used  @typescript-eslint/no-unused-vars
+
+✖ 17 problems (0 errors, 17 warnings)
+

@@ -261,8 +261,8 @@ BEGIN
     approved_by = v_approved_by,
     approved_at = v_approved_at,
     rejection_reason = v_rejection_reason,
-    simulation_parameters = pg_catalog.coalesce(p_simulation_params, v_action.simulation_parameters),
-    simulation_result = pg_catalog.coalesce(p_simulation_result, v_action.simulation_result),
+    simulation_parameters = coalesce(p_simulation_params, v_action.simulation_parameters),
+    simulation_result = coalesce(p_simulation_result, v_action.simulation_result),
     simulated_at = v_simulated_at,
     updated_at = pg_catalog.now()
   WHERE id = v_action.id
@@ -345,7 +345,9 @@ BEGIN
     IF current_user IN ('authenticated', 'anon')
        OR coalesce(auth.role(), current_user) IN ('authenticated', 'anon')
        OR auth.uid() IS NOT NULL THEN
-      RAISE EXCEPTION 'Action governance status and execution audit columns cannot be updated directly. Call transition_autopilot_action_status() instead.';
+      IF pg_catalog.current_setting('nexora.allow_autopilot_status_update', true) IS DISTINCT FROM 'true' THEN
+        RAISE EXCEPTION 'Action governance status and execution audit columns cannot be updated directly. Call transition_autopilot_action_status() instead.';
+      END IF;
     END IF;
 
     -- In addition, verify that the caller is executing within transition_autopilot_action_status() via transaction guard

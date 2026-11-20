@@ -1,0 +1,3623 @@
+{
+  "source": "artifacts/phase26a/20261116205027-878f46/results.json",
+  "container": "nexora-phase26a-20261116205027-878f46",
+  "tests": [
+    {
+      "name": "PostgreSQL enum addition cannot be consumed before transaction commit",
+      "status": "passed",
+      "calls": [
+        {
+          "code": 3,
+          "stdout": "",
+          "stderr": "psql:<stdin>:1: ERROR:  55P04: unsafe use of new value \"local_uncommitted_test\" of enum type order_status\nLINE 1: SELECT 'local_uncommitted_test'::public.order_status;\n               ^\nHINT:  New enum values must be committed before they can be used.\nLOCATION:  check_safe_enum_use, enum.c:97\n",
+          "value": "",
+          "sqlstate": "55P04",
+          "query": "ALTER TYPE public.order_status ADD VALUE 'local_uncommitted_test'; SELECT 'local_uncommitted_test'::public.order_status;",
+          "actor": null
+        }
+      ]
+    },
+    {
+      "name": "valid cancellation records actor and is replay-safe",
+      "status": "passed",
+      "calls": [
+        {
+          "code": 0,
+          "stdout": "00000000-0000-4000-8000-000000000003\nauthenticated\nd02b4be5-910b-4130-8016-62150b4a6f1e\n",
+          "stderr": "",
+          "value": "d02b4be5-910b-4130-8016-62150b4a6f1e",
+          "sqlstate": null,
+          "query": "SELECT public.cancel_purchase('00000000-0000-4000-8000-000000000100','d02b4be5-910b-4130-8016-62150b4a6f1e');",
+          "actor": "00000000-0000-4000-8000-000000000003"
+        },
+        {
+          "code": 0,
+          "stdout": "00000000-0000-4000-8000-000000000003\nauthenticated\nd02b4be5-910b-4130-8016-62150b4a6f1e\n",
+          "stderr": "",
+          "value": "d02b4be5-910b-4130-8016-62150b4a6f1e",
+          "sqlstate": null,
+          "query": "SELECT public.cancel_purchase('00000000-0000-4000-8000-000000000100','d02b4be5-910b-4130-8016-62150b4a6f1e');",
+          "actor": "00000000-0000-4000-8000-000000000003"
+        },
+        {
+          "code": 0,
+          "stdout": "t\n",
+          "stderr": "",
+          "value": "t",
+          "sqlstate": null,
+          "query": "SELECT status='cancelled' AND (SELECT count(*)=1 AND bool_and(actor_id='00000000-0000-4000-8000-000000000003') FROM public.operation_receipts WHERE operation='purchase_cancel' AND result->>'id'='d02b4be5-910b-4130-8016-62150b4a6f1e') FROM public.purchases WHERE id='d02b4be5-910b-4130-8016-62150b4a6f1e';",
+          "actor": null
+        }
+      ]
+    },
+    {
+      "name": "ownership transfer rolls back both roles and audit after injected failure",
+      "status": "passed",
+      "calls": [
+        {
+          "code": 3,
+          "stdout": "00000000-0000-4000-8000-000000000001\nauthenticated\n",
+          "stderr": "psql:<stdin>:1: ERROR:  P0001: Injected ownership audit failure\nCONTEXT:  PL/pgSQL function phase26a_fail_owner() line 1 at RAISE\nSQL statement \"INSERT INTO public.business_ownership_events(business_id,previous_owner_id,new_owner_id,actor_id)\n    VALUES(p_business_id,previous,p_new_owner_user_id,actor)\"\nPL/pgSQL function transfer_business_ownership(uuid,uuid) line 22 at SQL statement\nLOCATION:  exec_stmt_raise, pl_exec.c:3913\n",
+          "value": "authenticated",
+          "sqlstate": "P0001",
+          "query": "SELECT public.transfer_business_ownership('00000000-0000-4000-8000-000000000100','00000000-0000-4000-8000-000000000003');",
+          "actor": "00000000-0000-4000-8000-000000000001"
+        }
+      ]
+    }
+  ],
+  "catalog": {
+    "roles": [
+      {
+        "name": "pg_database_owner",
+        "login": false,
+        "inherit": true,
+        "bypassrls": false,
+        "superuser": false
+      },
+      {
+        "name": "pg_read_all_data",
+        "login": false,
+        "inherit": true,
+        "bypassrls": false,
+        "superuser": false
+      },
+      {
+        "name": "pg_write_all_data",
+        "login": false,
+        "inherit": true,
+        "bypassrls": false,
+        "superuser": false
+      },
+      {
+        "name": "pg_monitor",
+        "login": false,
+        "inherit": true,
+        "bypassrls": false,
+        "superuser": false
+      },
+      {
+        "name": "pg_read_all_settings",
+        "login": false,
+        "inherit": true,
+        "bypassrls": false,
+        "superuser": false
+      },
+      {
+        "name": "pg_read_all_stats",
+        "login": false,
+        "inherit": true,
+        "bypassrls": false,
+        "superuser": false
+      },
+      {
+        "name": "pg_stat_scan_tables",
+        "login": false,
+        "inherit": true,
+        "bypassrls": false,
+        "superuser": false
+      },
+      {
+        "name": "pg_read_server_files",
+        "login": false,
+        "inherit": true,
+        "bypassrls": false,
+        "superuser": false
+      },
+      {
+        "name": "pg_write_server_files",
+        "login": false,
+        "inherit": true,
+        "bypassrls": false,
+        "superuser": false
+      },
+      {
+        "name": "pg_execute_server_program",
+        "login": false,
+        "inherit": true,
+        "bypassrls": false,
+        "superuser": false
+      },
+      {
+        "name": "pg_signal_backend",
+        "login": false,
+        "inherit": true,
+        "bypassrls": false,
+        "superuser": false
+      },
+      {
+        "name": "pg_checkpoint",
+        "login": false,
+        "inherit": true,
+        "bypassrls": false,
+        "superuser": false
+      },
+      {
+        "name": "pg_maintain",
+        "login": false,
+        "inherit": true,
+        "bypassrls": false,
+        "superuser": false
+      },
+      {
+        "name": "pg_use_reserved_connections",
+        "login": false,
+        "inherit": true,
+        "bypassrls": false,
+        "superuser": false
+      },
+      {
+        "name": "pg_create_subscription",
+        "login": false,
+        "inherit": true,
+        "bypassrls": false,
+        "superuser": false
+      },
+      {
+        "name": "postgres",
+        "login": true,
+        "inherit": true,
+        "bypassrls": true,
+        "superuser": true
+      },
+      {
+        "name": "anon",
+        "login": false,
+        "inherit": true,
+        "bypassrls": false,
+        "superuser": false
+      },
+      {
+        "name": "authenticated",
+        "login": false,
+        "inherit": true,
+        "bypassrls": false,
+        "superuser": false
+      },
+      {
+        "name": "service_role",
+        "login": false,
+        "inherit": true,
+        "bypassrls": true,
+        "superuser": false
+      },
+      {
+        "name": "authenticator",
+        "login": false,
+        "inherit": false,
+        "bypassrls": false,
+        "superuser": false
+      },
+      {
+        "name": "supabase_admin",
+        "login": false,
+        "inherit": true,
+        "bypassrls": false,
+        "superuser": false
+      }
+    ],
+    "tables": [
+      {
+        "acl": [
+          "postgres=arwdDxtm/postgres",
+          "service_role=arwdDxtm/postgres",
+          "authenticated=arwd/postgres"
+        ],
+        "rls": true,
+        "owner": "postgres",
+        "table": "business_users"
+      },
+      {
+        "acl": [
+          "postgres=arwdDxtm/postgres",
+          "anon=rwd/postgres",
+          "authenticated=rwd/postgres",
+          "service_role=arwdDxtm/postgres"
+        ],
+        "rls": true,
+        "owner": "postgres",
+        "table": "businesses"
+      },
+      {
+        "acl": [
+          "postgres=arwdDxtm/postgres",
+          "service_role=arwdDxtm/postgres",
+          "authenticated=r/postgres"
+        ],
+        "rls": true,
+        "owner": "postgres",
+        "table": "products"
+      },
+      {
+        "acl": [
+          "postgres=arwdDxtm/postgres",
+          "anon=arwd/postgres",
+          "authenticated=arwd/postgres",
+          "service_role=arwdDxtm/postgres"
+        ],
+        "rls": true,
+        "owner": "postgres",
+        "table": "notifications"
+      },
+      {
+        "acl": [
+          "postgres=arwdDxtm/postgres",
+          "anon=ard/postgres",
+          "authenticated=ard/postgres",
+          "service_role=arwdDxtm/postgres"
+        ],
+        "rls": true,
+        "owner": "postgres",
+        "table": "decision_scenarios"
+      },
+      {
+        "acl": [
+          "postgres=arwdDxtm/postgres",
+          "anon=arwd/postgres",
+          "authenticated=arwd/postgres",
+          "service_role=arwdDxtm/postgres"
+        ],
+        "rls": true,
+        "owner": "postgres",
+        "table": "expenses"
+      },
+      {
+        "acl": [
+          "postgres=arwdDxtm/postgres",
+          "service_role=arwdDxtm/postgres",
+          "authenticated=r/postgres"
+        ],
+        "rls": true,
+        "owner": "postgres",
+        "table": "operation_receipts"
+      },
+      {
+        "acl": [
+          "postgres=arwdDxtm/postgres",
+          "service_role=arwdDxtm/postgres",
+          "authenticated=r/postgres"
+        ],
+        "rls": true,
+        "owner": "postgres",
+        "table": "payments"
+      },
+      {
+        "acl": [
+          "postgres=arwdDxtm/postgres",
+          "service_role=arwdDxtm/postgres",
+          "authenticated=r/postgres"
+        ],
+        "rls": true,
+        "owner": "postgres",
+        "table": "purchases"
+      },
+      {
+        "acl": [
+          "postgres=arwdDxtm/postgres",
+          "service_role=arwdDxtm/postgres",
+          "authenticated=r/postgres"
+        ],
+        "rls": true,
+        "owner": "postgres",
+        "table": "purchase_items"
+      },
+      {
+        "acl": [
+          "postgres=arwdDxtm/postgres",
+          "service_role=arwdDxtm/postgres",
+          "authenticated=r/postgres"
+        ],
+        "rls": true,
+        "owner": "postgres",
+        "table": "inventory"
+      },
+      {
+        "acl": [
+          "postgres=arwdDxtm/postgres",
+          "service_role=arwdDxtm/postgres",
+          "authenticated=r/postgres"
+        ],
+        "rls": true,
+        "owner": "postgres",
+        "table": "recommendations"
+      },
+      {
+        "acl": [
+          "postgres=arwdDxtm/postgres",
+          "service_role=arwdDxtm/postgres",
+          "authenticated=r/postgres"
+        ],
+        "rls": true,
+        "owner": "postgres",
+        "table": "autopilot_actions"
+      },
+      {
+        "acl": [
+          "postgres=arwdDxtm/postgres",
+          "anon=arwd/postgres",
+          "authenticated=arwd/postgres",
+          "service_role=arwdDxtm/postgres"
+        ],
+        "rls": true,
+        "owner": "postgres",
+        "table": "customers"
+      },
+      {
+        "acl": [
+          "postgres=arwdDxtm/postgres",
+          "anon=arwd/postgres",
+          "authenticated=arwd/postgres",
+          "service_role=arwdDxtm/postgres"
+        ],
+        "rls": true,
+        "owner": "postgres",
+        "table": "suppliers"
+      },
+      {
+        "acl": [
+          "postgres=arwdDxtm/postgres",
+          "anon=arwd/postgres",
+          "authenticated=arwd/postgres",
+          "service_role=arwdDxtm/postgres"
+        ],
+        "rls": true,
+        "owner": "postgres",
+        "table": "datasets"
+      },
+      {
+        "acl": [
+          "postgres=arwdDxtm/postgres",
+          "anon=arwd/postgres",
+          "authenticated=arwd/postgres",
+          "service_role=arwdDxtm/postgres"
+        ],
+        "rls": true,
+        "owner": "postgres",
+        "table": "dataset_rows"
+      },
+      {
+        "acl": [
+          "postgres=arwdDxtm/postgres",
+          "anon=arwd/postgres",
+          "authenticated=arwd/postgres",
+          "service_role=arwdDxtm/postgres"
+        ],
+        "rls": true,
+        "owner": "postgres",
+        "table": "data_imports"
+      },
+      {
+        "acl": [
+          "postgres=arwdDxtm/postgres",
+          "anon=arwd/postgres",
+          "authenticated=arwd/postgres",
+          "service_role=arwdDxtm/postgres"
+        ],
+        "rls": true,
+        "owner": "postgres",
+        "table": "entities"
+      },
+      {
+        "acl": [
+          "postgres=arwdDxtm/postgres",
+          "anon=arwd/postgres",
+          "authenticated=arwd/postgres",
+          "service_role=arwdDxtm/postgres"
+        ],
+        "rls": true,
+        "owner": "postgres",
+        "table": "projects"
+      },
+      {
+        "acl": [
+          "postgres=arwdDxtm/postgres",
+          "anon=arwd/postgres",
+          "authenticated=arwd/postgres",
+          "service_role=arwdDxtm/postgres"
+        ],
+        "rls": true,
+        "owner": "postgres",
+        "table": "invoices"
+      },
+      {
+        "acl": [
+          "postgres=arwdDxtm/postgres",
+          "anon=arwd/postgres",
+          "authenticated=arwd/postgres",
+          "service_role=arwdDxtm/postgres"
+        ],
+        "rls": true,
+        "owner": "postgres",
+        "table": "goals"
+      },
+      {
+        "acl": [
+          "postgres=arwdDxtm/postgres",
+          "service_role=arwdDxtm/postgres",
+          "authenticated=r/postgres"
+        ],
+        "rls": true,
+        "owner": "postgres",
+        "table": "orders"
+      },
+      {
+        "acl": [
+          "postgres=arwdDxtm/postgres",
+          "service_role=arwdDxtm/postgres",
+          "authenticated=r/postgres"
+        ],
+        "rls": true,
+        "owner": "postgres",
+        "table": "order_items"
+      },
+      {
+        "acl": [
+          "postgres=arwdDxtm/postgres",
+          "service_role=arwdDxtm/postgres",
+          "authenticated=r/postgres"
+        ],
+        "rls": true,
+        "owner": "postgres",
+        "table": "inventory_stock_baselines"
+      },
+      {
+        "acl": [
+          "postgres=arwdDxtm/postgres",
+          "service_role=arwdDxtm/postgres",
+          "authenticated=r/postgres"
+        ],
+        "rls": true,
+        "owner": "postgres",
+        "table": "inventory_transactions"
+      },
+      {
+        "acl": [
+          "postgres=arwdDxtm/postgres",
+          "service_role=arwdDxtm/postgres",
+          "authenticated=r/postgres"
+        ],
+        "rls": true,
+        "owner": "postgres",
+        "table": "business_ownership_events"
+      },
+      {
+        "acl": [
+          "postgres=arwdDxtm/postgres",
+          "service_role=arwdDxtm/postgres"
+        ],
+        "rls": false,
+        "owner": "postgres",
+        "table": "future_postgres"
+      },
+      {
+        "acl": [
+          "service_role=arwdDxtm/supabase_admin",
+          "supabase_admin=arwdDxtm/supabase_admin"
+        ],
+        "rls": false,
+        "owner": "supabase_admin",
+        "table": "future_supabaseadmin"
+      },
+      {
+        "acl": [
+          "postgres=arwdDxtm/postgres",
+          "anon=arwd/postgres",
+          "authenticated=arwd/postgres",
+          "service_role=arwdDxtm/postgres"
+        ],
+        "rls": false,
+        "owner": "postgres",
+        "table": "inventory_stock_reconciliation"
+      },
+      {
+        "acl": [
+          "postgres=arwdDxtm/postgres",
+          "service_role=arwdDxtm/postgres",
+          "authenticated=r/postgres"
+        ],
+        "rls": true,
+        "owner": "postgres",
+        "table": "recommendation_lifecycle_events"
+      },
+      {
+        "acl": [
+          "postgres=arwdDxtm/postgres",
+          "service_role=arwdDxtm/postgres",
+          "authenticated=r/postgres"
+        ],
+        "rls": true,
+        "owner": "postgres",
+        "table": "autopilot_action_events"
+      },
+      {
+        "acl": [
+          "postgres=arwdDxtm/postgres",
+          "service_role=arwdDxtm/postgres",
+          "authenticated=r/postgres"
+        ],
+        "rls": true,
+        "owner": "postgres",
+        "table": "expense_events"
+      },
+      {
+        "acl": [
+          "postgres=arwdDxtm/postgres",
+          "service_role=arwdDxtm/postgres",
+          "authenticated=ar/postgres"
+        ],
+        "rls": true,
+        "owner": "postgres",
+        "table": "business_events"
+      }
+    ],
+    "policies": [
+      {
+        "cmd": "DELETE",
+        "qual": "(has_business_permission(business_id, 'workspace.manage'::text) AND (role <> 'owner'::business_member_role))",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "business_users",
+        "permissive": "PERMISSIVE",
+        "policyname": "memberships_delete",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "UPDATE",
+        "qual": "(has_business_permission(business_id, 'workspace.manage'::text) AND (role <> 'owner'::business_member_role))",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "business_users",
+        "permissive": "PERMISSIVE",
+        "policyname": "memberships_update",
+        "schemaname": "public",
+        "with_check": "(has_business_permission(business_id, 'workspace.manage'::text) AND ((role)::text = ANY (ARRAY['admin'::text, 'member'::text, 'viewer'::text])))"
+      },
+      {
+        "cmd": "INSERT",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "business_users",
+        "permissive": "PERMISSIVE",
+        "policyname": "memberships_insert",
+        "schemaname": "public",
+        "with_check": "(has_business_permission(business_id, 'workspace.manage'::text) AND ((role)::text = ANY (ARRAY['admin'::text, 'member'::text, 'viewer'::text])))"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_business_permission(business_id, 'read'::text)",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "business_users",
+        "permissive": "PERMISSIVE",
+        "policyname": "memberships_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "UPDATE",
+        "qual": "is_business_admin(id)",
+        "roles": [
+          "public"
+        ],
+        "tablename": "businesses",
+        "permissive": "PERMISSIVE",
+        "policyname": "admins can update businesses",
+        "schemaname": "public",
+        "with_check": "is_business_admin(id)"
+      },
+      {
+        "cmd": "INSERT",
+        "qual": null,
+        "roles": [
+          "public"
+        ],
+        "tablename": "businesses",
+        "permissive": "PERMISSIVE",
+        "policyname": "authenticated users can create businesses",
+        "schemaname": "public",
+        "with_check": "(auth.uid() IS NOT NULL)"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "is_business_member(id)",
+        "roles": [
+          "public"
+        ],
+        "tablename": "businesses",
+        "permissive": "PERMISSIVE",
+        "policyname": "members can view businesses",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_business_permission(business_id, 'read'::text)",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "products",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "ALL",
+        "qual": "(has_business_permission(business_id, 'workspace.manage'::text) AND ((user_id IS NULL) OR (user_id = auth.uid())))",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "notifications",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_notifications_write",
+        "schemaname": "public",
+        "with_check": "(has_business_permission(business_id, 'workspace.manage'::text) AND ((user_id IS NULL) OR (user_id = auth.uid())))"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "(has_business_permission(business_id, 'read'::text) AND ((user_id IS NULL) OR (user_id = auth.uid())))",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "notifications",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_notifications_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "INSERT",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "decision_scenarios",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_insert",
+        "schemaname": "public",
+        "with_check": "(has_business_permission(business_id, 'workspace.manage'::text) AND ((created_by IS NULL) OR (created_by = auth.uid())))"
+      },
+      {
+        "cmd": "DELETE",
+        "qual": "has_business_permission(business_id, 'workspace.manage'::text)",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "decision_scenarios",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_delete",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "UPDATE",
+        "qual": "has_business_permission(business_id, 'workspace.manage'::text)",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "decision_scenarios",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_update",
+        "schemaname": "public",
+        "with_check": "has_business_permission(business_id, 'workspace.manage'::text)"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_business_permission(business_id, 'read'::text)",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "decision_scenarios",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "DELETE",
+        "qual": "has_business_permission(business_id, 'expenses.write'::text)",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "expenses",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_delete",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "UPDATE",
+        "qual": "has_business_permission(business_id, 'expenses.write'::text)",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "expenses",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_update",
+        "schemaname": "public",
+        "with_check": "has_business_permission(business_id, 'expenses.write'::text)"
+      },
+      {
+        "cmd": "INSERT",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "expenses",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_insert",
+        "schemaname": "public",
+        "with_check": "has_business_permission(business_id, 'expenses.write'::text)"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_business_permission(business_id, 'read'::text)",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "expenses",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_business_permission(business_id, 'read'::text)",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "operation_receipts",
+        "permissive": "PERMISSIVE",
+        "policyname": "operation_receipts_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_business_permission(business_id, 'read'::text)",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "payments",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_business_permission(business_id, 'read'::text)",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "purchases",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "(EXISTS ( SELECT 1\n   FROM purchases p\n  WHERE ((p.id = purchase_items.purchase_id) AND has_business_permission(p.business_id, 'read'::text))))",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "purchase_items",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_business_permission(business_id, 'read'::text)",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "inventory",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_business_permission(business_id, 'read'::text)",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "recommendations",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_business_permission(business_id, 'read'::text)",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "autopilot_actions",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "UPDATE",
+        "qual": "has_business_permission(business_id, 'customers.write'::text)",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "customers",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_update",
+        "schemaname": "public",
+        "with_check": "has_business_permission(business_id, 'customers.write'::text)"
+      },
+      {
+        "cmd": "INSERT",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "customers",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_insert",
+        "schemaname": "public",
+        "with_check": "has_business_permission(business_id, 'customers.write'::text)"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_business_permission(business_id, 'read'::text)",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "customers",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "DELETE",
+        "qual": "has_business_permission(business_id, 'suppliers.write'::text)",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "suppliers",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_delete",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "UPDATE",
+        "qual": "has_business_permission(business_id, 'suppliers.write'::text)",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "suppliers",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_update",
+        "schemaname": "public",
+        "with_check": "has_business_permission(business_id, 'suppliers.write'::text)"
+      },
+      {
+        "cmd": "INSERT",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "suppliers",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_insert",
+        "schemaname": "public",
+        "with_check": "has_business_permission(business_id, 'suppliers.write'::text)"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_business_permission(business_id, 'read'::text)",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "suppliers",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "DELETE",
+        "qual": "has_business_permission(business_id, 'workspace.manage'::text)",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "datasets",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_delete",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "UPDATE",
+        "qual": "has_business_permission(business_id, 'workspace.manage'::text)",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "datasets",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_update",
+        "schemaname": "public",
+        "with_check": "has_business_permission(business_id, 'workspace.manage'::text)"
+      },
+      {
+        "cmd": "INSERT",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "datasets",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_insert",
+        "schemaname": "public",
+        "with_check": "has_business_permission(business_id, 'workspace.manage'::text)"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_business_permission(business_id, 'read'::text)",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "datasets",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "DELETE",
+        "qual": "has_business_permission(business_id, 'workspace.manage'::text)",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "dataset_rows",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_delete",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "UPDATE",
+        "qual": "has_business_permission(business_id, 'workspace.manage'::text)",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "dataset_rows",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_update",
+        "schemaname": "public",
+        "with_check": "has_business_permission(business_id, 'workspace.manage'::text)"
+      },
+      {
+        "cmd": "INSERT",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "dataset_rows",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_insert",
+        "schemaname": "public",
+        "with_check": "has_business_permission(business_id, 'workspace.manage'::text)"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_business_permission(business_id, 'read'::text)",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "dataset_rows",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "DELETE",
+        "qual": "has_business_permission(business_id, 'workspace.manage'::text)",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "data_imports",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_delete",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "UPDATE",
+        "qual": "has_business_permission(business_id, 'workspace.manage'::text)",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "data_imports",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_update",
+        "schemaname": "public",
+        "with_check": "has_business_permission(business_id, 'workspace.manage'::text)"
+      },
+      {
+        "cmd": "INSERT",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "data_imports",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_insert",
+        "schemaname": "public",
+        "with_check": "has_business_permission(business_id, 'workspace.manage'::text)"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_business_permission(business_id, 'read'::text)",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "data_imports",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "DELETE",
+        "qual": "has_business_permission(business_id, 'workspace.manage'::text)",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "entities",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_delete",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "UPDATE",
+        "qual": "has_business_permission(business_id, 'workspace.manage'::text)",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "entities",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_update",
+        "schemaname": "public",
+        "with_check": "has_business_permission(business_id, 'workspace.manage'::text)"
+      },
+      {
+        "cmd": "INSERT",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "entities",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_insert",
+        "schemaname": "public",
+        "with_check": "has_business_permission(business_id, 'workspace.manage'::text)"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_business_permission(business_id, 'read'::text)",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "entities",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "DELETE",
+        "qual": "has_business_permission(business_id, 'workspace.manage'::text)",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "projects",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_delete",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "UPDATE",
+        "qual": "has_business_permission(business_id, 'workspace.manage'::text)",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "projects",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_update",
+        "schemaname": "public",
+        "with_check": "has_business_permission(business_id, 'workspace.manage'::text)"
+      },
+      {
+        "cmd": "INSERT",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "projects",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_insert",
+        "schemaname": "public",
+        "with_check": "has_business_permission(business_id, 'workspace.manage'::text)"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_business_permission(business_id, 'read'::text)",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "projects",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "DELETE",
+        "qual": "has_business_permission(business_id, 'workspace.manage'::text)",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "invoices",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_delete",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "UPDATE",
+        "qual": "has_business_permission(business_id, 'workspace.manage'::text)",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "invoices",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_update",
+        "schemaname": "public",
+        "with_check": "has_business_permission(business_id, 'workspace.manage'::text)"
+      },
+      {
+        "cmd": "INSERT",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "invoices",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_insert",
+        "schemaname": "public",
+        "with_check": "has_business_permission(business_id, 'workspace.manage'::text)"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_business_permission(business_id, 'read'::text)",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "invoices",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "DELETE",
+        "qual": "has_business_permission(business_id, 'workspace.manage'::text)",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "goals",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_delete",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "UPDATE",
+        "qual": "has_business_permission(business_id, 'workspace.manage'::text)",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "goals",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_update",
+        "schemaname": "public",
+        "with_check": "has_business_permission(business_id, 'workspace.manage'::text)"
+      },
+      {
+        "cmd": "INSERT",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "goals",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_insert",
+        "schemaname": "public",
+        "with_check": "has_business_permission(business_id, 'workspace.manage'::text)"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_business_permission(business_id, 'read'::text)",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "goals",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_business_permission(business_id, 'read'::text)",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "orders",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "(EXISTS ( SELECT 1\n   FROM orders p\n  WHERE ((p.id = order_items.order_id) AND has_business_permission(p.business_id, 'read'::text))))",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "order_items",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_business_permission(business_id, 'read'::text)",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "inventory_stock_baselines",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_baseline_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_business_permission(business_id, 'read'::text)",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "inventory_transactions",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_business_permission(business_id, 'read'::text)",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "business_ownership_events",
+        "permissive": "PERMISSIVE",
+        "policyname": "ownership_events_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "is_business_member(business_id)",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "recommendation_lifecycle_events",
+        "permissive": "PERMISSIVE",
+        "policyname": "members can view recommendation lifecycle events",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "is_business_member(business_id)",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "autopilot_action_events",
+        "permissive": "PERMISSIVE",
+        "policyname": "members can view autopilot action events",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_business_permission(business_id, 'read'::text)",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "expense_events",
+        "permissive": "PERMISSIVE",
+        "policyname": "expense_events_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "INSERT",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "business_events",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_insert",
+        "schemaname": "public",
+        "with_check": "has_business_permission(business_id, 'workspace.manage'::text)"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_business_permission(business_id, 'read'::text)",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "business_events",
+        "permissive": "PERMISSIVE",
+        "policyname": "phase25_read",
+        "schemaname": "public",
+        "with_check": null
+      }
+    ],
+    "functions": [
+      {
+        "acl": [
+          "postgres=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": null,
+        "signature": "future_postgres_fn()",
+        "definition": "CREATE OR REPLACE FUNCTION public.future_postgres_fn()\n RETURNS integer\n LANGUAGE sql\nAS $function$SELECT 1$function$\n",
+        "security_definer": false
+      },
+      {
+        "acl": [
+          "=X/postgres",
+          "postgres=X/postgres",
+          "anon=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": null,
+        "signature": "digest(text,text)",
+        "definition": "CREATE OR REPLACE FUNCTION public.digest(text, text)\n RETURNS bytea\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pgcrypto', $function$pg_digest$function$\n",
+        "security_definer": false
+      },
+      {
+        "acl": [
+          "=X/postgres",
+          "postgres=X/postgres",
+          "anon=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": null,
+        "signature": "digest(bytea,text)",
+        "definition": "CREATE OR REPLACE FUNCTION public.digest(bytea, text)\n RETURNS bytea\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pgcrypto', $function$pg_digest$function$\n",
+        "security_definer": false
+      },
+      {
+        "acl": [
+          "service_role=X/supabase_admin",
+          "supabase_admin=X/supabase_admin"
+        ],
+        "owner": "supabase_admin",
+        "settings": null,
+        "signature": "future_supabaseadmin_fn()",
+        "definition": "CREATE OR REPLACE FUNCTION public.future_supabaseadmin_fn()\n RETURNS integer\n LANGUAGE sql\nAS $function$SELECT 1$function$\n",
+        "security_definer": false
+      },
+      {
+        "acl": [
+          "=X/postgres",
+          "postgres=X/postgres",
+          "anon=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": null,
+        "signature": "hmac(text,text,text)",
+        "definition": "CREATE OR REPLACE FUNCTION public.hmac(text, text, text)\n RETURNS bytea\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pgcrypto', $function$pg_hmac$function$\n",
+        "security_definer": false
+      },
+      {
+        "acl": [
+          "=X/postgres",
+          "postgres=X/postgres",
+          "anon=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": null,
+        "signature": "hmac(bytea,bytea,text)",
+        "definition": "CREATE OR REPLACE FUNCTION public.hmac(bytea, bytea, text)\n RETURNS bytea\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pgcrypto', $function$pg_hmac$function$\n",
+        "security_definer": false
+      },
+      {
+        "acl": [
+          "=X/postgres",
+          "postgres=X/postgres",
+          "anon=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": null,
+        "signature": "crypt(text,text)",
+        "definition": "CREATE OR REPLACE FUNCTION public.crypt(text, text)\n RETURNS text\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pgcrypto', $function$pg_crypt$function$\n",
+        "security_definer": false
+      },
+      {
+        "acl": [
+          "=X/postgres",
+          "postgres=X/postgres",
+          "anon=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": null,
+        "signature": "gen_salt(text)",
+        "definition": "CREATE OR REPLACE FUNCTION public.gen_salt(text)\n RETURNS text\n LANGUAGE c\n PARALLEL SAFE STRICT\nAS '$libdir/pgcrypto', $function$pg_gen_salt$function$\n",
+        "security_definer": false
+      },
+      {
+        "acl": [
+          "=X/postgres",
+          "postgres=X/postgres",
+          "anon=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": null,
+        "signature": "gen_salt(text,integer)",
+        "definition": "CREATE OR REPLACE FUNCTION public.gen_salt(text, integer)\n RETURNS text\n LANGUAGE c\n PARALLEL SAFE STRICT\nAS '$libdir/pgcrypto', $function$pg_gen_salt_rounds$function$\n",
+        "security_definer": false
+      },
+      {
+        "acl": [
+          "=X/postgres",
+          "postgres=X/postgres",
+          "anon=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": null,
+        "signature": "encrypt(bytea,bytea,text)",
+        "definition": "CREATE OR REPLACE FUNCTION public.encrypt(bytea, bytea, text)\n RETURNS bytea\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pgcrypto', $function$pg_encrypt$function$\n",
+        "security_definer": false
+      },
+      {
+        "acl": [
+          "=X/postgres",
+          "postgres=X/postgres",
+          "anon=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": null,
+        "signature": "decrypt(bytea,bytea,text)",
+        "definition": "CREATE OR REPLACE FUNCTION public.decrypt(bytea, bytea, text)\n RETURNS bytea\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pgcrypto', $function$pg_decrypt$function$\n",
+        "security_definer": false
+      },
+      {
+        "acl": [
+          "=X/postgres",
+          "postgres=X/postgres",
+          "anon=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": null,
+        "signature": "encrypt_iv(bytea,bytea,bytea,text)",
+        "definition": "CREATE OR REPLACE FUNCTION public.encrypt_iv(bytea, bytea, bytea, text)\n RETURNS bytea\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pgcrypto', $function$pg_encrypt_iv$function$\n",
+        "security_definer": false
+      },
+      {
+        "acl": [
+          "=X/postgres",
+          "postgres=X/postgres",
+          "anon=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": null,
+        "signature": "decrypt_iv(bytea,bytea,bytea,text)",
+        "definition": "CREATE OR REPLACE FUNCTION public.decrypt_iv(bytea, bytea, bytea, text)\n RETURNS bytea\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pgcrypto', $function$pg_decrypt_iv$function$\n",
+        "security_definer": false
+      },
+      {
+        "acl": [
+          "=X/postgres",
+          "postgres=X/postgres",
+          "anon=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": null,
+        "signature": "gen_random_bytes(integer)",
+        "definition": "CREATE OR REPLACE FUNCTION public.gen_random_bytes(integer)\n RETURNS bytea\n LANGUAGE c\n PARALLEL SAFE STRICT\nAS '$libdir/pgcrypto', $function$pg_random_bytes$function$\n",
+        "security_definer": false
+      },
+      {
+        "acl": [
+          "=X/postgres",
+          "postgres=X/postgres",
+          "anon=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": null,
+        "signature": "public.gen_random_uuid()",
+        "definition": "CREATE OR REPLACE FUNCTION public.gen_random_uuid()\n RETURNS uuid\n LANGUAGE c\n PARALLEL SAFE\nAS '$libdir/pgcrypto', $function$pg_random_uuid$function$\n",
+        "security_definer": false
+      },
+      {
+        "acl": [
+          "=X/postgres",
+          "postgres=X/postgres",
+          "anon=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": null,
+        "signature": "pgp_sym_encrypt(text,text)",
+        "definition": "CREATE OR REPLACE FUNCTION public.pgp_sym_encrypt(text, text)\n RETURNS bytea\n LANGUAGE c\n PARALLEL SAFE STRICT\nAS '$libdir/pgcrypto', $function$pgp_sym_encrypt_text$function$\n",
+        "security_definer": false
+      },
+      {
+        "acl": [
+          "=X/postgres",
+          "postgres=X/postgres",
+          "anon=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": null,
+        "signature": "pgp_sym_encrypt_bytea(bytea,text)",
+        "definition": "CREATE OR REPLACE FUNCTION public.pgp_sym_encrypt_bytea(bytea, text)\n RETURNS bytea\n LANGUAGE c\n PARALLEL SAFE STRICT\nAS '$libdir/pgcrypto', $function$pgp_sym_encrypt_bytea$function$\n",
+        "security_definer": false
+      },
+      {
+        "acl": [
+          "=X/postgres",
+          "postgres=X/postgres",
+          "anon=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": null,
+        "signature": "pgp_sym_encrypt(text,text,text)",
+        "definition": "CREATE OR REPLACE FUNCTION public.pgp_sym_encrypt(text, text, text)\n RETURNS bytea\n LANGUAGE c\n PARALLEL SAFE STRICT\nAS '$libdir/pgcrypto', $function$pgp_sym_encrypt_text$function$\n",
+        "security_definer": false
+      },
+      {
+        "acl": [
+          "=X/postgres",
+          "postgres=X/postgres",
+          "anon=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": null,
+        "signature": "pgp_sym_encrypt_bytea(bytea,text,text)",
+        "definition": "CREATE OR REPLACE FUNCTION public.pgp_sym_encrypt_bytea(bytea, text, text)\n RETURNS bytea\n LANGUAGE c\n PARALLEL SAFE STRICT\nAS '$libdir/pgcrypto', $function$pgp_sym_encrypt_bytea$function$\n",
+        "security_definer": false
+      },
+      {
+        "acl": [
+          "=X/postgres",
+          "postgres=X/postgres",
+          "anon=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": null,
+        "signature": "pgp_sym_decrypt(bytea,text)",
+        "definition": "CREATE OR REPLACE FUNCTION public.pgp_sym_decrypt(bytea, text)\n RETURNS text\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pgcrypto', $function$pgp_sym_decrypt_text$function$\n",
+        "security_definer": false
+      },
+      {
+        "acl": [
+          "=X/postgres",
+          "postgres=X/postgres",
+          "anon=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": null,
+        "signature": "pgp_sym_decrypt_bytea(bytea,text)",
+        "definition": "CREATE OR REPLACE FUNCTION public.pgp_sym_decrypt_bytea(bytea, text)\n RETURNS bytea\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pgcrypto', $function$pgp_sym_decrypt_bytea$function$\n",
+        "security_definer": false
+      },
+      {
+        "acl": [
+          "=X/postgres",
+          "postgres=X/postgres",
+          "anon=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": null,
+        "signature": "pgp_sym_decrypt(bytea,text,text)",
+        "definition": "CREATE OR REPLACE FUNCTION public.pgp_sym_decrypt(bytea, text, text)\n RETURNS text\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pgcrypto', $function$pgp_sym_decrypt_text$function$\n",
+        "security_definer": false
+      },
+      {
+        "acl": [
+          "=X/postgres",
+          "postgres=X/postgres",
+          "anon=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": null,
+        "signature": "pgp_sym_decrypt_bytea(bytea,text,text)",
+        "definition": "CREATE OR REPLACE FUNCTION public.pgp_sym_decrypt_bytea(bytea, text, text)\n RETURNS bytea\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pgcrypto', $function$pgp_sym_decrypt_bytea$function$\n",
+        "security_definer": false
+      },
+      {
+        "acl": [
+          "=X/postgres",
+          "postgres=X/postgres",
+          "anon=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": null,
+        "signature": "pgp_pub_encrypt(text,bytea)",
+        "definition": "CREATE OR REPLACE FUNCTION public.pgp_pub_encrypt(text, bytea)\n RETURNS bytea\n LANGUAGE c\n PARALLEL SAFE STRICT\nAS '$libdir/pgcrypto', $function$pgp_pub_encrypt_text$function$\n",
+        "security_definer": false
+      },
+      {
+        "acl": [
+          "=X/postgres",
+          "postgres=X/postgres",
+          "anon=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": null,
+        "signature": "pgp_pub_encrypt_bytea(bytea,bytea)",
+        "definition": "CREATE OR REPLACE FUNCTION public.pgp_pub_encrypt_bytea(bytea, bytea)\n RETURNS bytea\n LANGUAGE c\n PARALLEL SAFE STRICT\nAS '$libdir/pgcrypto', $function$pgp_pub_encrypt_bytea$function$\n",
+        "security_definer": false
+      },
+      {
+        "acl": [
+          "=X/postgres",
+          "postgres=X/postgres",
+          "anon=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": null,
+        "signature": "pgp_pub_encrypt(text,bytea,text)",
+        "definition": "CREATE OR REPLACE FUNCTION public.pgp_pub_encrypt(text, bytea, text)\n RETURNS bytea\n LANGUAGE c\n PARALLEL SAFE STRICT\nAS '$libdir/pgcrypto', $function$pgp_pub_encrypt_text$function$\n",
+        "security_definer": false
+      },
+      {
+        "acl": [
+          "=X/postgres",
+          "postgres=X/postgres",
+          "anon=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": null,
+        "signature": "pgp_pub_encrypt_bytea(bytea,bytea,text)",
+        "definition": "CREATE OR REPLACE FUNCTION public.pgp_pub_encrypt_bytea(bytea, bytea, text)\n RETURNS bytea\n LANGUAGE c\n PARALLEL SAFE STRICT\nAS '$libdir/pgcrypto', $function$pgp_pub_encrypt_bytea$function$\n",
+        "security_definer": false
+      },
+      {
+        "acl": [
+          "=X/postgres",
+          "postgres=X/postgres",
+          "anon=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": null,
+        "signature": "pgp_pub_decrypt(bytea,bytea)",
+        "definition": "CREATE OR REPLACE FUNCTION public.pgp_pub_decrypt(bytea, bytea)\n RETURNS text\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pgcrypto', $function$pgp_pub_decrypt_text$function$\n",
+        "security_definer": false
+      },
+      {
+        "acl": [
+          "=X/postgres",
+          "postgres=X/postgres",
+          "anon=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": null,
+        "signature": "pgp_pub_decrypt_bytea(bytea,bytea)",
+        "definition": "CREATE OR REPLACE FUNCTION public.pgp_pub_decrypt_bytea(bytea, bytea)\n RETURNS bytea\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pgcrypto', $function$pgp_pub_decrypt_bytea$function$\n",
+        "security_definer": false
+      },
+      {
+        "acl": [
+          "=X/postgres",
+          "postgres=X/postgres",
+          "anon=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": null,
+        "signature": "pgp_pub_decrypt(bytea,bytea,text)",
+        "definition": "CREATE OR REPLACE FUNCTION public.pgp_pub_decrypt(bytea, bytea, text)\n RETURNS text\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pgcrypto', $function$pgp_pub_decrypt_text$function$\n",
+        "security_definer": false
+      },
+      {
+        "acl": [
+          "=X/postgres",
+          "postgres=X/postgres",
+          "anon=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": null,
+        "signature": "pgp_pub_decrypt_bytea(bytea,bytea,text)",
+        "definition": "CREATE OR REPLACE FUNCTION public.pgp_pub_decrypt_bytea(bytea, bytea, text)\n RETURNS bytea\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pgcrypto', $function$pgp_pub_decrypt_bytea$function$\n",
+        "security_definer": false
+      },
+      {
+        "acl": [
+          "=X/postgres",
+          "postgres=X/postgres",
+          "anon=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": null,
+        "signature": "pgp_pub_decrypt(bytea,bytea,text,text)",
+        "definition": "CREATE OR REPLACE FUNCTION public.pgp_pub_decrypt(bytea, bytea, text, text)\n RETURNS text\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pgcrypto', $function$pgp_pub_decrypt_text$function$\n",
+        "security_definer": false
+      },
+      {
+        "acl": [
+          "=X/postgres",
+          "postgres=X/postgres",
+          "anon=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": null,
+        "signature": "pgp_pub_decrypt_bytea(bytea,bytea,text,text)",
+        "definition": "CREATE OR REPLACE FUNCTION public.pgp_pub_decrypt_bytea(bytea, bytea, text, text)\n RETURNS bytea\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pgcrypto', $function$pgp_pub_decrypt_bytea$function$\n",
+        "security_definer": false
+      },
+      {
+        "acl": [
+          "=X/postgres",
+          "postgres=X/postgres",
+          "anon=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": null,
+        "signature": "pgp_key_id(bytea)",
+        "definition": "CREATE OR REPLACE FUNCTION public.pgp_key_id(bytea)\n RETURNS text\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pgcrypto', $function$pgp_key_id_w$function$\n",
+        "security_definer": false
+      },
+      {
+        "acl": [
+          "=X/postgres",
+          "postgres=X/postgres",
+          "anon=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": null,
+        "signature": "armor(bytea)",
+        "definition": "CREATE OR REPLACE FUNCTION public.armor(bytea)\n RETURNS text\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pgcrypto', $function$pg_armor$function$\n",
+        "security_definer": false
+      },
+      {
+        "acl": [
+          "=X/postgres",
+          "postgres=X/postgres",
+          "anon=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": null,
+        "signature": "armor(bytea,text[],text[])",
+        "definition": "CREATE OR REPLACE FUNCTION public.armor(bytea, text[], text[])\n RETURNS text\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pgcrypto', $function$pg_armor$function$\n",
+        "security_definer": false
+      },
+      {
+        "acl": [
+          "=X/postgres",
+          "postgres=X/postgres",
+          "anon=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": null,
+        "signature": "dearmor(text)",
+        "definition": "CREATE OR REPLACE FUNCTION public.dearmor(text)\n RETURNS bytea\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pgcrypto', $function$pg_dearmor$function$\n",
+        "security_definer": false
+      },
+      {
+        "acl": [
+          "=X/postgres",
+          "postgres=X/postgres",
+          "anon=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": null,
+        "signature": "pgp_armor_headers(text)",
+        "definition": "CREATE OR REPLACE FUNCTION public.pgp_armor_headers(text, OUT key text, OUT value text)\n RETURNS SETOF record\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pgcrypto', $function$pgp_armor_headers$function$\n",
+        "security_definer": false
+      },
+      {
+        "acl": [
+          "=X/postgres",
+          "postgres=X/postgres",
+          "anon=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": null,
+        "signature": "set_updated_at()",
+        "definition": "CREATE OR REPLACE FUNCTION public.set_updated_at()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$\r\nbegin\r\n  new.updated_at = now();\r\n  return new;\r\nend;\r\n$function$\n",
+        "security_definer": false
+      },
+      {
+        "acl": [
+          "postgres=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "signature": "enforce_autopilot_action_event_append_only()",
+        "definition": "CREATE OR REPLACE FUNCTION public.enforce_autopilot_action_event_append_only()\n RETURNS trigger\n LANGUAGE plpgsql\n SET search_path TO 'pg_catalog', 'public', 'pg_temp'\nAS $function$\r\nBEGIN\r\n  RAISE EXCEPTION 'Autopilot action events are strictly append-only audit records and cannot be updated or deleted.';\r\nEND;\r\n$function$\n",
+        "security_definer": false
+      },
+      {
+        "acl": [
+          "postgres=X/postgres",
+          "anon=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "signature": "create_business(text,text,text)",
+        "definition": "CREATE OR REPLACE FUNCTION public.create_business(p_name text, p_business_type text DEFAULT NULL::text, p_industry text DEFAULT NULL::text)\n RETURNS uuid\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public', 'pg_temp'\nAS $function$\r\ndeclare\r\n  v_user_id uuid;\r\n  v_business_id uuid;\r\n  v_slug text;\r\nbegin\r\n  -- Get authenticated user\r\n  v_user_id := auth.uid();\r\n\r\n  if v_user_id is null then\r\n    raise exception 'Authentication required';\r\n  end if;\r\n\r\n  -- Validate business name\r\n  if p_name is null or trim(p_name) = '' then\r\n    raise exception 'Business name is required';\r\n  end if;\r\n\r\n  -- Generate a unique slug\r\n  v_slug :=\r\n    regexp_replace(\r\n      lower(trim(p_name)),\r\n      '[^a-z0-9]+',\r\n      '-',\r\n      'g'\r\n    );\r\n\r\n  v_slug :=\r\n    trim(both '-' from v_slug)\r\n    || '-'\r\n    || substr(gen_random_uuid()::text, 1, 8);\r\n\r\n  -- Create business\r\n  insert into public.businesses (\r\n    name,\r\n    slug,\r\n    business_type,\r\n    industry\r\n  )\r\n  values (\r\n    trim(p_name),\r\n    v_slug,\r\n    nullif(trim(p_business_type), ''),\r\n    nullif(trim(p_industry), '')\r\n  )\r\n  returning id into v_business_id;\r\n\r\n  -- Create owner membership\r\n  insert into public.business_users (\r\n    business_id,\r\n    user_id,\r\n    role\r\n  )\r\n  values (\r\n    v_business_id,\r\n    v_user_id,\r\n    'owner'\r\n  );\r\n\r\n  return v_business_id;\r\nend;\r\n$function$\n",
+        "security_definer": true
+      },
+      {
+        "acl": [
+          "postgres=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "signature": "nexora_json_number(jsonb,text,numeric,numeric,integer)",
+        "definition": "CREATE OR REPLACE FUNCTION public.nexora_json_number(p_object jsonb, p_key text, p_min numeric, p_max numeric, p_scale integer)\n RETURNS numeric\n LANGUAGE plpgsql\n IMMUTABLE\n SET search_path TO 'pg_catalog', 'public', 'pg_temp'\nAS $function$\nDECLARE n numeric;\nBEGIN\n  IF jsonb_typeof(p_object->p_key) IS DISTINCT FROM 'number' THEN RAISE EXCEPTION 'Invalid numeric field: %',p_key; END IF;\n  n := (p_object->>p_key)::numeric;\n  IF n<p_min OR n>p_max OR n<>round(n,p_scale) THEN RAISE EXCEPTION 'Numeric field out of range: %',p_key; END IF;\n  RETURN n;\nEND $function$\n",
+        "security_definer": false
+      },
+      {
+        "acl": [
+          "=X/postgres",
+          "postgres=X/postgres",
+          "anon=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "signature": "enforce_decision_scenario_immutability()",
+        "definition": "CREATE OR REPLACE FUNCTION public.enforce_decision_scenario_immutability()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public', 'pg_temp'\nAS $function$\r\nBEGIN\r\n  IF NEW.business_id IS DISTINCT FROM OLD.business_id THEN\r\n    RAISE EXCEPTION 'Immutable field business_id cannot be changed.';\r\n  END IF;\r\n\r\n  IF NEW.created_by IS DISTINCT FROM OLD.created_by THEN\r\n    RAISE EXCEPTION 'Immutable field created_by cannot be changed.';\r\n  END IF;\r\n\r\n  IF NEW.baseline_snapshot IS DISTINCT FROM OLD.baseline_snapshot THEN\r\n    RAISE EXCEPTION 'Immutable field baseline_snapshot cannot be changed.';\r\n  END IF;\r\n\r\n  IF NEW.baseline_period IS DISTINCT FROM OLD.baseline_period THEN\r\n    RAISE EXCEPTION 'Immutable field baseline_period cannot be changed.';\r\n  END IF;\r\n\r\n  IF NEW.model_version IS DISTINCT FROM OLD.model_version THEN\r\n    RAISE EXCEPTION 'Immutable field model_version cannot be changed.';\r\n  END IF;\r\n\r\n  RETURN NEW;\r\nEND;\r\n$function$\n",
+        "security_definer": true
+      },
+      {
+        "acl": [
+          "postgres=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "signature": "nexora_tenant_reference_map(text)",
+        "definition": "CREATE OR REPLACE FUNCTION public.nexora_tenant_reference_map(p_table text)\n RETURNS jsonb\n LANGUAGE sql\n IMMUTABLE\n SET search_path TO 'pg_catalog', 'public', 'pg_temp'\nAS $function$\n  SELECT CASE p_table\n    WHEN 'orders' THEN '{\"customer_id\":\"customers\",\"project_id\":\"projects\",\"original_order_id\":\"orders\"}'::jsonb\n    WHEN 'order_items' THEN '{\"product_id\":\"products\",\"original_order_item_id\":\"order_items\"}'::jsonb\n    WHEN 'purchases' THEN '{\"supplier_id\":\"suppliers\"}'::jsonb\n    WHEN 'purchase_items' THEN '{\"product_id\":\"products\"}'::jsonb\n    WHEN 'inventory' THEN '{\"product_id\":\"products\"}'::jsonb\n    WHEN 'inventory_transactions' THEN '{\"product_id\":\"products\",\"supplier_id\":\"suppliers\"}'::jsonb\n    WHEN 'expenses' THEN '{\"supplier_id\":\"suppliers\",\"project_id\":\"projects\"}'::jsonb\n    WHEN 'projects' THEN '{\"customer_id\":\"customers\"}'::jsonb\n    WHEN 'invoices' THEN '{\"customer_id\":\"customers\",\"project_id\":\"projects\"}'::jsonb\n    WHEN 'payments' THEN '{\"customer_id\":\"customers\",\"invoice_id\":\"invoices\",\"order_id\":\"orders\"}'::jsonb\n    WHEN 'autopilot_actions' THEN '{\"recommendation_id\":\"recommendations\",\"scenario_id\":\"decision_scenarios\"}'::jsonb\n    WHEN 'dataset_rows' THEN '{\"dataset_id\":\"datasets\"}'::jsonb\n    WHEN 'data_imports' THEN '{\"dataset_id\":\"datasets\"}'::jsonb\n    ELSE '{}'::jsonb END;\n$function$\n",
+        "security_definer": false
+      },
+      {
+        "acl": [
+          "postgres=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "signature": "transition_autopilot_action_status(uuid,text,text,jsonb,jsonb)",
+        "definition": "CREATE OR REPLACE FUNCTION public.transition_autopilot_action_status(p_action_id uuid, p_new_status text, p_notes text DEFAULT NULL::text, p_simulation_params jsonb DEFAULT NULL::jsonb, p_simulation_result jsonb DEFAULT NULL::jsonb)\n RETURNS autopilot_actions\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public', 'pg_temp'\nAS $function$\nDECLARE\n  v_action public.autopilot_actions;\n  v_actor_id uuid;\n  v_old_status text;\n  v_event_type text;\n  v_approval_status text;\n  v_execution_status text;\n  v_approved_by uuid;\n  v_approved_at timestamptz;\n  v_rejection_reason text;\n  v_simulated_at timestamptz;\nBEGIN\n  -- 1. Validate authenticated caller\n  v_actor_id := auth.uid();\n  IF v_actor_id IS NULL THEN\n    RAISE EXCEPTION 'Authentication required.';\n  END IF;\n\n  -- 2. Validate input status domain\n  IF p_new_status NOT IN ('pending_approval', 'approved', 'simulated', 'rejected', 'cancelled') THEN\n    RAISE EXCEPTION 'Invalid status domain: %', p_new_status;\n  END IF;\n\n  -- 3. Lock action row to prevent concurrent race conditions\n  SELECT * INTO v_action\n  FROM public.autopilot_actions\n  WHERE id = p_action_id\n  FOR UPDATE;\n\n  IF NOT FOUND THEN\n    RAISE EXCEPTION 'Autopilot action not found.';\n  END IF;\n\n  -- 4. Validate workspace business membership\n  IF NOT public.is_business_member(v_action.business_id) THEN\n    RAISE EXCEPTION 'Access denied to action workspace.';\n  END IF;\n\n  PERFORM public.nexora_require_permission(v_action.business_id, 'governance.manage');\n\n  -- 5. Capture authoritative current status and validate transition\n  v_old_status := v_action.status;\n  IF v_old_status = p_new_status THEN\n    RAISE EXCEPTION 'Action is already in status \"%\". No state transition occurred.', v_old_status;\n  END IF;\n\n  IF NOT public.is_valid_autopilot_action_transition(v_old_status, p_new_status) THEN\n    RAISE EXCEPTION 'Invalid status transition from \"%\" to \"%\".', v_old_status, p_new_status;\n  END IF;\n\n  IF p_new_status = 'simulated' THEN\n    IF p_simulation_params IS NULL OR p_simulation_result IS NULL\n       OR p_simulation_params->>'type' IS DISTINCT FROM v_action.action_type\n       OR p_simulation_result->'isSimulated' IS DISTINCT FROM 'true'::jsonb\n       OR p_simulation_result->>'disclaimer' IS DISTINCT FROM 'Simulated Projection — No Actual Business Data Modified'\n       OR jsonb_typeof(p_simulation_result->'projectedMetrics') IS DISTINCT FROM 'array' THEN\n      RAISE EXCEPTION 'Explicit simulation assumptions and a labelled projection are required';\n    END IF;\n  ELSIF p_simulation_params IS NOT NULL OR p_simulation_result IS NOT NULL THEN\n    RAISE EXCEPTION 'Simulation payload is allowed only on a simulated transition';\n  END IF;\n\n  -- 6. Derive secondary statuses and event types\n  v_approval_status := v_action.approval_status;\n  v_execution_status := v_action.execution_status;\n  v_approved_by := v_action.approved_by;\n  v_approved_at := v_action.approved_at;\n  v_rejection_reason := v_action.rejection_reason;\n  v_simulated_at := v_action.simulated_at;\n\n  IF p_new_status = 'approved' THEN\n    v_approval_status := 'approved';\n    v_execution_status := 'not_started';\n    v_simulated_at := NULL;\n    v_approved_by := v_actor_id;\n    v_approved_at := pg_catalog.now();\n    v_event_type := 'approval_granted';\n    v_rejection_reason := NULL;\n  ELSIF p_new_status = 'rejected' THEN\n    v_approval_status := 'rejected';\n    v_rejection_reason := coalesce(p_notes, 'Rejected by authorized member');\n    v_event_type := 'action_rejected';\n  ELSIF p_new_status = 'simulated' THEN\n    v_execution_status := 'simulated';\n    v_simulated_at := pg_catalog.now();\n    v_event_type := 'simulation_completed';\n  ELSIF p_new_status = 'cancelled' THEN\n    v_approval_status := 'cancelled';\n    v_event_type := 'action_cancelled';\n  ELSIF p_new_status = 'pending_approval' THEN\n    v_approval_status := 'pending';\n    v_execution_status := 'not_started';\n    v_approved_by := NULL;\n    v_approved_at := NULL;\n    v_rejection_reason := NULL;\n    v_event_type := 'action_reopened';\n    v_simulated_at := NULL;\n  END IF;\n\n  -- 7. Execute update with local transaction bypass for immutability trigger\n  PERFORM pg_catalog.set_config('nexora.allow_autopilot_status_update', 'true', true);\n\n  UPDATE public.autopilot_actions\n  SET\n    status = p_new_status,\n    approval_status = v_approval_status,\n    execution_status = v_execution_status,\n    approved_by = v_approved_by,\n    approved_at = v_approved_at,\n    rejection_reason = v_rejection_reason,\n    simulation_parameters = coalesce(p_simulation_params, v_action.simulation_parameters),\n    simulation_result = CASE WHEN p_new_status IN ('approved','pending_approval') THEN NULL ELSE coalesce(p_simulation_result, v_action.simulation_result) END,\n    simulated_at = v_simulated_at,\n    updated_at = pg_catalog.now()\n  WHERE id = v_action.id\n  RETURNING * INTO v_action;\n\n  -- Close bypass guard immediately following authoritative update\n  PERFORM pg_catalog.set_config('nexora.allow_autopilot_status_update', 'false', true);\n\n  -- 8. Insert authoritative lifecycle audit event in the same atomic transaction\n  INSERT INTO public.autopilot_action_events (\n    action_id,\n    business_id,\n    event_type,\n    from_status,\n    to_status,\n    actor_id,\n    notes,\n    metadata,\n    created_at\n  ) VALUES (\n    v_action.id,\n    v_action.business_id,\n    v_event_type,\n    v_old_status,\n    p_new_status,\n    v_actor_id,\n    p_notes,\n    jsonb_build_object(\n      'simulation_disclaimer', 'Simulated Projection — No Actual Business Data Modified',\n      'simulation_params', p_simulation_params\n    ),\n    pg_catalog.now()\n  );\n\n  RETURN v_action;\nEND;\n$function$\n",
+        "security_definer": true
+      },
+      {
+        "acl": [
+          "=X/postgres",
+          "postgres=X/postgres",
+          "anon=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": null,
+        "signature": "check_low_stock_alerts(uuid,uuid[])",
+        "definition": "CREATE OR REPLACE FUNCTION public.check_low_stock_alerts(p_business_id uuid, p_product_ids uuid[])\n RETURNS void\n LANGUAGE plpgsql\nAS $function$\r\nDECLARE\r\n  v_product record;\r\nBEGIN\r\n  FOR v_product IN\r\n    SELECT id, name, stock_quantity, low_stock_threshold\r\n    FROM public.products\r\n    WHERE id = ANY(p_product_ids)\r\n      AND business_id = p_business_id\r\n      AND stock_quantity IS NOT NULL\r\n      AND low_stock_threshold IS NOT NULL\r\n      AND stock_quantity <= low_stock_threshold\r\n      AND stock_quantity > 0\r\n  LOOP\r\n    -- Only create if no unread notification exists for this product\r\n    IF NOT EXISTS (\r\n      SELECT 1 FROM public.notifications\r\n      WHERE business_id = p_business_id\r\n        AND entity_type = 'product'\r\n        AND entity_id = v_product.id\r\n        AND type = 'low_stock'\r\n        AND is_read = false\r\n    ) THEN\r\n      INSERT INTO public.notifications (\r\n        business_id, type, title, message, severity,\r\n        action_url, entity_type, entity_id\r\n      ) VALUES (\r\n        p_business_id,\r\n        'low_stock',\r\n        'Low Stock: ' || v_product.name,\r\n        v_product.name || ' has only ' || v_product.stock_quantity || ' units remaining (threshold: ' || v_product.low_stock_threshold || ')',\r\n        CASE\r\n          WHEN v_product.stock_quantity <= 0 THEN 'critical'\r\n          WHEN v_product.stock_quantity <= v_product.low_stock_threshold * 0.5 THEN 'warning'\r\n          ELSE 'info'\r\n        END,\r\n        '/pos/inventory',\r\n        'product',\r\n        v_product.id\r\n      );\r\n    END IF;\r\n  END LOOP;\r\nEND;\r\n$function$\n",
+        "security_definer": false
+      },
+      {
+        "acl": [
+          "postgres=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "signature": "is_valid_recommendation_transition(text,text)",
+        "definition": "CREATE OR REPLACE FUNCTION public.is_valid_recommendation_transition(p_from text, p_to text)\n RETURNS boolean\n LANGUAGE sql\n IMMUTABLE PARALLEL SAFE\n SET search_path TO 'pg_catalog', 'public', 'pg_temp'\nAS $function$\n  SELECT CASE\n    WHEN p_from = p_to THEN false\n    -- Standard transitions\n    WHEN p_from = 'pending' AND p_to IN ('accepted', 'in_progress', 'dismissed', 'expired') THEN true\n    WHEN p_from = 'accepted' AND p_to IN ('in_progress', 'completed', 'dismissed', 'pending') THEN true\n    WHEN p_from = 'in_progress' AND p_to IN ('completed', 'dismissed', 'accepted', 'pending') THEN true\n    WHEN p_from = 'completed' AND p_to IN ('pending', 'in_progress') THEN true\n    WHEN p_from = 'dismissed' AND p_to = 'pending' THEN true\n    WHEN p_from = 'expired' AND p_to = 'pending' THEN true\n    -- Historical transitions (0001 compatibility for unmigrated or legacy rows)\n    WHEN p_from = 'new' AND p_to IN ('accepted', 'in_progress', 'dismissed', 'expired', 'pending') THEN true\n    WHEN p_from = 'reviewed' AND p_to IN ('accepted', 'in_progress', 'dismissed', 'pending') THEN true\n    ELSE false\n  END;\n$function$\n",
+        "security_definer": false
+      },
+      {
+        "acl": [
+          "postgres=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "signature": "enforce_recommendation_immutability()",
+        "definition": "CREATE OR REPLACE FUNCTION public.enforce_recommendation_immutability()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public', 'pg_temp'\nAS $function$\nBEGIN\n  IF NEW.business_id IS DISTINCT FROM OLD.business_id THEN\n    RAISE EXCEPTION 'Immutable field business_id cannot be changed.';\n  END IF;\n\n  IF NEW.rule_id IS DISTINCT FROM OLD.rule_id THEN\n    RAISE EXCEPTION 'Immutable field rule_id cannot be changed.';\n  END IF;\n\n  IF NEW.dedupe_key IS DISTINCT FROM OLD.dedupe_key THEN\n    RAISE EXCEPTION 'Immutable field dedupe_key cannot be changed.';\n  END IF;\n\n  IF NEW.created_at IS DISTINCT FROM OLD.created_at THEN\n    RAISE EXCEPTION 'Immutable field created_at cannot be changed.';\n  END IF;\n\n  -- Enforce that status, dismissed_reason, and completed_notes can only be modified via transition_recommendation_status()\n  IF NEW.status IS DISTINCT FROM OLD.status\n     OR NEW.dismissed_reason IS DISTINCT FROM OLD.dismissed_reason\n     OR NEW.completed_notes IS DISTINCT FROM OLD.completed_notes THEN\n    -- Direct application callers (authenticated/anon) must never update these columns directly\n    IF current_user IN ('authenticated', 'anon')\n       OR coalesce(auth.role(), current_user) IN ('authenticated', 'anon')\n       OR auth.uid() IS NOT NULL THEN\n      IF pg_catalog.current_setting('nexora.allow_status_update', true) IS DISTINCT FROM 'true' THEN\n        RAISE EXCEPTION 'Recommendation status and lifecycle notes cannot be updated directly. Call transition_recommendation_status() instead.';\n      END IF;\n    END IF;\n  END IF;\n\n  RETURN NEW;\nEND;\n$function$\n",
+        "security_definer": true
+      },
+      {
+        "acl": [
+          "postgres=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "signature": "enforce_lifecycle_event_append_only()",
+        "definition": "CREATE OR REPLACE FUNCTION public.enforce_lifecycle_event_append_only()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public', 'pg_temp'\nAS $function$\nBEGIN\n  RAISE EXCEPTION 'Recommendation lifecycle events are strictly append-only audit records and cannot be updated or deleted.';\nEND;\n$function$\n",
+        "security_definer": true
+      },
+      {
+        "acl": [
+          "postgres=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "signature": "is_valid_autopilot_action_transition(text,text)",
+        "definition": "CREATE OR REPLACE FUNCTION public.is_valid_autopilot_action_transition(p_from text, p_to text)\n RETURNS boolean\n LANGUAGE sql\n IMMUTABLE PARALLEL SAFE\n SET search_path TO 'pg_catalog', 'public', 'pg_temp'\nAS $function$\r\n  SELECT CASE\r\n    WHEN p_from = p_to THEN false\r\n    WHEN p_from = 'pending_approval' AND p_to IN ('approved', 'rejected') THEN true\r\n    WHEN p_from = 'approved' AND p_to IN ('simulated', 'cancelled') THEN true\r\n    WHEN p_from = 'simulated' AND p_to IN ('cancelled', 'approved', 'pending_approval') THEN true\r\n    WHEN p_from = 'rejected' AND p_to = 'pending_approval' THEN true\r\n    WHEN p_from = 'cancelled' AND p_to = 'pending_approval' THEN true\r\n    ELSE false\r\n  END;\r\n$function$\n",
+        "security_definer": false
+      },
+      {
+        "acl": [
+          "postgres=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "signature": "enforce_autopilot_action_immutability()",
+        "definition": "CREATE OR REPLACE FUNCTION public.enforce_autopilot_action_immutability()\n RETURNS trigger\n LANGUAGE plpgsql\n SET search_path TO 'pg_catalog', 'public', 'pg_temp'\nAS $function$\r\nBEGIN\r\n  IF NEW.business_id IS DISTINCT FROM OLD.business_id THEN\r\n    RAISE EXCEPTION 'Immutable field business_id cannot be changed.';\r\n  END IF;\r\n\r\n  IF NEW.created_at IS DISTINCT FROM OLD.created_at THEN\r\n    RAISE EXCEPTION 'Immutable field created_at cannot be changed.';\r\n  END IF;\r\n\r\n  -- Enforce that status, approval_status, execution_status, simulation_result, and audit fields\r\n  -- can only be modified via transition_autopilot_action_status()\r\n  IF NEW.status IS DISTINCT FROM OLD.status\r\n     OR NEW.approval_status IS DISTINCT FROM OLD.approval_status\r\n     OR NEW.execution_status IS DISTINCT FROM OLD.execution_status\r\n     OR NEW.approved_by IS DISTINCT FROM OLD.approved_by\r\n     OR NEW.approved_at IS DISTINCT FROM OLD.approved_at\r\n     OR NEW.rejection_reason IS DISTINCT FROM OLD.rejection_reason\r\n     OR NEW.simulated_at IS DISTINCT FROM OLD.simulated_at THEN\r\n    -- Direct application callers (authenticated/anon) must never update these columns directly\r\n    IF current_user IN ('authenticated', 'anon')\r\n       OR coalesce(auth.role(), current_user) IN ('authenticated', 'anon')\r\n       OR auth.uid() IS NOT NULL THEN\r\n      IF pg_catalog.current_setting('nexora.allow_autopilot_status_update', true) IS DISTINCT FROM 'true' THEN\r\n        RAISE EXCEPTION 'Action governance status and execution audit columns cannot be updated directly. Call transition_autopilot_action_status() instead.';\r\n      END IF;\r\n    END IF;\r\n\r\n    -- In addition, verify that the caller is executing within transition_autopilot_action_status() via transaction guard\r\n    IF pg_catalog.current_setting('nexora.allow_autopilot_status_update', true) IS DISTINCT FROM 'true' THEN\r\n      RAISE EXCEPTION 'Action governance status and execution audit columns cannot be updated directly. Call transition_autopilot_action_status() instead.';\r\n    END IF;\r\n  END IF;\r\n\r\n  RETURN NEW;\r\nEND;\r\n$function$\n",
+        "security_definer": false
+      },
+      {
+        "acl": [
+          "postgres=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "signature": "enforce_autopilot_action_initial_state()",
+        "definition": "CREATE OR REPLACE FUNCTION public.enforce_autopilot_action_initial_state()\n RETURNS trigger\n LANGUAGE plpgsql\n SET search_path TO 'pg_catalog', 'public', 'pg_temp'\nAS $function$\r\nBEGIN\r\n  -- Direct application callers (authenticated/anon) must always propose actions in pending_approval status\r\n  IF current_user IN ('authenticated', 'anon')\r\n     OR coalesce(auth.role(), current_user) IN ('authenticated', 'anon')\r\n     OR auth.uid() IS NOT NULL THEN\r\n    IF NEW.status IS DISTINCT FROM 'pending_approval'\r\n       OR NEW.approval_status IS DISTINCT FROM 'pending'\r\n       OR NEW.execution_status IS DISTINCT FROM 'not_started'\r\n       OR NEW.approved_by IS NOT NULL\r\n       OR NEW.approved_at IS NOT NULL\r\n       OR NEW.rejection_reason IS NOT NULL\r\n       OR NEW.simulation_result IS NOT NULL\r\n       OR NEW.simulated_at IS NOT NULL THEN\r\n      RAISE EXCEPTION 'New autopilot actions must be proposed in \"pending_approval\" status and cannot be created with pre-approved or simulated state.';\r\n    END IF;\r\n  END IF;\r\n\r\n  RETURN NEW;\r\nEND;\r\n$function$\n",
+        "security_definer": false
+      },
+      {
+        "acl": [
+          "postgres=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "signature": "record_autopilot_action_proposed()",
+        "definition": "CREATE OR REPLACE FUNCTION public.record_autopilot_action_proposed()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public', 'pg_temp'\nAS $function$\nBEGIN\n  INSERT INTO public.autopilot_action_events(action_id,business_id,event_type,from_status,to_status,actor_id,notes,metadata,created_at)\n  VALUES(NEW.id,NEW.business_id,'action_proposed',NULL,NEW.status,auth.uid(),\n    'Proposal persisted from a workspace recommendation; evidence and assumptions require review.',\n    jsonb_build_object('domain',NEW.domain,'action_type',NEW.action_type,'priority',NEW.priority,\n      'priority_score',NEW.priority_score,'confidence',NEW.confidence,'recommendation_id',NEW.recommendation_id,'scenario_id',NEW.scenario_id),NEW.created_at);\n  RETURN NEW;\nEND $function$\n",
+        "security_definer": true
+      },
+      {
+        "acl": [
+          "postgres=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "signature": "has_business_permission(uuid,text)",
+        "definition": "CREATE OR REPLACE FUNCTION public.has_business_permission(p_business_id uuid, p_capability text)\n RETURNS boolean\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public', 'pg_temp'\nAS $function$\n  SELECT EXISTS (\n    SELECT 1 FROM public.business_users b WHERE b.business_id=p_business_id AND b.user_id=auth.uid()\n    AND b.role::text IN ('owner','admin','member','viewer')\n    AND p_capability IN ('read','customers.write','suppliers.write','sales.create','returns.create',\n      'products.write','stock.adjust','purchases.write','purchases.receive','expenses.write',\n      'governance.manage','recommendations.refresh','recommendations.transition','autopilot.propose',\n      'autopilot.approve','autopilot.simulate','workspace.manage')\n    AND (p_capability='read' OR b.role::text IN ('owner','admin')\n      OR (b.role::text='member' AND p_capability IN ('customers.write','suppliers.write',\n        'sales.create','returns.create','purchases.write','purchases.receive','expenses.write')))\n  );\n$function$\n",
+        "security_definer": true
+      },
+      {
+        "acl": [
+          "postgres=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "signature": "nexora_require_permission(uuid,text)",
+        "definition": "CREATE OR REPLACE FUNCTION public.nexora_require_permission(p_business_id uuid, p_capability text)\n RETURNS void\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public', 'pg_temp'\nAS $function$\nBEGIN\n  IF auth.uid() IS NULL OR NOT public.has_business_permission(p_business_id,p_capability) THEN\n    RAISE EXCEPTION 'Permission denied for workspace operation' USING ERRCODE='42501';\n  END IF;\nEND $function$\n",
+        "security_definer": true
+      },
+      {
+        "acl": [
+          "postgres=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "signature": "nexora_replay(uuid,text,uuid,jsonb)",
+        "definition": "CREATE OR REPLACE FUNCTION public.nexora_replay(p_business_id uuid, p_operation text, p_key uuid, p_request jsonb)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public', 'pg_temp'\nAS $function$\nDECLARE r public.operation_receipts;\nBEGIN\n  IF p_key IS NULL THEN RAISE EXCEPTION 'An idempotency key is required'; END IF;\n  PERFORM pg_advisory_xact_lock(hashtextextended(p_business_id::text || ':' || p_operation || ':' || p_key::text,0));\n  SELECT * INTO r FROM public.operation_receipts\n    WHERE business_id=p_business_id AND operation=p_operation AND idempotency_key=p_key;\n  IF FOUND THEN\n    IF r.request IS DISTINCT FROM p_request THEN RAISE EXCEPTION 'Idempotency key was already used with a different request'; END IF;\n    RETURN r.result;\n  END IF;\n  RETURN NULL;\nEND $function$\n",
+        "security_definer": true
+      },
+      {
+        "acl": [
+          "postgres=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "signature": "nexora_record_receipt(uuid,text,uuid,jsonb,jsonb)",
+        "definition": "CREATE OR REPLACE FUNCTION public.nexora_record_receipt(p_business_id uuid, p_operation text, p_key uuid, p_request jsonb, p_result jsonb)\n RETURNS void\n LANGUAGE sql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public', 'pg_temp'\nAS $function$\n  INSERT INTO public.operation_receipts(business_id,operation,idempotency_key,request,result,actor_id)\n    VALUES(p_business_id,p_operation,p_key,p_request,p_result,auth.uid());\n$function$\n",
+        "security_definer": true
+      },
+      {
+        "acl": [
+          "postgres=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "signature": "nexora_row_business(text,uuid)",
+        "definition": "CREATE OR REPLACE FUNCTION public.nexora_row_business(p_table text, p_id uuid)\n RETURNS uuid\n LANGUAGE plpgsql\n STABLE SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public', 'pg_temp'\nAS $function$\nDECLARE b uuid; BEGIN\n  IF p_table='order_items' THEN SELECT o.business_id INTO b FROM public.order_items i JOIN public.orders o ON o.id=i.order_id WHERE i.id=p_id;\n  ELSIF p_table='purchase_items' THEN SELECT o.business_id INTO b FROM public.purchase_items i JOIN public.purchases o ON o.id=i.purchase_id WHERE i.id=p_id;\n  ELSIF p_table IN ('customers','suppliers','products','orders','purchases','recommendations','decision_scenarios','projects','invoices','datasets') THEN\n    EXECUTE format('SELECT business_id FROM public.%I WHERE id=$1',p_table) INTO b USING p_id;\n  ELSE RAISE EXCEPTION 'Unsupported reference relation'; END IF;\n  RETURN b;\nEND $function$\n",
+        "security_definer": true
+      },
+      {
+        "acl": [
+          "postgres=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "signature": "nexora_check_tenant_row(text,jsonb)",
+        "definition": "CREATE OR REPLACE FUNCTION public.nexora_check_tenant_row(p_table text, p_row jsonb)\n RETURNS void\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public', 'pg_temp'\nAS $function$\nDECLARE b uuid; ref record; rb uuid; BEGIN\n  b := CASE p_table WHEN 'order_items' THEN public.nexora_row_business('orders',(p_row->>'order_id')::uuid)\n       WHEN 'purchase_items' THEN public.nexora_row_business('purchases',(p_row->>'purchase_id')::uuid)\n       ELSE (p_row->>'business_id')::uuid END;\n  IF b IS NULL THEN RAISE EXCEPTION 'Missing tenant parent: %, row %',p_table,p_row->>'id'; END IF;\n  FOR ref IN SELECT * FROM jsonb_each_text(public.nexora_tenant_reference_map(p_table)) LOOP\n    IF p_row->>ref.key IS NOT NULL THEN\n      rb:=public.nexora_row_business(ref.value,(p_row->>ref.key)::uuid);\n      IF rb IS DISTINCT FROM b THEN RAISE EXCEPTION 'Tenant reference violation: table %, row %, field %',p_table,p_row->>'id',ref.key USING ERRCODE='23514'; END IF;\n    END IF;\n  END LOOP;\nEND $function$\n",
+        "security_definer": true
+      },
+      {
+        "acl": [
+          "postgres=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "signature": "nexora_enforce_tenant_row()",
+        "definition": "CREATE OR REPLACE FUNCTION public.nexora_enforce_tenant_row()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public', 'pg_temp'\nAS $function$\nBEGIN\n  IF TG_OP='UPDATE' AND (to_jsonb(NEW)->>'business_id') IS DISTINCT FROM (to_jsonb(OLD)->>'business_id') THEN\n    RAISE EXCEPTION 'Workspace identity is immutable';\n  END IF;\n  IF TG_OP='UPDATE' AND TG_TABLE_NAME IN ('order_items','purchase_items') AND\n    ((to_jsonb(NEW)->>'order_id') IS DISTINCT FROM (to_jsonb(OLD)->>'order_id') OR\n     (to_jsonb(NEW)->>'purchase_id') IS DISTINCT FROM (to_jsonb(OLD)->>'purchase_id')) THEN\n    RAISE EXCEPTION 'Transaction parent is immutable';\n  END IF;\n  PERFORM public.nexora_check_tenant_row(TG_TABLE_NAME,to_jsonb(NEW)); RETURN NEW;\nEND $function$\n",
+        "security_definer": true
+      },
+      {
+        "acl": [
+          "postgres=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "signature": "nexora_immutable_record()",
+        "definition": "CREATE OR REPLACE FUNCTION public.nexora_immutable_record()\n RETURNS trigger\n LANGUAGE plpgsql\n SET search_path TO 'pg_catalog', 'public', 'pg_temp'\nAS $function$\nBEGIN RAISE EXCEPTION 'Audit and movement records are append-only'; END $function$\n",
+        "security_definer": false
+      },
+      {
+        "acl": [
+          "=X/postgres",
+          "postgres=X/postgres",
+          "anon=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "signature": "is_business_member(uuid)",
+        "definition": "CREATE OR REPLACE FUNCTION public.is_business_member(target_business_id uuid)\n RETURNS boolean\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public', 'pg_temp'\nAS $function$\r\n  select exists (\r\n    select 1\r\n    from public.business_users\r\n    where business_id = target_business_id\r\n      and user_id = auth.uid()\r\n  );\r\n$function$\n",
+        "security_definer": true
+      },
+      {
+        "acl": [
+          "=X/postgres",
+          "postgres=X/postgres",
+          "anon=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "signature": "is_business_admin(uuid)",
+        "definition": "CREATE OR REPLACE FUNCTION public.is_business_admin(target_business_id uuid)\n RETURNS boolean\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public', 'pg_temp'\nAS $function$\r\n  select exists (\r\n    select 1\r\n    from public.business_users\r\n    where business_id = target_business_id\r\n      and user_id = auth.uid()\r\n      and role in ('owner', 'admin')\r\n  );\r\n$function$\n",
+        "security_definer": true
+      },
+      {
+        "acl": [
+          "postgres=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "signature": "nexora_apply_stock(uuid,uuid,numeric,inventory_transaction_type,numeric,uuid,text,jsonb)",
+        "definition": "CREATE OR REPLACE FUNCTION public.nexora_apply_stock(p_business_id uuid, p_product_id uuid, p_delta numeric, p_type inventory_transaction_type, p_cost numeric, p_supplier_id uuid, p_reference text, p_metadata jsonb)\n RETURNS numeric\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public', 'pg_temp'\nAS $function$\nDECLARE stock numeric; BEGIN\n  IF p_delta IS NULL OR p_delta=0 OR abs(p_delta)>1000000000 OR p_delta<>round(p_delta,3) THEN RAISE EXCEPTION 'Invalid stock delta'; END IF;\n  SELECT stock_quantity INTO stock FROM public.products WHERE id=p_product_id AND business_id=p_business_id FOR UPDATE;\n  IF NOT FOUND THEN RAISE EXCEPTION 'Product not found in workspace'; END IF;\n  IF stock IS NULL THEN RAISE EXCEPTION 'Unknown opening stock requires an explicit data review'; END IF;\n  IF stock+p_delta<0 OR stock+p_delta>99999999999.999 THEN RAISE EXCEPTION 'Insufficient stock or stock balance out of range'; END IF;\n  IF p_cost IS NOT NULL AND (p_cost<0 OR p_cost>999999999999.99) THEN RAISE EXCEPTION 'Invalid unit cost'; END IF;\n  UPDATE public.products SET stock_quantity=stock+p_delta WHERE id=p_product_id;\n  INSERT INTO public.inventory_transactions(business_id,product_id,supplier_id,transaction_type,quantity,unit_cost,reference,transaction_date,metadata,ledger_version)\n    VALUES(p_business_id,p_product_id,p_supplier_id,p_type,p_delta,p_cost,p_reference,CURRENT_DATE,coalesce(p_metadata,'{}'),25);\n  RETURN stock+p_delta;\nEND $function$\n",
+        "security_definer": true
+      },
+      {
+        "acl": [
+          "postgres=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "signature": "process_pos_checkout(uuid,uuid,text,numeric,numeric,numeric,numeric,text,jsonb,uuid)",
+        "definition": "CREATE OR REPLACE FUNCTION public.process_pos_checkout(p_business_id uuid, p_customer_id uuid, p_order_number text, p_subtotal numeric, p_discount numeric, p_tax numeric, p_total numeric, p_payment_method text, p_items jsonb, p_idempotency_key uuid DEFAULT NULL::uuid)\n RETURNS uuid\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public', 'pg_temp'\nAS $function$\nDECLARE req jsonb; replay jsonb; item jsonb; prod public.products; qty numeric; price numeric; cost numeric;\n  tax numeric; sub numeric:=0; taxes numeric:=0; total numeric; lines jsonb:='[]'; order_id uuid; number text; product_id uuid;\nBEGIN\n  PERFORM public.nexora_require_permission(p_business_id,'sales.create');\n  -- Deprecated p_subtotal/p_tax/p_total are intentionally ignored. They are not integrity inputs.\n  req:=jsonb_build_object('customer_id',p_customer_id,'discount',p_discount,'payment_method',p_payment_method,'items',p_items);\n  replay:=public.nexora_replay(p_business_id,'checkout',p_idempotency_key,req);\n  IF replay IS NOT NULL THEN RETURN (replay->>'id')::uuid; END IF;\n  IF jsonb_typeof(p_items) IS DISTINCT FROM 'array' OR jsonb_array_length(p_items) NOT BETWEEN 1 AND 500 THEN RAISE EXCEPTION 'Cart must contain 1-500 items'; END IF;\n  IF p_discount IS NULL OR p_discount<0 OR p_discount>999999999999.99 OR p_discount<>round(p_discount,2) THEN RAISE EXCEPTION 'Invalid discount'; END IF;\n  IF p_payment_method IS NULL OR btrim(p_payment_method)='' OR length(p_payment_method)>50 THEN RAISE EXCEPTION 'Invalid payment method'; END IF;\n  IF p_customer_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM public.customers WHERE id=p_customer_id AND business_id=p_business_id AND is_active) THEN RAISE EXCEPTION 'Customer not found in workspace'; END IF;\n  -- Stable lock order prevents reversed carts from acquiring product locks in opposite order.\n  PERFORM p.id FROM public.products p WHERE p.business_id=p_business_id AND p.id IN\n    (SELECT NULLIF(i->>'product_id','')::uuid FROM jsonb_array_elements(p_items) i) ORDER BY p.id FOR UPDATE;\n  FOR item IN SELECT value FROM jsonb_array_elements(p_items) LOOP\n    qty:=public.nexora_json_number(item,'quantity',0.001,1000000000,3);\n    product_id:=NULLIF(item->>'product_id','')::uuid;\n    IF product_id IS NOT NULL THEN\n      SELECT * INTO prod FROM public.products WHERE id=product_id AND business_id=p_business_id AND active;\n      IF NOT FOUND THEN RAISE EXCEPTION 'Product not found in workspace'; END IF;\n      IF prod.selling_price IS NULL OR prod.selling_price<0 OR prod.selling_price>999999999999.99\n        OR prod.unit_cost IS NULL OR prod.unit_cost<0 OR prod.unit_cost>999999999999.99\n        OR prod.tax_rate IS NULL OR prod.tax_rate<0 OR prod.tax_rate>100 THEN RAISE EXCEPTION 'Catalog price, cost or tax is invalid'; END IF;\n      price:=prod.selling_price; cost:=prod.unit_cost; tax:=round(price*qty*prod.tax_rate/100,2);\n      item:=item || jsonb_build_object('name',prod.name,'sku',prod.sku,'barcode',prod.barcode);\n    ELSE\n      -- Negotiated custom lines have no catalog price. Validate explicit prices; calculate totals here.\n      IF btrim(coalesce(item->>'name',''))='' OR length(item->>'name')>500 THEN RAISE EXCEPTION 'Custom line name is required'; END IF;\n      price:=public.nexora_json_number(item,'price',0,999999999999.99,2);\n      cost:=public.nexora_json_number(item,'cost',0,999999999999.99,2);\n      tax:=public.nexora_json_number(item,'tax',0,round(price*qty,2),2);\n    END IF;\n    sub:=sub+round(price*qty,2); taxes:=taxes+tax;\n    lines:=lines || jsonb_build_array(item || jsonb_build_object('quantity',qty,'price',price,'cost',cost,'tax',tax,'total',round(price*qty,2)+tax));\n  END LOOP;\n  IF p_discount>sub THEN RAISE EXCEPTION 'Discount exceeds subtotal'; END IF;\n  total:=sub+taxes-p_discount;\n  IF sub>999999999999.99 OR taxes>999999999999.99 OR total>999999999999.99 THEN RAISE EXCEPTION 'Order amount out of range'; END IF;\n  -- Stable number derives from the request identity; caller-generated numbers cannot spoof receipts.\n  number:='ORD-' || replace(p_idempotency_key::text,'-','');\n  INSERT INTO public.orders(business_id,customer_id,order_number,status,order_date,subtotal,discount,tax_amount,total_amount,payment_method,payment_status,idempotency_key)\n    VALUES(p_business_id,p_customer_id,number,'confirmed',CURRENT_DATE,sub,p_discount,taxes,total,p_payment_method,'paid',p_idempotency_key) RETURNING id INTO order_id;\n  FOR item IN SELECT value FROM jsonb_array_elements(lines) LOOP\n    product_id:=NULLIF(item->>'product_id','')::uuid; qty:=(item->>'quantity')::numeric;\n    INSERT INTO public.order_items(order_id,product_id,product_name_snapshot,sku_snapshot,barcode_snapshot,quantity,unit_price,cost_price,discount,tax,total_amount)\n      VALUES(order_id,product_id,item->>'name',item->>'sku',item->>'barcode',qty,(item->>'price')::numeric,(item->>'cost')::numeric,0,(item->>'tax')::numeric,(item->>'total')::numeric);\n    IF product_id IS NOT NULL THEN PERFORM public.nexora_apply_stock(p_business_id,product_id,-qty,'sale',(item->>'cost')::numeric,NULL,number,jsonb_build_object('order_id',order_id,'idempotency_key',p_idempotency_key)); END IF;\n  END LOOP;\n  INSERT INTO public.payments(business_id,order_id,customer_id,payment_date,amount,payment_method,reference)\n    VALUES(p_business_id,order_id,p_customer_id,CURRENT_DATE,total,p_payment_method,number);\n  PERFORM public.nexora_record_receipt(p_business_id,'checkout',p_idempotency_key,req,jsonb_build_object('id',order_id));\n  RETURN order_id;\nEND $function$\n",
+        "security_definer": true
+      },
+      {
+        "acl": [
+          "postgres=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "signature": "process_pos_return(uuid,uuid,text,uuid,jsonb)",
+        "definition": "CREATE OR REPLACE FUNCTION public.process_pos_return(p_business_id uuid, p_original_order_id uuid, p_reason text DEFAULT 'Customer return'::text, p_idempotency_key uuid DEFAULT NULL::uuid, p_items jsonb DEFAULT NULL::jsonb)\n RETURNS uuid\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public', 'pg_temp'\nAS $function$\nDECLARE req jsonb; replay jsonb; original public.orders; item jsonb; line public.order_items;\n  selected jsonb; qty numeric; base numeric; total_base numeric; total_tax numeric; prior_base numeric; allocated_discount numeric;\n  sub_delta numeric; tax_delta numeric; discount_delta numeric; refund_sub numeric:=0; refund_tax numeric:=0; refund_discount numeric:=0;\n  refund_id uuid; number text; line_refunds jsonb:='[]'; net numeric;\nBEGIN\n  PERFORM public.nexora_require_permission(p_business_id,'returns.create');\n  req:=jsonb_build_object('order_id',p_original_order_id,'reason',p_reason,'items',p_items);\n  replay:=public.nexora_replay(p_business_id,'return',p_idempotency_key,req);\n  IF replay IS NOT NULL THEN RETURN (replay->>'id')::uuid; END IF;\n  SELECT * INTO original FROM public.orders WHERE id=p_original_order_id AND business_id=p_business_id FOR UPDATE;\n  IF NOT FOUND THEN RAISE EXCEPTION 'Order not found in workspace'; END IF;\n  IF original.status NOT IN ('confirmed','completed') OR original.original_order_id IS NOT NULL THEN RAISE EXCEPTION 'Order is not eligible for return'; END IF;\n  PERFORM id FROM public.order_items WHERE order_id=original.id ORDER BY id FOR UPDATE;\n  IF EXISTS(SELECT 1 FROM public.order_items WHERE order_id=original.id AND\n    (quantity<=0 OR quantity>1000000000 OR unit_price<0 OR unit_price>999999999999.99 OR coalesce(tax,0)<0 OR coalesce(tax,0)>999999999999.99 OR coalesce(discount,0)<>0\n     OR returned_quantity>quantity OR total_amount<>round(quantity*unit_price,2)+coalesce(tax,0))) THEN\n    RAISE EXCEPTION 'Historical order lines require financial review before refund';\n  END IF;\n  SELECT sum(round(quantity*unit_price,2)),sum(coalesce(tax,0)) INTO total_base,total_tax FROM public.order_items WHERE order_id=original.id;\n  IF total_base IS NULL OR total_base>999999999999.99 OR total_tax>999999999999.99 OR original.subtotal<>total_base OR original.tax_amount<>total_tax OR original.discount<0 OR original.discount>total_base\n    OR original.total_amount<>original.subtotal+original.tax_amount-original.discount THEN RAISE EXCEPTION 'Order financial totals require review before refund'; END IF;\n  IF p_items IS NULL THEN\n    SELECT jsonb_agg(jsonb_build_object('order_item_id',id,'quantity',quantity-returned_quantity) ORDER BY id) INTO selected\n      FROM public.order_items WHERE order_id=original.id AND quantity>returned_quantity;\n  ELSE selected:=p_items; END IF;\n  IF selected IS NULL OR jsonb_typeof(selected) IS DISTINCT FROM 'array' OR jsonb_array_length(selected) NOT BETWEEN 1 AND 500 THEN RAISE EXCEPTION 'No valid return items'; END IF;\n  IF (SELECT count(*) FROM jsonb_array_elements(selected))<>(SELECT count(DISTINCT value->>'order_item_id') FROM jsonb_array_elements(selected)) THEN RAISE EXCEPTION 'Duplicate return item'; END IF;\n  FOR item IN SELECT value FROM jsonb_array_elements(selected) LOOP\n    qty:=public.nexora_json_number(item,'quantity',0.001,1000000000,3);\n    SELECT * INTO line FROM public.order_items WHERE id=(item->>'order_item_id')::uuid AND order_id=original.id;\n    IF NOT FOUND OR qty>line.quantity-line.returned_quantity THEN RAISE EXCEPTION 'Return quantity exceeds remaining sold quantity'; END IF;\n    base:=round(line.quantity*line.unit_price,2);\n    SELECT coalesce(sum(round(quantity*unit_price,2)),0) INTO prior_base FROM public.order_items WHERE order_id=original.id AND id<line.id;\n    -- Cumulative rounding allocates every discount cent exactly once across full/partial returns.\n    allocated_discount:=CASE WHEN total_base=0 THEN 0 ELSE round(original.discount*(prior_base+base)/total_base,2)-round(original.discount*prior_base/total_base,2) END;\n    sub_delta:=round(base*(line.returned_quantity+qty)/line.quantity,2)-round(base*line.returned_quantity/line.quantity,2);\n    tax_delta:=round(coalesce(line.tax,0)*(line.returned_quantity+qty)/line.quantity,2)-round(coalesce(line.tax,0)*line.returned_quantity/line.quantity,2);\n    -- Round the cumulative NET entitlement first so tiny fractional returns never\n    -- produce negative refunds from independently rounded discount/subtotal cents.\n    net:=round((base+coalesce(line.tax,0)-allocated_discount)*(line.returned_quantity+qty)/line.quantity,2)\n      -round((base+coalesce(line.tax,0)-allocated_discount)*line.returned_quantity/line.quantity,2);\n    discount_delta:=sub_delta+tax_delta-net;\n    refund_sub:=refund_sub+sub_delta; refund_tax:=refund_tax+tax_delta; refund_discount:=refund_discount+discount_delta;\n    line_refunds:=line_refunds || jsonb_build_array(jsonb_build_object('id',line.id,'quantity',qty,'subtotal',sub_delta,'tax',tax_delta,'discount',discount_delta));\n  END LOOP;\n  net:=refund_sub+refund_tax-refund_discount;\n  IF net<0 OR net>original.total_amount THEN RAISE EXCEPTION 'Invalid refund allocation'; END IF;\n  number:='RET-' || replace(p_idempotency_key::text,'-','');\n  INSERT INTO public.orders(business_id,customer_id,order_number,status,order_date,subtotal,discount,tax_amount,total_amount,payment_method,payment_status,idempotency_key,original_order_id)\n    VALUES(p_business_id,original.customer_id,number,'returned',CURRENT_DATE,-refund_sub,-refund_discount,-refund_tax,-net,original.payment_method,'refunded',p_idempotency_key,original.id) RETURNING id INTO refund_id;\n  PERFORM p.id FROM public.products p WHERE p.business_id=p_business_id AND p.id IN\n    (SELECT product_id FROM public.order_items WHERE order_id=original.id) ORDER BY p.id FOR UPDATE;\n  FOR item IN SELECT value FROM jsonb_array_elements(line_refunds) LOOP\n    SELECT * INTO line FROM public.order_items WHERE id=(item->>'id')::uuid;\n    qty:=(item->>'quantity')::numeric;\n    INSERT INTO public.order_items(order_id,product_id,original_order_item_id,product_name_snapshot,sku_snapshot,barcode_snapshot,quantity,unit_price,cost_price,discount,tax,total_amount)\n      VALUES(refund_id,line.product_id,line.id,line.product_name_snapshot,line.sku_snapshot,line.barcode_snapshot,-qty,line.unit_price,line.cost_price,\n        -(item->>'discount')::numeric,-(item->>'tax')::numeric,-((item->>'subtotal')::numeric+(item->>'tax')::numeric-(item->>'discount')::numeric));\n    UPDATE public.order_items SET returned_quantity=returned_quantity+qty WHERE id=line.id;\n    IF line.product_id IS NOT NULL THEN PERFORM public.nexora_apply_stock(p_business_id,line.product_id,qty,'return',line.cost_price,NULL,number,\n      jsonb_build_object('original_order_id',original.id,'original_order_item_id',line.id,'return_order_id',refund_id,'idempotency_key',p_idempotency_key)); END IF;\n  END LOOP;\n  INSERT INTO public.payments(business_id,order_id,customer_id,payment_date,amount,payment_method,reference,metadata)\n    VALUES(p_business_id,refund_id,original.customer_id,CURRENT_DATE,-net,original.payment_method,number,jsonb_build_object('original_order_id',original.id,'reason',p_reason));\n  IF NOT EXISTS(SELECT 1 FROM public.order_items WHERE order_id=original.id AND returned_quantity<quantity) THEN\n    UPDATE public.orders SET status='returned',payment_status='refunded' WHERE id=original.id;\n  ELSE UPDATE public.orders SET payment_status='partially_refunded' WHERE id=original.id; END IF;\n  PERFORM public.nexora_record_receipt(p_business_id,'return',p_idempotency_key,req,jsonb_build_object('id',refund_id));\n  RETURN refund_id;\nEND $function$\n",
+        "security_definer": true
+      },
+      {
+        "acl": [
+          "postgres=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "signature": "process_purchase_create(uuid,uuid,jsonb,text,date,uuid)",
+        "definition": "CREATE OR REPLACE FUNCTION public.process_purchase_create(p_business_id uuid, p_supplier_id uuid, p_items jsonb, p_notes text, p_expected_date date, p_idempotency_key uuid)\n RETURNS uuid\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public', 'pg_temp'\nAS $function$\nDECLARE req jsonb; replay jsonb; item jsonb; qty numeric; cost numeric; total numeric:=0; purchase_id uuid;\nBEGIN\n  PERFORM public.nexora_require_permission(p_business_id,'purchases.write');\n  req:=jsonb_build_object('supplier_id',p_supplier_id,'items',p_items,'notes',p_notes,'expected_date',p_expected_date);\n  replay:=public.nexora_replay(p_business_id,'purchase_create',p_idempotency_key,req);\n  IF replay IS NOT NULL THEN RETURN (replay->>'id')::uuid; END IF;\n  IF NOT EXISTS(SELECT 1 FROM public.suppliers WHERE id=p_supplier_id AND business_id=p_business_id) THEN RAISE EXCEPTION 'Supplier not found in workspace'; END IF;\n  IF jsonb_typeof(p_items) IS DISTINCT FROM 'array' OR jsonb_array_length(p_items) NOT BETWEEN 1 AND 500 THEN RAISE EXCEPTION 'Purchase must contain 1-500 items'; END IF;\n  IF (SELECT count(*) FROM jsonb_array_elements(p_items))<>(SELECT count(DISTINCT value->>'product_id') FROM jsonb_array_elements(p_items)) THEN RAISE EXCEPTION 'Duplicate purchase product'; END IF;\n  FOR item IN SELECT value FROM jsonb_array_elements(p_items) LOOP\n    qty:=public.nexora_json_number(item,'quantity_ordered',0.001,1000000000,3);\n    cost:=public.nexora_json_number(item,'unit_cost',0,999999999999.99,2);\n    IF NOT EXISTS(SELECT 1 FROM public.products WHERE id=(item->>'product_id')::uuid AND business_id=p_business_id) THEN RAISE EXCEPTION 'Product not found in workspace'; END IF;\n    total:=total+round(qty*cost,2);\n  END LOOP;\n  IF total>999999999999.99 THEN RAISE EXCEPTION 'Purchase total out of range'; END IF;\n  INSERT INTO public.purchases(business_id,supplier_id,purchase_number,status,subtotal,total_amount,notes,expected_date)\n    VALUES(p_business_id,p_supplier_id,'PO-' || replace(p_idempotency_key::text,'-',''),'draft',total,total,p_notes,p_expected_date) RETURNING id INTO purchase_id;\n  FOR item IN SELECT value FROM jsonb_array_elements(p_items) LOOP\n    INSERT INTO public.purchase_items(purchase_id,product_id,quantity_ordered,unit_cost,total_amount)\n      VALUES(purchase_id,(item->>'product_id')::uuid,(item->>'quantity_ordered')::numeric,(item->>'unit_cost')::numeric,round((item->>'quantity_ordered')::numeric*(item->>'unit_cost')::numeric,2));\n  END LOOP;\n  PERFORM public.nexora_record_receipt(p_business_id,'purchase_create',p_idempotency_key,req,jsonb_build_object('id',purchase_id));\n  RETURN purchase_id;\nEND $function$\n",
+        "security_definer": true
+      },
+      {
+        "acl": [
+          "postgres=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "signature": "process_stock_in(uuid,uuid,jsonb,uuid)",
+        "definition": "CREATE OR REPLACE FUNCTION public.process_stock_in(p_business_id uuid, p_purchase_id uuid, p_items jsonb, p_idempotency_key uuid)\n RETURNS void\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public', 'pg_temp'\nAS $function$\nDECLARE req jsonb; replay jsonb; purchase public.purchases; item jsonb; line public.purchase_items; qty numeric; cost numeric;\nBEGIN\n  PERFORM public.nexora_require_permission(p_business_id,'purchases.receive');\n  req:=jsonb_build_object('purchase_id',p_purchase_id,'items',p_items);\n  replay:=public.nexora_replay(p_business_id,'purchase_receive',p_idempotency_key,req);\n  IF replay IS NOT NULL THEN RETURN; END IF;\n  SELECT * INTO purchase FROM public.purchases WHERE id=p_purchase_id AND business_id=p_business_id FOR UPDATE;\n  IF NOT FOUND OR purchase.status NOT IN ('draft','ordered','partial') THEN RAISE EXCEPTION 'Purchase is not eligible for receiving'; END IF;\n  -- Existing purchase lines were not unique by product. Never choose an arbitrary\n  -- historical line or silently repair over-received/invalid quantities.\n  PERFORM id FROM public.purchase_items WHERE purchase_id=p_purchase_id ORDER BY id FOR UPDATE;\n  IF EXISTS(SELECT product_id FROM public.purchase_items WHERE purchase_id=p_purchase_id GROUP BY product_id HAVING count(*)>1)\n    OR EXISTS(SELECT 1 FROM public.purchase_items WHERE purchase_id=p_purchase_id AND\n      (quantity_ordered<=0 OR quantity_ordered>1000000000 OR quantity_received<0 OR quantity_received>quantity_ordered OR unit_cost<0 OR unit_cost>999999999999.99\n       OR total_amount>999999999999.99 OR total_amount<>round(quantity_ordered*unit_cost,2))) THEN\n    RAISE EXCEPTION 'Historical purchase lines require review before receiving: %',p_purchase_id;\n  END IF;\n  IF jsonb_typeof(p_items) IS DISTINCT FROM 'array' OR jsonb_array_length(p_items) NOT BETWEEN 1 AND 500 THEN RAISE EXCEPTION 'Receipt must contain 1-500 items'; END IF;\n  IF (SELECT count(*) FROM jsonb_array_elements(p_items))<>(SELECT count(DISTINCT value->>'product_id') FROM jsonb_array_elements(p_items)) THEN RAISE EXCEPTION 'Duplicate receipt product'; END IF;\n  PERFORM p.id FROM public.products p WHERE p.business_id=p_business_id AND p.id IN\n    (SELECT (i->>'product_id')::uuid FROM jsonb_array_elements(p_items) i) ORDER BY p.id FOR UPDATE;\n  FOR item IN SELECT value FROM jsonb_array_elements(p_items) LOOP\n    qty:=public.nexora_json_number(item,'quantity_received',0.001,1000000000,3);\n    cost:=public.nexora_json_number(item,'unit_cost',0,999999999999.99,2);\n    SELECT * INTO line FROM public.purchase_items WHERE purchase_id=p_purchase_id AND product_id=(item->>'product_id')::uuid FOR UPDATE;\n    IF NOT FOUND OR qty>line.quantity_ordered-line.quantity_received THEN RAISE EXCEPTION 'Receipt exceeds remaining ordered quantity'; END IF;\n    IF cost IS DISTINCT FROM line.unit_cost THEN RAISE EXCEPTION 'Receipt unit cost must match the approved purchase line'; END IF;\n    PERFORM public.nexora_apply_stock(p_business_id,line.product_id,qty,'purchase',cost,purchase.supplier_id,purchase.purchase_number,\n      jsonb_build_object('purchase_id',purchase.id,'purchase_item_id',line.id,'idempotency_key',p_idempotency_key));\n    UPDATE public.purchase_items SET quantity_received=quantity_received+qty WHERE id=line.id;\n    UPDATE public.products SET unit_cost=cost WHERE id=line.product_id AND business_id=p_business_id;\n  END LOOP;\n  IF NOT EXISTS(SELECT 1 FROM public.purchase_items WHERE purchase_id=p_purchase_id AND quantity_received<quantity_ordered) THEN\n    UPDATE public.purchases SET status='received',received_date=CURRENT_DATE WHERE id=p_purchase_id;\n  ELSE UPDATE public.purchases SET status='partial' WHERE id=p_purchase_id; END IF;\n  PERFORM public.nexora_record_receipt(p_business_id,'purchase_receive',p_idempotency_key,req,jsonb_build_object('id',p_purchase_id));\nEND $function$\n",
+        "security_definer": true
+      },
+      {
+        "acl": [
+          "postgres=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "signature": "cancel_purchase(uuid,uuid)",
+        "definition": "CREATE OR REPLACE FUNCTION public.cancel_purchase(p_business_id uuid, p_purchase_id uuid)\n RETURNS uuid\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public', 'pg_temp'\nAS $function$\nDECLARE s public.purchase_status;\nBEGIN\n  PERFORM public.nexora_require_permission(p_business_id,'purchases.write');\n  SELECT status INTO s FROM public.purchases WHERE id=p_purchase_id AND business_id=p_business_id FOR UPDATE;\n  IF NOT FOUND THEN RAISE EXCEPTION 'Purchase not found in workspace'; END IF;\n  IF s='cancelled' THEN RETURN p_purchase_id; END IF;\n  IF s NOT IN ('draft','ordered') OR EXISTS(SELECT 1 FROM public.purchase_items WHERE purchase_id=p_purchase_id AND quantity_received>0) THEN RAISE EXCEPTION 'Received purchases cannot be cancelled'; END IF;\n  UPDATE public.purchases SET status='cancelled' WHERE id=p_purchase_id;\n  -- Cancellation is a monotonic terminal operation; purchase identity is its retry key.\n  PERFORM public.nexora_record_receipt(p_business_id,'purchase_cancel',p_purchase_id,\n    jsonb_build_object('purchase_id',p_purchase_id),jsonb_build_object('id',p_purchase_id,'previous_status',s));\n  RETURN p_purchase_id;\nEND $function$\n",
+        "security_definer": true
+      },
+      {
+        "acl": [
+          "postgres=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "signature": "atomic_stock_adjustment(uuid,uuid,numeric,inventory_transaction_type,numeric,uuid,text,uuid)",
+        "definition": "CREATE OR REPLACE FUNCTION public.atomic_stock_adjustment(p_business_id uuid, p_product_id uuid, p_delta numeric, p_type inventory_transaction_type, p_unit_cost numeric, p_supplier_id uuid, p_reference text, p_idempotency_key uuid)\n RETURNS numeric\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public', 'pg_temp'\nAS $function$\nDECLARE req jsonb; replay jsonb; stock numeric;\nBEGIN\n  PERFORM public.nexora_require_permission(p_business_id,'stock.adjust');\n  req:=jsonb_build_object('product_id',p_product_id,'delta',p_delta,'type',p_type,'unit_cost',p_unit_cost,'supplier_id',p_supplier_id,'reference',p_reference);\n  replay:=public.nexora_replay(p_business_id,'stock_adjust',p_idempotency_key,req);\n  IF replay IS NOT NULL THEN RETURN (replay->>'stock')::numeric; END IF;\n  IF p_type IS NULL OR p_type NOT IN ('adjustment','transfer') OR btrim(coalesce(p_reference,''))='' THEN RAISE EXCEPTION 'Manual adjustment requires an adjustment/transfer type and reason'; END IF;\n  stock:=public.nexora_apply_stock(p_business_id,p_product_id,p_delta,p_type,p_unit_cost,p_supplier_id,p_reference,jsonb_build_object('kind','manual_adjustment','actor_id',auth.uid(),'idempotency_key',p_idempotency_key));\n  PERFORM public.nexora_record_receipt(p_business_id,'stock_adjust',p_idempotency_key,req,jsonb_build_object('stock',stock));\n  RETURN stock;\nEND $function$\n",
+        "security_definer": true
+      },
+      {
+        "acl": [
+          "postgres=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "signature": "enforce_recommendation_initial_state()",
+        "definition": "CREATE OR REPLACE FUNCTION public.enforce_recommendation_initial_state()\n RETURNS trigger\n LANGUAGE plpgsql\n SET search_path TO 'pg_catalog', 'public', 'pg_temp'\nAS $function$\nBEGIN\n  IF NEW.status IS DISTINCT FROM 'pending' OR NEW.dismissed_reason IS NOT NULL OR NEW.completed_notes IS NOT NULL THEN\n    RAISE EXCEPTION 'New recommendations must start pending without lifecycle notes';\n  END IF;\n  RETURN NEW;\nEND $function$\n",
+        "security_definer": false
+      },
+      {
+        "acl": [
+          "postgres=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "signature": "nexora_guard_membership()",
+        "definition": "CREATE OR REPLACE FUNCTION public.nexora_guard_membership()\n RETURNS trigger\n LANGUAGE plpgsql\n SET search_path TO 'pg_catalog', 'public', 'pg_temp'\nAS $function$\nDECLARE b uuid; actor uuid:=auth.uid(); owner_change boolean; trusted boolean;\nBEGIN\n  b:=CASE WHEN TG_OP='DELETE' THEN OLD.business_id ELSE NEW.business_id END;\n  IF TG_OP='UPDATE' AND (NEW.id IS DISTINCT FROM OLD.id OR NEW.business_id IS DISTINCT FROM OLD.business_id\n      OR NEW.user_id IS DISTINCT FROM OLD.user_id OR NEW.created_at IS DISTINCT FROM OLD.created_at) THEN\n    RAISE EXCEPTION 'Membership identity and tenant are immutable' USING ERRCODE='23514';\n  END IF;\n  PERFORM id FROM public.businesses WHERE id=b FOR UPDATE;\n  owner_change:=CASE TG_OP WHEN 'INSERT' THEN NEW.role='owner' WHEN 'DELETE' THEN OLD.role='owner'\n    ELSE OLD.role='owner' OR NEW.role='owner' END;\n  trusted:=current_user='postgres' AND actor IS NOT NULL\n    AND current_setting('nexora.owner_transfer_actor',true)=actor::text;\n  IF actor IS NULL THEN\n    IF current_user NOT IN ('postgres','supabase_admin') THEN\n      RAISE EXCEPTION 'Authenticated membership actor required' USING ERRCODE='42501';\n    END IF;\n  ELSIF owner_change AND NOT trusted THEN\n    -- Existing create_business() runs as postgres, inserts a brand-new workspace\n    -- and its caller's first owner in one transaction. Direct client INSERT is denied.\n    IF NOT (TG_OP='INSERT' AND current_user='postgres' AND NEW.user_id=actor\n        AND NOT EXISTS(SELECT 1 FROM public.business_users WHERE business_id=b)) THEN\n      RAISE EXCEPTION 'Owner changes require the ownership transfer RPC' USING ERRCODE='42501';\n    END IF;\n  ELSIF NOT trusted AND NOT public.has_business_permission(b,'workspace.manage') THEN\n    RAISE EXCEPTION 'Membership workspace access denied' USING ERRCODE='42501';\n  END IF;\n  IF TG_OP='DELETE' THEN RETURN OLD; END IF;\n  RETURN NEW;\nEND $function$\n",
+        "security_definer": false
+      },
+      {
+        "acl": [
+          "postgres=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "signature": "nexora_check_single_owner()",
+        "definition": "CREATE OR REPLACE FUNCTION public.nexora_check_single_owner()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public', 'pg_temp'\nAS $function$\nDECLARE b uuid;\nBEGIN\n  IF TG_TABLE_NAME='businesses' THEN b:=NEW.id;\n  ELSE b:=CASE WHEN TG_OP='DELETE' THEN OLD.business_id ELSE NEW.business_id END; END IF;\n  PERFORM id FROM public.businesses WHERE id=b FOR UPDATE;\n  IF FOUND AND (SELECT count(*) FROM public.business_users WHERE business_id=b AND role='owner')<>1 THEN\n    RAISE EXCEPTION 'Workspace must retain exactly one owner: %',b USING ERRCODE='23514';\n  END IF;\n  RETURN NULL;\nEND $function$\n",
+        "security_definer": true
+      },
+      {
+        "acl": [
+          "postgres=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "signature": "save_pos_product(uuid,jsonb,uuid)",
+        "definition": "CREATE OR REPLACE FUNCTION public.save_pos_product(p_business_id uuid, p_product jsonb, p_idempotency_key uuid)\n RETURNS uuid\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public', 'pg_temp'\nAS $function$\nDECLARE req jsonb; replay jsonb; prod public.products; product_id uuid; opening numeric:=0; k text;\nBEGIN\n  PERFORM public.nexora_require_permission(p_business_id,'products.write');\n  req:=p_product; replay:=public.nexora_replay(p_business_id,'product_save',p_idempotency_key,req);\n  IF replay IS NOT NULL THEN RETURN (replay->>'id')::uuid; END IF;\n  IF jsonb_typeof(p_product) IS DISTINCT FROM 'object' THEN RAISE EXCEPTION 'Invalid product'; END IF;\n  FOR k IN SELECT jsonb_object_keys(p_product) LOOP\n    IF k NOT IN ('id','name','sku','barcode','category','brand','unit','unit_cost','selling_price','tax_rate','low_stock_threshold','active','opening_stock') THEN RAISE EXCEPTION 'Unsupported product field: %',k; END IF;\n  END LOOP;\n  product_id:=NULLIF(p_product->>'id','')::uuid;\n  IF product_id IS NOT NULL THEN\n    IF p_product ? 'opening_stock' THEN RAISE EXCEPTION 'Opening stock is allowed only for a new product'; END IF;\n    SELECT * INTO prod FROM public.products WHERE id=product_id AND business_id=p_business_id FOR UPDATE;\n    IF NOT FOUND THEN RAISE EXCEPTION 'Product not found in workspace'; END IF;\n  ELSE\n    prod.active:=true; prod.tax_rate:=0; prod.low_stock_threshold:=0;\n    IF p_product ? 'opening_stock' THEN opening:=public.nexora_json_number(p_product,'opening_stock',0,1000000000,3); END IF;\n  END IF;\n  IF p_product ? 'name' THEN prod.name:=p_product->>'name'; END IF;\n  IF btrim(coalesce(prod.name,''))='' OR length(prod.name)>500 THEN RAISE EXCEPTION 'Product name is required'; END IF;\n  IF p_product ? 'sku' THEN prod.sku:=NULLIF(p_product->>'sku',''); END IF;\n  IF p_product ? 'barcode' THEN prod.barcode:=NULLIF(p_product->>'barcode',''); END IF;\n  IF p_product ? 'category' THEN prod.category:=p_product->>'category'; END IF;\n  IF p_product ? 'brand' THEN prod.brand:=p_product->>'brand'; END IF;\n  IF p_product ? 'unit' THEN prod.unit:=p_product->>'unit'; END IF;\n  IF p_product ? 'selling_price' THEN prod.selling_price:=public.nexora_json_number(p_product,'selling_price',0,999999999999.99,2); END IF;\n  IF p_product ? 'unit_cost' THEN\n    IF p_product->'unit_cost'='null'::jsonb THEN prod.unit_cost:=NULL; ELSE prod.unit_cost:=public.nexora_json_number(p_product,'unit_cost',0,999999999999.99,2); END IF;\n  END IF;\n  IF p_product ? 'tax_rate' THEN prod.tax_rate:=public.nexora_json_number(p_product,'tax_rate',0,100,2); END IF;\n  IF p_product ? 'low_stock_threshold' THEN prod.low_stock_threshold:=public.nexora_json_number(p_product,'low_stock_threshold',0,1000000000,3); END IF;\n  IF p_product ? 'active' THEN\n    IF jsonb_typeof(p_product->'active') IS DISTINCT FROM 'boolean' THEN RAISE EXCEPTION 'Invalid active flag'; END IF;\n    prod.active:=(p_product->>'active')::boolean;\n  END IF;\n  IF prod.selling_price IS NULL THEN RAISE EXCEPTION 'Selling price is required'; END IF;\n  IF product_id IS NULL THEN\n    INSERT INTO public.products(business_id,name,sku,barcode,category,brand,unit,unit_cost,selling_price,tax_rate,low_stock_threshold,active,stock_quantity)\n      VALUES(p_business_id,prod.name,prod.sku,prod.barcode,prod.category,prod.brand,prod.unit,prod.unit_cost,prod.selling_price,prod.tax_rate,prod.low_stock_threshold,prod.active,0) RETURNING id INTO product_id;\n    INSERT INTO public.inventory_stock_baselines(product_id,business_id,observed_balance,observed_legacy_movement_total) VALUES(product_id,p_business_id,0,0);\n    IF opening>0 THEN PERFORM public.nexora_apply_stock(p_business_id,product_id,opening,'adjustment',prod.unit_cost,NULL,'Opening stock',jsonb_build_object('kind','opening_balance','actor_id',auth.uid(),'idempotency_key',p_idempotency_key)); END IF;\n  ELSE\n    UPDATE public.products SET name=prod.name,sku=prod.sku,barcode=prod.barcode,category=prod.category,brand=prod.brand,unit=prod.unit,\n      unit_cost=prod.unit_cost,selling_price=prod.selling_price,tax_rate=prod.tax_rate,low_stock_threshold=prod.low_stock_threshold,active=prod.active WHERE id=product_id;\n  END IF;\n  PERFORM public.nexora_record_receipt(p_business_id,'product_save',p_idempotency_key,req,jsonb_build_object('id',product_id));\n  RETURN product_id;\nEND $function$\n",
+        "security_definer": true
+      },
+      {
+        "acl": [
+          "postgres=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "signature": "refresh_recommendations(uuid,jsonb)",
+        "definition": "CREATE OR REPLACE FUNCTION public.refresh_recommendations(p_business_id uuid, p_recommendations jsonb)\n RETURNS SETOF recommendations\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public', 'pg_temp'\nAS $function$\nDECLARE r jsonb; k text; old public.recommendations; score numeric; confidence numeric; impact numeric;\nBEGIN\n  PERFORM public.nexora_require_permission(p_business_id,'governance.manage');\n  IF jsonb_typeof(p_recommendations) IS DISTINCT FROM 'array' OR jsonb_array_length(p_recommendations)>500 THEN RAISE EXCEPTION 'Invalid recommendation batch'; END IF;\n  PERFORM pg_advisory_xact_lock(hashtextextended(p_business_id::text || ':recommendation_refresh',0));\n  IF (SELECT count(*) FROM jsonb_array_elements(p_recommendations))<>(SELECT count(DISTINCT value->>'dedupe_key') FROM jsonb_array_elements(p_recommendations)) THEN RAISE EXCEPTION 'Duplicate recommendation key'; END IF;\n  FOR r IN SELECT value FROM jsonb_array_elements(p_recommendations) LOOP\n    IF jsonb_typeof(r) IS DISTINCT FROM 'object' THEN RAISE EXCEPTION 'Invalid recommendation'; END IF;\n    FOR k IN SELECT jsonb_object_keys(r) LOOP\n      IF k NOT IN ('rule_id','rule_version','dedupe_key','title','short_description','category','recommended_action',\n        'reasoning','priority','priority_score','confidence','potential_impact','impact_value','estimated_effort','affected_entities','evidence') THEN\n        RAISE EXCEPTION 'Lifecycle or unsupported field in refresh: %',k;\n      END IF;\n    END LOOP;\n    IF btrim(coalesce(r->>'rule_id',''))='' OR btrim(coalesce(r->>'dedupe_key',''))='' OR btrim(coalesce(r->>'title',''))='' THEN RAISE EXCEPTION 'Recommendation identity and title are required'; END IF;\n    IF jsonb_typeof(r->'affected_entities') IS DISTINCT FROM 'array' OR jsonb_typeof(r->'evidence') NOT IN ('object','array') OR r->'evidence' IS NULL THEN RAISE EXCEPTION 'Invalid recommendation evidence'; END IF;\n    score:=public.nexora_json_number(r,'priority_score',0,100,2);\n    confidence:=NULL; impact:=NULL;\n    IF r->'confidence' IS NOT NULL AND r->'confidence'<>'null'::jsonb THEN confidence:=public.nexora_json_number(r,'confidence',0,100,2); END IF;\n    IF r->'impact_value' IS NOT NULL AND r->'impact_value'<>'null'::jsonb THEN impact:=public.nexora_json_number(r,'impact_value',-999999999999.99,999999999999.99,2); END IF;\n    SELECT * INTO old FROM public.recommendations WHERE business_id=p_business_id AND dedupe_key=r->>'dedupe_key' FOR UPDATE;\n    IF FOUND AND old.rule_id IS DISTINCT FROM r->>'rule_id' THEN RAISE EXCEPTION 'Recommendation rule identity cannot change'; END IF;\n    INSERT INTO public.recommendations(business_id,rule_id,rule_version,dedupe_key,title,short_description,category,recommended_action,\n      reasoning,priority,priority_score,confidence,potential_impact,impact_value,estimated_effort,affected_entities,evidence,status)\n    VALUES(p_business_id,r->>'rule_id',coalesce(r->>'rule_version','1.0.0'),r->>'dedupe_key',r->>'title',coalesce(r->>'short_description',''),\n      r->>'category',coalesce(r->>'recommended_action',''),coalesce(r->>'reasoning',''),r->>'priority',score,confidence,\n      coalesce(r->>'potential_impact',''),impact,r->>'estimated_effort',r->'affected_entities',r->'evidence','pending')\n    ON CONFLICT (business_id,dedupe_key) DO UPDATE SET\n      rule_version=excluded.rule_version,title=excluded.title,short_description=excluded.short_description,category=excluded.category,recommended_action=excluded.recommended_action,\n      reasoning=excluded.reasoning,priority=excluded.priority,priority_score=excluded.priority_score,\n      confidence=CASE WHEN recommendations.confidence IS NULL THEN NULL ELSE excluded.confidence END,\n      potential_impact=excluded.potential_impact,impact_value=excluded.impact_value,estimated_effort=excluded.estimated_effort,\n      affected_entities=excluded.affected_entities,\n      evidence=CASE WHEN jsonb_typeof(recommendations.evidence)='object' THEN recommendations.evidence ELSE excluded.evidence END,\n      last_evaluated_at=now(),updated_at=now();\n  END LOOP;\n  RETURN QUERY SELECT * FROM public.recommendations WHERE business_id=p_business_id ORDER BY priority_score DESC,id;\nEND $function$\n",
+        "security_definer": true
+      },
+      {
+        "acl": [
+          "postgres=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "signature": "propose_autopilot_actions(uuid,jsonb)",
+        "definition": "CREATE OR REPLACE FUNCTION public.propose_autopilot_actions(p_business_id uuid, p_proposals jsonb)\n RETURNS SETOF autopilot_actions\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public', 'pg_temp'\nAS $function$\nDECLARE p jsonb; r public.recommendations; k text; scenario uuid; domain text; kind text;\nBEGIN\n  PERFORM public.nexora_require_permission(p_business_id,'governance.manage');\n  IF jsonb_typeof(p_proposals) IS DISTINCT FROM 'array' OR jsonb_array_length(p_proposals)>500 THEN RAISE EXCEPTION 'Invalid proposal batch'; END IF;\n  PERFORM pg_advisory_xact_lock(hashtextextended(p_business_id::text || ':autopilot_propose',0));\n  FOR p IN SELECT value FROM jsonb_array_elements(p_proposals) LOOP\n    IF jsonb_typeof(p) IS DISTINCT FROM 'object' THEN RAISE EXCEPTION 'Invalid proposal'; END IF;\n    FOR k IN SELECT jsonb_object_keys(p) LOOP\n      IF k NOT IN ('recommendation_id','scenario_id','action_type','simulation_parameters') THEN RAISE EXCEPTION 'Unsupported proposal field: %',k; END IF;\n    END LOOP;\n    SELECT * INTO r FROM public.recommendations WHERE id=(p->>'recommendation_id')::uuid AND business_id=p_business_id FOR SHARE;\n    IF NOT FOUND OR r.status NOT IN ('pending','accepted','in_progress','new','reviewed') THEN RAISE EXCEPTION 'Active recommendation not found in workspace'; END IF;\n    scenario:=NULLIF(p->>'scenario_id','')::uuid;\n    IF scenario IS NOT NULL AND NOT EXISTS(SELECT 1 FROM public.decision_scenarios WHERE id=scenario AND business_id=p_business_id) THEN RAISE EXCEPTION 'Scenario not found in workspace'; END IF;\n    domain:=CASE r.category WHEN 'pricing' THEN 'revenue' WHEN 'marketing' THEN 'customer' WHEN 'staffing' THEN 'operations' ELSE r.category END;\n    kind:=p->>'action_type';\n    IF kind IS NULL OR kind NOT IN ('inventory_reorder','supplier_terms_adjustment','expense_budget_cap','pricing_adjustment','customer_outreach','general_investigation') THEN RAISE EXCEPTION 'Invalid proposal action type'; END IF;\n    IF kind IS DISTINCT FROM (CASE r.category\n      WHEN 'inventory' THEN 'inventory_reorder' WHEN 'supplier' THEN 'supplier_terms_adjustment'\n      WHEN 'expense' THEN 'expense_budget_cap' WHEN 'revenue' THEN 'pricing_adjustment'\n      WHEN 'pricing' THEN 'pricing_adjustment' WHEN 'customer' THEN 'customer_outreach'\n      ELSE 'general_investigation' END) THEN RAISE EXCEPTION 'Proposal action type does not match recommendation'; END IF;\n    IF p->'simulation_parameters' IS NOT NULL AND p->'simulation_parameters'<>'null'::jsonb\n      AND (jsonb_typeof(p->'simulation_parameters') IS DISTINCT FROM 'object' OR p->'simulation_parameters'->>'type' IS DISTINCT FROM kind) THEN RAISE EXCEPTION 'Simulation parameters do not match action type'; END IF;\n    INSERT INTO public.autopilot_actions(business_id,recommendation_id,scenario_id,title,description,domain,action_type,entity_type,entity_id,entity_name,\n      priority,priority_score,confidence,expected_impact,impact_value,evidence_summary,evidence,simulation_parameters)\n    VALUES(p_business_id,r.id,scenario,r.title,r.recommended_action,domain,kind,\n      coalesce(r.affected_entities->0->>'type','general'),r.affected_entities->0->>'id',r.affected_entities->0->>'name',r.priority,r.priority_score,\n      r.confidence,r.potential_impact,r.impact_value,r.reasoning,r.evidence,NULLIF(p->'simulation_parameters','null'::jsonb))\n    ON CONFLICT (business_id,recommendation_id,action_type) WHERE recommendation_id IS NOT NULL DO NOTHING;\n  END LOOP;\n  RETURN QUERY SELECT * FROM public.autopilot_actions WHERE business_id=p_business_id ORDER BY priority_score DESC,id;\nEND $function$\n",
+        "security_definer": true
+      },
+      {
+        "acl": [
+          "postgres=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "signature": "transition_recommendation_status(uuid,text,text)",
+        "definition": "CREATE OR REPLACE FUNCTION public.transition_recommendation_status(p_recommendation_id uuid, p_new_status text, p_notes text DEFAULT NULL::text)\n RETURNS recommendations\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public', 'pg_temp'\nAS $function$\nDECLARE\n  v_rec public.recommendations;\n  v_actor_id uuid;\n  v_old_status text;\n  v_dismissed_reason text;\n  v_completed_notes text;\nBEGIN\n  -- 1. Validate authenticated caller\n  v_actor_id := auth.uid();\n  IF v_actor_id IS NULL THEN\n    RAISE EXCEPTION 'Authentication required.';\n  END IF;\n\n  -- 2. Validate input status domain\n  IF p_new_status NOT IN ('pending', 'accepted', 'in_progress', 'completed', 'dismissed', 'expired') THEN\n    RAISE EXCEPTION 'Invalid status domain: %', p_new_status;\n  END IF;\n\n  -- 3. Lock recommendation row to prevent concurrent race conditions\n  SELECT * INTO v_rec\n  FROM public.recommendations\n  WHERE id = p_recommendation_id\n  FOR UPDATE;\n\n  IF NOT FOUND THEN\n    RAISE EXCEPTION 'Recommendation not found.';\n  END IF;\n\n  -- 4. Validate workspace business membership\n  IF NOT public.is_business_member(v_rec.business_id) THEN\n    RAISE EXCEPTION 'Access denied to recommendation workspace.';\n  END IF;\n\n  PERFORM public.nexora_require_permission(v_rec.business_id, 'governance.manage');\n\n  -- 5. Capture authoritative current status and validate transition\n  v_old_status := v_rec.status;\n  IF v_old_status = p_new_status THEN\n    RAISE EXCEPTION 'Recommendation is already in status \"%\". No state transition occurred.', v_old_status;\n  END IF;\n\n  IF NOT public.is_valid_recommendation_transition(v_old_status, p_new_status) THEN\n    RAISE EXCEPTION 'Invalid status transition from \"%\" to \"%\".', v_old_status, p_new_status;\n  END IF;\n\n  -- 6. Prepare user decision notes\n  v_dismissed_reason := v_rec.dismissed_reason;\n  v_completed_notes := v_rec.completed_notes;\n\n  IF p_new_status = 'dismissed' THEN\n    v_dismissed_reason := coalesce(p_notes, 'Dismissed by user');\n  ELSIF p_new_status = 'completed' THEN\n    v_completed_notes := coalesce(p_notes, 'Completed by user');\n  ELSIF p_new_status = 'pending' THEN\n    -- Clear decision notes when restored to pending\n    v_dismissed_reason := NULL;\n    v_completed_notes := NULL;\n  END IF;\n\n  -- 7. Execute update with local transaction bypass for immutability trigger\n  PERFORM pg_catalog.set_config('nexora.allow_status_update', 'true', true);\n\n  UPDATE public.recommendations\n  SET\n    status = p_new_status,\n    dismissed_reason = v_dismissed_reason,\n    completed_notes = v_completed_notes,\n    updated_at = pg_catalog.now()\n  WHERE id = v_rec.id\n  RETURNING * INTO v_rec;\n\n  -- Close bypass guard immediately following authoritative update\n  PERFORM pg_catalog.set_config('nexora.allow_status_update', 'false', true);\n\n  -- 8. Insert authoritative lifecycle audit event in the same atomic transaction\n  INSERT INTO public.recommendation_lifecycle_events (\n    recommendation_id,\n    business_id,\n    from_status,\n    to_status,\n    actor_id,\n    notes,\n    created_at\n  ) VALUES (\n    v_rec.id,\n    v_rec.business_id,\n    v_old_status,\n    p_new_status,\n    v_actor_id,\n    p_notes,\n    pg_catalog.now()\n  );\n\n  RETURN v_rec;\nEND;\n$function$\n",
+        "security_definer": true
+      },
+      {
+        "acl": [
+          "postgres=X/postgres",
+          "service_role=X/postgres",
+          "authenticated=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "signature": "process_pos_checkout_v26a(uuid,uuid,numeric,text,jsonb,uuid)",
+        "definition": "CREATE OR REPLACE FUNCTION public.process_pos_checkout_v26a(p_business_id uuid, p_customer_id uuid, p_discount numeric, p_payment_method text, p_items jsonb, p_idempotency_key uuid)\n RETURNS uuid\n LANGUAGE sql\n SET search_path TO 'pg_catalog', 'public', 'pg_temp'\nAS $function$\n  SELECT public.process_pos_checkout(p_business_id,p_customer_id,NULL,0,p_discount,0,0,p_payment_method,p_items,p_idempotency_key);\n$function$\n",
+        "security_definer": false
+      },
+      {
+        "acl": [
+          "postgres=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "signature": "transfer_business_ownership(uuid,uuid)",
+        "definition": "CREATE OR REPLACE FUNCTION public.transfer_business_ownership(p_business_id uuid, p_new_owner_user_id uuid)\n RETURNS uuid\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public', 'pg_temp'\nAS $function$\nDECLARE actor uuid:=auth.uid(); previous uuid;\nBEGIN\n  IF actor IS NULL THEN RAISE EXCEPTION 'Authentication required' USING ERRCODE='42501'; END IF;\n  -- All transfers serialize on the workspace, before reading the current owner.\n  PERFORM id FROM public.businesses WHERE id=p_business_id FOR UPDATE;\n  IF NOT FOUND THEN RAISE EXCEPTION 'Workspace not found' USING ERRCODE='42501'; END IF;\n  SELECT user_id INTO previous FROM public.business_users WHERE business_id=p_business_id AND role='owner';\n  IF previous IS DISTINCT FROM actor THEN\n    RAISE EXCEPTION 'Only the current owner can transfer ownership' USING ERRCODE='42501';\n  END IF;\n  IF NOT EXISTS(SELECT 1 FROM public.business_users m JOIN auth.users u ON u.id=m.user_id\n      WHERE m.business_id=p_business_id AND m.user_id=p_new_owner_user_id) THEN\n    RAISE EXCEPTION 'New owner must be an existing valid workspace member' USING ERRCODE='23514';\n  END IF;\n  IF previous=p_new_owner_user_id THEN RETURN p_business_id; END IF;\n  PERFORM set_config('nexora.owner_transfer_actor',actor::text,true);\n  -- Retain the previous owner's legitimate membership and administrative access.\n  UPDATE public.business_users SET role='admin' WHERE business_id=p_business_id AND user_id=previous;\n  UPDATE public.business_users SET role='owner' WHERE business_id=p_business_id AND user_id=p_new_owner_user_id;\n  PERFORM set_config('nexora.owner_transfer_actor','',true);\n  INSERT INTO public.business_ownership_events(business_id,previous_owner_id,new_owner_id,actor_id)\n    VALUES(p_business_id,previous,p_new_owner_user_id,actor);\n  RETURN p_business_id;\nEND $function$\n",
+        "security_definer": true
+      },
+      {
+        "acl": [
+          "postgres=X/postgres",
+          "service_role=X/postgres"
+        ],
+        "owner": "postgres",
+        "settings": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "signature": "nexora_record_expense_event()",
+        "definition": "CREATE OR REPLACE FUNCTION public.nexora_record_expense_event()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public', 'pg_temp'\nAS $function$\nDECLARE actor uuid:=auth.uid(); b uuid;\nBEGIN\n  b:=CASE WHEN TG_OP='DELETE' THEN OLD.business_id ELSE NEW.business_id END;\n  IF actor IS NOT NULL THEN PERFORM public.nexora_require_permission(b,'expenses.write'); END IF;\n  IF TG_OP='UPDATE' AND (NEW.id IS DISTINCT FROM OLD.id OR NEW.business_id IS DISTINCT FROM OLD.business_id\n      OR NEW.created_at IS DISTINCT FROM OLD.created_at) THEN\n    RAISE EXCEPTION 'Expense identity, tenant and creation time are immutable' USING ERRCODE='23514';\n  END IF;\n  IF TG_OP='UPDATE' AND to_jsonb(NEW) IS NOT DISTINCT FROM to_jsonb(OLD) THEN RETURN NEW; END IF;\n  INSERT INTO public.expense_events(business_id,expense_id,event_type,actor_id,database_actor,before_record,after_record)\n    VALUES(b,CASE WHEN TG_OP='DELETE' THEN OLD.id ELSE NEW.id END,\n      CASE TG_OP WHEN 'INSERT' THEN 'created' WHEN 'UPDATE' THEN 'updated' ELSE 'deleted' END,\n      actor,current_setting('role'),CASE WHEN TG_OP='INSERT' THEN NULL ELSE to_jsonb(OLD) END,\n      CASE WHEN TG_OP='DELETE' THEN NULL ELSE to_jsonb(NEW) END);\n  IF TG_OP='DELETE' THEN RETURN OLD; END IF;\n  RETURN NEW;\nEND $function$\n",
+        "security_definer": true
+      }
+    ],
+    "constraints": [
+      {
+        "name": "businesses_pkey",
+        "table": "businesses",
+        "validated": true,
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "businesses_slug_key",
+        "table": "businesses",
+        "validated": true,
+        "definition": "UNIQUE (slug)"
+      },
+      {
+        "name": "business_users_pkey",
+        "table": "business_users",
+        "validated": true,
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "business_users_business_id_user_id_key",
+        "table": "business_users",
+        "validated": true,
+        "definition": "UNIQUE (business_id, user_id)"
+      },
+      {
+        "name": "business_users_business_id_fkey",
+        "table": "business_users",
+        "validated": true,
+        "definition": "FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "business_users_user_id_fkey",
+        "table": "business_users",
+        "validated": true,
+        "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "datasets_pkey",
+        "table": "datasets",
+        "validated": true,
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "datasets_business_id_fkey",
+        "table": "datasets",
+        "validated": true,
+        "definition": "FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "datasets_created_by_fkey",
+        "table": "datasets",
+        "validated": true,
+        "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+      },
+      {
+        "name": "data_imports_pkey",
+        "table": "data_imports",
+        "validated": true,
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "data_imports_business_id_fkey",
+        "table": "data_imports",
+        "validated": true,
+        "definition": "FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "data_imports_dataset_id_fkey",
+        "table": "data_imports",
+        "validated": true,
+        "definition": "FOREIGN KEY (dataset_id) REFERENCES datasets(id) ON DELETE SET NULL"
+      },
+      {
+        "name": "data_imports_created_by_fkey",
+        "table": "data_imports",
+        "validated": true,
+        "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+      },
+      {
+        "name": "entities_pkey",
+        "table": "entities",
+        "validated": true,
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "entities_business_id_fkey",
+        "table": "entities",
+        "validated": true,
+        "definition": "FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "products_pkey",
+        "table": "products",
+        "validated": true,
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "products_business_id_fkey",
+        "table": "products",
+        "validated": true,
+        "definition": "FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "suppliers_pkey",
+        "table": "suppliers",
+        "validated": true,
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "suppliers_business_id_fkey",
+        "table": "suppliers",
+        "validated": true,
+        "definition": "FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "customers_pkey",
+        "table": "customers",
+        "validated": true,
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "customers_business_id_fkey",
+        "table": "customers",
+        "validated": true,
+        "definition": "FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "projects_pkey",
+        "table": "projects",
+        "validated": true,
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "projects_business_id_fkey",
+        "table": "projects",
+        "validated": true,
+        "definition": "FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "projects_customer_id_fkey",
+        "table": "projects",
+        "validated": true,
+        "definition": "FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE SET NULL"
+      },
+      {
+        "name": "orders_pkey",
+        "table": "orders",
+        "validated": true,
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "orders_business_id_order_number_key",
+        "table": "orders",
+        "validated": true,
+        "definition": "UNIQUE (business_id, order_number)"
+      },
+      {
+        "name": "orders_business_id_fkey",
+        "table": "orders",
+        "validated": true,
+        "definition": "FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "orders_customer_id_fkey",
+        "table": "orders",
+        "validated": true,
+        "definition": "FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE SET NULL"
+      },
+      {
+        "name": "orders_project_id_fkey",
+        "table": "orders",
+        "validated": true,
+        "definition": "FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE SET NULL"
+      },
+      {
+        "name": "order_items_pkey",
+        "table": "order_items",
+        "validated": true,
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "order_items_order_id_fkey",
+        "table": "order_items",
+        "validated": true,
+        "definition": "FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "order_items_product_id_fkey",
+        "table": "order_items",
+        "validated": true,
+        "definition": "FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE SET NULL"
+      },
+      {
+        "name": "invoices_pkey",
+        "table": "invoices",
+        "validated": true,
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "invoices_business_id_invoice_number_key",
+        "table": "invoices",
+        "validated": true,
+        "definition": "UNIQUE (business_id, invoice_number)"
+      },
+      {
+        "name": "invoices_business_id_fkey",
+        "table": "invoices",
+        "validated": true,
+        "definition": "FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "invoices_customer_id_fkey",
+        "table": "invoices",
+        "validated": true,
+        "definition": "FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE SET NULL"
+      },
+      {
+        "name": "invoices_project_id_fkey",
+        "table": "invoices",
+        "validated": true,
+        "definition": "FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE SET NULL"
+      },
+      {
+        "name": "payments_pkey",
+        "table": "payments",
+        "validated": true,
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "payments_business_id_fkey",
+        "table": "payments",
+        "validated": true,
+        "definition": "FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "payments_invoice_id_fkey",
+        "table": "payments",
+        "validated": true,
+        "definition": "FOREIGN KEY (invoice_id) REFERENCES invoices(id) ON DELETE SET NULL"
+      },
+      {
+        "name": "payments_customer_id_fkey",
+        "table": "payments",
+        "validated": true,
+        "definition": "FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE SET NULL"
+      },
+      {
+        "name": "expenses_pkey",
+        "table": "expenses",
+        "validated": true,
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "expenses_business_id_fkey",
+        "table": "expenses",
+        "validated": true,
+        "definition": "FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "expenses_supplier_id_fkey",
+        "table": "expenses",
+        "validated": true,
+        "definition": "FOREIGN KEY (supplier_id) REFERENCES suppliers(id) ON DELETE SET NULL"
+      },
+      {
+        "name": "expenses_project_id_fkey",
+        "table": "expenses",
+        "validated": true,
+        "definition": "FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE SET NULL"
+      },
+      {
+        "name": "inventory_pkey",
+        "table": "inventory",
+        "validated": true,
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "inventory_business_id_product_id_warehouse_key",
+        "table": "inventory",
+        "validated": true,
+        "definition": "UNIQUE (business_id, product_id, warehouse)"
+      },
+      {
+        "name": "inventory_business_id_fkey",
+        "table": "inventory",
+        "validated": true,
+        "definition": "FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "inventory_product_id_fkey",
+        "table": "inventory",
+        "validated": true,
+        "definition": "FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "inventory_transactions_pkey",
+        "table": "inventory_transactions",
+        "validated": true,
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "inventory_transactions_business_id_fkey",
+        "table": "inventory_transactions",
+        "validated": true,
+        "definition": "FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "inventory_transactions_product_id_fkey",
+        "table": "inventory_transactions",
+        "validated": true,
+        "definition": "FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "inventory_transactions_supplier_id_fkey",
+        "table": "inventory_transactions",
+        "validated": true,
+        "definition": "FOREIGN KEY (supplier_id) REFERENCES suppliers(id) ON DELETE SET NULL"
+      },
+      {
+        "name": "business_events_pkey",
+        "table": "business_events",
+        "validated": true,
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "business_events_business_id_fkey",
+        "table": "business_events",
+        "validated": true,
+        "definition": "FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "recommendations_pkey",
+        "table": "recommendations",
+        "validated": true,
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "recommendations_business_id_fkey",
+        "table": "recommendations",
+        "validated": true,
+        "definition": "FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "dataset_rows_pkey",
+        "table": "dataset_rows",
+        "validated": true,
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "dataset_rows_dataset_id_row_number_key",
+        "table": "dataset_rows",
+        "validated": true,
+        "definition": "UNIQUE (dataset_id, row_number)"
+      },
+      {
+        "name": "dataset_rows_business_id_fkey",
+        "table": "dataset_rows",
+        "validated": true,
+        "definition": "FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "dataset_rows_dataset_id_fkey",
+        "table": "dataset_rows",
+        "validated": true,
+        "definition": "FOREIGN KEY (dataset_id) REFERENCES datasets(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "goals_pkey",
+        "table": "goals",
+        "validated": true,
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "goals_business_id_goal_key_key",
+        "table": "goals",
+        "validated": true,
+        "definition": "UNIQUE (business_id, goal_key)"
+      },
+      {
+        "name": "goals_business_id_fkey",
+        "table": "goals",
+        "validated": true,
+        "definition": "FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "products_business_id_barcode_key",
+        "table": "products",
+        "validated": true,
+        "definition": "UNIQUE (business_id, barcode)"
+      },
+      {
+        "name": "payments_order_id_fkey",
+        "table": "payments",
+        "validated": true,
+        "definition": "FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE SET NULL"
+      },
+      {
+        "name": "purchases_pkey",
+        "table": "purchases",
+        "validated": true,
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "purchases_business_id_purchase_number_key",
+        "table": "purchases",
+        "validated": true,
+        "definition": "UNIQUE (business_id, purchase_number)"
+      },
+      {
+        "name": "purchases_business_id_fkey",
+        "table": "purchases",
+        "validated": true,
+        "definition": "FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "purchases_supplier_id_fkey",
+        "table": "purchases",
+        "validated": true,
+        "definition": "FOREIGN KEY (supplier_id) REFERENCES suppliers(id) ON DELETE SET NULL"
+      },
+      {
+        "name": "purchase_items_pkey",
+        "table": "purchase_items",
+        "validated": true,
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "purchase_items_purchase_id_fkey",
+        "table": "purchase_items",
+        "validated": true,
+        "definition": "FOREIGN KEY (purchase_id) REFERENCES purchases(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "purchase_items_product_id_fkey",
+        "table": "purchase_items",
+        "validated": true,
+        "definition": "FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "notifications_pkey",
+        "table": "notifications",
+        "validated": true,
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "notifications_business_id_fkey",
+        "table": "notifications",
+        "validated": true,
+        "definition": "FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "notifications_user_id_fkey",
+        "table": "notifications",
+        "validated": true,
+        "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "products_business_id_sku_key",
+        "table": "products",
+        "validated": true,
+        "definition": "UNIQUE (business_id, sku)"
+      },
+      {
+        "name": "products_stock_quantity_check",
+        "table": "products",
+        "validated": true,
+        "definition": "CHECK (((stock_quantity IS NULL) OR (stock_quantity >= (0)::numeric)))"
+      },
+      {
+        "name": "decision_scenarios_name_not_empty",
+        "table": "decision_scenarios",
+        "validated": true,
+        "definition": "CHECK ((char_length(TRIM(BOTH FROM name)) > 0))"
+      },
+      {
+        "name": "decision_scenarios_baseline_period_check",
+        "table": "decision_scenarios",
+        "validated": true,
+        "definition": "CHECK ((baseline_period = 'trailing_30d'::text))"
+      },
+      {
+        "name": "decision_scenarios_pkey",
+        "table": "decision_scenarios",
+        "validated": true,
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "decision_scenarios_business_id_fkey",
+        "table": "decision_scenarios",
+        "validated": true,
+        "definition": "FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "decision_scenarios_created_by_fkey",
+        "table": "decision_scenarios",
+        "validated": true,
+        "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+      },
+      {
+        "name": "recommendations_status_check",
+        "table": "recommendations",
+        "validated": true,
+        "definition": "CHECK ((status = ANY (ARRAY['pending'::text, 'accepted'::text, 'in_progress'::text, 'completed'::text, 'dismissed'::text, 'expired'::text, 'new'::text, 'reviewed'::text])))"
+      },
+      {
+        "name": "recommendations_category_check",
+        "table": "recommendations",
+        "validated": true,
+        "definition": "CHECK ((category = ANY (ARRAY['revenue'::text, 'inventory'::text, 'supplier'::text, 'expense'::text, 'operations'::text, 'customer'::text, 'pricing'::text, 'marketing'::text, 'staffing'::text])))"
+      },
+      {
+        "name": "recommendations_priority_check",
+        "table": "recommendations",
+        "validated": true,
+        "definition": "CHECK ((priority = ANY (ARRAY['critical'::text, 'high'::text, 'medium'::text, 'low'::text])))"
+      },
+      {
+        "name": "recommendations_estimated_effort_check",
+        "table": "recommendations",
+        "validated": true,
+        "definition": "CHECK ((estimated_effort = ANY (ARRAY['low'::text, 'medium'::text, 'high'::text])))"
+      },
+      {
+        "name": "recommendations_title_not_empty",
+        "table": "recommendations",
+        "validated": true,
+        "definition": "CHECK ((char_length(TRIM(BOTH FROM title)) > 0))"
+      },
+      {
+        "name": "recommendations_business_dedupe_key_unique",
+        "table": "recommendations",
+        "validated": true,
+        "definition": "UNIQUE (business_id, dedupe_key)"
+      },
+      {
+        "name": "recommendations_id_business_id_unique",
+        "table": "recommendations",
+        "validated": true,
+        "definition": "UNIQUE (id, business_id)"
+      },
+      {
+        "name": "recommendation_lifecycle_events_from_status_check",
+        "table": "recommendation_lifecycle_events",
+        "validated": true,
+        "definition": "CHECK ((from_status = ANY (ARRAY['pending'::text, 'accepted'::text, 'in_progress'::text, 'completed'::text, 'dismissed'::text, 'expired'::text, 'new'::text, 'reviewed'::text])))"
+      },
+      {
+        "name": "recommendation_lifecycle_events_to_status_check",
+        "table": "recommendation_lifecycle_events",
+        "validated": true,
+        "definition": "CHECK ((to_status = ANY (ARRAY['pending'::text, 'accepted'::text, 'in_progress'::text, 'completed'::text, 'dismissed'::text, 'expired'::text, 'new'::text, 'reviewed'::text])))"
+      },
+      {
+        "name": "recommendation_lifecycle_events_pkey",
+        "table": "recommendation_lifecycle_events",
+        "validated": true,
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "recommendation_lifecycle_events_business_id_fkey",
+        "table": "recommendation_lifecycle_events",
+        "validated": true,
+        "definition": "FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "recommendation_lifecycle_events_actor_id_fkey",
+        "table": "recommendation_lifecycle_events",
+        "validated": true,
+        "definition": "FOREIGN KEY (actor_id) REFERENCES auth.users(id) ON DELETE SET NULL"
+      },
+      {
+        "name": "recommendation_lifecycle_events_rec_biz_fkey",
+        "table": "recommendation_lifecycle_events",
+        "validated": true,
+        "definition": "FOREIGN KEY (recommendation_id, business_id) REFERENCES recommendations(id, business_id) ON DELETE CASCADE"
+      },
+      {
+        "name": "autopilot_actions_domain_check",
+        "table": "autopilot_actions",
+        "validated": true,
+        "definition": "CHECK ((domain = ANY (ARRAY['revenue'::text, 'inventory'::text, 'supplier'::text, 'expense'::text, 'operations'::text, 'customer'::text])))"
+      },
+      {
+        "name": "autopilot_actions_action_type_check",
+        "table": "autopilot_actions",
+        "validated": true,
+        "definition": "CHECK ((action_type = ANY (ARRAY['inventory_reorder'::text, 'supplier_terms_adjustment'::text, 'expense_budget_cap'::text, 'pricing_adjustment'::text, 'customer_outreach'::text, 'general_investigation'::text])))"
+      },
+      {
+        "name": "autopilot_actions_entity_type_check",
+        "table": "autopilot_actions",
+        "validated": true,
+        "definition": "CHECK ((entity_type = ANY (ARRAY['product'::text, 'supplier'::text, 'customer'::text, 'expense_category'::text, 'general'::text])))"
+      },
+      {
+        "name": "inventory_stock_baselines_product_id_fkey",
+        "table": "inventory_stock_baselines",
+        "validated": true,
+        "definition": "FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "autopilot_actions_priority_check",
+        "table": "autopilot_actions",
+        "validated": true,
+        "definition": "CHECK ((priority = ANY (ARRAY['critical'::text, 'high'::text, 'medium'::text, 'low'::text])))"
+      },
+      {
+        "name": "autopilot_actions_status_check",
+        "table": "autopilot_actions",
+        "validated": true,
+        "definition": "CHECK ((status = ANY (ARRAY['pending_approval'::text, 'approved'::text, 'simulated'::text, 'rejected'::text, 'cancelled'::text])))"
+      },
+      {
+        "name": "autopilot_actions_approval_status_check",
+        "table": "autopilot_actions",
+        "validated": true,
+        "definition": "CHECK ((approval_status = ANY (ARRAY['pending'::text, 'approved'::text, 'rejected'::text, 'cancelled'::text])))"
+      },
+      {
+        "name": "autopilot_actions_execution_status_check",
+        "table": "autopilot_actions",
+        "validated": true,
+        "definition": "CHECK ((execution_status = ANY (ARRAY['not_started'::text, 'simulated'::text, 'failed'::text])))"
+      },
+      {
+        "name": "autopilot_actions_title_not_empty",
+        "table": "autopilot_actions",
+        "validated": true,
+        "definition": "CHECK ((char_length(TRIM(BOTH FROM title)) > 0))"
+      },
+      {
+        "name": "autopilot_actions_pkey",
+        "table": "autopilot_actions",
+        "validated": true,
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "autopilot_actions_id_business_id_unique",
+        "table": "autopilot_actions",
+        "validated": true,
+        "definition": "UNIQUE (id, business_id)"
+      },
+      {
+        "name": "autopilot_actions_business_id_fkey",
+        "table": "autopilot_actions",
+        "validated": true,
+        "definition": "FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "autopilot_actions_recommendation_id_fkey",
+        "table": "autopilot_actions",
+        "validated": true,
+        "definition": "FOREIGN KEY (recommendation_id) REFERENCES recommendations(id) ON DELETE SET NULL"
+      },
+      {
+        "name": "autopilot_actions_scenario_id_fkey",
+        "table": "autopilot_actions",
+        "validated": true,
+        "definition": "FOREIGN KEY (scenario_id) REFERENCES decision_scenarios(id) ON DELETE SET NULL"
+      },
+      {
+        "name": "autopilot_actions_approved_by_fkey",
+        "table": "autopilot_actions",
+        "validated": true,
+        "definition": "FOREIGN KEY (approved_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+      },
+      {
+        "name": "inventory_transactions_ledger_version_check",
+        "table": "inventory_transactions",
+        "validated": true,
+        "definition": "CHECK ((ledger_version = 25))"
+      },
+      {
+        "name": "inventory_stock_baselines_pkey",
+        "table": "inventory_stock_baselines",
+        "validated": true,
+        "definition": "PRIMARY KEY (product_id)"
+      },
+      {
+        "name": "autopilot_action_events_event_type_check",
+        "table": "autopilot_action_events",
+        "validated": true,
+        "definition": "CHECK ((event_type = ANY (ARRAY['action_proposed'::text, 'approval_granted'::text, 'action_rejected'::text, 'simulation_started'::text, 'simulation_completed'::text, 'action_cancelled'::text, 'action_reopened'::text])))"
+      },
+      {
+        "name": "autopilot_action_events_from_status_check",
+        "table": "autopilot_action_events",
+        "validated": true,
+        "definition": "CHECK (((from_status IS NULL) OR (from_status = ANY (ARRAY['pending_approval'::text, 'approved'::text, 'simulated'::text, 'rejected'::text, 'cancelled'::text]))))"
+      },
+      {
+        "name": "autopilot_action_events_to_status_check",
+        "table": "autopilot_action_events",
+        "validated": true,
+        "definition": "CHECK ((to_status = ANY (ARRAY['pending_approval'::text, 'approved'::text, 'simulated'::text, 'rejected'::text, 'cancelled'::text])))"
+      },
+      {
+        "name": "autopilot_action_events_pkey",
+        "table": "autopilot_action_events",
+        "validated": true,
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "autopilot_action_events_business_id_fkey",
+        "table": "autopilot_action_events",
+        "validated": true,
+        "definition": "FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "autopilot_action_events_actor_id_fkey",
+        "table": "autopilot_action_events",
+        "validated": true,
+        "definition": "FOREIGN KEY (actor_id) REFERENCES auth.users(id) ON DELETE SET NULL"
+      },
+      {
+        "name": "autopilot_action_events_action_biz_fkey",
+        "table": "autopilot_action_events",
+        "validated": true,
+        "definition": "FOREIGN KEY (action_id, business_id) REFERENCES autopilot_actions(id, business_id) ON DELETE CASCADE"
+      },
+      {
+        "name": "operation_receipts_pkey",
+        "table": "operation_receipts",
+        "validated": true,
+        "definition": "PRIMARY KEY (business_id, operation, idempotency_key)"
+      },
+      {
+        "name": "operation_receipts_business_id_fkey",
+        "table": "operation_receipts",
+        "validated": true,
+        "definition": "FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "operation_receipts_actor_id_fkey",
+        "table": "operation_receipts",
+        "validated": true,
+        "definition": "FOREIGN KEY (actor_id) REFERENCES auth.users(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "orders_original_order_id_fkey",
+        "table": "orders",
+        "validated": true,
+        "definition": "FOREIGN KEY (original_order_id) REFERENCES orders(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "order_items_original_order_item_id_fkey",
+        "table": "order_items",
+        "validated": true,
+        "definition": "FOREIGN KEY (original_order_item_id) REFERENCES order_items(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "order_items_returned_quantity_check",
+        "table": "order_items",
+        "validated": true,
+        "definition": "CHECK ((returned_quantity >= (0)::numeric))"
+      },
+      {
+        "name": "inventory_stock_baselines_business_id_fkey",
+        "table": "inventory_stock_baselines",
+        "validated": true,
+        "definition": "FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "business_ownership_events_check",
+        "table": "business_ownership_events",
+        "validated": true,
+        "definition": "CHECK ((previous_owner_id <> new_owner_id))"
+      },
+      {
+        "name": "business_ownership_events_check1",
+        "table": "business_ownership_events",
+        "validated": true,
+        "definition": "CHECK ((actor_id = previous_owner_id))"
+      },
+      {
+        "name": "business_ownership_events_pkey",
+        "table": "business_ownership_events",
+        "validated": true,
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "business_ownership_events_business_id_fkey",
+        "table": "business_ownership_events",
+        "validated": true,
+        "definition": "FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "business_ownership_events_previous_owner_id_fkey",
+        "table": "business_ownership_events",
+        "validated": true,
+        "definition": "FOREIGN KEY (previous_owner_id) REFERENCES auth.users(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "business_ownership_events_new_owner_id_fkey",
+        "table": "business_ownership_events",
+        "validated": true,
+        "definition": "FOREIGN KEY (new_owner_id) REFERENCES auth.users(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "business_ownership_events_actor_id_fkey",
+        "table": "business_ownership_events",
+        "validated": true,
+        "definition": "FOREIGN KEY (actor_id) REFERENCES auth.users(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "memberships_single_owner",
+        "table": "business_users",
+        "validated": true,
+        "definition": "TRIGGER DEFERRABLE INITIALLY DEFERRED"
+      },
+      {
+        "name": "businesses_single_owner",
+        "table": "businesses",
+        "validated": true,
+        "definition": "TRIGGER DEFERRABLE INITIALLY DEFERRED"
+      },
+      {
+        "name": "expenses_amount_finite_nonnegative",
+        "table": "expenses",
+        "validated": true,
+        "definition": "CHECK (((amount >= (0)::numeric) AND (amount <= 999999999999.99) AND (amount = round(amount, 2)) AND ((amount)::text <> ALL (ARRAY['NaN'::text, 'Infinity'::text, '-Infinity'::text]))))"
+      },
+      {
+        "name": "expenses_tax_finite_nonnegative",
+        "table": "expenses",
+        "validated": true,
+        "definition": "CHECK (((tax_amount >= (0)::numeric) AND (tax_amount <= 999999999999.99) AND (tax_amount = round(tax_amount, 2)) AND ((tax_amount)::text <> ALL (ARRAY['NaN'::text, 'Infinity'::text, '-Infinity'::text]))))"
+      },
+      {
+        "name": "expense_events_event_type_check",
+        "table": "expense_events",
+        "validated": true,
+        "definition": "CHECK ((event_type = ANY (ARRAY['historical_baseline'::text, 'created'::text, 'updated'::text, 'deleted'::text])))"
+      },
+      {
+        "name": "expense_events_check",
+        "table": "expense_events",
+        "validated": true,
+        "definition": "CHECK ((((event_type = ANY (ARRAY['historical_baseline'::text, 'created'::text])) AND (before_record IS NULL) AND (after_record IS NOT NULL)) OR ((event_type = 'updated'::text) AND (before_record IS NOT NULL) AND (after_record IS NOT NULL)) OR ((event_type = 'deleted'::text) AND (before_record IS NOT NULL) AND (after_record IS NULL))))"
+      },
+      {
+        "name": "expense_events_pkey",
+        "table": "expense_events",
+        "validated": true,
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "expense_events_business_id_fkey",
+        "table": "expense_events",
+        "validated": true,
+        "definition": "FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "expense_events_actor_id_fkey",
+        "table": "expense_events",
+        "validated": true,
+        "definition": "FOREIGN KEY (actor_id) REFERENCES auth.users(id) ON DELETE RESTRICT"
+      }
+    ],
+    "memberships": [
+      {
+        "oid": "10226",
+        "member": "3373",
+        "roleid": "3374",
+        "grantor": "10",
+        "set_option": true,
+        "admin_option": false,
+        "inherit_option": true
+      },
+      {
+        "oid": "10227",
+        "member": "3373",
+        "roleid": "3375",
+        "grantor": "10",
+        "set_option": true,
+        "admin_option": false,
+        "inherit_option": true
+      },
+      {
+        "oid": "10228",
+        "member": "3373",
+        "roleid": "3377",
+        "grantor": "10",
+        "set_option": true,
+        "admin_option": false,
+        "inherit_option": true
+      },
+      {
+        "oid": "16390",
+        "member": "16388",
+        "roleid": "16385",
+        "grantor": "10",
+        "set_option": true,
+        "admin_option": false,
+        "inherit_option": false
+      },
+      {
+        "oid": "16391",
+        "member": "16388",
+        "roleid": "16386",
+        "grantor": "10",
+        "set_option": true,
+        "admin_option": false,
+        "inherit_option": false
+      },
+      {
+        "oid": "16392",
+        "member": "16388",
+        "roleid": "16387",
+        "grantor": "10",
+        "set_option": true,
+        "admin_option": false,
+        "inherit_option": false
+      }
+    ],
+    "migration_history": [
+      {
+        "sha256": "17bdf30639a253d626980f9b65ebeb032e340ec5179adf3c147b565aa9e59dc8",
+        "version": "0001"
+      },
+      {
+        "sha256": "2cd6644fcc870b8c7c704118c5b551799f3f5fc90b5b1c0c62356f5d2ef6eff7",
+        "version": "0002"
+      },
+      {
+        "sha256": "0dfd6eb56602ad708b03156d676d17a1ebeeb3a178d67cbf0133fd6b7458f58b",
+        "version": "0003"
+      },
+      {
+        "sha256": "d0867db78b2471aee9d82a397306d1bc060068f18c117c1a115a72fe31e519c2",
+        "version": "0004"
+      },
+      {
+        "sha256": "c130d934ed42977ff7b964fa23130cc850cc19ec1335aca8856e2ae795141113",
+        "version": "0005"
+      },
+      {
+        "sha256": "f1e5e8f5bb641ed00aba74fb91c62b5ef8c64904669f3487884f5b0f467d0e4c",
+        "version": "0006"
+      },
+      {
+        "sha256": "a1b41440cdb9389a7b32ae30513b7012500548a796a6acdc397001a204159402",
+        "version": "0007"
+      },
+      {
+        "sha256": "4abc3e3217d9aa9d949a440af3abbd725e0676333072bcf927cac94fb68980b2",
+        "version": "0008"
+      },
+      {
+        "sha256": "05e041d9981d9841930bd544a7b451f7b8b605ba163dd57e4574402211aacc0e",
+        "version": "0009"
+      },
+      {
+        "sha256": "b392a1452691f24b65e15a3bc996331ca632d53c2a57760ee6608c4e1a483e10",
+        "version": "0010"
+      },
+      {
+        "sha256": "0b8f511fb2f4a45c34ac900c1ff355d17070d93017a0d9553188930853aefa05",
+        "version": "0011"
+      },
+      {
+        "sha256": "dd5654fef22c1b7b4f0ff3a13394d7f168e3aabfa6ee5f7c198e75892bf56687",
+        "version": "0012"
+      },
+      {
+        "sha256": "a957406208243232eba64ce13bc814cfe278c115e9473ce14b4328e30cc3a295",
+        "version": "0013"
+      },
+      {
+        "sha256": "9dc47edbaf8301ee8794b790c258c2c25d3d8992f9a2f7c1b17dab7210fa95a1",
+        "version": "0014"
+      },
+      {
+        "sha256": "d04ccf7545e534d8320f3627407e0805a7b2d07b8c50cbee64c31ce59287b133",
+        "version": "0015"
+      },
+      {
+        "sha256": "e1db2859414cd937c01d91da3b9780b11ea330485e73525c8d827686b13efec1",
+        "version": "0016"
+      },
+      {
+        "sha256": "646e6ef1e964b70cc51d18eef21b44dcf84aa8773e920074e55e4de46977d385",
+        "version": "0017"
+      },
+      {
+        "sha256": "049579698b2a3317202f460e692eb796a744ebadc1032a7331d2fd416a17f71a",
+        "version": "0018"
+      },
+      {
+        "sha256": "7857c35f7b69102124950cab03bde8aa360e0dd799f81590a7f4e3a1946d3b1f",
+        "version": "0019"
+      },
+      {
+        "sha256": "debdabe685f41fc1c538e65b6b18b3c3d6644c43f83425c9a720579288fe8758",
+        "version": "0020"
+      },
+      {
+        "sha256": "1cc82aaed1e41dace890009d10eff0c2a0091b095165d15c0da1dde66115eb21",
+        "version": "0021"
+      },
+      {
+        "sha256": "52ca75cee5522be22745ccfe7ebf698f28256902ced8c9413ed76f8c2878c98f",
+        "version": "0022"
+      },
+      {
+        "sha256": "10155df09f07dbc5f1aeb389d6f9850184c282648a56ffb496362c9594706ae8",
+        "version": "0023"
+      },
+      {
+        "sha256": "456a319151a6cb85402fea2f58e79a3b89648699677de9759694eb046afdd474",
+        "version": "0024"
+      },
+      {
+        "sha256": "df9a0007e845d47a4e8de874a246226f34120c970a9ba05f023343655adb81ac",
+        "version": "0025"
+      },
+      {
+        "sha256": "dd23b024edb7d67ba2b8bf22d0dc7b7efbf1577bdeb212a15168c92e9c4c9bd6",
+        "version": "0026"
+      },
+      {
+        "sha256": "588970e25707c67370368d597a184deba90598b425e27b62f79944c42f2f4a16",
+        "version": "0027"
+      },
+      {
+        "sha256": "04b0efc4a52706126a1942661738510c4cef60d99521029e0bc17b015c023d1c",
+        "version": "0028"
+      }
+    ],
+    "default_privileges": [
+      {
+        "oid": "16413",
+        "defaclacl": [
+          "service_role=arwdDxtm/postgres"
+        ],
+        "defaclrole": "10",
+        "defaclobjtype": "r",
+        "defaclnamespace": "2200"
+      },
+      {
+        "oid": "16414",
+        "defaclacl": [
+          "service_role=rwU/postgres"
+        ],
+        "defaclrole": "10",
+        "defaclobjtype": "S",
+        "defaclnamespace": "2200"
+      },
+      {
+        "oid": "17655",
+        "defaclacl": [
+          "postgres=X/postgres"
+        ],
+        "defaclrole": "10",
+        "defaclobjtype": "f",
+        "defaclnamespace": "0"
+      },
+      {
+        "oid": "16415",
+        "defaclacl": [
+          "service_role=X/postgres"
+        ],
+        "defaclrole": "10",
+        "defaclobjtype": "f",
+        "defaclnamespace": "2200"
+      },
+      {
+        "oid": "16416",
+        "defaclacl": [
+          "service_role=arwdDxtm/supabase_admin"
+        ],
+        "defaclrole": "16389",
+        "defaclobjtype": "r",
+        "defaclnamespace": "2200"
+      },
+      {
+        "oid": "16417",
+        "defaclacl": [
+          "service_role=rwU/supabase_admin"
+        ],
+        "defaclrole": "16389",
+        "defaclobjtype": "S",
+        "defaclnamespace": "2200"
+      },
+      {
+        "oid": "17656",
+        "defaclacl": [
+          "supabase_admin=X/supabase_admin"
+        ],
+        "defaclrole": "16389",
+        "defaclobjtype": "f",
+        "defaclnamespace": "0"
+      },
+      {
+        "oid": "16418",
+        "defaclacl": [
+          "service_role=X/supabase_admin"
+        ],
+        "defaclrole": "16389",
+        "defaclobjtype": "f",
+        "defaclnamespace": "2200"
+      }
+    ]
+  }
+}
