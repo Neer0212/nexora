@@ -276,7 +276,15 @@ export default function AutopsyView(props: AutopsyProps) {
           />
         }
         actions={
-          <div className="flex items-center gap-2 rounded-full border border-bone bg-surface px-3.5 py-1.5 shadow-xs text-xs">
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/simulator?sample=1"
+              prefetch={false}
+              className="inline-flex items-center gap-1.5 rounded-full border border-bone bg-surface px-3.5 py-1.5 text-xs font-semibold text-shadow hover:bg-bone/40 focus-visible:outline-2 focus-visible:outline-offset-4"
+            >
+              Try a sample scenario <ArrowRight className="size-3.5" aria-hidden="true" />
+            </Link>
+            <div className="flex items-center gap-2 rounded-full border border-bone bg-surface px-3.5 py-1.5 shadow-xs text-xs">
             <span className="font-medium text-shadow">
               {props.sourceComposition?.label ?? "Active Ledger"}
             </span>
@@ -288,6 +296,7 @@ export default function AutopsyView(props: AutopsyProps) {
                 ? "No data connected"
                 : "Current ledger"}
             </span>
+            </div>
           </div>
         }
       />

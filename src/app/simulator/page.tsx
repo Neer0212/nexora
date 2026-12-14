@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 import { createClient } from "@/lib/supabase/server"
 import { getScenarios } from "./actions"
 import SimulatorView from "@/components/simulator/SimulatorView"
+import SampleScenarioView from "@/components/simulator/SampleScenarioView"
 
 export const metadata: Metadata = {
   title: "Decision Simulator | Nexora",
@@ -12,7 +13,11 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 }
 
-export default async function SimulatorPage() {
+export default async function SimulatorPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ sample?: string | string[] }>
+} = {}) {
   const supabase = await createClient()
 
   const {
@@ -21,6 +26,12 @@ export default async function SimulatorPage() {
 
   if (!user) {
     redirect("/login")
+  }
+
+  // The sample uses fixed, fictional inputs. Do not load or write workspace
+  // scenarios merely to let a signed-in user try the calculation.
+  if ((await searchParams)?.sample === "1") {
+    return <SampleScenarioView />
   }
 
   // Load scenarios for the authenticated workspace context

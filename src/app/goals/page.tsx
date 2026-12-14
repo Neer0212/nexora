@@ -21,10 +21,16 @@ export default async function GoalsPage() {
   if (membershipError) throw new Error(membershipError.message)
   if (!membership) redirect("/onboarding")
 
-  const [snapshot, { data: goals }] = await Promise.all([
+  const [snapshot, { data: goals, error: goalsError }] = await Promise.all([
     getBusinessSnapshot(),
     supabase.from("goals").select("goal_key,target").eq("business_id", membership.business_id),
-  ])
+  ]).catch((error: unknown) => {
+    if (error instanceof Error && error.message === "AUTH_REQUIRED") redirect("/login")
+    if (error instanceof Error && error.message === "BUSINESS_REQUIRED") redirect("/onboarding")
+    throw error
+  })
+  // A failed read is not the same as a new workspace with no saved targets.
+  if (goalsError) throw new Error("GOALS_LOAD_FAILED")
 
   const savedTargets = Object.fromEntries((goals ?? []).map((goal) => [goal.goal_key, Number(goal.target)]))
 
