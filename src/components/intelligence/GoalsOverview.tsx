@@ -2,6 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react"
 import { CheckCircle2, Target, TrendingDown, TrendingUp, Check } from "lucide-react"
+import { formatCurrency } from "@/lib/data-utils"
 
 const defaults = [
   { id: "revenue", label: "Monthly revenue", target: 1000000, unit: "currency" },
@@ -26,7 +27,7 @@ export default function GoalsOverview({ revenue, orders, customers, lowStock, cu
   const [saving, startSaving] = useTransition()
   const [savedKey, setSavedKey] = useState<string | null>(null)
   const actuals: Record<string, number> = useMemo(() => ({ revenue, orders, customers, "low-stock": lowStock }), [revenue, orders, customers, lowStock])
-  const format = (value: number, unit: string) => unit === "currency" ? new Intl.NumberFormat("en-IN", { style: "currency", currency: currencyCode || "INR", maximumFractionDigits: 0 }).format(value) : value.toLocaleString("en-IN")
+  const format = (value: number, unit: string) => unit === "currency" ? formatCurrency(value, currencyCode || "INR") : value.toLocaleString("en-IN")
   const completed = useMemo(() => defaults.filter((goal) => goal.inverse ? actuals[goal.id] <= targets[goal.id] : actuals[goal.id] >= targets[goal.id]).length, [actuals, targets])
 
   const handleSave = (goalKey: string) => {

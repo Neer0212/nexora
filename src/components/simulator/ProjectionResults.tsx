@@ -11,7 +11,7 @@ import { AlertTriangle, CheckCircle2, HelpCircle } from "lucide-react"
 
 export interface ProjectionResultsProps {
   calculation: ScenarioResult
-  snapshot: StoredBaselineSnapshot
+  snapshot: Pick<StoredBaselineSnapshot, "currencyCode"> & Partial<Pick<StoredBaselineSnapshot, "baseline">>
   currencyCode: string
 }
 

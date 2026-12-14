@@ -11,6 +11,7 @@ export default async function ReportsPage() {
   try {
     snapshot = await getBusinessSnapshot()
   } catch (error) {
+    if (error instanceof Error && error.message === "AUTH_REQUIRED") redirect("/login")
     if (error instanceof Error && error.message === "BUSINESS_REQUIRED") redirect("/onboarding")
     throw error
   }
