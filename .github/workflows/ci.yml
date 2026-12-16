@@ -28,7 +28,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
 
       - name: Install locked dependencies
@@ -42,3 +42,10 @@ jobs:
 
       - name: Run Vitest suite
         run: npm test
+
+      - name: Build Next.js with synthetic staging-only configuration
+        run: npm run build
+        env:
+          NEXT_PUBLIC_NEXORA_ENVIRONMENT: staging
+          NEXT_PUBLIC_SUPABASE_URL: https://zhkvjxttphydtzpbraak.supabase.co
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_test_key_not_valid_for_any_project
