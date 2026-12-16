@@ -12,6 +12,7 @@ import {
   type ClassifiedRow,
   classifyRows,
 } from "./dataset-utils"
+import type { OperationalDataSource } from "./pos-integration"
 
 // ---------------------------------------------------------------------------
 // Types
@@ -144,8 +145,15 @@ export async function getWorkspaceDatasets(
  * 2. Fetch all rows for those datasets
  * 3. Append operational data (POS sales, expenses, products, suppliers, projects)
  * 4. Classify each row by its dataset's domain
+ *
+ * `operationalSources` is an opt-in narrow selection. Omitting it preserves the
+ * complete operational dataset contract used by existing workspace consumers.
  */
-export async function getWorkspaceData(options: { strict?: boolean; validateSources?: boolean } = {}): Promise<WorkspaceData> {
+export async function getWorkspaceData(options: {
+  strict?: boolean
+  validateSources?: boolean
+  operationalSources?: readonly OperationalDataSource[]
+} = {}): Promise<WorkspaceData> {
   const context = await getWorkspaceContext()
   const datasets = await getWorkspaceDatasets(context.businessId, options.validateSources)
   const datasetIds = datasets.map((d) => d.id)
@@ -182,7 +190,11 @@ export async function getWorkspaceData(options: { strict?: boolean; validateSour
   }))
 
   const { appendOperationalData } = await import("@/lib/pos-integration")
-  unifiedRows = await appendOperationalData(context.businessId, unifiedRows, options)
+  unifiedRows = await appendOperationalData(context.businessId, unifiedRows, {
+    strict: options.strict,
+    validateSources: options.validateSources,
+    sources: options.operationalSources,
+  })
 
   // Map back to RawStoredRow shape for classification
   const rowsToClassify: RawStoredRow[] = unifiedRows.map((r, i) => ({

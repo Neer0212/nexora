@@ -6,6 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import AutopsyPage from "@/app/autopsy/page"
 import AutopsyError from "@/app/autopsy/error"
+import { AUTOPSY_OPERATIONAL_SOURCES } from "@/lib/autopsy-data"
 
 const { getWorkspaceData, redirect, view } = vi.hoisted(() => ({
   getWorkspaceData: vi.fn(),
@@ -35,7 +36,10 @@ describe("Business Autopsy route reliability", () => {
 
   it("requests strict source-shape validation and never renders a diagnosis after a read failure", async () => {
     await expect(AutopsyPage()).rejects.toThrow("AUTOPSY_DATA_UNAVAILABLE")
-    expect(getWorkspaceData).toHaveBeenCalledWith({ validateSources: true })
+    expect(getWorkspaceData).toHaveBeenCalledWith({
+      validateSources: true,
+      operationalSources: AUTOPSY_OPERATIONAL_SOURCES,
+    })
     expect(view).not.toHaveBeenCalled()
   })
 

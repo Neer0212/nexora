@@ -55,4 +55,21 @@ describe("strict operational source reads (mocked Supabase)", () => {
     expect(eq).toHaveBeenCalledTimes(7)
     expect(eq.mock.calls.every(args => args[0] === "business_id" && args[1] === "tenant-a")).toBe(true)
   })
+  it("allows a caller to select only the operational sources it consumes", async () => {
+    const queried: string[] = []
+    from.mockImplementation((table: string) => ({
+      select: () => ({
+        eq: async () => {
+          queried.push(table)
+          return { data: [], error: null }
+        },
+      }),
+    }))
+    const rows = await appendOperationalData("tenant-a", [], {
+      validateSources: true,
+      sources: ["orders", "expenses", "products", "suppliers", "purchases"],
+    })
+    expect(rows).toEqual([])
+    expect(queried).toEqual(["orders", "expenses", "products", "suppliers", "purchases"])
+  })
 })
