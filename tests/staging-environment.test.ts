@@ -72,7 +72,7 @@ describe("staging configuration resolution", () => {
   })
 
   it("keeps a local staging file authoritative over inherited environment variables", () => {
-    const contents = Object.entries(stagingEnv).map(([key, value]) => `${key}=${value}`).join("\\n")
+    const contents = Object.entries(stagingEnv).map(([key, value]) => `${key}=${value}`).join("\n")
     expect(resolveStagingConfiguration({
       localFileContents: contents,
       processEnvironment: {
