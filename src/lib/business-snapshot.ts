@@ -37,7 +37,9 @@ export type BusinessSnapshot = {
 type Row = Record<string, unknown>
 type Dataset = { id: string; name: string; file_name: string | null; row_count: number | null; status: string; created_at: string }
 
-const text = (value: unknown) => value == null ? "" : String(value).trim()
+const text = (value: unknown) =>
+  typeof value === "string" ? value.trim()
+    : typeof value === "number" || typeof value === "boolean" ? String(value) : ""
 
 const num = (value: unknown) => {
   if (typeof value === "number") return Number.isFinite(value) ? value : 0
@@ -60,16 +62,22 @@ function keyOf(row: Row, aliases: string[]) {
 function parseDate(value: unknown) {
   const raw = text(value)
   if (!raw) return null
-  const match = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/)
-  if (match) return `${match[1]}-${match[2].padStart(2, "0")}-${match[3].padStart(2, "0")}`
-  const parsed = new Date(raw)
-  return Number.isNaN(parsed.getTime()) ? null : parsed.toISOString().slice(0, 10)
+  const match = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?=$|[Tt\s])/)
+  const isoDay = match ? [match[1], match[2].padStart(2, "0"), match[3].padStart(2, "0")].join("-") : null
+  const parsed = new Date(isoDay ? isoDay + "T00:00:00Z" : raw)
+  if (!Number.isFinite(parsed.getTime())) return null
+  const normalized = parsed.toISOString().slice(0, 10)
+  // Date permits some impossible days to roll into the following month.
+  if (isoDay && normalized !== isoDay) return null
+  return /^\d{4}-\d{2}-\d{2}$/.test(normalized) ? normalized : null
 }
 
 function addDays(value: string, days: number) {
   const date = new Date(`${value}T00:00:00Z`)
+  if (!Number.isFinite(date.getTime())) return null
   date.setUTCDate(date.getUTCDate() + days)
-  return date.toISOString().slice(0, 10)
+  const shifted = date.toISOString().slice(0, 10)
+  return /^\d{4}-\d{2}-\d{2}$/.test(shifted) ? shifted : null
 }
 
 function datasetLabel(dataset: Dataset) {
@@ -111,22 +119,25 @@ export async function getBusinessSnapshot(): Promise<BusinessSnapshot> {
 
   const ready = (datasets ?? []) as Dataset[]
 
-  let rawRows: Array<{ row_id?: string; dataset_id: string; row_data: unknown }> = []
+  let rawRows: Array<{ dataset_id: string; row_data: unknown }> = []
   if (ready.length > 0) {
     const { data, error: rowsError } = await supabase
       .from("dataset_rows")
-      .select("row_id, dataset_id, row_data")
+      .select("dataset_id, row_data")
+      .eq("business_id", membership.business_id)
       .in("dataset_id", ready.map(d => d.id))
 
     if (rowsError) {
       throw new Error(`Failed to load dataset rows: ${rowsError.message}`)
     }
-    rawRows = (data ?? []) as Array<{ row_id?: string; dataset_id: string; row_data: unknown }>
+    rawRows = data ?? []
   }
 
   const rows = (rawRows || []).map(item => ({
     datasetId: item.dataset_id,
-    row: (item.row_data ?? {}) as Row,
+    row: item.row_data && typeof item.row_data === "object" && !Array.isArray(item.row_data)
+      ? item.row_data as Row
+      : {},
   }))
 
   // Phase 6: Integrate POS operational data natively into the Intelligence layer

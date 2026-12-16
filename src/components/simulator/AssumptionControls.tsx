@@ -12,10 +12,10 @@ import { RotateCcw, Save, AlertCircle } from "lucide-react"
 export interface AssumptionControlsProps {
   assumptions: ScenarioAssumptions
   onChange: (updated: ScenarioAssumptions) => void
-  onSave: () => void
+  onSave?: () => void
   onReset: () => void
-  isDirty: boolean
-  isSaving: boolean
+  isDirty?: boolean
+  isSaving?: boolean
   disabled?: boolean
 }
 
@@ -134,8 +134,8 @@ export function AssumptionControls({
   onChange,
   onSave,
   onReset,
-  isDirty,
-  isSaving,
+  isDirty = false,
+  isSaving = false,
   disabled = false,
 }: AssumptionControlsProps) {
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
@@ -175,18 +175,20 @@ export function AssumptionControls({
             <RotateCcw className="h-3.5 w-3.5" />
             <span>Reset (0%)</span>
           </Button>
-          <Button
-            type="button"
-            variant="primary"
-            size="sm"
-            onClick={onSave}
-            disabled={disabled || !isDirty || isSaving}
-            className="flex items-center gap-1.5"
-            aria-label="Save scenario assumptions"
-          >
-            <Save className="h-3.5 w-3.5" />
-            <span>{isSaving ? "Saving..." : "Save Assumptions"}</span>
-          </Button>
+          {onSave && (
+            <Button
+              type="button"
+              variant="primary"
+              size="sm"
+              onClick={onSave}
+              disabled={disabled || !isDirty || isSaving}
+              className="flex items-center gap-1.5"
+              aria-label="Save scenario assumptions"
+            >
+              <Save className="h-3.5 w-3.5" />
+              <span>{isSaving ? "Saving..." : "Save Assumptions"}</span>
+            </Button>
+          )}
         </div>
       </div>
 

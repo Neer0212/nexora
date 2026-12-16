@@ -340,13 +340,20 @@ export default function SimulatorView({
         {/* Right Column: Scenario Content / Controls / Projections */}
         <div className="lg:col-span-3 space-y-8">
           {!currentScenario ? (
-            <EmptyState
-              icon={<SlidersHorizontal className="h-7 w-7 text-taupe" />}
-              title="No Scenario Selected"
-              description="Create a scenario to capture a server-verified 30-day operational baseline and simulate pricing, cost, and volume outcomes."
-              ctaLabel="Create First Scenario"
-              onAction={() => handleCreateScenario("Base Model")}
-            />
+            <>
+              <EmptyState
+                icon={<SlidersHorizontal className="h-7 w-7 text-taupe" />}
+                title="No Scenario Selected"
+                description="Create a scenario to capture a server-verified 30-day operational baseline and simulate pricing, cost, and volume outcomes."
+                ctaLabel="Create First Scenario"
+                onAction={() => handleCreateScenario("Base Model")}
+              />
+              <div className="text-center">
+                <Link href="/simulator?sample=1" prefetch={false} className="rounded text-sm font-semibold text-shadow underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4">
+                  Try a sample scenario without saving
+                </Link>
+              </div>
+            </>
           ) : (
             <>
               {/* Active Scenario Header Banner */}

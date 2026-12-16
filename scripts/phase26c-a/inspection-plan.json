@@ -1,0 +1,3075 @@
+{
+  "version": 1,
+  "preparedAt": "2026-11-20T14:07:25.563Z",
+  "projectRef": "zhkvjxttphydtzpbraak",
+  "apiOrigin": "https://zhkvjxttphydtzpbraak.supabase.co",
+  "SQLExecuted": false,
+  "executionPolicy": "No execution in this mission. Future role/endpoint/view coverage approval required. Catalog SELECTs contain only metadata; historical runner SELECTs exact separately reviewed aggregate views, never raw templates.",
+  "catalog": [
+    {
+      "id": "identity",
+      "purpose": "Database/server/session identity and required dedicated role attributes",
+      "prerequisites": "Dedicated login, independent staging identity and reviewed effective privileges",
+      "sql": "SELECT jsonb_build_object(\n 'observed_at',clock_timestamp(), 'database',current_database(), 'current_user',current_user,\n 'session_user',session_user, 'version',version(), 'server_version_num',current_setting('server_version_num'),\n 'read_only',current_setting('transaction_read_only'), 'superuser',r.rolsuper, 'bypassrls',r.rolbypassrls,\n 'create_role',r.rolcreaterole, 'create_db',r.rolcreatedb, 'replication',r.rolreplication, 'login',r.rolcanlogin, 'inherit',r.rolinherit)\n FROM pg_catalog.pg_roles r WHERE r.rolname=current_user"
+    },
+    {
+      "id": "roles",
+      "purpose": "Safe role attributes; never pg_authid/passwords",
+      "prerequisites": "Dedicated login, independent staging identity and reviewed effective privileges",
+      "sql": "SELECT coalesce(jsonb_agg(to_jsonb(q)), '[]'::jsonb) FROM (SELECT rolname,rolsuper,rolinherit,rolcanlogin,rolcreatedb,rolcreaterole,rolreplication,rolbypassrls,rolconnlimit\n FROM pg_catalog.pg_roles ORDER BY rolname) q"
+    },
+    {
+      "id": "role_memberships",
+      "purpose": "All PostgreSQL 17 memberships including SET/INHERIT/ADMIN options",
+      "prerequisites": "Dedicated login, independent staging identity and reviewed effective privileges",
+      "sql": "SELECT coalesce(jsonb_agg(to_jsonb(q)), '[]'::jsonb) FROM (SELECT pg_get_userbyid(roleid) AS granted_role, pg_get_userbyid(member) AS member,\n pg_get_userbyid(grantor) AS grantor, admin_option,inherit_option,set_option FROM pg_catalog.pg_auth_members ORDER BY 1,2) q"
+    },
+    {
+      "id": "schema_privileges",
+      "purpose": "Effective USAGE/CREATE on application, Auth, history and reporting schemas",
+      "prerequisites": "Dedicated login, independent staging identity and reviewed effective privileges",
+      "sql": "SELECT coalesce(jsonb_agg(to_jsonb(q)), '[]'::jsonb) FROM (SELECT r.rolname,n.nspname,pg_get_userbyid(n.nspowner) AS owner,n.nspacl,\n has_schema_privilege(r.oid,n.oid,'USAGE') AS usage,has_schema_privilege(r.oid,n.oid,'CREATE') AS create\n FROM pg_catalog.pg_roles r CROSS JOIN pg_catalog.pg_namespace n\n WHERE r.rolname IN ('anon','authenticated','nexora_cert_ro') AND n.nspname IN ('public','auth','storage','supabase_migrations','nexora_certification') ORDER BY 1,2) q"
+    },
+    {
+      "id": "database_privileges",
+      "purpose": "CONNECT, CREATE and TEMP effective access for audit/API roles",
+      "prerequisites": "Dedicated login, independent staging identity and reviewed effective privileges",
+      "sql": "SELECT coalesce(jsonb_agg(to_jsonb(q)), '[]'::jsonb) FROM (SELECT r.rolname,d.datname,d.datacl,\n has_database_privilege(r.oid,d.oid,'CONNECT') AS connect,has_database_privilege(r.oid,d.oid,'CREATE') AS create,\n has_database_privilege(r.oid,d.oid,'TEMP') AS temp FROM pg_catalog.pg_roles r CROSS JOIN pg_catalog.pg_database d\n WHERE d.datname=current_database() AND r.rolname IN ('anon','authenticated','nexora_cert_ro') ORDER BY 1) q"
+    },
+    {
+      "id": "migration_history",
+      "purpose": "Migration names/versions and full recorded statements, not version equality alone",
+      "prerequisites": "Explicit SELECT(version,name,statements) on history table; verify these columns first. Catalog result credential screening is mandatory",
+      "sql": "SELECT coalesce(jsonb_agg(to_jsonb(q)), '[]'::jsonb) FROM (SELECT version,name,statements FROM supabase_migrations.schema_migrations ORDER BY version) q"
+    },
+    {
+      "id": "tables",
+      "purpose": "Relation types, owners, RLS/FORCE RLS, ACLs/options and approximate size",
+      "prerequisites": "Dedicated login, independent staging identity and reviewed effective privileges",
+      "sql": "SELECT coalesce(jsonb_agg(to_jsonb(q)), '[]'::jsonb) FROM (SELECT n.nspname,c.relname,c.relkind,pg_get_userbyid(c.relowner) AS owner,c.relrowsecurity,c.relforcerowsecurity,c.relacl,c.reloptions,\n c.reltuples AS estimated_rows,pg_total_relation_size(c.oid) AS bytes FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace\n WHERE n.nspname IN ('public','nexora_certification') AND c.relkind IN ('r','p','v','m','S') ORDER BY 1,2) q"
+    },
+    {
+      "id": "columns",
+      "purpose": "Type/scale, nullability, identity/generation, defaults and column ACLs",
+      "prerequisites": "Dedicated login, independent staging identity and reviewed effective privileges",
+      "sql": "SELECT coalesce(jsonb_agg(to_jsonb(q)), '[]'::jsonb) FROM (SELECT n.nspname,c.relname,a.attname,a.attnum,format_type(a.atttypid,a.atttypmod) AS type,\n a.attnotnull,a.attidentity,a.attgenerated,a.attacl,pg_get_expr(d.adbin,d.adrelid) AS default_expression\n FROM pg_catalog.pg_attribute a JOIN pg_catalog.pg_class c ON c.oid=a.attrelid JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace\n LEFT JOIN pg_catalog.pg_attrdef d ON d.adrelid=a.attrelid AND d.adnum=a.attnum\n WHERE n.nspname IN ('public','nexora_certification') AND a.attnum>0 AND NOT a.attisdropped ORDER BY 1,2,4) q"
+    },
+    {
+      "id": "constraints",
+      "purpose": "CHECK, primary/unique/FK constraints including validation and deferral",
+      "prerequisites": "Dedicated login, independent staging identity and reviewed effective privileges",
+      "sql": "SELECT coalesce(jsonb_agg(to_jsonb(q)), '[]'::jsonb) FROM (SELECT n.nspname,c.conrelid::regclass::text AS relation,c.confrelid::regclass::text AS referenced_relation,\n c.conname,c.contype,c.convalidated,c.condeferrable,c.condeferred,pg_get_constraintdef(c.oid) AS definition\n FROM pg_catalog.pg_constraint c JOIN pg_catalog.pg_namespace n ON n.oid=c.connamespace WHERE n.nspname IN ('public','nexora_certification') ORDER BY 1,2,4) q"
+    },
+    {
+      "id": "enum_types",
+      "purpose": "All application enum labels/order; returned must be committed",
+      "prerequisites": "Dedicated login, independent staging identity and reviewed effective privileges",
+      "sql": "SELECT coalesce(jsonb_agg(to_jsonb(q)), '[]'::jsonb) FROM (SELECT n.nspname,t.typname,e.enumlabel,e.enumsortorder FROM pg_catalog.pg_type t\n JOIN pg_catalog.pg_namespace n ON n.oid=t.typnamespace JOIN pg_catalog.pg_enum e ON e.enumtypid=t.oid\n WHERE n.nspname='public' ORDER BY 1,2,4) q"
+    },
+    {
+      "id": "policies",
+      "purpose": "Every policy expression, permissiveness, command and role target",
+      "prerequisites": "Dedicated login, independent staging identity and reviewed effective privileges",
+      "sql": "SELECT coalesce(jsonb_agg(to_jsonb(q)), '[]'::jsonb) FROM (SELECT * FROM pg_catalog.pg_policies WHERE schemaname IN ('public','nexora_certification') ORDER BY schemaname,tablename,policyname) q"
+    },
+    {
+      "id": "functions",
+      "purpose": "Complete function/procedure definitions, input names/types/defaults, owners, definer/search_path/EXECUTE ACL",
+      "prerequisites": "Metadata only: never invoke discovered application/trigger/operational functions; inspect definition text only",
+      "sql": "SELECT coalesce(jsonb_agg(to_jsonb(q)), '[]'::jsonb) FROM (SELECT n.nspname,p.proname,p.oid::regprocedure::text AS signature,p.prokind,pg_get_userbyid(p.proowner) AS owner,\n p.prosecdef,p.provolatile,p.proconfig,p.proacl,p.proargnames,pg_get_function_identity_arguments(p.oid) AS identity_args,\n pg_get_function_arguments(p.oid) AS arguments,pg_get_function_result(p.oid) AS result,pg_get_functiondef(p.oid) AS definition\n FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n ON n.oid=p.pronamespace\n WHERE p.prokind IN ('f','p') AND (n.nspname IN ('public','nexora_certification') OR (n.nspname='auth' AND p.proname IN ('uid','role','jwt')))\n ORDER BY 1,2,3) q"
+    },
+    {
+      "id": "triggers",
+      "purpose": "Enabled state, definitions, constraint-trigger deferral and trigger-function identity",
+      "prerequisites": "Dedicated login, independent staging identity and reviewed effective privileges",
+      "sql": "SELECT coalesce(jsonb_agg(to_jsonb(q)), '[]'::jsonb) FROM (SELECT n.nspname,c.relname,t.tgname,t.tgenabled,t.tgisinternal,t.tgdeferrable,t.tginitdeferred,\n t.tgfoid::regprocedure::text AS function,pg_get_triggerdef(t.oid) AS definition\n FROM pg_catalog.pg_trigger t JOIN pg_catalog.pg_class c ON c.oid=t.tgrelid JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace\n WHERE n.nspname IN ('public','nexora_certification') ORDER BY 1,2,3) q"
+    },
+    {
+      "id": "indexes",
+      "purpose": "Index definitions, unique predicates, validity/readiness and index size",
+      "prerequisites": "Dedicated login, independent staging identity and reviewed effective privileges",
+      "sql": "SELECT coalesce(jsonb_agg(to_jsonb(q)), '[]'::jsonb) FROM (SELECT n.nspname,c.relname,i.indexrelid::regclass::text AS index,i.indisunique,i.indisprimary,i.indisvalid,i.indisready,\n pg_get_indexdef(i.indexrelid) AS definition,pg_relation_size(i.indexrelid) AS bytes\n FROM pg_catalog.pg_index i JOIN pg_catalog.pg_class c ON c.oid=i.indrelid JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace\n WHERE n.nspname IN ('public','nexora_certification') ORDER BY 1,2,3) q"
+    },
+    {
+      "id": "views",
+      "purpose": "All reporting/reconciliation view definitions and security options",
+      "prerequisites": "Dedicated login, independent staging identity and reviewed effective privileges",
+      "sql": "SELECT coalesce(jsonb_agg(to_jsonb(q)), '[]'::jsonb) FROM (SELECT n.nspname,c.relname,c.reloptions,pg_get_userbyid(c.relowner) AS owner,c.relacl,pg_get_viewdef(c.oid,true) AS definition\n FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace\n WHERE n.nspname IN ('public','nexora_certification') AND c.relkind IN ('v','m') ORDER BY 1,2) q"
+    },
+    {
+      "id": "default_privileges",
+      "purpose": "Global and schema defaults for all object-creator roles",
+      "prerequisites": "Dedicated login, independent staging identity and reviewed effective privileges",
+      "sql": "SELECT coalesce(jsonb_agg(to_jsonb(q)), '[]'::jsonb) FROM (SELECT pg_get_userbyid(d.defaclrole) AS owner,n.nspname,d.defaclobjtype,d.defaclacl\n FROM pg_catalog.pg_default_acl d LEFT JOIN pg_catalog.pg_namespace n ON n.oid=d.defaclnamespace ORDER BY 1,2,3) q"
+    },
+    {
+      "id": "role_settings",
+      "purpose": "Credential-safe timeout/read-only settings only; no arbitrary connection GUCs",
+      "prerequisites": "Dedicated login, independent staging identity and reviewed effective privileges",
+      "sql": "SELECT coalesce(jsonb_agg(to_jsonb(q)), '[]'::jsonb) FROM (SELECT pg_get_userbyid(s.setrole) AS role,d.datname AS database,setting\n FROM pg_catalog.pg_db_role_setting s LEFT JOIN pg_catalog.pg_database d ON d.oid=s.setdatabase CROSS JOIN LATERAL unnest(s.setconfig) setting\n WHERE split_part(setting,'=',1) IN ('default_transaction_read_only','statement_timeout','lock_timeout','idle_in_transaction_session_timeout','search_path') ORDER BY 1,2,3) q"
+    },
+    {
+      "id": "effective_table_grants",
+      "purpose": "Effective privileges including PUBLIC/inheritance and MAINTAIN, plus ownership",
+      "prerequisites": "Dedicated login, independent staging identity and reviewed effective privileges",
+      "sql": "SELECT coalesce(jsonb_agg(to_jsonb(q)), '[]'::jsonb) FROM (SELECT r.rolname,n.nspname,c.relname,p.privilege,has_table_privilege(r.oid,c.oid,p.privilege) AS effective\n FROM pg_catalog.pg_roles r CROSS JOIN pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace\n CROSS JOIN (VALUES ('SELECT'),('INSERT'),('UPDATE'),('DELETE'),('TRUNCATE'),('TRIGGER'),('REFERENCES'),('MAINTAIN')) p(privilege)\n WHERE r.rolname IN ('anon','authenticated','nexora_cert_ro') AND n.nspname IN ('public','nexora_certification') AND c.relkind IN ('r','p','v','m') ORDER BY 1,2,3,4) q"
+    },
+    {
+      "id": "effective_column_grants",
+      "purpose": "Effective column SELECT/INSERT/UPDATE/REFERENCES; table revocation alone is insufficient",
+      "prerequisites": "Dedicated login, independent staging identity and reviewed effective privileges",
+      "sql": "SELECT coalesce(jsonb_agg(to_jsonb(q)), '[]'::jsonb) FROM (SELECT r.rolname,n.nspname,c.relname,a.attname,p.privilege,has_column_privilege(r.oid,c.oid,a.attnum,p.privilege) AS effective\n FROM pg_catalog.pg_roles r CROSS JOIN pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace\n JOIN pg_catalog.pg_attribute a ON a.attrelid=c.oid CROSS JOIN (VALUES ('SELECT'),('INSERT'),('UPDATE'),('REFERENCES')) p(privilege)\n WHERE r.rolname IN ('anon','authenticated','nexora_cert_ro') AND n.nspname IN ('public','nexora_certification')\n AND c.relkind IN ('r','p','v','m') AND a.attnum>0 AND NOT a.attisdropped ORDER BY 1,2,3,4,5) q"
+    },
+    {
+      "id": "effective_sequence_grants",
+      "purpose": "USAGE/SELECT/UPDATE, never advance any sequence",
+      "prerequisites": "Dedicated login, independent staging identity and reviewed effective privileges",
+      "sql": "SELECT coalesce(jsonb_agg(to_jsonb(q)), '[]'::jsonb) FROM (SELECT r.rolname,n.nspname,c.relname,p.privilege,has_sequence_privilege(r.oid,c.oid,p.privilege) AS effective\n FROM pg_catalog.pg_roles r CROSS JOIN pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace\n CROSS JOIN (VALUES ('USAGE'),('SELECT'),('UPDATE')) p(privilege)\n WHERE r.rolname IN ('anon','authenticated','nexora_cert_ro') AND n.nspname IN ('public','nexora_certification') AND c.relkind='S' ORDER BY 1,2,3,4) q"
+    },
+    {
+      "id": "effective_function_grants",
+      "purpose": "Effective EXECUTE on every user function including inherited PUBLIC grants",
+      "prerequisites": "Dedicated login, independent staging identity and reviewed effective privileges",
+      "sql": "SELECT coalesce(jsonb_agg(to_jsonb(q)), '[]'::jsonb) FROM (SELECT r.rolname,n.nspname,p.oid::regprocedure::text AS signature,p.prosecdef,\n has_function_privilege(r.oid,p.oid,'EXECUTE') AS effective FROM pg_catalog.pg_roles r CROSS JOIN pg_catalog.pg_proc p\n JOIN pg_catalog.pg_namespace n ON n.oid=p.pronamespace WHERE r.rolname IN ('anon','authenticated','nexora_cert_ro')\n AND p.prokind IN ('f','p') AND n.nspname NOT IN ('pg_catalog','information_schema') ORDER BY 1,2,3) q"
+    },
+    {
+      "id": "dependency_graph",
+      "purpose": "Dependants of obsolete routines; DROP without CASCADE compatibility",
+      "prerequisites": "Dedicated login, independent staging identity and reviewed effective privileges",
+      "sql": "SELECT coalesce(jsonb_agg(to_jsonb(q)), '[]'::jsonb) FROM (SELECT pg_describe_object(d.classid,d.objid,d.objsubid) AS dependent,\n pg_describe_object(d.refclassid,d.refobjid,d.refobjsubid) AS referenced,d.deptype FROM pg_catalog.pg_depend d\n WHERE (d.refclassid='pg_proc'::regclass AND d.refobjid IN (SELECT oid FROM pg_catalog.pg_proc WHERE pronamespace='public'::regnamespace))\n OR (d.refclassid='pg_class'::regclass AND d.refobjid IN (SELECT oid FROM pg_catalog.pg_class WHERE relnamespace='public'::regnamespace)) ORDER BY 2,1) q"
+    }
+  ],
+  "historical": [
+    {
+      "id": "blank_recommendation_titles",
+      "purpose": "Blank titles allowed historically; accepted owner requirement to halt on real blank titles",
+      "table": "public.recommendations",
+      "migration": "0018 historic exception / 0024 governance gate",
+      "behavior": "Do not replay 0018 or normalize data. 0024 insert guard does not repair existing blank rows",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.recommendations WHERE title IS NULL OR btrim(title)=''",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.blank_recommendation_titles v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "owner_cardinality",
+      "purpose": "Workspaces with zero/multiple owners",
+      "table": "(SELECT b.id FROM public.businesses b LEFT JOIN public.business_users m ON m.business_id=b.id GROUP BY b.id HAVING count(*) FILTER (WHERE m.role::text='owner')<>1) invalid",
+      "migration": "0025",
+      "behavior": "Migration rejects 23514; never choose a winner",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM (SELECT b.id FROM public.businesses b LEFT JOIN public.business_users m ON m.business_id=b.id GROUP BY b.id HAVING count(*) FILTER (WHERE m.role::text='owner')<>1) invalid WHERE true",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.owner_cardinality v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "invalid_owner_users",
+      "purpose": "Owner membership with invalid user FK",
+      "table": "public.business_users m LEFT JOIN auth.users a ON a.id=m.user_id",
+      "migration": "0025",
+      "behavior": "Stop on orphan; no Auth user creation",
+      "prerequisites": [
+        "Auth users(id) visible only to reviewed reporting owner"
+      ],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.business_users m LEFT JOIN auth.users a ON a.id=m.user_id WHERE m.role::text='owner' AND a.id IS NULL",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.invalid_owner_users v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "invalid_membership_parents",
+      "purpose": "Membership parent/user invariants",
+      "table": "public.business_users m LEFT JOIN public.businesses b ON b.id=m.business_id LEFT JOIN auth.users a ON a.id=m.user_id",
+      "migration": "0025",
+      "behavior": "Report cardinality/FK state; no cleanup",
+      "prerequisites": [
+        "Auth users(id) reporting-owner privilege"
+      ],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.business_users m LEFT JOIN public.businesses b ON b.id=m.business_id LEFT JOIN auth.users a ON a.id=m.user_id WHERE b.id IS NULL OR a.id IS NULL",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.invalid_membership_parents v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "duplicate_memberships",
+      "purpose": "Duplicate tenant/user relationships",
+      "table": "(SELECT business_id,user_id FROM public.business_users GROUP BY business_id,user_id HAVING count(*)>1) duplicate_rows",
+      "migration": "0025",
+      "behavior": "Constraint drift or invalid old data; stop",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM (SELECT business_id,user_id FROM public.business_users GROUP BY business_id,user_id HAVING count(*)>1) duplicate_rows WHERE true",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.duplicate_memberships v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "unknown_member_roles",
+      "purpose": "Unknown/null business roles",
+      "table": "public.business_users",
+      "migration": "0025/permission gate",
+      "behavior": "Fail closed; no manager/staff introduction",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.business_users WHERE role IS NULL OR role::text NOT IN ('owner','admin','member','viewer')",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.unknown_member_roles v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "invalid_expense_values",
+      "purpose": "Finite/nonnegative/range/scale expense validation",
+      "table": "public.expenses",
+      "migration": "0026",
+      "behavior": "Original guard rejects null/negative/nonfinite; unexpected type/range/scale requires review",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.expenses WHERE amount IS NULL OR tax_amount IS NULL OR amount<0 OR tax_amount<0 OR amount::text IN ('NaN','Infinity','-Infinity') OR tax_amount::text IN ('NaN','Infinity','-Infinity') OR amount>999999999999.99 OR tax_amount>999999999999.99 OR amount<>round(amount,2) OR tax_amount<>round(tax_amount,2)",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.invalid_expense_values v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "duplicate_purchase_lines",
+      "purpose": "Repeated product line groups",
+      "table": "(SELECT purchase_id,product_id FROM public.purchase_items WHERE product_id IS NOT NULL GROUP BY purchase_id,product_id HAVING count(*)>1) duplicate_rows",
+      "migration": "0023 receiving eligibility",
+      "behavior": "Preserved by migration; ambiguous product-based receiving is rejected",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM (SELECT purchase_id,product_id FROM public.purchase_items WHERE product_id IS NOT NULL GROUP BY purchase_id,product_id HAVING count(*)>1) duplicate_rows WHERE true",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.duplicate_purchase_lines v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "invalid_purchase_item_values",
+      "purpose": "Legacy receiving quantities/cost",
+      "table": "public.purchase_items",
+      "migration": "0023 receiving eligibility",
+      "behavior": "Preserve; unsafe operations require explicit decision",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.purchase_items WHERE quantity_ordered IS NULL OR quantity_received IS NULL OR unit_cost IS NULL OR quantity_ordered<=0 OR quantity_received<0 OR quantity_received>quantity_ordered OR unit_cost<0 OR quantity_ordered::text IN ('NaN','Infinity','-Infinity') OR quantity_received::text IN ('NaN','Infinity','-Infinity') OR unit_cost::text IN ('NaN','Infinity','-Infinity')",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.invalid_purchase_item_values v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "invalid_product_values",
+      "purpose": "Unknown/nonfinite stock/pricing/cost/tax",
+      "table": "public.products",
+      "migration": "0022 cutover / 0023 operations",
+      "behavior": "Unknown historical stock stays unknown; no fabricated opening movement",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.products WHERE stock_quantity IS NULL OR selling_price IS NULL OR unit_cost IS NULL OR tax_rate IS NULL OR stock_quantity<0 OR selling_price<0 OR unit_cost<0 OR tax_rate<0 OR tax_rate>100 OR stock_quantity::text IN ('NaN','Infinity','-Infinity') OR selling_price::text IN ('NaN','Infinity','-Infinity') OR unit_cost::text IN ('NaN','Infinity','-Infinity') OR tax_rate::text IN ('NaN','Infinity','-Infinity')",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.invalid_product_values v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "invalid_inventory_values",
+      "purpose": "Warehouse balance quality",
+      "table": "public.inventory",
+      "migration": "0022 preservation",
+      "behavior": "Preserve legacy warehouse discrepancy; verify actual column before use",
+      "prerequisites": [
+        "inventory.quantity exists"
+      ],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.inventory WHERE quantity IS NULL OR quantity<0 OR quantity::text IN ('NaN','Infinity','-Infinity')",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.invalid_inventory_values v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "legacy_stock_discrepancy",
+      "purpose": "Signed legacy movement total versus stock balance",
+      "table": "(SELECT p.id,p.stock_quantity,coalesce(sum(t.quantity),0) movement_total FROM public.products p LEFT JOIN public.inventory_transactions t ON t.product_id=p.id AND t.business_id=p.business_id GROUP BY p.id,p.stock_quantity HAVING p.stock_quantity IS DISTINCT FROM coalesce(sum(t.quantity),0)) d",
+      "migration": "0022",
+      "behavior": "Preserve both baseline observations; gap is not silently repaired",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM (SELECT p.id,p.stock_quantity,coalesce(sum(t.quantity),0) movement_total FROM public.products p LEFT JOIN public.inventory_transactions t ON t.product_id=p.id AND t.business_id=p.business_id GROUP BY p.id,p.stock_quantity HAVING p.stock_quantity IS DISTINCT FROM coalesce(sum(t.quantity),0)) d WHERE true",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.legacy_stock_discrepancy v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "inventory_product_discrepancy",
+      "purpose": "Product versus warehouse inventory balances",
+      "table": "(SELECT p.id,p.stock_quantity,sum(i.quantity_on_hand) warehouse_total FROM public.products p LEFT JOIN public.inventory i ON i.product_id=p.id AND i.business_id=p.business_id GROUP BY p.id,p.stock_quantity HAVING p.stock_quantity IS DISTINCT FROM sum(i.quantity_on_hand)) d",
+      "migration": "0022",
+      "behavior": "Separate warehouse model/gap; preservation not reconciliation",
+      "prerequisites": [
+        "inventory.quantity exists"
+      ],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM (SELECT p.id,p.stock_quantity,sum(i.quantity) warehouse_total FROM public.products p LEFT JOIN public.inventory i ON i.product_id=p.id AND i.business_id=p.business_id GROUP BY p.id,p.stock_quantity HAVING p.stock_quantity IS DISTINCT FROM sum(i.quantity)) d WHERE true",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.inventory_product_discrepancy v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "duplicate_proposals",
+      "purpose": "Duplicate proposal groups blocking unique identity index",
+      "table": "(SELECT business_id,recommendation_id,action_type FROM public.autopilot_actions WHERE recommendation_id IS NOT NULL GROUP BY business_id,recommendation_id,action_type HAVING count(*)>1) d",
+      "migration": "0024",
+      "behavior": "Abort, do not delete or merge",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM (SELECT business_id,recommendation_id,action_type FROM public.autopilot_actions WHERE recommendation_id IS NOT NULL GROUP BY business_id,recommendation_id,action_type HAVING count(*)>1) d WHERE true",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.duplicate_proposals v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "duplicate_order_keys",
+      "purpose": "Tenant-scoped idempotency duplicates",
+      "table": "(SELECT business_id,idempotency_key FROM public.orders WHERE idempotency_key IS NOT NULL GROUP BY business_id,idempotency_key HAVING count(*)>1) d",
+      "migration": "0022",
+      "behavior": "Unique-index creation blocks; no blind replay",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM (SELECT business_id,idempotency_key FROM public.orders WHERE idempotency_key IS NOT NULL GROUP BY business_id,idempotency_key HAVING count(*)>1) d WHERE true",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.duplicate_order_keys v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "legacy_returned_orders",
+      "purpose": "Legacy returned/refund history before new link columns",
+      "table": "public.orders",
+      "migration": "0022/0023",
+      "behavior": "Count for review, not claim all are refunds; new links not fabricated",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.orders WHERE status::text='returned'",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.legacy_returned_orders v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "unlinked_return_orders",
+      "purpose": "Returned rows without direct original-order link",
+      "table": "public.orders",
+      "migration": "0023 return eligibility",
+      "behavior": "May include original fully returned sales; classify before calling orphan",
+      "prerequisites": [
+        "orders.original_order_id exists after 0022"
+      ],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.orders WHERE status::text='returned' AND original_order_id IS NULL",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.unlinked_return_orders v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "bad_return_counters",
+      "purpose": "Partial/full returned counters",
+      "table": "public.order_items",
+      "migration": "0023",
+      "behavior": "Do not recalculate/refund; data decision",
+      "prerequisites": [
+        "order_items.returned_quantity exists after 0022"
+      ],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.order_items WHERE returned_quantity<0 OR (quantity>0 AND returned_quantity>quantity) OR returned_quantity::text IN ('NaN','Infinity','-Infinity')",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.bad_return_counters v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "bad_order_arithmetic",
+      "purpose": "Order header arithmetic including signed refunds",
+      "table": "public.orders",
+      "migration": "0023 financial eligibility",
+      "behavior": "Preserve discrepancies; no financial rewrite",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.orders WHERE subtotal IS NULL OR tax_amount IS NULL OR discount IS NULL OR total_amount IS NULL OR total_amount IS DISTINCT FROM subtotal+tax_amount-discount OR subtotal::text IN ('NaN','Infinity','-Infinity') OR tax_amount::text IN ('NaN','Infinity','-Infinity') OR discount::text IN ('NaN','Infinity','-Infinity') OR total_amount::text IN ('NaN','Infinity','-Infinity')",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.bad_order_arithmetic v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "order_payment_discrepancy",
+      "purpose": "Payment sum versus stored order total",
+      "table": "(SELECT o.id,o.total_amount,coalesce(sum(p.amount),0) payment_sum FROM public.orders o LEFT JOIN public.payments p ON p.order_id=o.id AND p.business_id=o.business_id GROUP BY o.id,o.total_amount HAVING o.total_amount IS DISTINCT FROM coalesce(sum(p.amount),0)) d",
+      "migration": "0023",
+      "behavior": "Historical/unpaid orders may be legitimate; classify, not auto-repair",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM (SELECT o.id,o.total_amount,coalesce(sum(p.amount),0) payment_sum FROM public.orders o LEFT JOIN public.payments p ON p.order_id=o.id AND p.business_id=o.business_id GROUP BY o.id,o.total_amount HAVING o.total_amount IS DISTINCT FROM coalesce(sum(p.amount),0)) d WHERE true",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.order_payment_discrepancy v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "legacy_confidence_null",
+      "purpose": "Nullable confidence preservation",
+      "table": "public.recommendations",
+      "migration": "0024",
+      "behavior": "Preserved; no invented default confidence",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.recommendations WHERE confidence IS NULL",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.legacy_confidence_null v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "legacy_object_evidence",
+      "purpose": "Object-shaped historical JSONB evidence",
+      "table": "public.recommendations",
+      "migration": "0024",
+      "behavior": "Preserved, no cast-to-array or deletion",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.recommendations WHERE jsonb_typeof(evidence)='object'",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.legacy_object_evidence v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "legacy_statuses_categories",
+      "purpose": "Legacy status/category review",
+      "table": "public.recommendations",
+      "migration": "0018 / 0024",
+      "behavior": "No automatic mapping beyond already accepted historical migration behavior",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.recommendations WHERE status IS NULL OR status NOT IN ('pending','accepted','in_progress','completed','dismissed','expired') OR category IS NULL OR btrim(category)=''",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.legacy_statuses_categories v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "phase25_ledger_discrepancy",
+      "purpose": "Postcutover reconciliation",
+      "table": "public.inventory_stock_reconciliation",
+      "migration": "0022–0023",
+      "behavior": "Inspect new observed baseline plus ledger_version=25 movements",
+      "prerequisites": [
+        "0022 view exists; do not execute existing view until its definition is reviewed for side effects/credential exposure"
+      ],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.inventory_stock_reconciliation WHERE discrepancy IS DISTINCT FROM 0",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.phase25_ledger_discrepancy v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "tenant_orders_customer_id",
+      "purpose": "Complete 0022 reference map: orders.customer_id→customers",
+      "table": "public.orders c LEFT JOIN public.customers target ON target.id=c.customer_id",
+      "migration": "0022",
+      "behavior": "Reject missing/foreign tenant reference 23514; preserve rows pending explicit decision",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.orders c LEFT JOIN public.customers target ON target.id=c.customer_id WHERE c.customer_id IS NOT NULL AND (target.id IS NULL OR target.business_id IS DISTINCT FROM c.business_id)",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.tenant_orders_customer_id v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "tenant_orders_project_id",
+      "purpose": "Complete 0022 reference map: orders.project_id→projects",
+      "table": "public.orders c LEFT JOIN public.projects target ON target.id=c.project_id",
+      "migration": "0022",
+      "behavior": "Reject missing/foreign tenant reference 23514; preserve rows pending explicit decision",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.orders c LEFT JOIN public.projects target ON target.id=c.project_id WHERE c.project_id IS NOT NULL AND (target.id IS NULL OR target.business_id IS DISTINCT FROM c.business_id)",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.tenant_orders_project_id v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "tenant_orders_original_order_id",
+      "purpose": "Complete 0022 reference map: orders.original_order_id→orders",
+      "table": "public.orders c LEFT JOIN public.orders target ON target.id=c.original_order_id",
+      "migration": "0022",
+      "behavior": "Reject missing/foreign tenant reference 23514; preserve rows pending explicit decision",
+      "prerequisites": [
+        "orders.original_order_id exists after 0022"
+      ],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.orders c LEFT JOIN public.orders target ON target.id=c.original_order_id WHERE c.original_order_id IS NOT NULL AND (target.id IS NULL OR target.business_id IS DISTINCT FROM c.business_id)",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.tenant_orders_original_order_id v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "tenant_order_items_product_id",
+      "purpose": "Complete 0022 reference map: order_items.product_id→products",
+      "table": "public.order_items c LEFT JOIN public.orders parent ON parent.id=c.order_id LEFT JOIN public.products target ON target.id=c.product_id",
+      "migration": "0022",
+      "behavior": "Reject missing/foreign tenant reference 23514; preserve rows pending explicit decision",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.order_items c LEFT JOIN public.orders parent ON parent.id=c.order_id LEFT JOIN public.products target ON target.id=c.product_id WHERE c.product_id IS NOT NULL AND (target.id IS NULL OR target.business_id IS DISTINCT FROM parent.business_id)",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.tenant_order_items_product_id v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "tenant_order_items_original_order_item_id",
+      "purpose": "Complete 0022 reference map: order_items.original_order_item_id→order_items",
+      "table": "public.order_items c LEFT JOIN public.orders parent ON parent.id=c.order_id LEFT JOIN public.order_items target ON target.id=c.original_order_item_id LEFT JOIN public.orders target_parent ON target_parent.id=target.order_id",
+      "migration": "0022",
+      "behavior": "Reject missing/foreign tenant reference 23514; preserve rows pending explicit decision",
+      "prerequisites": [
+        "order_items.original_order_item_id exists after 0022"
+      ],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.order_items c LEFT JOIN public.orders parent ON parent.id=c.order_id LEFT JOIN public.order_items target ON target.id=c.original_order_item_id LEFT JOIN public.orders target_parent ON target_parent.id=target.order_id WHERE c.original_order_item_id IS NOT NULL AND (target.id IS NULL OR target_parent.business_id IS DISTINCT FROM parent.business_id)",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.tenant_order_items_original_order_item_id v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "tenant_purchases_supplier_id",
+      "purpose": "Complete 0022 reference map: purchases.supplier_id→suppliers",
+      "table": "public.purchases c LEFT JOIN public.suppliers target ON target.id=c.supplier_id",
+      "migration": "0022",
+      "behavior": "Reject missing/foreign tenant reference 23514; preserve rows pending explicit decision",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.purchases c LEFT JOIN public.suppliers target ON target.id=c.supplier_id WHERE c.supplier_id IS NOT NULL AND (target.id IS NULL OR target.business_id IS DISTINCT FROM c.business_id)",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.tenant_purchases_supplier_id v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "tenant_purchase_items_product_id",
+      "purpose": "Complete 0022 reference map: purchase_items.product_id→products",
+      "table": "public.purchase_items c LEFT JOIN public.purchases parent ON parent.id=c.purchase_id LEFT JOIN public.products target ON target.id=c.product_id",
+      "migration": "0022",
+      "behavior": "Reject missing/foreign tenant reference 23514; preserve rows pending explicit decision",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.purchase_items c LEFT JOIN public.purchases parent ON parent.id=c.purchase_id LEFT JOIN public.products target ON target.id=c.product_id WHERE c.product_id IS NOT NULL AND (target.id IS NULL OR target.business_id IS DISTINCT FROM parent.business_id)",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.tenant_purchase_items_product_id v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "tenant_inventory_product_id",
+      "purpose": "Complete 0022 reference map: inventory.product_id→products",
+      "table": "public.inventory c LEFT JOIN public.products target ON target.id=c.product_id",
+      "migration": "0022",
+      "behavior": "Reject missing/foreign tenant reference 23514; preserve rows pending explicit decision",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.inventory c LEFT JOIN public.products target ON target.id=c.product_id WHERE c.product_id IS NOT NULL AND (target.id IS NULL OR target.business_id IS DISTINCT FROM c.business_id)",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.tenant_inventory_product_id v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "tenant_inventory_transactions_product_id",
+      "purpose": "Complete 0022 reference map: inventory_transactions.product_id→products",
+      "table": "public.inventory_transactions c LEFT JOIN public.products target ON target.id=c.product_id",
+      "migration": "0022",
+      "behavior": "Reject missing/foreign tenant reference 23514; preserve rows pending explicit decision",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.inventory_transactions c LEFT JOIN public.products target ON target.id=c.product_id WHERE c.product_id IS NOT NULL AND (target.id IS NULL OR target.business_id IS DISTINCT FROM c.business_id)",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.tenant_inventory_transactions_product_id v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "tenant_inventory_transactions_supplier_id",
+      "purpose": "Complete 0022 reference map: inventory_transactions.supplier_id→suppliers",
+      "table": "public.inventory_transactions c LEFT JOIN public.suppliers target ON target.id=c.supplier_id",
+      "migration": "0022",
+      "behavior": "Reject missing/foreign tenant reference 23514; preserve rows pending explicit decision",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.inventory_transactions c LEFT JOIN public.suppliers target ON target.id=c.supplier_id WHERE c.supplier_id IS NOT NULL AND (target.id IS NULL OR target.business_id IS DISTINCT FROM c.business_id)",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.tenant_inventory_transactions_supplier_id v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "tenant_expenses_supplier_id",
+      "purpose": "Complete 0022 reference map: expenses.supplier_id→suppliers",
+      "table": "public.expenses c LEFT JOIN public.suppliers target ON target.id=c.supplier_id",
+      "migration": "0022",
+      "behavior": "Reject missing/foreign tenant reference 23514; preserve rows pending explicit decision",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.expenses c LEFT JOIN public.suppliers target ON target.id=c.supplier_id WHERE c.supplier_id IS NOT NULL AND (target.id IS NULL OR target.business_id IS DISTINCT FROM c.business_id)",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.tenant_expenses_supplier_id v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "tenant_expenses_project_id",
+      "purpose": "Complete 0022 reference map: expenses.project_id→projects",
+      "table": "public.expenses c LEFT JOIN public.projects target ON target.id=c.project_id",
+      "migration": "0022",
+      "behavior": "Reject missing/foreign tenant reference 23514; preserve rows pending explicit decision",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.expenses c LEFT JOIN public.projects target ON target.id=c.project_id WHERE c.project_id IS NOT NULL AND (target.id IS NULL OR target.business_id IS DISTINCT FROM c.business_id)",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.tenant_expenses_project_id v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "tenant_projects_customer_id",
+      "purpose": "Complete 0022 reference map: projects.customer_id→customers",
+      "table": "public.projects c LEFT JOIN public.customers target ON target.id=c.customer_id",
+      "migration": "0022",
+      "behavior": "Reject missing/foreign tenant reference 23514; preserve rows pending explicit decision",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.projects c LEFT JOIN public.customers target ON target.id=c.customer_id WHERE c.customer_id IS NOT NULL AND (target.id IS NULL OR target.business_id IS DISTINCT FROM c.business_id)",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.tenant_projects_customer_id v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "tenant_invoices_customer_id",
+      "purpose": "Complete 0022 reference map: invoices.customer_id→customers",
+      "table": "public.invoices c LEFT JOIN public.customers target ON target.id=c.customer_id",
+      "migration": "0022",
+      "behavior": "Reject missing/foreign tenant reference 23514; preserve rows pending explicit decision",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.invoices c LEFT JOIN public.customers target ON target.id=c.customer_id WHERE c.customer_id IS NOT NULL AND (target.id IS NULL OR target.business_id IS DISTINCT FROM c.business_id)",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.tenant_invoices_customer_id v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "tenant_invoices_project_id",
+      "purpose": "Complete 0022 reference map: invoices.project_id→projects",
+      "table": "public.invoices c LEFT JOIN public.projects target ON target.id=c.project_id",
+      "migration": "0022",
+      "behavior": "Reject missing/foreign tenant reference 23514; preserve rows pending explicit decision",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.invoices c LEFT JOIN public.projects target ON target.id=c.project_id WHERE c.project_id IS NOT NULL AND (target.id IS NULL OR target.business_id IS DISTINCT FROM c.business_id)",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.tenant_invoices_project_id v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "tenant_payments_customer_id",
+      "purpose": "Complete 0022 reference map: payments.customer_id→customers",
+      "table": "public.payments c LEFT JOIN public.customers target ON target.id=c.customer_id",
+      "migration": "0022",
+      "behavior": "Reject missing/foreign tenant reference 23514; preserve rows pending explicit decision",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.payments c LEFT JOIN public.customers target ON target.id=c.customer_id WHERE c.customer_id IS NOT NULL AND (target.id IS NULL OR target.business_id IS DISTINCT FROM c.business_id)",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.tenant_payments_customer_id v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "tenant_payments_invoice_id",
+      "purpose": "Complete 0022 reference map: payments.invoice_id→invoices",
+      "table": "public.payments c LEFT JOIN public.invoices target ON target.id=c.invoice_id",
+      "migration": "0022",
+      "behavior": "Reject missing/foreign tenant reference 23514; preserve rows pending explicit decision",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.payments c LEFT JOIN public.invoices target ON target.id=c.invoice_id WHERE c.invoice_id IS NOT NULL AND (target.id IS NULL OR target.business_id IS DISTINCT FROM c.business_id)",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.tenant_payments_invoice_id v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "tenant_payments_order_id",
+      "purpose": "Complete 0022 reference map: payments.order_id→orders",
+      "table": "public.payments c LEFT JOIN public.orders target ON target.id=c.order_id",
+      "migration": "0022",
+      "behavior": "Reject missing/foreign tenant reference 23514; preserve rows pending explicit decision",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.payments c LEFT JOIN public.orders target ON target.id=c.order_id WHERE c.order_id IS NOT NULL AND (target.id IS NULL OR target.business_id IS DISTINCT FROM c.business_id)",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.tenant_payments_order_id v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "tenant_autopilot_actions_recommendation_id",
+      "purpose": "Complete 0022 reference map: autopilot_actions.recommendation_id→recommendations",
+      "table": "public.autopilot_actions c LEFT JOIN public.recommendations target ON target.id=c.recommendation_id",
+      "migration": "0022",
+      "behavior": "Reject missing/foreign tenant reference 23514; preserve rows pending explicit decision",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.autopilot_actions c LEFT JOIN public.recommendations target ON target.id=c.recommendation_id WHERE c.recommendation_id IS NOT NULL AND (target.id IS NULL OR target.business_id IS DISTINCT FROM c.business_id)",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.tenant_autopilot_actions_recommendation_id v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "tenant_autopilot_actions_scenario_id",
+      "purpose": "Complete 0022 reference map: autopilot_actions.scenario_id→decision_scenarios",
+      "table": "public.autopilot_actions c LEFT JOIN public.decision_scenarios target ON target.id=c.scenario_id",
+      "migration": "0022",
+      "behavior": "Reject missing/foreign tenant reference 23514; preserve rows pending explicit decision",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.autopilot_actions c LEFT JOIN public.decision_scenarios target ON target.id=c.scenario_id WHERE c.scenario_id IS NOT NULL AND (target.id IS NULL OR target.business_id IS DISTINCT FROM c.business_id)",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.tenant_autopilot_actions_scenario_id v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "tenant_dataset_rows_dataset_id",
+      "purpose": "Complete 0022 reference map: dataset_rows.dataset_id→datasets",
+      "table": "public.dataset_rows c LEFT JOIN public.datasets target ON target.id=c.dataset_id",
+      "migration": "0022",
+      "behavior": "Reject missing/foreign tenant reference 23514; preserve rows pending explicit decision",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.dataset_rows c LEFT JOIN public.datasets target ON target.id=c.dataset_id WHERE c.dataset_id IS NOT NULL AND (target.id IS NULL OR target.business_id IS DISTINCT FROM c.business_id)",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.tenant_dataset_rows_dataset_id v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "tenant_data_imports_dataset_id",
+      "purpose": "Complete 0022 reference map: data_imports.dataset_id→datasets",
+      "table": "public.data_imports c LEFT JOIN public.datasets target ON target.id=c.dataset_id",
+      "migration": "0022",
+      "behavior": "Reject missing/foreign tenant reference 23514; preserve rows pending explicit decision",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.data_imports c LEFT JOIN public.datasets target ON target.id=c.dataset_id WHERE c.dataset_id IS NOT NULL AND (target.id IS NULL OR target.business_id IS DISTINCT FROM c.business_id)",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.tenant_data_imports_dataset_id v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "missing_tenant_orders",
+      "purpose": "Every 0022 tenant-guard relation has a valid tenant parent",
+      "table": "public.orders c",
+      "migration": "0022",
+      "behavior": "Missing tenant parent blocks migration",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.orders c WHERE c.business_id IS NULL",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.missing_tenant_orders v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "missing_tenant_order_items",
+      "purpose": "Every 0022 tenant-guard relation has a valid tenant parent",
+      "table": "public.order_items c LEFT JOIN public.orders parent ON parent.id=c.order_id",
+      "migration": "0022",
+      "behavior": "Missing tenant parent blocks migration",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.order_items c LEFT JOIN public.orders parent ON parent.id=c.order_id WHERE parent.business_id IS NULL",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.missing_tenant_order_items v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "missing_tenant_purchases",
+      "purpose": "Every 0022 tenant-guard relation has a valid tenant parent",
+      "table": "public.purchases c",
+      "migration": "0022",
+      "behavior": "Missing tenant parent blocks migration",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.purchases c WHERE c.business_id IS NULL",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.missing_tenant_purchases v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "missing_tenant_purchase_items",
+      "purpose": "Every 0022 tenant-guard relation has a valid tenant parent",
+      "table": "public.purchase_items c LEFT JOIN public.purchases parent ON parent.id=c.purchase_id",
+      "migration": "0022",
+      "behavior": "Missing tenant parent blocks migration",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.purchase_items c LEFT JOIN public.purchases parent ON parent.id=c.purchase_id WHERE parent.business_id IS NULL",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.missing_tenant_purchase_items v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "missing_tenant_inventory",
+      "purpose": "Every 0022 tenant-guard relation has a valid tenant parent",
+      "table": "public.inventory c",
+      "migration": "0022",
+      "behavior": "Missing tenant parent blocks migration",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.inventory c WHERE c.business_id IS NULL",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.missing_tenant_inventory v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "missing_tenant_inventory_transactions",
+      "purpose": "Every 0022 tenant-guard relation has a valid tenant parent",
+      "table": "public.inventory_transactions c",
+      "migration": "0022",
+      "behavior": "Missing tenant parent blocks migration",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.inventory_transactions c WHERE c.business_id IS NULL",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.missing_tenant_inventory_transactions v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "missing_tenant_expenses",
+      "purpose": "Every 0022 tenant-guard relation has a valid tenant parent",
+      "table": "public.expenses c",
+      "migration": "0022",
+      "behavior": "Missing tenant parent blocks migration",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.expenses c WHERE c.business_id IS NULL",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.missing_tenant_expenses v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "missing_tenant_projects",
+      "purpose": "Every 0022 tenant-guard relation has a valid tenant parent",
+      "table": "public.projects c",
+      "migration": "0022",
+      "behavior": "Missing tenant parent blocks migration",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.projects c WHERE c.business_id IS NULL",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.missing_tenant_projects v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "missing_tenant_invoices",
+      "purpose": "Every 0022 tenant-guard relation has a valid tenant parent",
+      "table": "public.invoices c",
+      "migration": "0022",
+      "behavior": "Missing tenant parent blocks migration",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.invoices c WHERE c.business_id IS NULL",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.missing_tenant_invoices v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "missing_tenant_payments",
+      "purpose": "Every 0022 tenant-guard relation has a valid tenant parent",
+      "table": "public.payments c",
+      "migration": "0022",
+      "behavior": "Missing tenant parent blocks migration",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.payments c WHERE c.business_id IS NULL",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.missing_tenant_payments v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "missing_tenant_autopilot_actions",
+      "purpose": "Every 0022 tenant-guard relation has a valid tenant parent",
+      "table": "public.autopilot_actions c",
+      "migration": "0022",
+      "behavior": "Missing tenant parent blocks migration",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.autopilot_actions c WHERE c.business_id IS NULL",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.missing_tenant_autopilot_actions v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "missing_tenant_dataset_rows",
+      "purpose": "Every 0022 tenant-guard relation has a valid tenant parent",
+      "table": "public.dataset_rows c",
+      "migration": "0022",
+      "behavior": "Missing tenant parent blocks migration",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.dataset_rows c WHERE c.business_id IS NULL",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.missing_tenant_dataset_rows v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "missing_tenant_data_imports",
+      "purpose": "Every 0022 tenant-guard relation has a valid tenant parent",
+      "table": "public.data_imports c",
+      "migration": "0022",
+      "behavior": "Missing tenant parent blocks migration",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.data_imports c WHERE c.business_id IS NULL",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.missing_tenant_data_imports v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "missing_tenant_products",
+      "purpose": "Every 0022 tenant-guard relation has a valid tenant parent",
+      "table": "public.products c",
+      "migration": "0022",
+      "behavior": "Missing tenant parent blocks migration",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.products c WHERE c.business_id IS NULL",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.missing_tenant_products v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "missing_tenant_customers",
+      "purpose": "Every 0022 tenant-guard relation has a valid tenant parent",
+      "table": "public.customers c",
+      "migration": "0022",
+      "behavior": "Missing tenant parent blocks migration",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.customers c WHERE c.business_id IS NULL",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.missing_tenant_customers v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "missing_tenant_suppliers",
+      "purpose": "Every 0022 tenant-guard relation has a valid tenant parent",
+      "table": "public.suppliers c",
+      "migration": "0022",
+      "behavior": "Missing tenant parent blocks migration",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.suppliers c WHERE c.business_id IS NULL",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.missing_tenant_suppliers v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "missing_tenant_datasets",
+      "purpose": "Every 0022 tenant-guard relation has a valid tenant parent",
+      "table": "public.datasets c",
+      "migration": "0022",
+      "behavior": "Missing tenant parent blocks migration",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.datasets c WHERE c.business_id IS NULL",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.missing_tenant_datasets v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "missing_tenant_entities",
+      "purpose": "Every 0022 tenant-guard relation has a valid tenant parent",
+      "table": "public.entities c",
+      "migration": "0022",
+      "behavior": "Missing tenant parent blocks migration",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.entities c WHERE c.business_id IS NULL",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.missing_tenant_entities v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "missing_tenant_business_events",
+      "purpose": "Every 0022 tenant-guard relation has a valid tenant parent",
+      "table": "public.business_events c",
+      "migration": "0022",
+      "behavior": "Missing tenant parent blocks migration",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.business_events c WHERE c.business_id IS NULL",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.missing_tenant_business_events v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "missing_tenant_goals",
+      "purpose": "Every 0022 tenant-guard relation has a valid tenant parent",
+      "table": "public.goals c",
+      "migration": "0022",
+      "behavior": "Missing tenant parent blocks migration",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.goals c WHERE c.business_id IS NULL",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.missing_tenant_goals v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "missing_tenant_decision_scenarios",
+      "purpose": "Every 0022 tenant-guard relation has a valid tenant parent",
+      "table": "public.decision_scenarios c",
+      "migration": "0022",
+      "behavior": "Missing tenant parent blocks migration",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.decision_scenarios c WHERE c.business_id IS NULL",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.missing_tenant_decision_scenarios v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "invalid_movement_values",
+      "table": "public.inventory_transactions",
+      "purpose": "Legacy movement quantity/cost",
+      "migration": "0022 observed baselines / 0023 stock operations",
+      "behavior": "Signed quantities are valid. Reject nonfinite/invalid cost rather than normalize",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.inventory_transactions WHERE quantity IS NULL OR quantity::text IN ('NaN','Infinity','-Infinity') OR (unit_cost IS NOT NULL AND (unit_cost<0 OR unit_cost::text IN ('NaN','Infinity','-Infinity')))",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.invalid_movement_values v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "order_item_header_discrepancy",
+      "table": "(SELECT o.id,o.subtotal,o.tax_amount,coalesce(sum(round(i.quantity*i.unit_price,2)),0) item_subtotal,coalesce(sum(i.tax),0) item_tax FROM public.orders o LEFT JOIN public.order_items i ON i.order_id=o.id GROUP BY o.id,o.subtotal,o.tax_amount HAVING o.subtotal IS DISTINCT FROM coalesce(sum(round(i.quantity*i.unit_price,2)),0) OR o.tax_amount IS DISTINCT FROM coalesce(sum(i.tax),0)) d",
+      "purpose": "Item subtotal/tax versus header",
+      "migration": "0023 return eligibility",
+      "behavior": "Custom/legacy discount allocation may need review, never issue corrective refund from this query",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM (SELECT o.id,o.subtotal,o.tax_amount,coalesce(sum(round(i.quantity*i.unit_price,2)),0) item_subtotal,coalesce(sum(i.tax),0) item_tax FROM public.orders o LEFT JOIN public.order_items i ON i.order_id=o.id GROUP BY o.id,o.subtotal,o.tax_amount HAVING o.subtotal IS DISTINCT FROM coalesce(sum(round(i.quantity*i.unit_price,2)),0) OR o.tax_amount IS DISTINCT FROM coalesce(sum(i.tax),0)) d WHERE true",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.order_item_header_discrepancy v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "invalid_order_line_values",
+      "table": "public.order_items",
+      "purpose": "Order line financial quality",
+      "migration": "0023 return eligibility",
+      "behavior": "Negative quantity/total may be valid signed refund; classify separately",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.order_items WHERE quantity IS NULL OR unit_price IS NULL OR total_amount IS NULL OR quantity::text IN ('NaN','Infinity','-Infinity') OR unit_price::text IN ('NaN','Infinity','-Infinity') OR total_amount::text IN ('NaN','Infinity','-Infinity') OR unit_price<0",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.invalid_order_line_values v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "invalid_purchase_header",
+      "table": "public.purchases",
+      "purpose": "Purchase financial arithmetic",
+      "migration": "0023 creation/receiving eligibility",
+      "behavior": "Migration preserves historical headers; do not adjust tax or shipping to force totals",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.purchases WHERE subtotal IS NULL OR tax_amount IS NULL OR shipping_cost IS NULL OR total_amount IS NULL OR subtotal<0 OR tax_amount<0 OR shipping_cost<0 OR total_amount<0 OR total_amount IS DISTINCT FROM subtotal+tax_amount+shipping_cost OR subtotal::text IN ('NaN','Infinity','-Infinity') OR tax_amount::text IN ('NaN','Infinity','-Infinity') OR shipping_cost::text IN ('NaN','Infinity','-Infinity') OR total_amount::text IN ('NaN','Infinity','-Infinity')",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.invalid_purchase_header v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "purchase_item_header_discrepancy",
+      "table": "(SELECT p.id,p.subtotal,p.tax_amount,coalesce(sum(round(i.quantity_ordered*i.unit_cost,2)),0) item_subtotal,coalesce(sum(i.tax),0) item_tax FROM public.purchases p LEFT JOIN public.purchase_items i ON i.purchase_id=p.id GROUP BY p.id,p.subtotal,p.tax_amount HAVING p.subtotal IS DISTINCT FROM coalesce(sum(round(i.quantity_ordered*i.unit_cost,2)),0) OR p.tax_amount IS DISTINCT FROM coalesce(sum(i.tax),0)) d",
+      "purpose": "Purchase items versus header subtotal/tax",
+      "migration": "0023",
+      "behavior": "Repeated lines are preserved, differences require data decision",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM (SELECT p.id,p.subtotal,p.tax_amount,coalesce(sum(round(i.quantity_ordered*i.unit_cost,2)),0) item_subtotal,coalesce(sum(i.tax),0) item_tax FROM public.purchases p LEFT JOIN public.purchase_items i ON i.purchase_id=p.id GROUP BY p.id,p.subtotal,p.tax_amount HAVING p.subtotal IS DISTINCT FROM coalesce(sum(round(i.quantity_ordered*i.unit_cost,2)),0) OR p.tax_amount IS DISTINCT FROM coalesce(sum(i.tax),0)) d WHERE true",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.purchase_item_header_discrepancy v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "orphan_lifecycle_events",
+      "table": "public.recommendation_lifecycle_events e LEFT JOIN public.recommendations r ON r.id=e.recommendation_id",
+      "purpose": "Recommendation audit parent/tenant invariants",
+      "migration": "0024/0027",
+      "behavior": "Do not delete or regenerate audit history",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.recommendation_lifecycle_events e LEFT JOIN public.recommendations r ON r.id=e.recommendation_id WHERE r.id IS NULL OR r.business_id IS DISTINCT FROM e.business_id",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.orphan_lifecycle_events v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "orphan_autopilot_events",
+      "table": "public.autopilot_action_events e LEFT JOIN public.autopilot_actions a ON a.id=e.action_id",
+      "purpose": "Autopilot audit parent/tenant invariants",
+      "migration": "0024/0027",
+      "behavior": "Preserve event text and metadata",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.autopilot_action_events e LEFT JOIN public.autopilot_actions a ON a.id=e.action_id WHERE a.id IS NULL OR a.business_id IS DISTINCT FROM e.business_id",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.orphan_autopilot_events v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "orphan_decision_actor",
+      "table": "public.decision_scenarios d LEFT JOIN auth.users u ON u.id=d.created_by",
+      "purpose": "Decision-scenario creator provenance",
+      "migration": "0022/0024",
+      "behavior": "Read reporting aggregate only; no raw Auth credentials",
+      "prerequisites": [
+        "auth.users(id) visible only to reviewed reporting owner"
+      ],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.decision_scenarios d LEFT JOIN auth.users u ON u.id=d.created_by WHERE d.created_by IS NOT NULL AND u.id IS NULL",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.orphan_decision_actor v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "invalid_governance_confidence",
+      "table": "public.recommendations",
+      "purpose": "Recommendation non-null confidence domain",
+      "migration": "0024",
+      "behavior": "NULL confidence preserved; no arbitrary historical rewrite",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.recommendations WHERE confidence IS NOT NULL AND (confidence<0 OR confidence>100 OR confidence::text IN ('NaN','Infinity','-Infinity'))",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.invalid_governance_confidence v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "invalid_autopilot_confidence",
+      "table": "public.autopilot_actions",
+      "purpose": "Autopilot confidence domain",
+      "migration": "0024",
+      "behavior": "Nullable relaxation preserves unknown values",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.autopilot_actions WHERE confidence IS NOT NULL AND (confidence<0 OR confidence>100 OR confidence::text IN ('NaN','Infinity','-Infinity'))",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.invalid_autopilot_confidence v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "invalid_pending_autopilot",
+      "table": "public.autopilot_actions",
+      "purpose": "Autopilot pending-state coherence",
+      "migration": "0024 governance",
+      "behavior": "No operational RPC invocation or invented prior state",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.autopilot_actions WHERE status='pending_approval' AND (approval_status IS DISTINCT FROM 'pending' OR execution_status IS DISTINCT FROM 'not_started' OR approved_by IS NOT NULL OR approved_at IS NOT NULL)",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.invalid_pending_autopilot v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "invalid_ownership_events",
+      "table": "public.business_ownership_events",
+      "purpose": "Ownership journal invariants",
+      "migration": "0025",
+      "behavior": "Constraint/policy/object preflight only, no ownership transfer",
+      "prerequisites": [
+        "0025 event table exists"
+      ],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.business_ownership_events WHERE previous_owner_id=new_owner_id OR actor_id IS DISTINCT FROM previous_owner_id",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.invalid_ownership_events v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "expense_baseline_coverage",
+      "table": "(SELECT e.id FROM public.expenses e LEFT JOIN public.expense_events v ON v.expense_id=e.id AND v.business_id=e.business_id AND v.event_type='historical_baseline' GROUP BY e.id HAVING count(v.id)<>1) d",
+      "purpose": "Existing expense historical-baseline coverage",
+      "migration": "0026",
+      "behavior": "New postcutover expenses need no historical baseline; cutover population must be known",
+      "prerequisites": [
+        "0026 journal exists; restrict to separately captured migration-cutover IDs before treating count as a defect"
+      ],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM (SELECT e.id FROM public.expenses e LEFT JOIN public.expense_events v ON v.expense_id=e.id AND v.business_id=e.business_id AND v.event_type='historical_baseline' GROUP BY e.id HAVING count(v.id)<>1) d WHERE true",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.expense_baseline_coverage v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "missing_workspace_orders",
+      "table": "public.orders c LEFT JOIN public.businesses workspace ON workspace.id=c.business_id",
+      "purpose": "Actual business parent exists for every tenant-bound row",
+      "migration": "0022",
+      "behavior": "Validated FK and aggregate row checks; do not fabricate businesses",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.orders c LEFT JOIN public.businesses workspace ON workspace.id=c.business_id WHERE workspace.id IS NULL",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.missing_workspace_orders v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "missing_workspace_order_items",
+      "table": "public.order_items c LEFT JOIN public.orders parent ON parent.id=c.order_id LEFT JOIN public.businesses workspace ON workspace.id=parent.business_id",
+      "purpose": "Actual business parent exists for every tenant-bound row",
+      "migration": "0022",
+      "behavior": "Validated FK and aggregate row checks; do not fabricate businesses",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.order_items c LEFT JOIN public.orders parent ON parent.id=c.order_id LEFT JOIN public.businesses workspace ON workspace.id=parent.business_id WHERE workspace.id IS NULL",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.missing_workspace_order_items v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "missing_workspace_purchases",
+      "table": "public.purchases c LEFT JOIN public.businesses workspace ON workspace.id=c.business_id",
+      "purpose": "Actual business parent exists for every tenant-bound row",
+      "migration": "0022",
+      "behavior": "Validated FK and aggregate row checks; do not fabricate businesses",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.purchases c LEFT JOIN public.businesses workspace ON workspace.id=c.business_id WHERE workspace.id IS NULL",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.missing_workspace_purchases v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "missing_workspace_purchase_items",
+      "table": "public.purchase_items c LEFT JOIN public.purchases parent ON parent.id=c.purchase_id LEFT JOIN public.businesses workspace ON workspace.id=parent.business_id",
+      "purpose": "Actual business parent exists for every tenant-bound row",
+      "migration": "0022",
+      "behavior": "Validated FK and aggregate row checks; do not fabricate businesses",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.purchase_items c LEFT JOIN public.purchases parent ON parent.id=c.purchase_id LEFT JOIN public.businesses workspace ON workspace.id=parent.business_id WHERE workspace.id IS NULL",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.missing_workspace_purchase_items v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "missing_workspace_inventory",
+      "table": "public.inventory c LEFT JOIN public.businesses workspace ON workspace.id=c.business_id",
+      "purpose": "Actual business parent exists for every tenant-bound row",
+      "migration": "0022",
+      "behavior": "Validated FK and aggregate row checks; do not fabricate businesses",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.inventory c LEFT JOIN public.businesses workspace ON workspace.id=c.business_id WHERE workspace.id IS NULL",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.missing_workspace_inventory v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "missing_workspace_inventory_transactions",
+      "table": "public.inventory_transactions c LEFT JOIN public.businesses workspace ON workspace.id=c.business_id",
+      "purpose": "Actual business parent exists for every tenant-bound row",
+      "migration": "0022",
+      "behavior": "Validated FK and aggregate row checks; do not fabricate businesses",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.inventory_transactions c LEFT JOIN public.businesses workspace ON workspace.id=c.business_id WHERE workspace.id IS NULL",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.missing_workspace_inventory_transactions v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "missing_workspace_expenses",
+      "table": "public.expenses c LEFT JOIN public.businesses workspace ON workspace.id=c.business_id",
+      "purpose": "Actual business parent exists for every tenant-bound row",
+      "migration": "0022",
+      "behavior": "Validated FK and aggregate row checks; do not fabricate businesses",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.expenses c LEFT JOIN public.businesses workspace ON workspace.id=c.business_id WHERE workspace.id IS NULL",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.missing_workspace_expenses v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "missing_workspace_projects",
+      "table": "public.projects c LEFT JOIN public.businesses workspace ON workspace.id=c.business_id",
+      "purpose": "Actual business parent exists for every tenant-bound row",
+      "migration": "0022",
+      "behavior": "Validated FK and aggregate row checks; do not fabricate businesses",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.projects c LEFT JOIN public.businesses workspace ON workspace.id=c.business_id WHERE workspace.id IS NULL",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.missing_workspace_projects v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "missing_workspace_invoices",
+      "table": "public.invoices c LEFT JOIN public.businesses workspace ON workspace.id=c.business_id",
+      "purpose": "Actual business parent exists for every tenant-bound row",
+      "migration": "0022",
+      "behavior": "Validated FK and aggregate row checks; do not fabricate businesses",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.invoices c LEFT JOIN public.businesses workspace ON workspace.id=c.business_id WHERE workspace.id IS NULL",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.missing_workspace_invoices v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "missing_workspace_payments",
+      "table": "public.payments c LEFT JOIN public.businesses workspace ON workspace.id=c.business_id",
+      "purpose": "Actual business parent exists for every tenant-bound row",
+      "migration": "0022",
+      "behavior": "Validated FK and aggregate row checks; do not fabricate businesses",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.payments c LEFT JOIN public.businesses workspace ON workspace.id=c.business_id WHERE workspace.id IS NULL",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.missing_workspace_payments v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "missing_workspace_autopilot_actions",
+      "table": "public.autopilot_actions c LEFT JOIN public.businesses workspace ON workspace.id=c.business_id",
+      "purpose": "Actual business parent exists for every tenant-bound row",
+      "migration": "0022",
+      "behavior": "Validated FK and aggregate row checks; do not fabricate businesses",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.autopilot_actions c LEFT JOIN public.businesses workspace ON workspace.id=c.business_id WHERE workspace.id IS NULL",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.missing_workspace_autopilot_actions v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "missing_workspace_dataset_rows",
+      "table": "public.dataset_rows c LEFT JOIN public.businesses workspace ON workspace.id=c.business_id",
+      "purpose": "Actual business parent exists for every tenant-bound row",
+      "migration": "0022",
+      "behavior": "Validated FK and aggregate row checks; do not fabricate businesses",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.dataset_rows c LEFT JOIN public.businesses workspace ON workspace.id=c.business_id WHERE workspace.id IS NULL",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.missing_workspace_dataset_rows v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "missing_workspace_data_imports",
+      "table": "public.data_imports c LEFT JOIN public.businesses workspace ON workspace.id=c.business_id",
+      "purpose": "Actual business parent exists for every tenant-bound row",
+      "migration": "0022",
+      "behavior": "Validated FK and aggregate row checks; do not fabricate businesses",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.data_imports c LEFT JOIN public.businesses workspace ON workspace.id=c.business_id WHERE workspace.id IS NULL",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.missing_workspace_data_imports v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "missing_workspace_products",
+      "table": "public.products c LEFT JOIN public.businesses workspace ON workspace.id=c.business_id",
+      "purpose": "Actual business parent exists for every tenant-bound row",
+      "migration": "0022",
+      "behavior": "Validated FK and aggregate row checks; do not fabricate businesses",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.products c LEFT JOIN public.businesses workspace ON workspace.id=c.business_id WHERE workspace.id IS NULL",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.missing_workspace_products v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "missing_workspace_customers",
+      "table": "public.customers c LEFT JOIN public.businesses workspace ON workspace.id=c.business_id",
+      "purpose": "Actual business parent exists for every tenant-bound row",
+      "migration": "0022",
+      "behavior": "Validated FK and aggregate row checks; do not fabricate businesses",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.customers c LEFT JOIN public.businesses workspace ON workspace.id=c.business_id WHERE workspace.id IS NULL",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.missing_workspace_customers v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "missing_workspace_suppliers",
+      "table": "public.suppliers c LEFT JOIN public.businesses workspace ON workspace.id=c.business_id",
+      "purpose": "Actual business parent exists for every tenant-bound row",
+      "migration": "0022",
+      "behavior": "Validated FK and aggregate row checks; do not fabricate businesses",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.suppliers c LEFT JOIN public.businesses workspace ON workspace.id=c.business_id WHERE workspace.id IS NULL",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.missing_workspace_suppliers v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "missing_workspace_datasets",
+      "table": "public.datasets c LEFT JOIN public.businesses workspace ON workspace.id=c.business_id",
+      "purpose": "Actual business parent exists for every tenant-bound row",
+      "migration": "0022",
+      "behavior": "Validated FK and aggregate row checks; do not fabricate businesses",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.datasets c LEFT JOIN public.businesses workspace ON workspace.id=c.business_id WHERE workspace.id IS NULL",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.missing_workspace_datasets v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "missing_workspace_entities",
+      "table": "public.entities c LEFT JOIN public.businesses workspace ON workspace.id=c.business_id",
+      "purpose": "Actual business parent exists for every tenant-bound row",
+      "migration": "0022",
+      "behavior": "Validated FK and aggregate row checks; do not fabricate businesses",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.entities c LEFT JOIN public.businesses workspace ON workspace.id=c.business_id WHERE workspace.id IS NULL",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.missing_workspace_entities v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "missing_workspace_business_events",
+      "table": "public.business_events c LEFT JOIN public.businesses workspace ON workspace.id=c.business_id",
+      "purpose": "Actual business parent exists for every tenant-bound row",
+      "migration": "0022",
+      "behavior": "Validated FK and aggregate row checks; do not fabricate businesses",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.business_events c LEFT JOIN public.businesses workspace ON workspace.id=c.business_id WHERE workspace.id IS NULL",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.missing_workspace_business_events v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "missing_workspace_goals",
+      "table": "public.goals c LEFT JOIN public.businesses workspace ON workspace.id=c.business_id",
+      "purpose": "Actual business parent exists for every tenant-bound row",
+      "migration": "0022",
+      "behavior": "Validated FK and aggregate row checks; do not fabricate businesses",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.goals c LEFT JOIN public.businesses workspace ON workspace.id=c.business_id WHERE workspace.id IS NULL",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.missing_workspace_goals v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    },
+    {
+      "id": "missing_workspace_decision_scenarios",
+      "table": "public.decision_scenarios c LEFT JOIN public.businesses workspace ON workspace.id=c.business_id",
+      "purpose": "Actual business parent exists for every tenant-bound row",
+      "migration": "0022",
+      "behavior": "Validated FK and aggregate row checks; do not fabricate businesses",
+      "prerequisites": [],
+      "rawTemplate": "SELECT jsonb_build_object('count',count(*)) FROM public.decision_scenarios c LEFT JOIN public.businesses workspace ON workspace.id=c.business_id WHERE workspace.id IS NULL",
+      "aggregateViewQuery": "SELECT to_jsonb(v) FROM nexora_certification.missing_workspace_decision_scenarios v",
+      "reportingColumns": [
+        "count"
+      ],
+      "directExecutionAuthorized": false
+    }
+  ],
+  "canonicalReferences": [
+    {
+      "table": "orders",
+      "references": {
+        "customer_id": "customers",
+        "project_id": "projects",
+        "original_order_id": "orders"
+      }
+    },
+    {
+      "table": "order_items",
+      "references": {
+        "product_id": "products",
+        "original_order_item_id": "order_items"
+      }
+    },
+    {
+      "table": "purchases",
+      "references": {
+        "supplier_id": "suppliers"
+      }
+    },
+    {
+      "table": "purchase_items",
+      "references": {
+        "product_id": "products"
+      }
+    },
+    {
+      "table": "inventory",
+      "references": {
+        "product_id": "products"
+      }
+    },
+    {
+      "table": "inventory_transactions",
+      "references": {
+        "product_id": "products",
+        "supplier_id": "suppliers"
+      }
+    },
+    {
+      "table": "expenses",
+      "references": {
+        "supplier_id": "suppliers",
+        "project_id": "projects"
+      }
+    },
+    {
+      "table": "projects",
+      "references": {
+        "customer_id": "customers"
+      }
+    },
+    {
+      "table": "invoices",
+      "references": {
+        "customer_id": "customers",
+        "project_id": "projects"
+      }
+    },
+    {
+      "table": "payments",
+      "references": {
+        "customer_id": "customers",
+        "invoice_id": "invoices",
+        "order_id": "orders"
+      }
+    },
+    {
+      "table": "autopilot_actions",
+      "references": {
+        "recommendation_id": "recommendations",
+        "scenario_id": "decision_scenarios"
+      }
+    },
+    {
+      "table": "dataset_rows",
+      "references": {
+        "dataset_id": "datasets"
+      }
+    },
+    {
+      "table": "data_imports",
+      "references": {
+        "dataset_id": "datasets"
+      }
+    }
+  ],
+  "applicationRpcCalls": [
+    {
+      "file": "src/app/pos/actions.ts",
+      "name": "process_pos_checkout_v26a",
+      "keys": [
+        "p_business_id",
+        "p_customer_id",
+        "p_discount",
+        "p_payment_method",
+        "p_items",
+        "p_idempotency_key"
+      ]
+    },
+    {
+      "file": "src/app/pos/orders/actions.ts",
+      "name": "process_pos_return",
+      "keys": [
+        "p_business_id",
+        "p_original_order_id",
+        "p_reason",
+        "p_idempotency_key",
+        "p_items"
+      ]
+    },
+    {
+      "file": "src/app/pos/purchases/actions.ts",
+      "name": "process_purchase_create",
+      "keys": [
+        "p_business_id",
+        "p_supplier_id",
+        "p_items",
+        "p_notes",
+        "p_expected_date",
+        "p_idempotency_key"
+      ]
+    },
+    {
+      "file": "src/app/pos/purchases/actions.ts",
+      "name": "process_stock_in",
+      "keys": [
+        "p_business_id",
+        "p_purchase_id",
+        "p_items",
+        "p_idempotency_key"
+      ]
+    },
+    {
+      "file": "src/app/pos/purchases/actions.ts",
+      "name": "cancel_purchase",
+      "keys": [
+        "p_business_id",
+        "p_purchase_id"
+      ]
+    },
+    {
+      "file": "src/app/pos/products/actions.ts",
+      "name": "save_pos_product",
+      "keys": [
+        "p_business_id",
+        "p_product",
+        "p_idempotency_key"
+      ]
+    },
+    {
+      "file": "src/app/pos/products/actions.ts",
+      "name": "save_pos_product",
+      "keys": [
+        "p_business_id",
+        "p_product",
+        "p_idempotency_key"
+      ]
+    },
+    {
+      "file": "src/app/pos/inventory/actions.ts",
+      "name": "atomic_stock_adjustment",
+      "keys": [
+        "p_business_id",
+        "p_product_id",
+        "p_delta",
+        "p_type",
+        "p_unit_cost",
+        "p_supplier_id",
+        "p_reference",
+        "p_idempotency_key"
+      ]
+    },
+    {
+      "file": "src/app/recommendations/actions.ts",
+      "name": "refresh_recommendations",
+      "keys": [
+        "p_business_id",
+        "p_recommendations"
+      ]
+    },
+    {
+      "file": "src/app/recommendations/actions.ts",
+      "name": "transition_recommendation_status",
+      "keys": [
+        "p_recommendation_id",
+        "p_new_status",
+        "p_notes"
+      ]
+    },
+    {
+      "file": "src/app/autopilot/actions.ts",
+      "name": "transition_autopilot_action_status",
+      "keys": [
+        "p_action_id",
+        "p_new_status",
+        "p_notes"
+      ]
+    },
+    {
+      "file": "src/app/autopilot/actions.ts",
+      "name": "transition_autopilot_action_status",
+      "keys": [
+        "p_action_id",
+        "p_new_status",
+        "p_notes"
+      ]
+    },
+    {
+      "file": "src/app/autopilot/actions.ts",
+      "name": "transition_autopilot_action_status",
+      "keys": [
+        "p_action_id",
+        "p_new_status",
+        "p_notes",
+        "p_simulation_params",
+        "p_simulation_result"
+      ]
+    },
+    {
+      "file": "src/app/autopilot/actions.ts",
+      "name": "transition_autopilot_action_status",
+      "keys": [
+        "p_action_id",
+        "p_new_status",
+        "p_notes"
+      ]
+    },
+    {
+      "file": "src/app/autopilot/actions.ts",
+      "name": "transition_autopilot_action_status",
+      "keys": [
+        "p_action_id",
+        "p_new_status",
+        "p_notes"
+      ]
+    },
+    {
+      "file": "src/app/autopilot/actions.ts",
+      "name": "propose_autopilot_actions",
+      "keys": [
+        "p_business_id",
+        "p_proposals"
+      ]
+    }
+  ],
+  "expectedFunctions": [
+    {
+      "signature": "future_postgres_fn()",
+      "owner": "postgres",
+      "definer": false,
+      "settings": null,
+      "acl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "f16cd63312bb31e64c7a0463d7cedfa2dd4198c9beec7103bec0c855511e3570"
+    },
+    {
+      "signature": "digest(text,text)",
+      "owner": "postgres",
+      "definer": false,
+      "settings": null,
+      "acl": [
+        "=X/postgres",
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "124dccf4fa7554899e3c698925fb8818b516daf19a0dd3507dfd94bd52909b88"
+    },
+    {
+      "signature": "digest(bytea,text)",
+      "owner": "postgres",
+      "definer": false,
+      "settings": null,
+      "acl": [
+        "=X/postgres",
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "80ee243bb975482cebe0c882dde1cfd062a2d4fe4a66b3f96dfebbf0b29cb5ca"
+    },
+    {
+      "signature": "future_supabaseadmin_fn()",
+      "owner": "supabase_admin",
+      "definer": false,
+      "settings": null,
+      "acl": [
+        "service_role=X/supabase_admin",
+        "supabase_admin=X/supabase_admin"
+      ],
+      "definitionSHA256": "5c73f5e05306be7c7275fe67f0c1875262c8967f2410d4cbcbdd3acc62cb2582"
+    },
+    {
+      "signature": "hmac(text,text,text)",
+      "owner": "postgres",
+      "definer": false,
+      "settings": null,
+      "acl": [
+        "=X/postgres",
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "6b7a87a21f69a4f927b52b636b3b195833e70a89b995b8248a1eb540bf8aebbb"
+    },
+    {
+      "signature": "hmac(bytea,bytea,text)",
+      "owner": "postgres",
+      "definer": false,
+      "settings": null,
+      "acl": [
+        "=X/postgres",
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "113fd543511a4b0e578190991d390af2653090d976f498ee65b9c0dedd9e2412"
+    },
+    {
+      "signature": "crypt(text,text)",
+      "owner": "postgres",
+      "definer": false,
+      "settings": null,
+      "acl": [
+        "=X/postgres",
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "591f322099cdb2147b414ab6198e871b586a92c3e6d55e922fd57598ef1ebc89"
+    },
+    {
+      "signature": "gen_salt(text)",
+      "owner": "postgres",
+      "definer": false,
+      "settings": null,
+      "acl": [
+        "=X/postgres",
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "4804fccf376c05f751913792c8aecff27c8955d6db09902c57d9723cf3db2b10"
+    },
+    {
+      "signature": "gen_salt(text,integer)",
+      "owner": "postgres",
+      "definer": false,
+      "settings": null,
+      "acl": [
+        "=X/postgres",
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "18b38955c3d8ac21f639aeefbd6c345134b33e2cbe2e560673c9086015d4f643"
+    },
+    {
+      "signature": "encrypt(bytea,bytea,text)",
+      "owner": "postgres",
+      "definer": false,
+      "settings": null,
+      "acl": [
+        "=X/postgres",
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "fd10ad8c5f206ff894fd986863657dfab6f0f6c2311e9a8171d1c8f9185a366f"
+    },
+    {
+      "signature": "decrypt(bytea,bytea,text)",
+      "owner": "postgres",
+      "definer": false,
+      "settings": null,
+      "acl": [
+        "=X/postgres",
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "ae2dcb5aec1b71b14a079106473e68332a3cedc9aeb144104695ef4f0129433c"
+    },
+    {
+      "signature": "encrypt_iv(bytea,bytea,bytea,text)",
+      "owner": "postgres",
+      "definer": false,
+      "settings": null,
+      "acl": [
+        "=X/postgres",
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "e73397ad3aea7989236b8eb15d3e26e2a535cded042fda51a7ebe03a33680fa3"
+    },
+    {
+      "signature": "decrypt_iv(bytea,bytea,bytea,text)",
+      "owner": "postgres",
+      "definer": false,
+      "settings": null,
+      "acl": [
+        "=X/postgres",
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "479caeef667287ff402586793c50b8a731fdf4a416f4c88514f64f7dcc3edf79"
+    },
+    {
+      "signature": "gen_random_bytes(integer)",
+      "owner": "postgres",
+      "definer": false,
+      "settings": null,
+      "acl": [
+        "=X/postgres",
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "3e5d4a298efb95a8c94a2e47a06244bb747c33f2400461b01531b7b12bc010b6"
+    },
+    {
+      "signature": "public.gen_random_uuid()",
+      "owner": "postgres",
+      "definer": false,
+      "settings": null,
+      "acl": [
+        "=X/postgres",
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "25638e75fc207943fb8c90fd9b288fc578f1895e6efa498bbbb9c348bab75ca3"
+    },
+    {
+      "signature": "pgp_sym_encrypt(text,text)",
+      "owner": "postgres",
+      "definer": false,
+      "settings": null,
+      "acl": [
+        "=X/postgres",
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "4363b0ef60e3183efca1bef3a5516f624c4d8a28169580f7a9d78c5155cec303"
+    },
+    {
+      "signature": "pgp_sym_encrypt_bytea(bytea,text)",
+      "owner": "postgres",
+      "definer": false,
+      "settings": null,
+      "acl": [
+        "=X/postgres",
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "74a3ff713523d0d61e52a97e51411708826f90d1722e1e7d08d2a9f542b7ec49"
+    },
+    {
+      "signature": "pgp_sym_encrypt(text,text,text)",
+      "owner": "postgres",
+      "definer": false,
+      "settings": null,
+      "acl": [
+        "=X/postgres",
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "2f016bc9276f05bc98ff9e5e9677ff83570631649a2513a3f031ec362eb43b4d"
+    },
+    {
+      "signature": "pgp_sym_encrypt_bytea(bytea,text,text)",
+      "owner": "postgres",
+      "definer": false,
+      "settings": null,
+      "acl": [
+        "=X/postgres",
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "48aa7cc7acd97708f773bd4f181d95ebba1eeef643011ac3daa8c814a6528ce3"
+    },
+    {
+      "signature": "pgp_sym_decrypt(bytea,text)",
+      "owner": "postgres",
+      "definer": false,
+      "settings": null,
+      "acl": [
+        "=X/postgres",
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "5a0c2ceb815303b3cbae7c555191529bde22bc202a1005ad8080d40a7273a0d5"
+    },
+    {
+      "signature": "pgp_sym_decrypt_bytea(bytea,text)",
+      "owner": "postgres",
+      "definer": false,
+      "settings": null,
+      "acl": [
+        "=X/postgres",
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "bfbc21b4c0535cccf97d1c0821fb1b0e78cba917cfa23f60a28dc4c5528437f8"
+    },
+    {
+      "signature": "pgp_sym_decrypt(bytea,text,text)",
+      "owner": "postgres",
+      "definer": false,
+      "settings": null,
+      "acl": [
+        "=X/postgres",
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "04ea7eb20d69fd20422e1fd16a6a7febfa47509dc0fc3ca27123db8574c06f62"
+    },
+    {
+      "signature": "pgp_sym_decrypt_bytea(bytea,text,text)",
+      "owner": "postgres",
+      "definer": false,
+      "settings": null,
+      "acl": [
+        "=X/postgres",
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "38060617cad7da4af3ec3c1aeb23a39f931be5a04050dd961e6a7a9ca6b8e95e"
+    },
+    {
+      "signature": "pgp_pub_encrypt(text,bytea)",
+      "owner": "postgres",
+      "definer": false,
+      "settings": null,
+      "acl": [
+        "=X/postgres",
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "6fc65f69a342baaf36cd9acb3377961b7d1ecd511ce3e1634c2baaba438ad2c3"
+    },
+    {
+      "signature": "pgp_pub_encrypt_bytea(bytea,bytea)",
+      "owner": "postgres",
+      "definer": false,
+      "settings": null,
+      "acl": [
+        "=X/postgres",
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "27e5da163964c8fc6c7896f0d3225f126f4fd807c1046937d4a131ef9f777773"
+    },
+    {
+      "signature": "pgp_pub_encrypt(text,bytea,text)",
+      "owner": "postgres",
+      "definer": false,
+      "settings": null,
+      "acl": [
+        "=X/postgres",
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "690f2a590a982d99dbe8eef3e17fbbee1b1b173ae24d1ca16290690f9f87a2d4"
+    },
+    {
+      "signature": "pgp_pub_encrypt_bytea(bytea,bytea,text)",
+      "owner": "postgres",
+      "definer": false,
+      "settings": null,
+      "acl": [
+        "=X/postgres",
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "f0fb74a2f873c08eb994e5cbd4f70850b90cddd19094a19a30783a10a18045a1"
+    },
+    {
+      "signature": "pgp_pub_decrypt(bytea,bytea)",
+      "owner": "postgres",
+      "definer": false,
+      "settings": null,
+      "acl": [
+        "=X/postgres",
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "894a93085937fdf29e3a3f5570b9b906f678d59a2c469ae311347c1862967980"
+    },
+    {
+      "signature": "pgp_pub_decrypt_bytea(bytea,bytea)",
+      "owner": "postgres",
+      "definer": false,
+      "settings": null,
+      "acl": [
+        "=X/postgres",
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "332805431b8a49290591eac0b42cff25f5839d0c104e34daa0bb8f11d603b0c1"
+    },
+    {
+      "signature": "pgp_pub_decrypt(bytea,bytea,text)",
+      "owner": "postgres",
+      "definer": false,
+      "settings": null,
+      "acl": [
+        "=X/postgres",
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "e3cace7ae2a8cb3472125d613935cffa1e520dbbc33c94261156357b05069b2e"
+    },
+    {
+      "signature": "pgp_pub_decrypt_bytea(bytea,bytea,text)",
+      "owner": "postgres",
+      "definer": false,
+      "settings": null,
+      "acl": [
+        "=X/postgres",
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "46a1d20972c28adb7fe916b0b5d1c1ee0172fa56e7bcc1a78fde14038c248b54"
+    },
+    {
+      "signature": "pgp_pub_decrypt(bytea,bytea,text,text)",
+      "owner": "postgres",
+      "definer": false,
+      "settings": null,
+      "acl": [
+        "=X/postgres",
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "682e9df46a0297830e973abd4a799a8d667f4673d03c7c16c9b07d22c2062878"
+    },
+    {
+      "signature": "pgp_pub_decrypt_bytea(bytea,bytea,text,text)",
+      "owner": "postgres",
+      "definer": false,
+      "settings": null,
+      "acl": [
+        "=X/postgres",
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "5116c861b7912d89456065021ae8f917b61cd317aecef33ad7a59d7654941f31"
+    },
+    {
+      "signature": "pgp_key_id(bytea)",
+      "owner": "postgres",
+      "definer": false,
+      "settings": null,
+      "acl": [
+        "=X/postgres",
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "d769d3a75aaf5dfdf00f4a1457532c56e65a0e9b04b6e968fb7958d4fc75422e"
+    },
+    {
+      "signature": "armor(bytea)",
+      "owner": "postgres",
+      "definer": false,
+      "settings": null,
+      "acl": [
+        "=X/postgres",
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "db4ffff028873da5cb47e8e2269c27ead2e43599842f9eaf1e2aaef684cb4fdf"
+    },
+    {
+      "signature": "armor(bytea,text[],text[])",
+      "owner": "postgres",
+      "definer": false,
+      "settings": null,
+      "acl": [
+        "=X/postgres",
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "d7149b80bc9353ae8619d6b30fe2fbf55835b2f0b8d40946a8a2ffed8cd06077"
+    },
+    {
+      "signature": "dearmor(text)",
+      "owner": "postgres",
+      "definer": false,
+      "settings": null,
+      "acl": [
+        "=X/postgres",
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "c566a0d63cfdc19f3b793c843dbc5ac7a4efbdcb7a186628f1d8c9a340992c2e"
+    },
+    {
+      "signature": "pgp_armor_headers(text)",
+      "owner": "postgres",
+      "definer": false,
+      "settings": null,
+      "acl": [
+        "=X/postgres",
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "ac60bc5af106d5c213df59d56f92e71292cfc39667ef649be6ceac4d02f4d854"
+    },
+    {
+      "signature": "set_updated_at()",
+      "owner": "postgres",
+      "definer": false,
+      "settings": null,
+      "acl": [
+        "=X/postgres",
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "199f5c02bd7c5ee76f3d2ba98482eddd62afcaa2b4915baed2a47fe3383b428e"
+    },
+    {
+      "signature": "enforce_autopilot_action_event_append_only()",
+      "owner": "postgres",
+      "definer": false,
+      "settings": [
+        "search_path=pg_catalog, public, pg_temp"
+      ],
+      "acl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "fe380a222d0a56e4eaef8452a792bb34d41903bd1b4cf626b57fab2dea99b700"
+    },
+    {
+      "signature": "create_business(text,text,text)",
+      "owner": "postgres",
+      "definer": true,
+      "settings": [
+        "search_path=pg_catalog, public, pg_temp"
+      ],
+      "acl": [
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "91a3b6aacf6ee311ce0c624dbb36134395286bdc182fedc2405146736cb69926"
+    },
+    {
+      "signature": "nexora_json_number(jsonb,text,numeric,numeric,integer)",
+      "owner": "postgres",
+      "definer": false,
+      "settings": [
+        "search_path=pg_catalog, public, pg_temp"
+      ],
+      "acl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "a487cb7e501dbf014681365154d430af285de7603ba72b3588fde154beaccb2d"
+    },
+    {
+      "signature": "enforce_decision_scenario_immutability()",
+      "owner": "postgres",
+      "definer": true,
+      "settings": [
+        "search_path=pg_catalog, public, pg_temp"
+      ],
+      "acl": [
+        "=X/postgres",
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "0136844f450d7f751304423be4acd9bbc458e01845f1bd5f17372810bf380fb3"
+    },
+    {
+      "signature": "nexora_tenant_reference_map(text)",
+      "owner": "postgres",
+      "definer": false,
+      "settings": [
+        "search_path=pg_catalog, public, pg_temp"
+      ],
+      "acl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "014e026a6dff2f6f20592f1baa24fc23158a7493c5385237af4700c45683ed62"
+    },
+    {
+      "signature": "transition_autopilot_action_status(uuid,text,text,jsonb,jsonb)",
+      "owner": "postgres",
+      "definer": true,
+      "settings": [
+        "search_path=pg_catalog, public, pg_temp"
+      ],
+      "acl": [
+        "postgres=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "fabb149258079c048c27ffb33b3514c9aadb13e95509cb8fa2b013445a563e06"
+    },
+    {
+      "signature": "check_low_stock_alerts(uuid,uuid[])",
+      "owner": "postgres",
+      "definer": false,
+      "settings": null,
+      "acl": [
+        "=X/postgres",
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "e4eeee83a686cd5b459700303afca2381dfc05e7c3b2d45e33cdd72a49389069"
+    },
+    {
+      "signature": "is_valid_recommendation_transition(text,text)",
+      "owner": "postgres",
+      "definer": false,
+      "settings": [
+        "search_path=pg_catalog, public, pg_temp"
+      ],
+      "acl": [
+        "postgres=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "20e9f88df3ac2c8d2cc9d4c9e14a45a9f19cb823617cb2a88cd2df423e6bb4ac"
+    },
+    {
+      "signature": "enforce_recommendation_immutability()",
+      "owner": "postgres",
+      "definer": true,
+      "settings": [
+        "search_path=pg_catalog, public, pg_temp"
+      ],
+      "acl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "eeb33fe6c808941cbff0d4d0a3a1486e6793ea26604b21fc38a246397a8382c2"
+    },
+    {
+      "signature": "enforce_lifecycle_event_append_only()",
+      "owner": "postgres",
+      "definer": true,
+      "settings": [
+        "search_path=pg_catalog, public, pg_temp"
+      ],
+      "acl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "ad005511499776d0937d3dd92fd5b152d3a355a5424f3379112bce9a68abbd4d"
+    },
+    {
+      "signature": "is_valid_autopilot_action_transition(text,text)",
+      "owner": "postgres",
+      "definer": false,
+      "settings": [
+        "search_path=pg_catalog, public, pg_temp"
+      ],
+      "acl": [
+        "postgres=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "f05fd80f9c669269bcde07be0cf95a69bb221c661963e0eb6958061c30c6d878"
+    },
+    {
+      "signature": "enforce_autopilot_action_immutability()",
+      "owner": "postgres",
+      "definer": false,
+      "settings": [
+        "search_path=pg_catalog, public, pg_temp"
+      ],
+      "acl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "0deb9b42de6de2633c11d1dc3889b10e7200c29c875324fecf2aca5d953169d8"
+    },
+    {
+      "signature": "enforce_autopilot_action_initial_state()",
+      "owner": "postgres",
+      "definer": false,
+      "settings": [
+        "search_path=pg_catalog, public, pg_temp"
+      ],
+      "acl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "e40f446452b72a68a56ec72aaa06f551b3b28cecaa68b555a0c0f2e010b686ac"
+    },
+    {
+      "signature": "record_autopilot_action_proposed()",
+      "owner": "postgres",
+      "definer": true,
+      "settings": [
+        "search_path=pg_catalog, public, pg_temp"
+      ],
+      "acl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "3de0f180c1840585604069326ec4941aa889beee35db7b48b327d756d9a21782"
+    },
+    {
+      "signature": "has_business_permission(uuid,text)",
+      "owner": "postgres",
+      "definer": true,
+      "settings": [
+        "search_path=pg_catalog, public, pg_temp"
+      ],
+      "acl": [
+        "postgres=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "980b3643a19601d0b7936e53d7a2230028c855bf644fb51d26c6430d390a9e14"
+    },
+    {
+      "signature": "nexora_require_permission(uuid,text)",
+      "owner": "postgres",
+      "definer": true,
+      "settings": [
+        "search_path=pg_catalog, public, pg_temp"
+      ],
+      "acl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "10e0a664a36ac3529b943d85e0a1d85c2cecf20480050b5f4d9e986b2aeb57ff"
+    },
+    {
+      "signature": "nexora_replay(uuid,text,uuid,jsonb)",
+      "owner": "postgres",
+      "definer": true,
+      "settings": [
+        "search_path=pg_catalog, public, pg_temp"
+      ],
+      "acl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "4337d8c824f7c6073232c97d550b9a5f222ac24551e13a77363e9b822af1302a"
+    },
+    {
+      "signature": "nexora_record_receipt(uuid,text,uuid,jsonb,jsonb)",
+      "owner": "postgres",
+      "definer": true,
+      "settings": [
+        "search_path=pg_catalog, public, pg_temp"
+      ],
+      "acl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "fe77ee0ad5ef0051b9c8a83b37c9b8abaa1f1fbb8fe848e072020d7293f3dc75"
+    },
+    {
+      "signature": "nexora_row_business(text,uuid)",
+      "owner": "postgres",
+      "definer": true,
+      "settings": [
+        "search_path=pg_catalog, public, pg_temp"
+      ],
+      "acl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "c8120640f0953c215cf23f5f7dab3a88ff344e7591246fa30bc1daa3b3f8b71d"
+    },
+    {
+      "signature": "nexora_check_tenant_row(text,jsonb)",
+      "owner": "postgres",
+      "definer": true,
+      "settings": [
+        "search_path=pg_catalog, public, pg_temp"
+      ],
+      "acl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "ccea9b20fb6a9cbda637204e10a78be20e63a80c3dbce875f7f6d1fd346f26f2"
+    },
+    {
+      "signature": "nexora_enforce_tenant_row()",
+      "owner": "postgres",
+      "definer": true,
+      "settings": [
+        "search_path=pg_catalog, public, pg_temp"
+      ],
+      "acl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "b757177ffb87187cfbd5e6274fa2289c038d3e234217c1e7f350c75062e807af"
+    },
+    {
+      "signature": "nexora_immutable_record()",
+      "owner": "postgres",
+      "definer": false,
+      "settings": [
+        "search_path=pg_catalog, public, pg_temp"
+      ],
+      "acl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "314870cf6ecaa48e304c8011b158564e8daf8d75d18e79fed042bfadbb75d7e4"
+    },
+    {
+      "signature": "is_business_member(uuid)",
+      "owner": "postgres",
+      "definer": true,
+      "settings": [
+        "search_path=pg_catalog, public, pg_temp"
+      ],
+      "acl": [
+        "=X/postgres",
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "af90680f7120932e1e1ef38c362ac82159e4700ff4324a75a19177ad9cd7878a"
+    },
+    {
+      "signature": "is_business_admin(uuid)",
+      "owner": "postgres",
+      "definer": true,
+      "settings": [
+        "search_path=pg_catalog, public, pg_temp"
+      ],
+      "acl": [
+        "=X/postgres",
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "e293dd0105fb7245f1d1eef16a9489c169841b8a7220c93c320eeba2b64eafe9"
+    },
+    {
+      "signature": "nexora_apply_stock(uuid,uuid,numeric,inventory_transaction_type,numeric,uuid,text,jsonb)",
+      "owner": "postgres",
+      "definer": true,
+      "settings": [
+        "search_path=pg_catalog, public, pg_temp"
+      ],
+      "acl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "afd3e83c305b6627f64489c35595e44caf52b09b9bdf4e176e7617a4be9c8cfa"
+    },
+    {
+      "signature": "process_pos_checkout(uuid,uuid,text,numeric,numeric,numeric,numeric,text,jsonb,uuid)",
+      "owner": "postgres",
+      "definer": true,
+      "settings": [
+        "search_path=pg_catalog, public, pg_temp"
+      ],
+      "acl": [
+        "postgres=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "8f2207bb9a9df52b9b61df1fb52ee87dfa3c0c45e0dc202878dd6db2951bac3a"
+    },
+    {
+      "signature": "process_pos_return(uuid,uuid,text,uuid,jsonb)",
+      "owner": "postgres",
+      "definer": true,
+      "settings": [
+        "search_path=pg_catalog, public, pg_temp"
+      ],
+      "acl": [
+        "postgres=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "c95420ebf8654935a39dbf5410177f265589e552beb52c336d3a5e125a20691d"
+    },
+    {
+      "signature": "process_purchase_create(uuid,uuid,jsonb,text,date,uuid)",
+      "owner": "postgres",
+      "definer": true,
+      "settings": [
+        "search_path=pg_catalog, public, pg_temp"
+      ],
+      "acl": [
+        "postgres=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "757ecc8d5e3971dacb6ae113ce5a4ec3e5321cfcb726c3ccdd906626160f5797"
+    },
+    {
+      "signature": "process_stock_in(uuid,uuid,jsonb,uuid)",
+      "owner": "postgres",
+      "definer": true,
+      "settings": [
+        "search_path=pg_catalog, public, pg_temp"
+      ],
+      "acl": [
+        "postgres=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "89783b19f557b139dbb19d6c5f2d7032ddf8d163f99b903c3e1b17a8eb3e80a8"
+    },
+    {
+      "signature": "cancel_purchase(uuid,uuid)",
+      "owner": "postgres",
+      "definer": true,
+      "settings": [
+        "search_path=pg_catalog, public, pg_temp"
+      ],
+      "acl": [
+        "postgres=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "76e5015c3b43d12cfcc40b3fad7fceaa7d8feccdc6054fdb54df3a1e1163d0af"
+    },
+    {
+      "signature": "atomic_stock_adjustment(uuid,uuid,numeric,inventory_transaction_type,numeric,uuid,text,uuid)",
+      "owner": "postgres",
+      "definer": true,
+      "settings": [
+        "search_path=pg_catalog, public, pg_temp"
+      ],
+      "acl": [
+        "postgres=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "93f18d91b43474eb3aaab4d56cde1ba118d208af5903463fd0fc0481ff237775"
+    },
+    {
+      "signature": "enforce_recommendation_initial_state()",
+      "owner": "postgres",
+      "definer": false,
+      "settings": [
+        "search_path=pg_catalog, public, pg_temp"
+      ],
+      "acl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "cd309cddbc1345fc820e1cb253d9949d806126f5dad04edac6cfa6ff03b70d8a"
+    },
+    {
+      "signature": "nexora_guard_membership()",
+      "owner": "postgres",
+      "definer": false,
+      "settings": [
+        "search_path=pg_catalog, public, pg_temp"
+      ],
+      "acl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "df701a97367a30b2eda1e10047d3d4aaa94105a4dc9f9f9b768cbcbfb938760c"
+    },
+    {
+      "signature": "nexora_check_single_owner()",
+      "owner": "postgres",
+      "definer": true,
+      "settings": [
+        "search_path=pg_catalog, public, pg_temp"
+      ],
+      "acl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "ae6f5885daa482573b798e6c4a27fc3b9a7c5a29a7d29239819f3093fea756e0"
+    },
+    {
+      "signature": "save_pos_product(uuid,jsonb,uuid)",
+      "owner": "postgres",
+      "definer": true,
+      "settings": [
+        "search_path=pg_catalog, public, pg_temp"
+      ],
+      "acl": [
+        "postgres=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "21a3482f05be61076cb209720a680be980bb05a4c795b0342268eeba4586b5d5"
+    },
+    {
+      "signature": "refresh_recommendations(uuid,jsonb)",
+      "owner": "postgres",
+      "definer": true,
+      "settings": [
+        "search_path=pg_catalog, public, pg_temp"
+      ],
+      "acl": [
+        "postgres=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "f629fb9e55691c9c0c707bd22bf31e08a91c758e81dd15308f48cb59edf6d1be"
+    },
+    {
+      "signature": "propose_autopilot_actions(uuid,jsonb)",
+      "owner": "postgres",
+      "definer": true,
+      "settings": [
+        "search_path=pg_catalog, public, pg_temp"
+      ],
+      "acl": [
+        "postgres=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "2c1770ceeda42d1aa42470324481209bd792922c6ef89bca5fa4a6c51648a3d2"
+    },
+    {
+      "signature": "transition_recommendation_status(uuid,text,text)",
+      "owner": "postgres",
+      "definer": true,
+      "settings": [
+        "search_path=pg_catalog, public, pg_temp"
+      ],
+      "acl": [
+        "postgres=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "d4606d43ea540e81c728af3b9f6c2b412e9dc60093f25afcb8f279d33b5f7a5e"
+    },
+    {
+      "signature": "process_pos_checkout_v26a(uuid,uuid,numeric,text,jsonb,uuid)",
+      "owner": "postgres",
+      "definer": false,
+      "settings": [
+        "search_path=pg_catalog, public, pg_temp"
+      ],
+      "acl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres",
+        "authenticated=X/postgres"
+      ],
+      "definitionSHA256": "14f9e78859d7f5cdc5c858cf3310092f1b4116372ebb7b220ded6a4efa1a03cc"
+    },
+    {
+      "signature": "transfer_business_ownership(uuid,uuid)",
+      "owner": "postgres",
+      "definer": true,
+      "settings": [
+        "search_path=pg_catalog, public, pg_temp"
+      ],
+      "acl": [
+        "postgres=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "767deba9d8c852312014ffda09de8be18a4a5871a8ef94d34e43be16f3db4c43"
+    },
+    {
+      "signature": "nexora_record_expense_event()",
+      "owner": "postgres",
+      "definer": true,
+      "settings": [
+        "search_path=pg_catalog, public, pg_temp"
+      ],
+      "acl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "definitionSHA256": "a48cb8769f391f5e11134f2a72f221a16b032c907e19deea6c575cee6a7422c9"
+    }
+  ],
+  "migrationHashes": [
+    {
+      "file": "0001_nexora_foundation.sql",
+      "sha256": "17bdf30639a253d626980f9b65ebeb032e340ec5179adf3c147b565aa9e59dc8",
+      "expected": "17bdf30639a253d626980f9b65ebeb032e340ec5179adf3c147b565aa9e59dc8"
+    },
+    {
+      "file": "0002_create_business_rpc.sql",
+      "sha256": "2cd6644fcc870b8c7c704118c5b551799f3f5fc90b5b1c0c62356f5d2ef6eff7",
+      "expected": "2cd6644fcc870b8c7c704118c5b551799f3f5fc90b5b1c0c62356f5d2ef6eff7"
+    },
+    {
+      "file": "0003_data_hub_rows.sql",
+      "sha256": "0dfd6eb56602ad708b03156d676d17a1ebeeb3a178d67cbf0133fd6b7458f58b",
+      "expected": "0dfd6eb56602ad708b03156d676d17a1ebeeb3a178d67cbf0133fd6b7458f58b"
+    },
+    {
+      "file": "0004_goals.sql",
+      "sha256": "d0867db78b2471aee9d82a397306d1bc060068f18c117c1a115a72fe31e519c2",
+      "expected": "d0867db78b2471aee9d82a397306d1bc060068f18c117c1a115a72fe31e519c2"
+    },
+    {
+      "file": "0005_workspace_roles_and_quality.sql",
+      "sha256": "c130d934ed42977ff7b964fa23130cc850cc19ec1335aca8856e2ae795141113",
+      "expected": "c130d934ed42977ff7b964fa23130cc850cc19ec1335aca8856e2ae795141113"
+    },
+    {
+      "file": "0006_pos_schema.sql",
+      "sha256": "f1e5e8f5bb641ed00aba74fb91c62b5ef8c64904669f3487884f5b0f467d0e4c",
+      "expected": "f1e5e8f5bb641ed00aba74fb91c62b5ef8c64904669f3487884f5b0f467d0e4c"
+    },
+    {
+      "file": "0007_pos_hardening.sql",
+      "sha256": "a1b41440cdb9389a7b32ae30513b7012500548a796a6acdc397001a204159402",
+      "expected": "a1b41440cdb9389a7b32ae30513b7012500548a796a6acdc397001a204159402"
+    },
+    {
+      "file": "0008_operational_platform.sql",
+      "sha256": "4abc3e3217d9aa9d949a440af3abbd725e0676333072bcf927cac94fb68980b2",
+      "expected": "4abc3e3217d9aa9d949a440af3abbd725e0676333072bcf927cac94fb68980b2"
+    },
+    {
+      "file": "0009_pos_transaction_lock.sql",
+      "sha256": "05e041d9981d9841930bd544a7b451f7b8b605ba163dd57e4574402211aacc0e",
+      "expected": "05e041d9981d9841930bd544a7b451f7b8b605ba163dd57e4574402211aacc0e"
+    },
+    {
+      "file": "0010_product_sku_constraint.sql",
+      "sha256": "b392a1452691f24b65e15a3bc996331ca632d53c2a57760ee6608c4e1a483e10",
+      "expected": "b392a1452691f24b65e15a3bc996331ca632d53c2a57760ee6608c4e1a483e10"
+    },
+    {
+      "file": "0011_inventory_constraints.sql",
+      "sha256": "0b8f511fb2f4a45c34ac900c1ff355d17070d93017a0d9553188930853aefa05",
+      "expected": "0b8f511fb2f4a45c34ac900c1ff355d17070d93017a0d9553188930853aefa05"
+    },
+    {
+      "file": "0012_purchase_stock_fixes.sql",
+      "sha256": "dd5654fef22c1b7b4f0ff3a13394d7f168e3aabfa6ee5f7c198e75892bf56687",
+      "expected": "dd5654fef22c1b7b4f0ff3a13394d7f168e3aabfa6ee5f7c198e75892bf56687"
+    },
+    {
+      "file": "0013_order_idempotency.sql",
+      "sha256": "a957406208243232eba64ce13bc814cfe278c115e9473ce14b4328e30cc3a295",
+      "expected": "a957406208243232eba64ce13bc814cfe278c115e9473ce14b4328e30cc3a295"
+    },
+    {
+      "file": "0014_harden_returns.sql",
+      "sha256": "9dc47edbaf8301ee8794b790c258c2c25d3d8992f9a2f7c1b17dab7210fa95a1",
+      "expected": "9dc47edbaf8301ee8794b790c258c2c25d3d8992f9a2f7c1b17dab7210fa95a1"
+    },
+    {
+      "file": "0015_add_customer_is_active.sql",
+      "sha256": "d04ccf7545e534d8320f3627407e0805a7b2d07b8c50cbee64c31ce59287b133",
+      "expected": "d04ccf7545e534d8320f3627407e0805a7b2d07b8c50cbee64c31ce59287b133"
+    },
+    {
+      "file": "0016_fix_customer_rls.sql",
+      "sha256": "e1db2859414cd937c01d91da3b9780b11ea330485e73525c8d827686b13efec1",
+      "expected": "e1db2859414cd937c01d91da3b9780b11ea330485e73525c8d827686b13efec1"
+    },
+    {
+      "file": "0017_decision_scenarios.sql",
+      "sha256": "646e6ef1e964b70cc51d18eef21b44dcf84aa8773e920074e55e4de46977d385",
+      "expected": "646e6ef1e964b70cc51d18eef21b44dcf84aa8773e920074e55e4de46977d385"
+    },
+    {
+      "file": "0018_recommendations.sql",
+      "sha256": "049579698b2a3317202f460e692eb796a744ebadc1032a7331d2fd416a17f71a",
+      "expected": "049579698b2a3317202f460e692eb796a744ebadc1032a7331d2fd416a17f71a"
+    },
+    {
+      "file": "0019_autopilot_governance.sql",
+      "sha256": "7857c35f7b69102124950cab03bde8aa360e0dd799f81590a7f4e3a1946d3b1f",
+      "expected": "7857c35f7b69102124950cab03bde8aa360e0dd799f81590a7f4e3a1946d3b1f"
+    },
+    {
+      "file": "0020_add_returned_order_status.sql",
+      "sha256": "debdabe685f41fc1c538e65b6b18b3c3d6644c43f83425c9a720579288fe8758",
+      "expected": "debdabe685f41fc1c538e65b6b18b3c3d6644c43f83425c9a720579288fe8758"
+    },
+    {
+      "file": "0021_fix_pos_return_overload.sql",
+      "sha256": "1cc82aaed1e41dace890009d10eff0c2a0091b095165d15c0da1dde66115eb21",
+      "expected": "1cc82aaed1e41dace890009d10eff0c2a0091b095165d15c0da1dde66115eb21"
+    },
+    {
+      "file": "0022_phase25_integrity_boundaries.sql",
+      "sha256": "52ca75cee5522be22745ccfe7ebf698f28256902ced8c9413ed76f8c2878c98f",
+      "expected": "52ca75cee5522be22745ccfe7ebf698f28256902ced8c9413ed76f8c2878c98f"
+    },
+    {
+      "file": "0023_phase25_atomic_operations.sql",
+      "sha256": "10155df09f07dbc5f1aeb389d6f9850184c282648a56ffb496362c9594706ae8",
+      "expected": "10155df09f07dbc5f1aeb389d6f9850184c282648a56ffb496362c9594706ae8"
+    },
+    {
+      "file": "0024_phase25_governed_decisions.sql",
+      "sha256": "456a319151a6cb85402fea2f58e79a3b89648699677de9759694eb046afdd474",
+      "expected": "456a319151a6cb85402fea2f58e79a3b89648699677de9759694eb046afdd474"
+    },
+    {
+      "file": "0025_phase26a_ownership.sql",
+      "sha256": "df9a0007e845d47a4e8de874a246226f34120c970a9ba05f023343655adb81ac",
+      "expected": "df9a0007e845d47a4e8de874a246226f34120c970a9ba05f023343655adb81ac"
+    },
+    {
+      "file": "0026_phase26a_expense_integrity.sql",
+      "sha256": "dd23b024edb7d67ba2b8bf22d0dc7b7efbf1577bdeb212a15168c92e9c4c9bd6",
+      "expected": "dd23b024edb7d67ba2b8bf22d0dc7b7efbf1577bdeb212a15168c92e9c4c9bd6"
+    },
+    {
+      "file": "0027_phase26a_privileges.sql",
+      "sha256": "588970e25707c67370368d597a184deba90598b425e27b62f79944c42f2f4a16",
+      "expected": "588970e25707c67370368d597a184deba90598b425e27b62f79944c42f2f4a16"
+    },
+    {
+      "file": "0028_phase26a_checkout_contract.sql",
+      "sha256": "04b0efc4a52706126a1942661738510c4cef60d99521029e0bc17b015c023d1c",
+      "expected": "04b0efc4a52706126a1942661738510c4cef60d99521029e0bc17b015c023d1c"
+    }
+  ]
+}

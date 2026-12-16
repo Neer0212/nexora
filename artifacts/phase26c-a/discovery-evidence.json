@@ -1,0 +1,50 @@
+{
+  "observedAt": "2026-11-20T14:03:00.426Z",
+  "project": {
+    "ref": "zhkvjxttphydtzpbraak",
+    "origin": "https://zhkvjxttphydtzpbraak.supabase.co",
+    "name": "nexora-staging",
+    "healthy": true,
+    "plan": "Free",
+    "compute": "Nano",
+    "region": "Singapore",
+    "lastMigration": "fix_pos_return_overload",
+    "lastBackup": "No backups"
+  },
+  "dashboard": {
+    "visited": [
+      "https://supabase.com/dashboard/project/zhkvjxttphydtzpbraak",
+      "https://supabase.com/dashboard/project/zhkvjxttphydtzpbraak/database/schemas",
+      "https://supabase.com/dashboard/project/zhkvjxttphydtzpbraak/database/roles"
+    ],
+    "projectRolesDisplayed": [
+      "postgres"
+    ],
+    "serviceReadRole": {
+      "name": "supabase_read_only_user",
+      "login": true,
+      "bypassRLS": true,
+      "superuser": false,
+      "createRole": false,
+      "createDatabase": false,
+      "replication": false,
+      "effectiveGrants": "NOT VERIFIED",
+      "credential": "NOT OBTAINED"
+    },
+    "SQLExecuted": false,
+    "configurationChanged": false
+  },
+  "CLI": {
+    "version": "3.1.0",
+    "officialCachedBinaryVerified": true,
+    "whoamiExit": 0,
+    "parsedJSONResponse": true,
+    "authenticatedResponse": true,
+    "rawAccountOutputSuppressed": true,
+    "credentialsDirectlyRead": false,
+    "projectsListed": false,
+    "SQLExecuted": false
+  },
+  "dedicatedAccess": "BLOCKED",
+  "productionAccessed": false
+}

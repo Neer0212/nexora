@@ -1,3 +1,5 @@
+import { parseDate } from "@/lib/data-utils"
+
 type SaleItem = {
   id?: string
   quantity?: number
@@ -20,8 +22,11 @@ type SaleOrder = {
  * Allocate the authoritative order total (including tax/discount) across recorded lines;
  * cumulative rounding keeps their sum exact to the cent. No historical values are written.
  */
-export function operationalSalesRows(order: SaleOrder) {
+export function operationalSalesRows(order: SaleOrder, options: { validateSource?: boolean } = {}) {
   if (!["confirmed", "completed", "returned"].includes(order.status)) return []
+  if (options.validateSource && (order.total_amount === null || order.total_amount === undefined || String(order.total_amount).trim() === "")) {
+    throw new Error("Operational order amount was unusable.")
+  }
   const total = Number(order.total_amount)
   if (!Number.isFinite(total)) throw new Error(`Invalid recorded order amount: ${order.id}`)
   const common = {
@@ -34,7 +39,13 @@ export function operationalSalesRows(order: SaleOrder) {
     customer_name: (order.customer as { name?: string } | null)?.name || "Walk-in",
     source: "operational-ledger",
   }
+  if (options.validateSource && !parseDate(order.order_date)) {
+    throw new Error("Operational order date was unusable.")
+  }
   const items = [...(order.items ?? [])].sort((a, b) => (a.id ?? "").localeCompare(b.id ?? ""))
+  if (options.validateSource && items.some((item) => item.quantity === null || item.quantity === undefined || !Number.isFinite(Number(item.quantity)))) {
+    throw new Error("Operational order quantity was unusable.")
+  }
   const weights = items.map(item => Number(item.total_amount))
   const sum = weights.reduce((a, b) => a + b, 0)
   // Missing/unusable detail cannot justify fabricated product revenue. Retain the

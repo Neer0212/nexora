@@ -1,0 +1,112 @@
+{
+  "date": "2026-11-20T14:15:15.331Z",
+  "branch": "fix/security-remediation-phase-2",
+  "head": "ceb9ea529d02fe770d46e5d3c20cef48121e9a75",
+  "status": "?? PHASE_2_6C_A_ACCESS_DISCOVERY.md\n?? PHASE_2_6C_A_CATALOG_INSPECTION_PLAN.md\n?? PHASE_2_6C_A_HISTORICAL_PREFLIGHT_PLAN.md\n?? PHASE_2_6C_A_READINESS_DECISION.md\n?? PHASE_2_6C_A_READ_ONLY_ROLE_PROPOSAL.md\n?? PHASE_2_6C_A_SECURITY_AND_CREDENTIAL_HANDLING.md\n?? artifacts/phase26a/dependency-tree.stderr\n?? artifacts/phase26a/npm-audit-full.stderr\n?? artifacts/phase26a/npm-audit-production.stderr\n?? artifacts/phase26a/typescript.log\n?? artifacts/phase26a/vite-patch-version.stderr\n?? artifacts/phase26a/whitespace.stderr\n?? artifacts/phase26b/typescript.log\n?? artifacts/phase26b/vite-cache/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/results.json\n?? artifacts/phase26c-a/baseline.json\n?? artifacts/phase26c-a/discovery-evidence.json\n?? artifacts/phase26c-a/final-preservation.json\n?? artifacts/phase26c-a/prepared-query-inventory.json\n?? scripts/phase26c-a/catalog.sql\n?? scripts/phase26c-a/connection-config.example.json\n?? scripts/phase26c-a/extend-plan.mjs\n?? scripts/phase26c-a/historical-aggregate-reads.sql\n?? scripts/phase26c-a/historical-templates.sql\n?? scripts/phase26c-a/inspect.ps1\n?? scripts/phase26c-a/inspection-plan.json\n?? scripts/phase26c-a/prepare.mjs",
+  "trackedChanged": "",
+  "staged": "",
+  "preservationFailures": [],
+  "priorFilesPreserved": 782,
+  "originalExcluded": [
+    "artifacts/phase26a/dependency-tree.stderr",
+    "artifacts/phase26a/npm-audit-full.stderr",
+    "artifacts/phase26a/npm-audit-production.stderr",
+    "artifacts/phase26a/typescript.log",
+    "artifacts/phase26a/vite-patch-version.stderr",
+    "artifacts/phase26a/whitespace.stderr",
+    "artifacts/phase26b/typescript.log",
+    "artifacts/phase26b/vite-cache/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/results.json"
+  ],
+  "newFiles": [
+    {
+      "path": "PHASE_2_6C_A_ACCESS_DISCOVERY.md",
+      "sha256": "eb2eb3ebeaabbf0577ac66b36893c5330e97aa848bd97b18d60c0d41bc4e5555"
+    },
+    {
+      "path": "PHASE_2_6C_A_CATALOG_INSPECTION_PLAN.md",
+      "sha256": "7d9b8604099e9a4e75d39f378c9d03e2e68bb2a02b10dac9ce1795bc9d2efeca"
+    },
+    {
+      "path": "PHASE_2_6C_A_HISTORICAL_PREFLIGHT_PLAN.md",
+      "sha256": "203132fd0d11ee3e346a5dd3df450c76b0621debd94bff093ad11670747b43fc"
+    },
+    {
+      "path": "PHASE_2_6C_A_READINESS_DECISION.md",
+      "sha256": "a3ec7e1652053e0800cabe5a4a1169a098aa0f08bee6721a91d2398cc3aa8814"
+    },
+    {
+      "path": "PHASE_2_6C_A_READ_ONLY_ROLE_PROPOSAL.md",
+      "sha256": "fd865386d6ae59937c826e596b3ae71946000b5c17df6f231e7b35496a7a6978"
+    },
+    {
+      "path": "PHASE_2_6C_A_SECURITY_AND_CREDENTIAL_HANDLING.md",
+      "sha256": "6d6cc9edda6c8ff4750e094abc78a10737cd870befd1dbf4eb78861d9a55c579"
+    },
+    {
+      "path": "artifacts/phase26c-a/baseline.json",
+      "sha256": "b51805e514be513b105118a35bfd2c3c3bf84867e06e7866350168119f919403"
+    },
+    {
+      "path": "artifacts/phase26c-a/discovery-evidence.json",
+      "sha256": "fa351cfc292fc8d459a9e79988cabb56ba3aa08a0937776563e08f78fb113d2a"
+    },
+    {
+      "path": "artifacts/phase26c-a/final-preservation.json",
+      "sha256": null
+    },
+    {
+      "path": "artifacts/phase26c-a/prepared-query-inventory.json",
+      "sha256": "8ab2ea21f4344dd3caf1f3d0c32ac08e19ecf017a6c7d30cfca09604ae0592e4"
+    },
+    {
+      "path": "scripts/phase26c-a/catalog.sql",
+      "sha256": "2734c801531b94ca8ed6dfb47759c2ba53a40897839fcc81891115213260bf2c"
+    },
+    {
+      "path": "scripts/phase26c-a/connection-config.example.json",
+      "sha256": "dc127284375cd62c820c966562ef41e576edf8cc0ea22f9943070f743ebab196"
+    },
+    {
+      "path": "scripts/phase26c-a/extend-plan.mjs",
+      "sha256": "28062d9b5695564a8ec5b0e4830c99db4039e9d5e3c18934d919dfaab32d84e1"
+    },
+    {
+      "path": "scripts/phase26c-a/historical-aggregate-reads.sql",
+      "sha256": "8ba3610111b691e4a3ee50f9d0dc875119c5fb8db7aee99201b84849ef51975b"
+    },
+    {
+      "path": "scripts/phase26c-a/historical-templates.sql",
+      "sha256": "41de25b8a6097ec6c1d683adb7b6d0a52ee2d5f8f8b0fbcf76f7c569536afa4e"
+    },
+    {
+      "path": "scripts/phase26c-a/inspect.ps1",
+      "sha256": "5fa9120d3c70c9f0ca7fa93b609ee171be82f6a2573b879dcef8d1eee65559d3"
+    },
+    {
+      "path": "scripts/phase26c-a/inspection-plan.json",
+      "sha256": "3c964d3d4e2e66f9dc54f78678a5413554b39c1e6006f6a934bc652ea4ac324d"
+    },
+    {
+      "path": "scripts/phase26c-a/prepare.mjs",
+      "sha256": "5ff96a8c51ca1bbb9499ab377ab3952c7b7d98fc1136235cd50e53ed5bdf3295"
+    }
+  ],
+  "prepared": {
+    "catalog": 22,
+    "historical": 101,
+    "tenantEdges": 22,
+    "appCalls": 16,
+    "selectShape": true,
+    "PowerShellSyntax": "PASS",
+    "nodeSyntax": "PASS",
+    "planOnlyRun": "PASS"
+  },
+  "roleProvisioned": false,
+  "SQLExecuted": false,
+  "databaseConnectionOpened": false,
+  "secretsPrinted": false,
+  "productionAccessed": false,
+  "reportMissingLinks": [],
+  "archiveMatches": true,
+  "selfHashPolicy": "Final manifest includes its own path with null hash to avoid self-reference; all other new-file hashes recorded."
+}

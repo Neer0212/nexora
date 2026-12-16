@@ -1,0 +1,3315 @@
+{
+  "observedAt": "2026-11-20T14:03:32.785Z",
+  "checkpoint": "ceb9ea529d02fe770d46e5d3c20cef48121e9a75",
+  "knownConfiguration": {
+    ".env.staging.local": {
+      "exists": true,
+      "keys": [
+        "NEXT_PUBLIC_NEXORA_ENVIRONMENT",
+        "NEXT_PUBLIC_SUPABASE_URL",
+        "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"
+      ],
+      "stagingURLMatches": true,
+      "publicKeyPopulated": true,
+      "dedicatedConnectionConfigured": false
+    },
+    "supabase/.temp/project-ref": {
+      "exists": true,
+      "stagingRefMatches": true
+    },
+    "supabase/.temp/postgres-version": {
+      "exists": true,
+      "version": "17.11.0.018"
+    }
+  },
+  "populatedCredentialVariableNames": [],
+  "clients": {
+    "psql": false,
+    "pgNodeInstalled": false,
+    "dockerPathVisible": false
+  },
+  "files": [
+    {
+      "path": ".agents/skills/deploy-to-vercel/SKILL.md",
+      "sha256": "0df550ec39472fa202d752754fddf797b5b7a605cf63aaad06462aea577aa6a7"
+    },
+    {
+      "path": ".agents/skills/deploy-to-vercel/resources/deploy-codex.sh",
+      "sha256": "98f7cde5ef5238d64ba1c2c0c111aca27c26e4c49466e5091df98db9d50a7827"
+    },
+    {
+      "path": ".agents/skills/deploy-to-vercel/resources/deploy.sh",
+      "sha256": "47b3be77452c7ca1ff0868181dec0a3b11fd01336a53eaea77410d52b82c9a36"
+    },
+    {
+      "path": ".agents/skills/design-taste-frontend/SKILL.md",
+      "sha256": "2e064e92aca020b2e0bad69326fe7ea55d59005ed53d1a8cbce1bd135d44b8b3"
+    },
+    {
+      "path": ".agents/skills/vercel-cli-with-tokens/SKILL.md",
+      "sha256": "238d7b90660e02c4bc4bf18084aef11923e3f95385fb54e436e0d264a59c8b08"
+    },
+    {
+      "path": ".agents/skills/vercel-composition-patterns/AGENTS.md",
+      "sha256": "ad5b5de8eef5c67b7fa370ea8f9ca79e9e17e3c1727e71af612b699fc90c9c90"
+    },
+    {
+      "path": ".agents/skills/vercel-composition-patterns/README.md",
+      "sha256": "d6dc98821fb02558c54faf6cd39e5af15837b808c25c0fb4f16e4ec66b9f595c"
+    },
+    {
+      "path": ".agents/skills/vercel-composition-patterns/SKILL.md",
+      "sha256": "fb8f849b4d46c0c4d364ae6fb398a5cb693b54f9a4c31765a1ec0689c7cb93d5"
+    },
+    {
+      "path": ".agents/skills/vercel-composition-patterns/metadata.json",
+      "sha256": "ace7d193472295f0f224948554406dfd6fe378b7f1f000d00020daa4d96f7ea5"
+    },
+    {
+      "path": ".agents/skills/vercel-composition-patterns/rules/_sections.md",
+      "sha256": "738f4d5a8f96e939d5a2d38e59b53613074a173c2b9207ab813fd72f417f4f9f"
+    },
+    {
+      "path": ".agents/skills/vercel-composition-patterns/rules/_template.md",
+      "sha256": "d688f7c382511d1354bbaf05accdf0c93b5c2ce1d2ab60ab4cc217120fc29f8f"
+    },
+    {
+      "path": ".agents/skills/vercel-composition-patterns/rules/architecture-avoid-boolean-props.md",
+      "sha256": "bf497b4166c70efca0328558ff3b30cf16bccd94bdc321adf5fa690d759739cb"
+    },
+    {
+      "path": ".agents/skills/vercel-composition-patterns/rules/architecture-compound-components.md",
+      "sha256": "dfad1d28de90868a8b8311a3974f5b89648a2a8208caa316ff63ead0b6194914"
+    },
+    {
+      "path": ".agents/skills/vercel-composition-patterns/rules/patterns-children-over-render-props.md",
+      "sha256": "6e44da5931fcb09f2d631a462324035fb4d42d0a4ddbf4064ae1bddd2cbe387c"
+    },
+    {
+      "path": ".agents/skills/vercel-composition-patterns/rules/patterns-explicit-variants.md",
+      "sha256": "b741d51cefc5bad25ae725a3e8791b47198cdb576aa5f34e609e13b4e910d2d9"
+    },
+    {
+      "path": ".agents/skills/vercel-composition-patterns/rules/react19-no-forwardref.md",
+      "sha256": "10ab8f9b640133f371c327ebbdde0169d94fdf9684c6798f135d5f0f5efd2b21"
+    },
+    {
+      "path": ".agents/skills/vercel-composition-patterns/rules/state-context-interface.md",
+      "sha256": "1d6923baa2726aa2fd8f3d75b7e820e895f89efc4c42d9f71cff229cbe21cb41"
+    },
+    {
+      "path": ".agents/skills/vercel-composition-patterns/rules/state-decouple-implementation.md",
+      "sha256": "1b8757b07e62d869c4019f40cf75545516cc86386896b429090b2a54b13f301f"
+    },
+    {
+      "path": ".agents/skills/vercel-composition-patterns/rules/state-lift-state.md",
+      "sha256": "2c70589fc7c8e2104269d1fda424f005daa470d38e1efe3feef32e0dd01d2ead"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/AGENTS.md",
+      "sha256": "5d382382ba9d70bd991c82c005011d3f41b024991cb11a2495af5fc478699e61"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/CONTRIBUTING.md",
+      "sha256": "f8a975ecef907ab93c3a449e22fc7ea6fd6acb1d303bfe9d44964a5c44ee2d19"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/README.md",
+      "sha256": "1506198385e351153e1ac29c7f4ba22ed8ea86c8056ac1ae7d865b816abfcbd4"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/SKILL.md",
+      "sha256": "3675219c3b9622513696dd359ff70a8fa38c0b3c3b554b237e10f2b4807fcfb3"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/auth-route.mjs",
+      "sha256": "dd1d9e8523f631cd105682c63ad307367ab829d5865097163350879fc627d3ef"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/budget-summary.mjs",
+      "sha256": "d9d71d473b10edc67d263e240cf53523a5f59ae43090a1d2b45e1e0682626102"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/citations.mjs",
+      "sha256": "eed963ac0e10248cbff544df5cc73ceb8d0624b53b0d5c0ea6a771a3b8cc1b8a"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/cost-coverage.mjs",
+      "sha256": "953c5dabf06103df959e662b874cecf69d76c30f8e6b387927e970beb96770c0"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/dedup-recs.mjs",
+      "sha256": "ce9e0241e7b8ebbad69347bebdf6b762c68fb61ec1a489847d4e6e69b452dfc8"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/deep-dive.mjs",
+      "sha256": "527b824949cdde0f21a73e2e8b32733ffac18a1c4c8b33ffa1d0b2018c3d6ef2"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/display-labels.mjs",
+      "sha256": "653be67a2d2919693da5fd9e2a6849cbb7a577d2986154f7b5d5c00f4e438560"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/extract-claims.mjs",
+      "sha256": "da4cfceb91e50b6389bf8224429562c2aaa1a3946a0e24d3eb90b909d0e66f07"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/framework-support.mjs",
+      "sha256": "13427d9e0dc29029d3f4d25d1b1ed4077922732fee21da16b1e580e7ec80eb0d"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/gates/build-minutes-fanout.mjs",
+      "sha256": "ddc951d308f924b5dece47967b472c40ef58c48d28fafba6f6f393c5ee3e53f1"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/gates/cold-start.mjs",
+      "sha256": "e160d89fafedd0a0721965caa32d8fe9ad10b5bfe6280e11651c46e3d8d5c2a7"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/gates/contract.mjs",
+      "sha256": "4330a1cf32f45090593c7c728de04768ae6fd71f9d491569df9e466bc351fadc"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/gates/cwv-poor.mjs",
+      "sha256": "23d5d0b3e7b3af0de8f225e605a5b483e36da3e69b176bfc53124dd91a2c4db5"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/gates/external-api-slow.mjs",
+      "sha256": "2321b7812b1425b359178492003b0a62bbb0fb34a53d2568f2e8780b4cc79146"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/gates/hard-gates.mjs",
+      "sha256": "aaf260b07ae659f158b62b65a7362ac274c59b4e702359b608dfe3ce0ec18d92"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/gates/index.mjs",
+      "sha256": "bf8f0ad6dff94569058e623e651eb903218c5492406c2833e2e22964b085cfef"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/gates/isr-overrevalidation.mjs",
+      "sha256": "9b010dd9338fc3b47f3e061a7f13aa4399248a6b87efc23838de49a60697d568"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/gates/middleware-heavy.mjs",
+      "sha256": "048793ef7307df74d10342406ce36cdf8ec403e57ddb700a301955da648ba5f0"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/gates/observability-events-attribution.mjs",
+      "sha256": "a99e5bdd4f8778ee2b92c7dea97ae0cdab9315f5e8236cf8dee6d6a0cfd695e1"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/gates/platform-bot-protection.mjs",
+      "sha256": "7505f467bf40d2aa841bb94edbc36ea1835e08a89c932f0d57c25537aca53d07"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/gates/platform-fluid-compute.mjs",
+      "sha256": "409be484acdb0c960df725da21614d36f94f630706e8606f6cc49568d7e147a8"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/gates/region-misconfig.mjs",
+      "sha256": "e18bba5dbb01810da2e273a1ff9e8b10d9a4ce70452d78de2b9d987217cc7737"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/gates/route-errors.mjs",
+      "sha256": "6e85eef6d64004dfb1a43b7b8417d9a8c5343fdd476b93a325dfd78943fffbcc"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/gates/scanner-driven.mjs",
+      "sha256": "76ccecd6378646159cf0aacce3b3283bc8182a8daeeca25fcd583fbcdf6ee66c"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/gates/select-candidates.mjs",
+      "sha256": "45f1bb8c347dff41abdefdbfd78962c345e949266a0e20c8aff8e95d6c1bd24a"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/gates/slow-route.mjs",
+      "sha256": "33864586e68065ed7c3b79b0a8a99ea14ac85e81cb58777d539d660840d41d0c"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/gates/types.d.ts",
+      "sha256": "afcf0aaece81d07a0f233c654762258ef6ac19766a124c29b712f42e9f40daa0"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/gates/uncached-route.mjs",
+      "sha256": "43b9f8a5cb1003f37a324fd643578b2b75dafe1ac747dab8c6c81ff92f8b5019"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/gates/usage-spike-triage.mjs",
+      "sha256": "e7721a48f0abdb80109e42a163051b7ac778ff261d0e137dac7ff1a35a93c5cc"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/grade-recommendation.mjs",
+      "sha256": "bc28e318779be4c5e8a7da87c9ed287df7cbc61458a6b9622aaf0885f3bb9b8c"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/impact-label.mjs",
+      "sha256": "0d49fd1595eef037374d0e89549158416793cf18f5764ef2f301ecf56bd01940"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/impact-magnitude.mjs",
+      "sha256": "6c207b1a7285477333269db3c3f892db9504564f6009d8e7108cad5d8c89f486"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/investigation-brief.mjs",
+      "sha256": "930578d28541d51eea39996ffaadce56826e078156d7435c3a3993eb6fdff523"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/observation-safety.mjs",
+      "sha256": "f42bea02cbb6ca0171470a8f78668dba193eafdd12a32b85240e615af411035f"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/project-facts.mjs",
+      "sha256": "dcaedcd352af67f83a14f842c0a5279eb63d80ef565702b11c1cdc11bfd6985e"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/queries.mjs",
+      "sha256": "8030d5a962b25f3a8bfebfd1356b5d2b2d4d861fd5ca2e7163fb64097622e711"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/reconcile-candidates.mjs",
+      "sha256": "ca5b36b25da60bef298d333b48723487ae51db05a0d62b98b8059486d4c6a705"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/render-report.mjs",
+      "sha256": "3014158c84159c8fe8ebf06aaa423bd5cc03d0e6ac9662d4417761a4bf64fa97"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/repo-root.mjs",
+      "sha256": "dfee6879894e5b9f0b93040882d1f3ed1613c7e89ffd03a1bf062f3413e2f996"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/route-normalize.mjs",
+      "sha256": "38884d34de5e79d56a90565837f876d2ce008228619aab8aaa7f323697dc713e"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/sanitizers/bot-protection-certainty.mjs",
+      "sha256": "ce3b4f3595ecbe229db2f9ae1f4dae9ae4ff381b362462b6ae23c2316160aec4"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/sanitizers/cache-tag-invalidation-certainty.mjs",
+      "sha256": "a69e51b12baa97c33c42d0b5745beb8de5130d86c07e42ac2495892ebca5d693"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/sanitizers/count-correct.mjs",
+      "sha256": "d2d552c103c5a353a4e794c0cc06addf21f2fce11be08144fa055b5bd9569412"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/sanitizers/function-duration-invocations.mjs",
+      "sha256": "c00d3b9bd67aac45bfcdf34506bdc208887b2e8ce6a9a67baf707c05b2fc53a0"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/sanitizers/index.mjs",
+      "sha256": "a6e0e4e7891d340a4d5c4b25bd7e6c51a41242d6b9c457e40c87b69653dadbff"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/sanitizers/middleware-conflict.mjs",
+      "sha256": "fe685e3f2398e5607fa4c6a0730194e2ae2ec40cf440922f75ff6f88d1f61153"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/sanitizers/missing-citation.mjs",
+      "sha256": "d565ba590aa2b097f71890ea1c074de37fd230c1a1052fd90a807b64fc350965"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/sanitizers/pre-release.mjs",
+      "sha256": "abe3b1883971d940b7c2eb259faa87307b93c3612a346e532815c015e5ad52bd"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/sanitizers/rate-limit.mjs",
+      "sha256": "d476164ce72ec8afcf5c3fad0bbd5e518249bce8d7f5898e42016d24d35f15c7"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/sanitizers/rendering-mode-mislabel.mjs",
+      "sha256": "e909669b56bab5a09f79a032d2b2f6ce3830a258ee887e94bfc4a507f47832dc"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/sanitizers/undeclared-dep.mjs",
+      "sha256": "2ad8a6dfb29b5137af387513ffa0e216538c1e95f8cd79a0881ec85c8bedf5ba"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/sanitizers/vercel-directive-strip.mjs",
+      "sha256": "66083a122893d450983505fdfc9e293949118ff19426957b41d25bd4c74c79db"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/sanitizers/window-units.mjs",
+      "sha256": "5b9e5606a4b92cc9b293e41512b196d36582f7045b474108bd23bbd08cd007c4"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/scanners/cache-components-suspense-dedupe.mjs",
+      "sha256": "c109f3f78c4b0b744982c7d1ae0b1ad24245cbf082554d68f0f70c0bc40dea1a"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/scanners/edge-heavy-import.mjs",
+      "sha256": "ee632a2963f1e848fc2176d1666f6506ed404c56baa8e645060bf0c578c7c477"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/scanners/force-dynamic.mjs",
+      "sha256": "fef2cab316dd681d2ba1487c4a536841f8fd27fcd3c7caa60acad5daf42c2ac2"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/scanners/headers-in-page.mjs",
+      "sha256": "59cab60aa0ea2e8bf9df055048cf888dfdc7d3d16baa0756dab68a5186526ef7"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/scanners/index.mjs",
+      "sha256": "1dd31050a616bf9ea1ab07b7850e158a85fd9c33d9ea307892f45ad8255a5a22"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/scanners/large-static-asset.mjs",
+      "sha256": "f253848437b8f0ba4b0aa0ddc9e48fd7dd253cacfeaef4c7e63165140e8f9886"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/scanners/max-age-without-s-maxage.mjs",
+      "sha256": "0aac0caaa18a7eaa134fb6c2b4c3807e7366a089076e15fe612290cf7af41497"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/scanners/middleware-broad-matcher.mjs",
+      "sha256": "a8fa5f3bcd05120418d3d318fda53327d25de9d114931d947022e4f03db589a0"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/scanners/missing-cache-headers.mjs",
+      "sha256": "f9f6a8443fd689432810229e482126c5584afff0661ab61a30ccecae2c9dd062"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/scanners/prisma-include-tree.mjs",
+      "sha256": "85c280c4716a68a907e3cf9595b8b5d7d16a1725f8afa1030a30a39a26925ca6"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/scanners/region-pin-in-config.mjs",
+      "sha256": "d25ad5e374fdaef6b2021b8e77981a8fc610aef8bbd8dffcbe9ca8bc03e0a426"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/scanners/source-maps-production.mjs",
+      "sha256": "f9192bccecefcd64fc398f3b0d70d7c991d6fe46f17a5ad837b1af7ec25532c0"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/scanners/sveltekit-prerender-missing.mjs",
+      "sha256": "d18e69b2495b3137dfbd8fda32c88683f95d6ba464d5741b65396955aa93b057"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/scanners/turbo-force-bypass.mjs",
+      "sha256": "57e46ccbe11ec92bed03d08d7543dd296e5c5b4b5e33c71565ddd8091f6c500d"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/scanners/unoptimized-image.mjs",
+      "sha256": "e44ff9c473142d00ed2d597c00007d8d4a52cf2fd89838802b5ba872abcb9ecd"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/scanners/use-cache-date-stamp.mjs",
+      "sha256": "c1fb36fbdd34ec7862bec790149cfe6622e9086f00b9cae9bc420cfb979ef6ec"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/support-topics.mjs",
+      "sha256": "600e2408e96f254992ee7f357c2f73adeafdd98d1b273d26119e32d209060b5d"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/throttle.mjs",
+      "sha256": "81e26c0dd5c63495958b31762c7c3b2f9be376ee548ff926177f7bfe5e501150"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/util.mjs",
+      "sha256": "94e76b1ac8247d0dd828706eeeb19625eaf2d637a9bc33f40f489f41033800ca"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/vercel.mjs",
+      "sha256": "1b25716f123e3bd0fdc26e9fb945d059b57081f17c04622b484144b9f7510b4f"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/verify-claim.mjs",
+      "sha256": "b3ab1c66aa9e3c6ebdff403c293645e75c3f577876cfc093686e05f22d698b48"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/lib/workspace-resolver.mjs",
+      "sha256": "22f9f3085c0567387211b75ac9bae38619ac2d004fa8f6513ebd72efc120a9b5"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/metadata.json",
+      "sha256": "3e152cfea4c4cc6c039bb88b6871293ea37e924943a33ca8e126e73427f2d47b"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/candidates.md",
+      "sha256": "ed7431925a6b059097b0994d4421437c2802a22809c79ad177a82f60f5576ff3"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/data-collection.md",
+      "sha256": "7a4b0bc7fb3b1e05d660d2745811cf81b7dd90b99cb4e92619bc6ec80e58e8e2"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/docs-library.json",
+      "sha256": "81907f8201cf349651566439926b6bcdac5e2daaa5649d227aa5ae812345794e"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/doctrine.md",
+      "sha256": "1837dde7bf821886939e725c1db2127cf921e34a1e182364f0ddb1eadc1cec65"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/observability-plus.md",
+      "sha256": "1d4dc55f6094dbe8286982dace63082a93fb966631184b3dd8b30e0558d4f58d"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/playbooks/README.md",
+      "sha256": "969e8cb9c147be0e73f63d5b67c32a98802599e52e70b6d9079a10869aaa445e"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/playbooks/ai-application.md",
+      "sha256": "eff6efe04d7c57be57fa5cf7acd0c8876e31a04c102f58891f2621608e6558ba"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/playbooks/api-service.md",
+      "sha256": "94cf012d769c946564fb08293425d58fe17a18ba79dcd604d64d177b7ffe93a8"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/playbooks/content-site.md",
+      "sha256": "21e4dde4a9866fe2fc1a5a3cb12e5b683ce3815cc6adba7e435c56dc24eccdca"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/playbooks/ecommerce.md",
+      "sha256": "542f86d2e683bfc19c38b781c588c39419f09ead132c17b22920da0d14903126"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/playbooks/marketing.md",
+      "sha256": "7834f9c6df9a5c25ae06996748225bcdbaa17fe5da29c5fde4ad55e3053c9e33"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/playbooks/saas.md",
+      "sha256": "ea93c7365dff71a31cbb13696a4a9fc4199ec6be117e8cc23964fff99cc220f4"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/playbooks/sveltekit.md",
+      "sha256": "49490c2b369be63c687bb6fda26a0915d9c478d3650a86532a535714722f2154"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/recommendations.md",
+      "sha256": "142e7001add9e3f2b86b7c104a889664c4d8ec8ba44360c15bc0fc140423306e"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/scanner-patterns.md",
+      "sha256": "5beb110d501809f2f7a433ce5ef706cb9ed2b562fd5da9b92d309313dcd02878"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/scoring.md",
+      "sha256": "7a000f6df591092d7012387af2c872ffb04a20438bda4da440689b7ebdc74b35"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/support-topics/README.md",
+      "sha256": "44bccf39c2298d19fca5b3336487fa58f1306d7a4318281319f249c858e097e7"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/support-topics/astro-edge-middleware-scope.md",
+      "sha256": "c3a207c1bfe616dc809501ae5f51bea068a30aad02bc3cfa0ccc4a327ed229ab"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/support-topics/astro-output-mode-and-isr.md",
+      "sha256": "b3c5eb7e9426796b85b6ad48fe23e654814250e4e58b0cf210684df08eb17a8f"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/support-topics/auth-preserving-parallelization.md",
+      "sha256": "d285d9c937e577fbf4f122f62d2375636010773f0db2b9ef370e893441b9d9ba"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/support-topics/bot-protection-product-guardrails.md",
+      "sha256": "686bbdd7a3a89239ac6bb18d5ad66ede7c696cb52ff9497c030ab9a7e9c6aa4d"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/support-topics/build-minutes-monorepo-fanout.md",
+      "sha256": "7b562223243a1202685713d57fa050f828db79b277444d9381892bd5f38fb0a7"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/support-topics/cache-components-static-shell-boundaries.md",
+      "sha256": "93b36344c29cf2743e008ee23de5dbe6260719cecc48b84ae1f44eb30d7681fd"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/support-topics/cache-components-suspense-dedupe-pitfall.md",
+      "sha256": "a3f66d8cefd5c1f5cac24789dc04aea3ff4d87ca9afcea6bd1b2e01e6abcd560"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/support-topics/cdn-cache-auth-safety.md",
+      "sha256": "8aed3fee6f4d98296c62e3a0774fb1572268e0552fdaf64d34dabca43e9b48da"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/support-topics/cold-start-initialization-bundle.md",
+      "sha256": "1e2d2ec912b3eebd702034a2f917b1128e8dcbf0c65e66d1c4ddfd9a3e375c18"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/support-topics/core-web-vitals-client-bottlenecks.md",
+      "sha256": "4b006ec10bf14420fca3ec979bcb380b9d32f78ea77bfcc82e29fa67a8e5df56"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/support-topics/database-egress-pooling-region.md",
+      "sha256": "47a3eca1e739bf3e18aeb0a9e1873c1881182fe4a26321fb65f4708e57161e02"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/support-topics/dynamic-rendering-traps.md",
+      "sha256": "224768605ce977e4c842117a53c441e95c47249e8b4c69de41ef4900cd53182d"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/support-topics/external-api-critical-path-platform.md",
+      "sha256": "8613716509e8f44cf4351113999aab19e29dac0bef452da64133bc3d7a142cef"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/support-topics/external-api-critical-path.md",
+      "sha256": "e08eecd9fcaebaed0ad55d148f10c8e95d3ffe2b91737be70342c4120a2cc250"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/support-topics/fast-data-transfer-payloads.md",
+      "sha256": "aaf7d2c53d7d383b4958ae87b9ef318cc9f6008877f8b7977a292d2f5b48f31f"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/support-topics/fluid-compute-caveats.md",
+      "sha256": "b9b6a727028f1c028fca50ef8168755b8dfe157fd1f6d37750a5c6524e906d00"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/support-topics/function-duration-io-and-after.md",
+      "sha256": "15b50e2eb999d828cf2ff5faa199b3aa83a6a01336cd93460207da32ab745108"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/support-topics/function-invocation-reduction.md",
+      "sha256": "15a92e6fda21fcf709d1c908534dfa18dec7ff6fa539acb2df6c627c7a502719"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/support-topics/function-region-misconfiguration-ttfb.md",
+      "sha256": "397658b952f4be5ade6b3d8a03c6236f3604d59113442f4d6f2a76fed15f0d6e"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/support-topics/image-optimization-cost-control.md",
+      "sha256": "cd6647ae437aa75e9825c9da0a77b4e6667ed6f6ed3eadef64904c5ab03c7b45"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/support-topics/isr-revalidation-static-generation.md",
+      "sha256": "60cf34c8cfbf3aeab85addc0371a95c13f3d1d395ec9c4d613158dc540cd24bc"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/support-topics/middleware-proxy-edge-cost.md",
+      "sha256": "fcd18912c0af203fc17b76684a5845487ecf55c4c1331df76d58e135316e1e60"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/support-topics/next-fetch-revalidate-floor.md",
+      "sha256": "95ce57d23d17f541c459925601c418623618473ad922b5c5fb58dd0b6a9b4b51"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/support-topics/next-font-cls-self-hosting.md",
+      "sha256": "4738cb6e9a3cd540ee66c18826c16a3ca43af0a9218ca0271273fc4bc5e9383c"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/support-topics/next-heavy-ui-lazy-load-boundaries.md",
+      "sha256": "eed29b9f057bdc21d9406e51f653d876b3b64d7934b15d02b4ebb71ffbb3d64f"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/support-topics/next-image-lcp-preload-sizes.md",
+      "sha256": "c12c41110628f2e69d3c6180d978fa13139835bea47413aeea414cdf9075d034"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/support-topics/next-route-handler-get-cache-defaults.md",
+      "sha256": "1f7a44c58207f510ea8e5ec42d09af45274cbeb3e741a255ed41ea0924c33733"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/support-topics/next-script-third-party-strategy.md",
+      "sha256": "c4a9cacb5c988c3f6fa51df3c5c4632291bc72a2c05ee18e8b1396fdc0f9eea3"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/support-topics/nextjs-version-cache-semantics.md",
+      "sha256": "99ab8757a30c2e8e62804fd8d1d34ad9e58b175f396dcb47398e5da7970f0ffb"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/support-topics/not-found-catchall-request-waste.md",
+      "sha256": "9a42335115e78a06778e3549dcb00379eae5634aaf5d907bdb86621e4396f23d"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/support-topics/nuxt-route-rules-cache-isr.md",
+      "sha256": "0dd7d8f236ac036c598b220bc0715c386d16a898302b72495a999bf1eed78e30"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/support-topics/observability-events-cost-attribution.md",
+      "sha256": "1bc45a25bd816267fa2c9d7bc975fb14d682eb5d7dfeb1f23e61f791679e0555"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/support-topics/post-response-work-waituntil.md",
+      "sha256": "d2313e132452e2afbf62a9625e0c868ddd0fc00ebd66435c888d7199ab6d5f67"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/support-topics/route-error-durable-offload.md",
+      "sha256": "513217e031570a43970d1cadd68fc14da75e08bd2460920ec43073c1b78e8170"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/support-topics/route-error-runtime-limits.md",
+      "sha256": "ea8d37362f3a6cde0f235d3aa33bb3a6f7a574d165f9e2b2b6aebe49b4adde68"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/support-topics/runtime-cache-reusable-data.md",
+      "sha256": "c5732f78fd9ffc75e365d95e4b14bd3ab17350df378d83ed6a200dbc9181e7cf"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/support-topics/sveltekit-isr-prerender-safety.md",
+      "sha256": "aaddbdbaf156dd4f448e703cf119c627c3f24c4afacba64ab764dc8f072c81ae"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/support-topics/sveltekit-split-cold-start-tradeoff.md",
+      "sha256": "06fdfcc34d763a6aa490c3eca8969046d8963212dd2e810e46425922c316c89b"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/support-topics/usage-spike-triage.md",
+      "sha256": "0e1b32ab988d907cf04a0f655b9fe56946375af80574d16ab0f6a5a5665335cc"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/support-topics/use-cache-date-stamp-isr-write-amplifier.md",
+      "sha256": "1dbe6fe59db1b0253f1716aefd0cbeeb5eed2baeb2b4418ac9654ad140274ce2"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/support-topics/use-cache-remote-shared-origin-data.md",
+      "sha256": "3e1466bd948802a76264d3b31dc749515c3d16bf856607ee8d5ee87bba9f22bc"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/support-topics/workflow-resumable-stream-routes.md",
+      "sha256": "dc4fc9a36b9c888d4469ee0b05344e58f28fc78532aff77a3b8353cd0cb2ab0b"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/verification.md",
+      "sha256": "9a98aef219b83154c220520aba87563d5d57f69927687b9f36ea9013d6c46e70"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/references/voice.md",
+      "sha256": "11a019af00026347f4de989d56b2a9c996ce28df69dbb3cf9b1bc0bf7d5b8194"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/scripts/budget-summary.mjs",
+      "sha256": "b8442c2a88bc59bd7dcea48fefb7444e1e65870f14b19480f9feb9f0b739ae11"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/scripts/build-docs.mjs",
+      "sha256": "096430fe6e7e8273e9f0f0749566baaf7eadb4ec9be665da0febf0c794445952"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/scripts/check-citations.mjs",
+      "sha256": "e4b975d05e05f7e582c4ceddce6931dc809608aca66bdd1ad7f351d14a7941f4"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/scripts/check-docs-fresh.mjs",
+      "sha256": "c479998d0a76bb20e50512e331f094426eb3c38d57b5e20bc7bca580c3c4e906"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/scripts/collect-signals.mjs",
+      "sha256": "472b4cc03f4c233b1f7c77775ab817c8924d788b39f57cf074b11129edcab084"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/scripts/collect-sub-agent-outputs.mjs",
+      "sha256": "83d2bbce9bdf044ccda0fb92bef5854b941b236c263afc9fb0c92e1994da2336"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/scripts/deep-dive.mjs",
+      "sha256": "a5e10293b4166b067dc7474c6ba5463b343a9f8d371df9dd69c23284d213bd41"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/scripts/gate-investigations.mjs",
+      "sha256": "9114a8ef9624e7c90d08b2d4ea84f2f3113cee6fbcaa23c0ef837c0357889f3b"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/scripts/merge-signals.mjs",
+      "sha256": "585a19316f372e4a9663a3f15c827c230972d86e3d868f8a8f2128985fd02f3f"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/scripts/prepare-investigation-brief.mjs",
+      "sha256": "ef380430b114c76f56b24f2a22e2b597b97d8fe7e1e4bb08d04fc4d27f6af538"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/scripts/reconcile-candidates.mjs",
+      "sha256": "429f0572b768fa59b4f5e9c0cb9183ddfd28471ce8cf49d53fd4e7d9380beca5"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/scripts/render-report.mjs",
+      "sha256": "82c01383104987460f7f68fa4f978baedcfd48e8bec3b52a292a2af5a756c60e"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/scripts/scan-codebase.mjs",
+      "sha256": "5031d2239c04358a017228ce8b58e818aeed978de9eb57ad7da14add16a7dc6b"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/scripts/verify-and-regen.mjs",
+      "sha256": "382b179901a2823773a727fdebb1007c20e5cf576e5c27d18afd3caddd90f5e7"
+    },
+    {
+      "path": ".agents/skills/vercel-optimize/scripts/verify-finding.mjs",
+      "sha256": "c426246ff2979ea3c5f313811fe82a79de7084a48f6566fa229b5de8c46e2395"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/AGENTS.md",
+      "sha256": "5640053923e5f36448c53e50b74069ea7c1477101e645e852bc61a84db328855"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/README.md",
+      "sha256": "2e7e6cbe3952689bf9c00b9a7032f1bffb263cde2d01635f0aa49d3375c33ff5"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/SKILL.md",
+      "sha256": "3286ace648b4d740317b9c1cb7fbd38600eaacc62a8b57ea5e06fd2992b5582e"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/metadata.json",
+      "sha256": "1874ee16ee8ec9be9058dd31e0be60f9117ae1ac33986b258bac3923b5dd395f"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/_sections.md",
+      "sha256": "f352f75b84d6c6ee644c3fade99eaf2186bdfdc1d9e5b598bae436f32b3bce4f"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/_template.md",
+      "sha256": "21231af1b4c70cfe6f07625830d982934295c735f91fddd9741b3a8e3688d735"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/advanced-effect-event-deps.md",
+      "sha256": "d6b0ca8ba2982602b736e931c9a8d7a11e0b22cd501ef17c732979fb9ceeb8b2"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/advanced-event-handler-refs.md",
+      "sha256": "029f0c929c665fb9263b8c72a44e50610caf94a6e22a8142821a84482eda825d"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/advanced-init-once.md",
+      "sha256": "3d209bc4b17c2a503fdbb53b39261bc5ee824703a8b387daef3f53bad1f32ce4"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/advanced-use-latest.md",
+      "sha256": "84b3504ef0dc85f171c6aa0c5d15ac6d252ba72e38fc4e87872c0a3b1728345f"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/async-api-routes.md",
+      "sha256": "adf38ea4f34fa74b275b908e49aa20de20af9d9935b4a656314a49217b182663"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/async-cheap-condition-before-await.md",
+      "sha256": "8677605b94a5ed704873d8013bda2b690ff09fe8757fd472d9047cc848cf4019"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/async-defer-await.md",
+      "sha256": "eaa4f64d04eac1023fb61ed27712a81397989d86c126b987fa90baf4da02cc33"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/async-dependencies.md",
+      "sha256": "4901341bd7f7b7036eb8d98b243515ce294e6e4079370b3187c1514c3e597ec6"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/async-parallel.md",
+      "sha256": "ff95abbb67b62a889d7ef71f1d06834238c47ecd3d49483f7823b4cd17d92680"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/async-suspense-boundaries.md",
+      "sha256": "8a6e88c6e5190e10d3e3ebca89a1bc4fefc4bdb0cbc9c6f406ce02452a5759df"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/bundle-analyzable-paths.md",
+      "sha256": "32260f587900a89d642b805a4824bf8e6a197c2c6f62aec76522775d0a2f41ab"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/bundle-barrel-imports.md",
+      "sha256": "ceae03eb1cfad7e82019aeb297f87dc895eca14221c66f724e0801393d4da21f"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/bundle-conditional.md",
+      "sha256": "16992beeaf9bdd1e7ff20989b8672cfffc8b918deb0783c058560c7a233dd37c"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/bundle-defer-third-party.md",
+      "sha256": "64de0f01dfe58b4d3a3865baa623f743ef1b8c363106c7dfaf2b2867f69b96d4"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/bundle-dynamic-imports.md",
+      "sha256": "0fb947cdfec5ce0e95a894c6b68220f88983eff73ce65b98e4f00c885ebd9b36"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/bundle-preload.md",
+      "sha256": "b673a49f4cf4bf385ddf6956ca704139ec2915802bade1925134f8cfabb2278c"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/client-event-listeners.md",
+      "sha256": "e2229c8e121dfdd6bad8063ba6c41213ff612e19e077f17ba805b70d48151775"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/client-localstorage-schema.md",
+      "sha256": "f9d177a557f4bd4bd1a81f30f841f75041821dd88f706a6b8c4eac86c7472e05"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/client-passive-event-listeners.md",
+      "sha256": "277118e32363381459bc7439fa942966da668d2c128d93968f9a289f0bb32861"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/client-swr-dedup.md",
+      "sha256": "866e6cc267f06df39129c44c68c5e6a2e62faa554bc8cdb6ada1f58afe4bcbbe"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/js-batch-dom-css.md",
+      "sha256": "d7343005afc6a9c7e86368e22318f49b88492973e673f7b0ba2eb65697597143"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/js-cache-function-results.md",
+      "sha256": "bbef6423ad250227e8c73a5d9be6fd687707dd187ef50236fd5b6883a41d49b6"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/js-cache-property-access.md",
+      "sha256": "bbecc553a5b51caab2ddc90423a23d4c3245669439ff91e5204e48d62aaf1c5e"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/js-cache-storage.md",
+      "sha256": "7710a2ceb421d9b6d3828d7f38ec8a093af4a372c2b3b4ea2299d5df2518f770"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/js-combine-iterations.md",
+      "sha256": "c43a02979586d39f341fa6da7fc61bdd6a6917fa0c4f9c926091fa540cdf8022"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/js-early-exit.md",
+      "sha256": "b6b967ab80d2a5fc19851d9db9464cf8e4d0e57dccb607a474b8f7818015951d"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/js-flatmap-filter.md",
+      "sha256": "acfa11d07d7982ec565e4d8cfb410d477ffb73a7b41a532b938bcdb15c6ba51f"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/js-hoist-regexp.md",
+      "sha256": "86f4772c5d732c1f5f0656412713c6dc919360f0f3ea32bb1a45937eaaa5866e"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/js-index-maps.md",
+      "sha256": "752dd0803a7394a70e8d437b7eb025d1e085566e30ad733e75b9d2e04cc6c4d9"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/js-length-check-first.md",
+      "sha256": "9e57362d76e57ea6a2ff8cd137cf2a87b094aaff152eac61758305acb450a25c"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/js-min-max-loop.md",
+      "sha256": "f0054bcd1c3168ea8a6474df33c398bc0066eb1e813d59ae57fe36806ec900b6"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/js-request-idle-callback.md",
+      "sha256": "cefb8938f833f4747546d8c4fbe2c8c9938a5bfe27e087636048adef3fd8d719"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/js-set-map-lookups.md",
+      "sha256": "7143f8d7b71cdbc77a171fc801bdcf5e7a209e0f471ff17bb669acc986a6b064"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/js-tosorted-immutable.md",
+      "sha256": "2722514cac46990f3361fa35ee20d499a12da2539362e7871b670978664d158a"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/rendering-activity.md",
+      "sha256": "e23dd494d955db99d376b5bf62a59ce7df9f14576d94094f2e53cfdc388453a0"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/rendering-animate-svg-wrapper.md",
+      "sha256": "dca7f0251244489b3bbb6f5aaf7d70f280d91dc13de8ebd24403286f382ec0f4"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/rendering-conditional-render.md",
+      "sha256": "6db58f36c8b080c35e91f6504281f85ea2dbd133030610c860e60181d6d9556a"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/rendering-content-visibility.md",
+      "sha256": "45437e9594857ee1066ee061e946ed129731cf2e80f7e08f3cc621fa0554c567"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/rendering-hoist-jsx.md",
+      "sha256": "c5fa7274f067ce3760107196a9416df333a7b4187254ef66c547fad7c45cd8d3"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/rendering-hydration-no-flicker.md",
+      "sha256": "bfedc3a73f9687c7836acf915165fb845880453b6dfcf2fa6475dfec96b23027"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/rendering-hydration-suppress-warning.md",
+      "sha256": "7ec1623c69e1a82b09b8b5a6028005e3eb8485741898447af1bcaed8ff8c0139"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/rendering-resource-hints.md",
+      "sha256": "03ffeb3c26ae514bd24ea8683621d67a4b8432926ef7ee8d3296f82ae5c1b6ab"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/rendering-script-defer-async.md",
+      "sha256": "28ef87814467a4758645889dcbb0ccb9a9e2387c4cebbd8cd4dfa33435e3e5d8"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/rendering-svg-precision.md",
+      "sha256": "d57cdfaaaf660a28a9a5d6d10e97202a5eb13e1bc1675e024cb1ccbfa8bb2c32"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/rendering-usetransition-loading.md",
+      "sha256": "c2186f944b60630c67d42222f60ecb12b5a85395e7f31f193982f85983165720"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/rerender-defer-reads.md",
+      "sha256": "bb98d9b7c7622641887df6407406a8c4f61510af9cc1bd275574ebee71bac8c8"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/rerender-dependencies.md",
+      "sha256": "4f0a1806694c2391c0b5b79bb4dee89fdf2c02ee322acf308509c17542240446"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/rerender-derived-state-no-effect.md",
+      "sha256": "1d50f7b1b86d24f987c557415590f79b06250e3ec1ca552da981e31a31f9edb9"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/rerender-derived-state.md",
+      "sha256": "6a501211aa53036905df7531deaf25fdb8582697366fd071d4c2607828662dcb"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/rerender-functional-setstate.md",
+      "sha256": "e46096d4c2c8fc89ab717bd7e56b8a884b612a88013a99b0c63e7dfc45d8cf25"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/rerender-lazy-state-init.md",
+      "sha256": "b8b9e6b6001a1e94979776e744eb38a98432858dd2369995731c9a095ecd1d2e"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/rerender-memo-with-default-value.md",
+      "sha256": "e69d637687b85967554df7d5fcfd83cc6fbb89237e9b80d10fbea7916244aa8b"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/rerender-memo.md",
+      "sha256": "8cc2d062f22ae762f7f5f93baf2bfc374c917079131896559721f9dfbd402a7c"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/rerender-move-effect-to-event.md",
+      "sha256": "00f5eaf8d4380c736c9177b67583f6b33f6b1f84addc252653cd6dea9551ad8d"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/rerender-no-inline-components.md",
+      "sha256": "381ec0a4224c20c57545b6c44a65ffcaf0ed520fad97f3d0f8abcb7389de602f"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/rerender-simple-expression-in-memo.md",
+      "sha256": "1e41299336d72ce42ffe0b4d397496e520eae13ea544b1412b83761555f4e631"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/rerender-split-combined-hooks.md",
+      "sha256": "93543c1987b8bb639302a4598f1444bc9ed02d200ea7ad0e47e890ff3fa8cf21"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/rerender-transitions.md",
+      "sha256": "b51a82fb6b223d13c585dfddaeb753c79d7da0524da87b708f61fd6939600ab6"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/rerender-use-deferred-value.md",
+      "sha256": "2c393cc085e9ae6285ee9e71f4db86ddd0120a41b84c6a1d659f46e8c7684db5"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/rerender-use-ref-transient-values.md",
+      "sha256": "26ddded1d59cc04cddf7c1412ffb05315dd1f358510edcce3c3474d5acb63f32"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/server-after-nonblocking.md",
+      "sha256": "86c8670ad8e6285753645c2cebd164c56baf6f0fa74f914c0ca496d0a0156bcc"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/server-auth-actions.md",
+      "sha256": "a413aba63b73f7f82cf2482646c8c1598eaa75753c8f73f33055b8508de99fea"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/server-cache-lru.md",
+      "sha256": "19d844eebd1fb7ef5f43f4d1e85baf1fc0160547400ab838ba4d40226eb891b9"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/server-cache-react.md",
+      "sha256": "7448470adc9f0066455f9cf45b658f5c3f1884a7990c89f880fbb272a4028b05"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/server-dedup-props.md",
+      "sha256": "5c4d4c9930812d3ab98e28ad97ca2f5af778effbf9b50b6a7558c18abf2e98b5"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/server-hoist-static-io.md",
+      "sha256": "92665f53454156ccc59f115455cf3cbf9c3cbd88dcb5b84b14037f200ab990c5"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/server-no-shared-module-state.md",
+      "sha256": "9c2b6ee5b418c35f8b0ce466d0d1352e25c85e6b7ebbe4495b81791f10f915dc"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/server-parallel-fetching.md",
+      "sha256": "f8f275fea2378e7707a50f2df4af6a2f65fe1fa84edb3ffc4720af805ebabe42"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/server-parallel-nested-fetching.md",
+      "sha256": "1e59763bbec3d6d74b8457c3d82f1a319b483fe5497b665652d8cba69fdda002"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/server-serialization.md",
+      "sha256": "567ce457f775d4e03e2a6ef7bf67213fee35c6c3b9d1bcfa783007d1df414d4b"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/AGENTS.md",
+      "sha256": "820fa6cb024ae9bad60db445f713c21e14213a6fd5038a0a0d1fd2977040d20c"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/README.md",
+      "sha256": "d99eac8b375ff44c9084af4b0e6ca7b5b48841b3ab27d57ae854d030388b34f4"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/SKILL.md",
+      "sha256": "aff91057282facb41ddc8873a482e19cfb928056fc32b350e1b084b16cb58dc2"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/metadata.json",
+      "sha256": "bd0c0511f953badb39c7d3d87227be8db2848281483a299213499e204571e100"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/_sections.md",
+      "sha256": "a19d5aa10f2aa184c47ddcf9e74e71ddaadeae6944d40655cb6719de91ef2719"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/_template.md",
+      "sha256": "21231af1b4c70cfe6f07625830d982934295c735f91fddd9741b3a8e3688d735"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/animation-derived-value.md",
+      "sha256": "348a30a764cfc08d40925fb4da673548857cfadba916310cbf850df18c3bdc8e"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/animation-gesture-detector-press.md",
+      "sha256": "1e78b53918eeb6a2caa506d2c65239ad6c7ed1dd3bcb95cdf59f0b24cedf8871"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/animation-gpu-properties.md",
+      "sha256": "21b3ce5660032b1c2d8c0257771f7d31fe031afade80d2f25bb833a8bd5c1a22"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/design-system-compound-components.md",
+      "sha256": "302e7bda375b8d43feded4cf0226d984023bea9fd905b04ff57e46f618426976"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/fonts-config-plugin.md",
+      "sha256": "e3242c9860784ec440433e9265f022b5e093c8ee14c4eb2718c7b61685a6a61b"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/imports-design-system-folder.md",
+      "sha256": "e62fe772f3bf4cdf9ddbca75894bcf1be8e0575986a1bf14af7fe392d9ef6243"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/js-hoist-intl.md",
+      "sha256": "b33cee771cf39d349585afc83725d57a40a522f1dec0718ad14a334d1a2a68fa"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/list-performance-callbacks.md",
+      "sha256": "f90414f36f7a3440cb4921589f15aecf9c4d7a03c607362748ea6b4cc8317127"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/list-performance-function-references.md",
+      "sha256": "5079b70eee26073e111ad01e7eecac713b9fd6dae683ac23d163111a9681ff1e"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/list-performance-images.md",
+      "sha256": "d6970f347f966a10568972c1253920b724ed25c4fdd46c4dd4ea2aab773a68b7"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/list-performance-inline-objects.md",
+      "sha256": "2dee8bf4e00470dc8f70574629c3a8551a7e36d4a9dfed2ce73b0970868189f2"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/list-performance-item-expensive.md",
+      "sha256": "c757b055c3b6da835f5c825e0f3b1df26dcec27f26bccbfdb325360974f2bed1"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/list-performance-item-memo.md",
+      "sha256": "25b9192b9c1a262d95dc1f1f160a900cb5d03b1a2ec6c8c712ff715a0de258f3"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/list-performance-item-types.md",
+      "sha256": "d929815907b46c6b88827c0aeba3329a14909227f6e61c5b680eaec8a9e6ffb8"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/list-performance-virtualize.md",
+      "sha256": "4a1ab2648bd656ed337251ba8a5b0bc70e15ae153a1961b85f0f984501404a95"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/monorepo-native-deps-in-app.md",
+      "sha256": "472f78a476dbea48360aafc7c21496b43c7dd06625ddab54fa2c8f8763ad0daa"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/monorepo-single-dependency-versions.md",
+      "sha256": "83778568934c3bed944b6742750706486f0966988f9ad4a2b35324be76e495b6"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/navigation-native-navigators.md",
+      "sha256": "dc9fac7d8c8b7ed0ccd509acaf4a11feed912c8d4b35a34d1da5ccf21659287d"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/react-compiler-destructure-functions.md",
+      "sha256": "73f661c6bd31f833eb7c1aead2e313ee277e86288fe77e086096ebff77338a5d"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/react-compiler-reanimated-shared-values.md",
+      "sha256": "19eb5519a500f6e3514f7e8f6b75af7f74ec216c2b987685c19284d0b909bda8"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/react-state-dispatcher.md",
+      "sha256": "13be5e10e40c95eeb6a9938250b7ff6cf61ccc06a67d11e9968171dbba22ce13"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/react-state-fallback.md",
+      "sha256": "a43b5aeb015eda2181530d975bb07c72090168c6824fa3068770517631ca348c"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/react-state-minimize.md",
+      "sha256": "081307e4997fc04bd7b4d8ef8c9c3dc2138474f593640f48575b98ed2b837cec"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/rendering-no-falsy-and.md",
+      "sha256": "76d8580e1de061d979e77ce7fafa4339b3a6819b5dd2761655f5cf3f08ae265e"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/rendering-text-in-text-component.md",
+      "sha256": "fcdf8e19a9b35cd9899723a7119c85720273ef742e75acf1f6424741dccdba6d"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/scroll-position-no-state.md",
+      "sha256": "b28da7181748b38e913bd428389b0462ec925f158c5f48a0fb177aeb81f7d95b"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/state-ground-truth.md",
+      "sha256": "3b09bfa0e03f1a1ad51f0b0390f2a7d76022e2d79c5223b99470ac63a3807d0d"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/ui-expo-image.md",
+      "sha256": "fb1a0b8a7ab49dc1faea4676665c42a569cd5a853f68926b8823ef0c6a9bef98"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/ui-image-gallery.md",
+      "sha256": "4651e9aa8b6c333412c72fa8d35a0d6da15e4c16fb00193874f76ddf2b5e104d"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/ui-measure-views.md",
+      "sha256": "cc3a9bc23ba23abfab3a9b5619ffd4c02ec314c03b8087b9e77cd186e0b75565"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/ui-menus.md",
+      "sha256": "33dfde22196c885eee46009de4611639ef79e80f46d996e9859210a23f99699c"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/ui-native-modals.md",
+      "sha256": "2d402fe7f2e11909cc877640b3fad5756114d21307d98c46b78edc5d068fd0bb"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/ui-pressable.md",
+      "sha256": "10966a79b09600d38578ed9a4c45e36bc12b57ea406b33b2d6832387bfc11b75"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/ui-safe-area-scroll.md",
+      "sha256": "508827b6ce9a7d1fbafa7bbd2438e731cee6b4ce69454547c97d0d5205b3dff3"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/ui-scrollview-content-inset.md",
+      "sha256": "3bd857b39a6bacb2d19c6ea68ad80e582b383b7e4a659d07a201a0a3e55bfb5f"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/ui-styling.md",
+      "sha256": "b823ecb15eed847a9b901e2eee71d39e1ff9e342259db59d69cc6f6f45be7bf7"
+    },
+    {
+      "path": ".agents/skills/vercel-react-view-transitions/AGENTS.md",
+      "sha256": "0008a176e5883472d9df72cdc16781fe863684abcdc38b698239926e029f264f"
+    },
+    {
+      "path": ".agents/skills/vercel-react-view-transitions/README.md",
+      "sha256": "cfd6226845295a762bfe4d832abfa0a48292c337bae7a34df3118e41994d052c"
+    },
+    {
+      "path": ".agents/skills/vercel-react-view-transitions/SKILL.md",
+      "sha256": "a7b2831ef90e3f3a75d6380ec5532988a1d1c9b2eb431a7e67ae2cb471030f41"
+    },
+    {
+      "path": ".agents/skills/vercel-react-view-transitions/metadata.json",
+      "sha256": "75a16897117fd8e950a37202d13409429f9da7d0c6b178e1a0004ee085aa324c"
+    },
+    {
+      "path": ".agents/skills/vercel-react-view-transitions/references/css-recipes.md",
+      "sha256": "71facb420b2c912cbd4842248b348b59c5f9dd77c9213415ee1adbf16d479db3"
+    },
+    {
+      "path": ".agents/skills/vercel-react-view-transitions/references/implementation.md",
+      "sha256": "b5baad06ee2eb039efb087f9cc441b972b701ca53c974f6f7355e3cf410fefe5"
+    },
+    {
+      "path": ".agents/skills/vercel-react-view-transitions/references/nextjs.md",
+      "sha256": "d237d9de6d72000390ef6e692c1fab5d65fe639cd2f6a5d6cd29b2e6c68c74d4"
+    },
+    {
+      "path": ".agents/skills/vercel-react-view-transitions/references/patterns.md",
+      "sha256": "7074b6c53f4ee21f728ccff0673cb4f9e62c68e4778fb891ecc28a802f382775"
+    },
+    {
+      "path": ".agents/skills/vercel-react-view-transitions/references/troubleshooting.md",
+      "sha256": "eb04e037b120aec392e1c7259e0650bfcda13fe8e9b8a2d8140183f5aea16308"
+    },
+    {
+      "path": ".agents/skills/web-design-guidelines/SKILL.md",
+      "sha256": "17e48da905f83a19c174079b50760a98c069527ba50079239b3c187236627c29"
+    },
+    {
+      "path": ".agents/skills/writing-guidelines/SKILL.md",
+      "sha256": "c28458a39d09a2fb7d6459eb7311d1a30c7c7f17069ad28132031b916d74d269"
+    },
+    {
+      "path": ".gitignore",
+      "sha256": "cfdbd5a321f3ba279e434c025fc9a44bf2d3bd3a1af5affb8429d79bd18af054"
+    },
+    {
+      "path": ".vscode/settings.json",
+      "sha256": "f3d79f75105913adf85c9b8bcdf8a833a65c5fdc7ab135e4701436998b7fde99"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "e89539bd6c30f0e1e9c1442c6b87ae3a54e98d729ec952c2035329931a301fd2"
+    },
+    {
+      "path": "CLAUDE.md",
+      "sha256": "d631d88045f74623d568adfb4783b72e3d1b732330d749bc6c72e6648d4581d3"
+    },
+    {
+      "path": "MEMORY.md",
+      "sha256": "0b2676dc77d5f83be01150f261e88ba1c3b41a64f3d182362a7d8345a9a77050"
+    },
+    {
+      "path": "NEXORA_PHASE_2_1A_INDEPENDENT_SQL_REVIEW.md",
+      "sha256": "fc46afcea785f2f3b9fc9c428b54c41e84b22f90836908f12f76910355587f45"
+    },
+    {
+      "path": "NEXORA_PHASE_2_1B_DATA_INTEGRITY_CORRECTIONS.md",
+      "sha256": "924b9d71eeb5b02c23521962413ad102fc97f97c89c7a2dde78e60685c7d0757"
+    },
+    {
+      "path": "NEXORA_PHASE_2_1C_INDEPENDENT_IMPLEMENTATION_REVIEW.md",
+      "sha256": "ce45093829d9d4bf423c6977bf85c6ed6c57d30f0fb2f01272d64dfdc7d78e07"
+    },
+    {
+      "path": "NEXORA_PHASE_2_1_DATABASE_MIGRATION_REMEDIATION.md",
+      "sha256": "aa9e1abd18df8b3afec1b526b4eb56bfbdeffcc7252e194150b6e708ab1889f6"
+    },
+    {
+      "path": "NEXORA_PHASE_2_3_LIVE_TENANT_SECURITY_REPORT.md",
+      "sha256": "65ee83cd68cf7f664e9bccc7ca2a7dc12a016f2ddb56f22d182f4efea60a39d2"
+    },
+    {
+      "path": "NEXORA_PHASE_2_4_PRODUCTION_READINESS_AUDIT.md",
+      "sha256": "aa87fd1c645ac2b0005c5f75467ce3ba48ad079e364894b5183045589a64d0cb"
+    },
+    {
+      "path": "NEXORA_PHASE_2_5_DATABASE_MIGRATION_REGISTER.md",
+      "sha256": "4402d0acaa9573a1791f99fd16547b6cb11eca659c0059d4fb6624b4487d3da5"
+    },
+    {
+      "path": "NEXORA_PHASE_2_5_REMAINING_RISKS.md",
+      "sha256": "73a82e13032a72ef4b1592497a1cc757f3867f5ab621663b365322d2b51bc8db"
+    },
+    {
+      "path": "NEXORA_PHASE_2_5_REMEDIATION_REPORT.md",
+      "sha256": "3c32164ba1c486a5537d08add23d713ca7933f558e5b18b5dfcf50f6910400db"
+    },
+    {
+      "path": "NEXORA_PHASE_2_5_TEST_EVIDENCE.md",
+      "sha256": "9d554a3d7d3502ecf59ac8f4b04ccbea023964945492f88c323379c8287ad323"
+    },
+    {
+      "path": "NEXORA_PHASE_2_6A_AUTHORIZATION_TESTS.md",
+      "sha256": "cb5147ec025e3fc155f65bfdf6160c207f0250fe7f546accf32e60e4a223866b"
+    },
+    {
+      "path": "NEXORA_PHASE_2_6A_DEPENDENCY_AUDIT.md",
+      "sha256": "82604474230a5deff9c907390583fe177c3b2ad2d36239c96e3869a5f602cd75"
+    },
+    {
+      "path": "NEXORA_PHASE_2_6A_FINANCIAL_INTEGRITY_TESTS.md",
+      "sha256": "8cdd266c15950601566ad3ef19d41028892c8f09ece540da3d96f70cb8b9c977"
+    },
+    {
+      "path": "NEXORA_PHASE_2_6A_HISTORICAL_COMPATIBILITY.md",
+      "sha256": "47174042c3573b0cf5b2ff23033245fa132ebda77cbcbcb4c48b764e46be2c52"
+    },
+    {
+      "path": "NEXORA_PHASE_2_6A_LOCAL_POSTGRES_REHEARSAL.md",
+      "sha256": "589db4aa939625031e8621ae368fe313e6c98a64a710c2eb4ecfa0304485d165"
+    },
+    {
+      "path": "NEXORA_PHASE_2_6A_MIGRATION_REGISTER.md",
+      "sha256": "fe358d2d6d58ace2855eaa769e852d8f83a2430d73b5dd96d2f090b3b2eca30f"
+    },
+    {
+      "path": "NEXORA_PHASE_2_6A_REMAINING_RISKS.md",
+      "sha256": "3b4ee664fa27d050c155b6a4f6f7a039f6eb35bce87aa48a1b1f128af42942a6"
+    },
+    {
+      "path": "NEXORA_PHASE_2_6A_SECURITY_REMEDIATION_REPORT.md",
+      "sha256": "424563aa0c61b5426bf5b4782994d30ee8cd9e2c5f5e622d06688b7dca8cd21a"
+    },
+    {
+      "path": "NEXORA_PHASE_2_6B_AUTHENTICATION_TEST_PLAN.md",
+      "sha256": "2013dcc00d219fe8e203d7aad0b3b72f5d0648fe5f6ba20d426ee4d63c6c0159"
+    },
+    {
+      "path": "NEXORA_PHASE_2_6B_BACKUP_RESTORE_PLAN.md",
+      "sha256": "b1fc14ca2fd8ddd22cbb6193bfcd4e0e8868a817c254d14d724eb1c2c77d7028"
+    },
+    {
+      "path": "NEXORA_PHASE_2_6B_DEPENDENCY_REMEDIATION_PLAN.md",
+      "sha256": "3a5bb02674b95f7864ea1297e5a838fcd965ba1b4bc8c56aadeaaee76e14f177"
+    },
+    {
+      "path": "NEXORA_PHASE_2_6B_HISTORICAL_DATA_PREFLIGHT.md",
+      "sha256": "01b7ee682eeb79e8509b159a7a303e617f0fb1c3c38cb5167df34a264e2b03f2"
+    },
+    {
+      "path": "NEXORA_PHASE_2_6B_MIGRATION_COMPATIBILITY.md",
+      "sha256": "10dd5ea1a97d82b913824e86a9550752e48769df9962541b3fe52ad4cd6c39dd"
+    },
+    {
+      "path": "NEXORA_PHASE_2_6B_RELEASE_GATE_DECISION.md",
+      "sha256": "ecde9a6f0934f6c5398a521ae8ea210670e1debbf5ffd531b23ddf89ca0c5b9f"
+    },
+    {
+      "path": "NEXORA_PHASE_2_6B_SCHEMA_DRIFT_MATRIX.md",
+      "sha256": "04d3059d8da67cc6a44b2855965c62925df16de4bb047967912a04a1fcd738c1"
+    },
+    {
+      "path": "NEXORA_PHASE_2_6B_STAGING_IDENTITY_AND_SCHEMA.md",
+      "sha256": "ce008dc51ece5308cd9c4945cca0639fcae7c0eadbb98e947b3706a4d72d8c5b"
+    },
+    {
+      "path": "NEXORA_PHASE_2_6_BACKUP_RESTORE_EVIDENCE.md",
+      "sha256": "b0306a63e85e7ae4223677e1cb169b071eaa546f23699b38a95f40caf928c461"
+    },
+    {
+      "path": "NEXORA_PHASE_2_6_GATE_A_READINESS.md",
+      "sha256": "bc7c083002e7b99c56abf477f7272daa208cb69a5ae7308b4e349fc36a84d6fc"
+    },
+    {
+      "path": "NEXORA_PHASE_2_SECURITY_CONSOLIDATION.md",
+      "sha256": "39d569ee96c93067ef71318ada80f05540c0103c307932fbced6a93660269193"
+    },
+    {
+      "path": "NEXORA_SECURITY_AUDIT_PHASE_1.md",
+      "sha256": "8c1c697565bc63b2221d59dc8d9cc1d9cf839d5fd57ef25ebc37b504b56a3720"
+    },
+    {
+      "path": "NEXORA_SECURITY_PHASE_2_INDEPENDENT_VERIFICATION.md",
+      "sha256": "96448684efc0849f3733376036e324e0d5dd23e0a52412cbe75a327604d12713"
+    },
+    {
+      "path": "NEXORA_SECURITY_REMEDIATION_PHASE_2.md",
+      "sha256": "3ddf83070bccad1f199bd4d3a1ab3cc1e07e498f3fd50d9c5fc7096ac63b7573"
+    },
+    {
+      "path": "README.md",
+      "sha256": "3b3ed71ebf50e973209bc634f6849e8ecf235a6c0686c285e1f36af5caa1c2cc"
+    },
+    {
+      "path": "README_PHASE8.md",
+      "sha256": "f9e197d813fb3325ece18deecb6701a40ce60f308af68745f09e90cca9b43d0c"
+    },
+    {
+      "path": "artifacts/phase26a/20261116202504-86cc47/results.json",
+      "sha256": "1e6e5e073ddbd489a31a395516584955d9e4f51a36f14facae194f4b61d06d6a"
+    },
+    {
+      "path": "artifacts/phase26a/20261116202843-8397e2/results.json",
+      "sha256": "e6aa969e67ac4bd04f0f22593beefbc778bcb9bd23a0cc18b83eb76bba06134b"
+    },
+    {
+      "path": "artifacts/phase26a/20261116203419-f74551/results.json",
+      "sha256": "b7a0d740e36bfec2e2f2973dc9b2584ba939b0f7cc444560d8ca526676875527"
+    },
+    {
+      "path": "artifacts/phase26a/20261116203654-917887/results.json",
+      "sha256": "ce21dbb0eaf2f90b40f6f9e41eb8851c6a3a36848cabf57a60fbdab4f7a09fd5"
+    },
+    {
+      "path": "artifacts/phase26a/20261116204109-9a6239/results.json",
+      "sha256": "90586c18d90cadd9a9db1f6bb28907af9ee5b19f1c5c2caa11d6ea20d1e156a0"
+    },
+    {
+      "path": "artifacts/phase26a/20261116204545-a7ff7d/results.json",
+      "sha256": "975329476e6f5634152b48adbeb514ecc8b9e5e99ff3b5163f28cf12a5a9dc6c"
+    },
+    {
+      "path": "artifacts/phase26a/20261116205027-878f46/postchecks.json",
+      "sha256": "cdb144715040d03aecbd900ea89ed0c1cbb49d457d3d8a1ee8a45182f8ece43f"
+    },
+    {
+      "path": "artifacts/phase26a/20261116205027-878f46/results.json",
+      "sha256": "ffa9f848dbc04622a4cbcbd1b1393d6d0e49e6b0dd58f36f1871c3a83613be00"
+    },
+    {
+      "path": "artifacts/phase26a/build.log",
+      "sha256": "fa7c9b6185db6c3265d4bfb53020a9dd7ea09f59f0ee4fdd30b07e2f0c1c6d8d"
+    },
+    {
+      "path": "artifacts/phase26a/dependency-tree.json",
+      "sha256": "45e615c61e496cf28665eb27d2e0cd105be23de6c5278a0fb373d29b0f09d424"
+    },
+    {
+      "path": "artifacts/phase26a/eslint.log",
+      "sha256": "6a28a993aa5947f85a6dbbc6a40b25eae79656a6ee870838362a71456f15a543"
+    },
+    {
+      "path": "artifacts/phase26a/final-repository-state.json",
+      "sha256": "9e6b631e2cb78b5ff9a8dfe0f5e6d22e3767f1fc9ec2f521e8b30275facf9c29"
+    },
+    {
+      "path": "artifacts/phase26a/http-headers.json",
+      "sha256": "1db65261e8c1dd170d8ba8cf421da8ce12fd0cfac4ead9b863a962c9a9d90834"
+    },
+    {
+      "path": "artifacts/phase26a/installed-advisory-versions.json",
+      "sha256": "1fb8a9bb0af0ff27a037e8fb236e11cd01351aa62ff46545e9b166de2606a298"
+    },
+    {
+      "path": "artifacts/phase26a/npm-audit-full.json",
+      "sha256": "20e5f6c8208cd9bca1ab7c4f0b432f452f9402ae31343f1d2c4df40b2ce1ad76"
+    },
+    {
+      "path": "artifacts/phase26a/npm-audit-production.json",
+      "sha256": "b681a312402e78b517a67ad5c9477c9f49477c705f2b10ba4f6eb97f5d8797d2"
+    },
+    {
+      "path": "artifacts/phase26a/preservation-check.log",
+      "sha256": "8748ef0b0a625c844d53319c708ce314cf4557669007dfec1e4820538e6fead7"
+    },
+    {
+      "path": "artifacts/phase26a/preservation-check.stderr",
+      "sha256": "fcac8cb2bda98cd41a9145df4c234b769678e6538e98e3f38e756fac31d98fb9"
+    },
+    {
+      "path": "artifacts/phase26a/preservation-current.json",
+      "sha256": "09e2cae31d7ecd177632bfd7eccd4ae5b0fe318aab1a6565e4370ebc6b13998c"
+    },
+    {
+      "path": "artifacts/phase26a/vite-patch-version.json",
+      "sha256": "07b4785d95eaa829d5533f9d96b96a806336915f2f77829c2d820259f457be8f"
+    },
+    {
+      "path": "artifacts/phase26a/vitest.log",
+      "sha256": "4962574f06877ae452ebc0b346d6de5852404292211ba8edea03fdfb373a0d1d"
+    },
+    {
+      "path": "artifacts/phase26b/advisory-refresh.json",
+      "sha256": "2ff533cd9f4ec630a3cfdfaa062b6aed9950155fd64e3d2a384344762fa61185"
+    },
+    {
+      "path": "artifacts/phase26b/baseline.json",
+      "sha256": "d59c970fc9a6b211309a5f1f818e100ecdfc0dfb3580c064055d570c9c1c9f8a"
+    },
+    {
+      "path": "artifacts/phase26b/dashboard-contract-comparison.json",
+      "sha256": "40ecef50ec3d77e5972b947dd0bc46e85229ac1b40f4cc6b50b2d2ec7c6a078d"
+    },
+    {
+      "path": "artifacts/phase26b/dashboard-observations.json",
+      "sha256": "086d2532d628ace1a2bb43b4e8fc00abc82332f0aa7a58b27ceeafcff01a2126"
+    },
+    {
+      "path": "artifacts/phase26b/eslint.log",
+      "sha256": "8dbe817d57920d827e8e9a09bf4c335a55d2044dd2ca8a3fc14bfde5038687d6"
+    },
+    {
+      "path": "artifacts/phase26b/historical-function-comparison.json",
+      "sha256": "985c0b460e1d9142376259b714ba321c6a03845404e9176fb4d2a3b46c2db793"
+    },
+    {
+      "path": "artifacts/phase26b/initial-contract-parser.json",
+      "sha256": "c7814a851ecc04a1a0523d5dc28ebe6369da3a7c2aa6491a0846b62cc879035d"
+    },
+    {
+      "path": "artifacts/phase26b/local-evidence.json",
+      "sha256": "0945807896f3c8e025738a0f4ab3c01dd4c5f27dee52390924ef7ca25f7fda1b"
+    },
+    {
+      "path": "artifacts/phase26b/public-preflight.json",
+      "sha256": "d9a0c2079ee697c247dc8370a89f9f8c45ba7124adc05c1c145b95ab5c59fb7d"
+    },
+    {
+      "path": "artifacts/phase26b/test-command.json",
+      "sha256": "96654d8e82ddd77ba243d7015257aee0f92150d8ed5ecfc4a573e99a3f84e0f3"
+    },
+    {
+      "path": "artifacts/phase26b/vitest.json",
+      "sha256": "26627144cfd5226500798899176203b0fbeb5cc415cd5428203d5899db06f225"
+    },
+    {
+      "path": "config/staging.env.example",
+      "sha256": "4136f8f708292eb347eb323933c4c67e6ed7fd82de5b8b734401b0c27688c04d"
+    },
+    {
+      "path": "create-loaders.js",
+      "sha256": "ef90828e7a0daf48127df603a59e341ca3e136287299f8f8cfeb35ac64930c54"
+    },
+    {
+      "path": "eslint.config.mjs",
+      "sha256": "275a07c13fc7c83a652efcfa9fb6a207c451a2f5088e6793415ce44281285720"
+    },
+    {
+      "path": "middleware.ts",
+      "sha256": "302a5101a2842822b827b11d85d6060b9a17336a35de6bf01bdb193bd7bd8eb7"
+    },
+    {
+      "path": "next.config.ts",
+      "sha256": "b85903d042b6a8b3d0256e42cbf7d036177246ad487e254ea2de64ce6c7269c7"
+    },
+    {
+      "path": "original_prompt.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "original_prompt_full.txt",
+      "sha256": "5f7f944c03e109a5a839367fe099201f2962fc6101bc283e79710ee216226836"
+    },
+    {
+      "path": "package-lock.json",
+      "sha256": "bcea5629e3aaa4027ea4184f07c9bf080a6c97ca43476a30f426160e892eb391"
+    },
+    {
+      "path": "package.json",
+      "sha256": "9a39bca3e069b00069d226925bc9f3609f35ebefb07970f1116a36991327c08c"
+    },
+    {
+      "path": "phase8_summary.md",
+      "sha256": "490f40aa2398be8d30e31312830e8b6a7ad8e76cf92cf8254abf78bc3b923266"
+    },
+    {
+      "path": "postcss.config.mjs",
+      "sha256": "7b299d3d3b16699ddda397c0b2373b3af4f25f8fc9ccc9b3d9e64ef083bc1c21"
+    },
+    {
+      "path": "public/file.svg",
+      "sha256": "2b67812c325c199a02536cdbeea0c593a72f707d323b72ee3e08dbab06753bd4"
+    },
+    {
+      "path": "public/globe.svg",
+      "sha256": "b614b9bf183925957661ac851498fe1d8029fd43a62fbfed86f9e2624a57e7cf"
+    },
+    {
+      "path": "public/google959e2389f92bea76.html",
+      "sha256": "9adfada36888f47c463335ac6103101890e43f0b4cd0c7a0bde44a16e8e74245"
+    },
+    {
+      "path": "public/llms.txt",
+      "sha256": "b98dc0dbc157366be9bd35c0c259e081a548c505c79a7596eb44489684ad4360"
+    },
+    {
+      "path": "public/nexora.logo.png",
+      "sha256": "936247c0d38fd79a50db7faf021996b24be7c6db0c4b4f970d98854186757cc3"
+    },
+    {
+      "path": "public/next.svg",
+      "sha256": "55995dfad6ecb4945a1e856ddca03c5e16aa5bf13fd21b4df6a74ae79357bcfc"
+    },
+    {
+      "path": "public/vercel.svg",
+      "sha256": "f081337b2fee635b455b63275406a3e7f39d6a014e25ad90dab5a67e62a12ac4"
+    },
+    {
+      "path": "public/window.svg",
+      "sha256": "644768c4aaeb4767bce293344eeb0c125fb804a94d801440424072202d85e3a1"
+    },
+    {
+      "path": "scripts/phase26a-postgres.mjs",
+      "sha256": "90fbb32b4b77a581313a8a14d4fba62912f533c483b358ef91177f174725d966"
+    },
+    {
+      "path": "scripts/phase26a/bootstrap.sql",
+      "sha256": "253f92c1def75302b563fc5ca6b3f52c1641e607fb73ca0cfda84542cfd06d29"
+    },
+    {
+      "path": "scripts/phase26a/contracts.mjs",
+      "sha256": "1507b0c1de0c3d75411a8f6cf43842df7c27b4268bbeae75fc707e8739cbb109"
+    },
+    {
+      "path": "scripts/phase26a/extended-tests.mjs",
+      "sha256": "0ace6fd80fad5cc9c8d68604dccccb8eb13f78c3064b53a4aa8cb20d172e1fbe"
+    },
+    {
+      "path": "scripts/phase26a/history-foundation.sql",
+      "sha256": "02c659b3e5ee654a93fd6dc26bafc9ac64af0d4cabb18ebcb8be7f7f74f65a1b"
+    },
+    {
+      "path": "scripts/phase26a/history-operational.sql",
+      "sha256": "18d05493a2ef2fdd27b9081a871fde6d59ec2552638b2cd3f537466202c39e7a"
+    },
+    {
+      "path": "scripts/phase26a/history-returns.sql",
+      "sha256": "bc54e80cb2308ca0c6c6733ccd473432dc766b775a90b3e8426468391256d714"
+    },
+    {
+      "path": "scripts/phase26a/history.mjs",
+      "sha256": "caf8a76bde2dbae462d3a9274388bdf69f77c7ec20fd1ed566592728cc72d9be"
+    },
+    {
+      "path": "scripts/phase26a/http-headers.mjs",
+      "sha256": "075f8431335dd76a3ac57854e50e6ca58f51e835cb6355ab8694164665655cf5"
+    },
+    {
+      "path": "scripts/phase26a/postchecks.mjs",
+      "sha256": "d654b994c9713e823c2ea440b1f0aac27d00134cc7a265e526a7fd1902b22877"
+    },
+    {
+      "path": "scripts/phase26a/preservation.mjs",
+      "sha256": "28e51781d8fb8237b84adc978401a68008f78f28582addf1ed0dcbb8e0316b72"
+    },
+    {
+      "path": "scripts/phase26a/report.mjs",
+      "sha256": "25371346b428dac53445f5e2ce83baa32a22b2f723139fdf9e34dfefb594689a"
+    },
+    {
+      "path": "scripts/phase26a/tests.mjs",
+      "sha256": "41ab98628d7b3ce1e787b313f83a914b6eb062292c7d38899ed9652f7c1326e4"
+    },
+    {
+      "path": "scripts/phase26b/advisory.mjs",
+      "sha256": "1529c9145ee9239e0e34e2d179ab4644c7e34d8150345e3f4ce162ebf93be75d"
+    },
+    {
+      "path": "scripts/phase26b/baseline.mjs",
+      "sha256": "3ddc8fd6ba9c505f4788ec0c8e961ca84644235ad298157b33b4e7ef17d65ebd"
+    },
+    {
+      "path": "scripts/phase26b/catalog-read-only.sql",
+      "sha256": "166b98097302e2074d30d600fa554cee3a60be36576c7ead9a5e3e01b0e34fb5"
+    },
+    {
+      "path": "scripts/phase26b/historical-read-only.sql",
+      "sha256": "74d188b1a14acd386c3ee18a4ccba4074d44879189c1c8375a8ddf44d6d549b2"
+    },
+    {
+      "path": "scripts/phase26b/local-evidence.mjs",
+      "sha256": "ac4f12f2777807d4d17d28e5386abb1e50b78ae2cc7c35ef2a538bf6eec5920c"
+    },
+    {
+      "path": "scripts/phase26b/public-preflight.mjs",
+      "sha256": "5d32ea64f8993bff3887f687f47b1015dda4237f14b12634efb521e896adec46"
+    },
+    {
+      "path": "scripts/phase26b/reports.mjs",
+      "sha256": "229de79c97aeb9d19c24fe0f8e340a31e4dc496ef1b8c74a90c5545c86533dc2"
+    },
+    {
+      "path": "scripts/phase26b/vitest.config.mts",
+      "sha256": "827e1d582036faa75602ef95eb760d02aeb9de2d683257285b6a9e974ad2ac7e"
+    },
+    {
+      "path": "scripts/staging-environment.mjs",
+      "sha256": "564d02b968019808c005d380fb65f43f8a0753096f24200652c2258700fa038c"
+    },
+    {
+      "path": "scripts/staging-next.mjs",
+      "sha256": "6cd45c54d74a1710b928680c81018289411bc2acd75cba627a76c4092cdf9b13"
+    },
+    {
+      "path": "skills-lock.json",
+      "sha256": "0290ef9daf89aefc1491468903ed5e3d92193bb6cca26bf4c88339f90da25275"
+    },
+    {
+      "path": "src/__tests__/business-metrics.test.ts",
+      "sha256": "8c2fb1fa237da7c4448526a33ea2e074ee5c62029a0b79b3217d297eb7f0f868"
+    },
+    {
+      "path": "src/__tests__/data-utils.test.ts",
+      "sha256": "c77fc72c8655b7b2751683caa7fc28ba65e5ba2c3f23ec7706ce7f2acc0daeed"
+    },
+    {
+      "path": "src/__tests__/dataset-utils.test.ts",
+      "sha256": "eb52c9f4ca3219e2c8e45f577859158251486e75c50f8c1efd5ef0974172e518"
+    },
+    {
+      "path": "src/app/303/page.tsx",
+      "sha256": "86b8176ed7ee6573e503d9b315cb313b5b24242f36269fb21c3c1c23a8720e28"
+    },
+    {
+      "path": "src/app/about/page.tsx",
+      "sha256": "ac4e8719a127af1c7745b0c74874a32e99dc4b8083b33e595f3812680be3bcca"
+    },
+    {
+      "path": "src/app/actions/layout.tsx",
+      "sha256": "8f4049a4c0dd04d9b504a2c1aa9d6f8d445407e00ae3b69ebeda4a8bedc7020c"
+    },
+    {
+      "path": "src/app/actions/page.tsx",
+      "sha256": "b9b5ab5fc41faf8a6ad112263871d4ac94194deb398ad48c4863bf9f35821ac5"
+    },
+    {
+      "path": "src/app/alerts/layout.tsx",
+      "sha256": "7dab3c44ce6d3f0fd8409b87c0917762d4cbe9a305d937dbbec9fa5ef5b74675"
+    },
+    {
+      "path": "src/app/alerts/page.tsx",
+      "sha256": "bcc71d0217d116cb01e6469c9e5079c2727e5716de365424dbb4acb77e03efc6"
+    },
+    {
+      "path": "src/app/ask/actions.ts",
+      "sha256": "f4bd01a4c465aac9cfaea055f70d89bdf8bf36dd6096deed446abb72c8ee20a7"
+    },
+    {
+      "path": "src/app/ask/layout.tsx",
+      "sha256": "1fc91212a2ff067e94c313631e69af609cc619886be55957fa5bc38832e4732d"
+    },
+    {
+      "path": "src/app/ask/page.tsx",
+      "sha256": "72524ac1f004c4e7f7e7f354579731401c889d16cf80789f80aae2af2342ce69"
+    },
+    {
+      "path": "src/app/autopilot/actions.ts",
+      "sha256": "19206d8a658020e4764b3ba09734a2a744e2beb5ff27e63032e6df64c3785515"
+    },
+    {
+      "path": "src/app/autopilot/error.tsx",
+      "sha256": "fa8630802f9347d3a09fdababe2b674b4df5232fbaa3aae69e04162cad18d015"
+    },
+    {
+      "path": "src/app/autopilot/layout.tsx",
+      "sha256": "a43a2ed7ff80982497107276c681560ffe8fa5e2b0987d7a73465efede954cd8"
+    },
+    {
+      "path": "src/app/autopilot/loading.tsx",
+      "sha256": "4261145db84fd7caa1666d5c254547db4501980e80bb168b2b3f4560b8366249"
+    },
+    {
+      "path": "src/app/autopilot/page.tsx",
+      "sha256": "aa33177f76b3b66e6b7fa67e1ef7d6825cc7a344dcfecafd16ba7ae550a172fb"
+    },
+    {
+      "path": "src/app/autopsy/error.tsx",
+      "sha256": "2757932df407f4b47b33bd5aff48b5c7e45c41383a6cb32d68807328db64bffa"
+    },
+    {
+      "path": "src/app/autopsy/layout.tsx",
+      "sha256": "2c62f98642383c9acc0e1bf3d1fc9ddfe677ccb74ad982cd8f48ee44a7ee22f9"
+    },
+    {
+      "path": "src/app/autopsy/loading.tsx",
+      "sha256": "77bff8383cc27eb4ab62cd9efbec2094f712577794630e91d9c943ca18661625"
+    },
+    {
+      "path": "src/app/autopsy/page.tsx",
+      "sha256": "14d3b4f7ce84474cbf541340e974938d463737269f212d053d5205ff4fa88119"
+    },
+    {
+      "path": "src/app/brain/layout.tsx",
+      "sha256": "f4b71a62e9d96894bebc54a52e866426ede980fa5de2d0d83f1416dd882b33a9"
+    },
+    {
+      "path": "src/app/brain/loading.tsx",
+      "sha256": "77bff8383cc27eb4ab62cd9efbec2094f712577794630e91d9c943ca18661625"
+    },
+    {
+      "path": "src/app/brain/page.tsx",
+      "sha256": "ad91c2309ec4f249967cef5829fc7bde09d8f1d0d8bc049d93fc7f5c9eb26205"
+    },
+    {
+      "path": "src/app/changes/error.tsx",
+      "sha256": "b85aa36a36a61042950df5f5cb15ac30eb6edb3d99cb0d2ec030b3cd7f18b96f"
+    },
+    {
+      "path": "src/app/changes/layout.tsx",
+      "sha256": "982b808e2f9ee53d7325ebbf8ac9fe4ce9e5f5a1bcdda9bb1b16600b62dfd5b3"
+    },
+    {
+      "path": "src/app/changes/loading.tsx",
+      "sha256": "77bff8383cc27eb4ab62cd9efbec2094f712577794630e91d9c943ca18661625"
+    },
+    {
+      "path": "src/app/changes/page.tsx",
+      "sha256": "575904cdce69d793adfec7b0a9dfb15d8d2adb15fbb8b78a861b6563ee75fb3b"
+    },
+    {
+      "path": "src/app/contact/page.tsx",
+      "sha256": "7357a2cba22dee5ed76fb800687a21d758bac7ead6eba93eceeeeca7a921eabf"
+    },
+    {
+      "path": "src/app/customers/layout.tsx",
+      "sha256": "6523b2f7a3daa78eaf9c2c524e68d13fa4881ee18d97872549efc4e131eeee20"
+    },
+    {
+      "path": "src/app/customers/loading.tsx",
+      "sha256": "77bff8383cc27eb4ab62cd9efbec2094f712577794630e91d9c943ca18661625"
+    },
+    {
+      "path": "src/app/customers/page.tsx",
+      "sha256": "cf3ea2a9db04912a10ccb6267f38134ea9d619225d7f0ac954edb8310a8209f8"
+    },
+    {
+      "path": "src/app/dashboard/layout.tsx",
+      "sha256": "7ab310c8c971f1a9ef6a3ddda85d25e98d02cb81219082adf62caed1e547673c"
+    },
+    {
+      "path": "src/app/dashboard/loading.tsx",
+      "sha256": "77bff8383cc27eb4ab62cd9efbec2094f712577794630e91d9c943ca18661625"
+    },
+    {
+      "path": "src/app/dashboard/page.tsx",
+      "sha256": "fafee96a99c2b031345b54ebfb79981610a19f9a33403222d7580a32e0a50213"
+    },
+    {
+      "path": "src/app/data-hub/actions.ts",
+      "sha256": "961fa0540d505fc18ade506e5e93e698d408920bd4f7535510e1c826209d4c1e"
+    },
+    {
+      "path": "src/app/data-hub/error.tsx",
+      "sha256": "b655de560a2f86e71a10416b7133b20c024aa640faf39208a075bbac7b36d3a1"
+    },
+    {
+      "path": "src/app/data-hub/layout.tsx",
+      "sha256": "30b4631daebfcc1f6b16648d2b02f2a41c5faa872f0cd2a372a87cf596030399"
+    },
+    {
+      "path": "src/app/data-hub/loading.tsx",
+      "sha256": "77bff8383cc27eb4ab62cd9efbec2094f712577794630e91d9c943ca18661625"
+    },
+    {
+      "path": "src/app/data-hub/page.tsx",
+      "sha256": "de7ba50b8da23451872cbebc358c057ee38f6ef50c3d43fc1bbb85e08710bd6e"
+    },
+    {
+      "path": "src/app/entities/error.tsx",
+      "sha256": "b7d2fa0f96e2b8ebf9c03096184e20167b3163f541d2163ebdedeedcda42c376"
+    },
+    {
+      "path": "src/app/entities/layout.tsx",
+      "sha256": "420f6356b591d297fb92789246b8e83d8134388f00fc2632c36cb552283df3a8"
+    },
+    {
+      "path": "src/app/entities/loading.tsx",
+      "sha256": "77bff8383cc27eb4ab62cd9efbec2094f712577794630e91d9c943ca18661625"
+    },
+    {
+      "path": "src/app/entities/page.tsx",
+      "sha256": "92de864169228e4bc9520147fe41e881428cade2a53b4ff813be3b3d6940ee8d"
+    },
+    {
+      "path": "src/app/favicon.ico",
+      "sha256": "2b8ad2d33455a8f736fc3a8ebf8f0bdea8848ad4c0db48a2833bd0f9cd775932"
+    },
+    {
+      "path": "src/app/finance/layout.tsx",
+      "sha256": "7308e18353c4f7d58d92da68b6acf6cf5509053ee8b7e8b0a925d4b7f36095ed"
+    },
+    {
+      "path": "src/app/finance/page.tsx",
+      "sha256": "1e0aa0e1ba87ae57808057eabe2cd62660079cfaaaf94c0de9be6a696ae56e85"
+    },
+    {
+      "path": "src/app/forecasting/layout.tsx",
+      "sha256": "46e0023f4d3a5eb49d9721454e5304fe56889bcf737425e2529c5eac407b3604"
+    },
+    {
+      "path": "src/app/forecasting/loading.tsx",
+      "sha256": "77bff8383cc27eb4ab62cd9efbec2094f712577794630e91d9c943ca18661625"
+    },
+    {
+      "path": "src/app/forecasting/page.tsx",
+      "sha256": "c1aa9e65512d973e05b8d8a126fce38f3273a6755eb67f85b8846ee6925875bb"
+    },
+    {
+      "path": "src/app/globals.css",
+      "sha256": "1da62b732b67fa11cada2bfcdb14ef10b5dc96a36a3c7b3df23658ff4d42d401"
+    },
+    {
+      "path": "src/app/goals/actions.ts",
+      "sha256": "35f614229f625fd746fe997ba62fd7f3707c7f9a468dcd4618516d739c22b1a6"
+    },
+    {
+      "path": "src/app/goals/layout.tsx",
+      "sha256": "a5386b42a1adc775cb858b3369f52bffedb579d8079f578dba1dedf6a1c2989f"
+    },
+    {
+      "path": "src/app/goals/loading.tsx",
+      "sha256": "77bff8383cc27eb4ab62cd9efbec2094f712577794630e91d9c943ca18661625"
+    },
+    {
+      "path": "src/app/goals/page.tsx",
+      "sha256": "423e40f13dd154d0d8f1ac8e7e4b0624115eb39ba0b9ee9eb4ed1f6616561af5"
+    },
+    {
+      "path": "src/app/icon.png",
+      "sha256": "a892dc9376a753258513b8fbf1604bac65099633a9fc52930b12da2d0c55537e"
+    },
+    {
+      "path": "src/app/intelligence/layout.tsx",
+      "sha256": "42b0bbc7c2b8f528251eacb6fe784930e665a61b2c431efa4927ab8e2539eab0"
+    },
+    {
+      "path": "src/app/intelligence/page.tsx",
+      "sha256": "ddf185a69018d9d0882b61d2f034f4c2d12efecb25cd74046bb976684bb245a4"
+    },
+    {
+      "path": "src/app/inventory/error.tsx",
+      "sha256": "34433b578ac82b2a2b412f07a10c7b97d610dec408d5dd69cc02196cadc60211"
+    },
+    {
+      "path": "src/app/inventory/layout.tsx",
+      "sha256": "438984f9a6defed9b5516abf7b5e362773f1f1ed91fbd4c9df0fb7c21d110344"
+    },
+    {
+      "path": "src/app/inventory/loading.tsx",
+      "sha256": "77bff8383cc27eb4ab62cd9efbec2094f712577794630e91d9c943ca18661625"
+    },
+    {
+      "path": "src/app/inventory/page.tsx",
+      "sha256": "b912dcdf30b707c400d39f139a7a050aa578ae0b4cb3d6177a8dcfe235ceb6d8"
+    },
+    {
+      "path": "src/app/investigate/page.tsx",
+      "sha256": "4ee7a9075085535517d3d244cfe8d592d8cf4ff36c223fcf46c2bda6fcc36708"
+    },
+    {
+      "path": "src/app/layout.tsx",
+      "sha256": "9568eeb09ba519ae8aeb589d9ca4487693800ad8091660751f2de5ac32c41579"
+    },
+    {
+      "path": "src/app/login/layout.tsx",
+      "sha256": "84937838e766888e642465d47e00d3e5d0003de90ad87549c3aa1fb08415e1b3"
+    },
+    {
+      "path": "src/app/login/page.tsx",
+      "sha256": "f46cc5121b258ea764104d0aae9041102da17d018217768db3fed0c43418e463"
+    },
+    {
+      "path": "src/app/not-found.tsx",
+      "sha256": "2ea477e31c872bbe1ae073b1d2951b9b95c579086b016ca32ec5a8e04316e756"
+    },
+    {
+      "path": "src/app/onboarding/layout.tsx",
+      "sha256": "3546cf004a2d7d06883b214de9b6763e57015a88f108f1267b986a6f0230d895"
+    },
+    {
+      "path": "src/app/onboarding/page.tsx",
+      "sha256": "36c9cd3a95242b081fc3bc0f84923d93e70430f4ba30997fbe9f7869a2a85078"
+    },
+    {
+      "path": "src/app/operations/layout.tsx",
+      "sha256": "ac9b8fa9f5b3c9eda04ed8cb7f6d33626035df816c79576a449d98d65a94679d"
+    },
+    {
+      "path": "src/app/operations/page.tsx",
+      "sha256": "2fadd4963cbea3452ef77e227af1a59648254467f4f757099c0d6c8acee702cd"
+    },
+    {
+      "path": "src/app/page.tsx",
+      "sha256": "37d2542a59bfafa5948332ce9168b3af3adbffb60a9f7ade7abf5a0b55696a27"
+    },
+    {
+      "path": "src/app/pos/POSClient.tsx",
+      "sha256": "599ca886278e5cec2aeda33f9b65c4f7c0c57ceec3b5b300f6114a1246656cb2"
+    },
+    {
+      "path": "src/app/pos/action-utils.ts",
+      "sha256": "61b905af6f5a09129375492fd7527f0db20409c796d191294d89de815590f0a2"
+    },
+    {
+      "path": "src/app/pos/actions.ts",
+      "sha256": "82ca512fc4ea95b5803994bf546c852e03bbe00ceaa83cb98dc0a1a6c6aea23d"
+    },
+    {
+      "path": "src/app/pos/customers/CustomersClient.tsx",
+      "sha256": "f8a484768ed48973396d97255e6dafd8e7ba037454bc62581c42a33d44382c77"
+    },
+    {
+      "path": "src/app/pos/customers/actions.ts",
+      "sha256": "9e14360a6afa422d208c7823c2c88a3caf9e616ac450abebdf03e8b154dc669d"
+    },
+    {
+      "path": "src/app/pos/customers/error.tsx",
+      "sha256": "da2bc23d6b136baa97aca0f0f249cb216715db7a5c19f81eca875c7dfbb3dd16"
+    },
+    {
+      "path": "src/app/pos/customers/loading.tsx",
+      "sha256": "afeaeadc9925ae7c78c27e2f358c3f9997ffcbd449c23132de516221597a8733"
+    },
+    {
+      "path": "src/app/pos/customers/page.tsx",
+      "sha256": "2aa8c878baf9dbbd299e88b0b913007e3136b73ec2c0a4d4583db5bf5167c40b"
+    },
+    {
+      "path": "src/app/pos/error.tsx",
+      "sha256": "e168da1fe4d6c0b5ec3c8220983adfeedeeaf799418446d4c62e0e1494999569"
+    },
+    {
+      "path": "src/app/pos/expenses/ExpensesClient.tsx",
+      "sha256": "a1042f73096df9eadb457c6d6b2fa83acdbcb40d6841423e94ad0db3aaca45c7"
+    },
+    {
+      "path": "src/app/pos/expenses/actions.ts",
+      "sha256": "1d01b02cd4eaa9ed4c7a2855a89d15baada6d5e9fd21ab73bce54cd082748e80"
+    },
+    {
+      "path": "src/app/pos/expenses/error.tsx",
+      "sha256": "63ac951d0b298bc73542c9fdfc148e368f80e4fdcffac175cf7cf5eeeeb06c57"
+    },
+    {
+      "path": "src/app/pos/expenses/loading.tsx",
+      "sha256": "ea2bf28611554377e05138c0f841c7dad6827679ec18ececcf3aa76c28e322aa"
+    },
+    {
+      "path": "src/app/pos/expenses/page.tsx",
+      "sha256": "a2cba505c671e6f0aef1699f34f5a99c7454fafadda3ef12b9fec68334dbbe0a"
+    },
+    {
+      "path": "src/app/pos/inventory/InventoryClient.tsx",
+      "sha256": "b8f16cc265c849958be6823686b6a5ccd88d781998c57891c03d0623ab24ae14"
+    },
+    {
+      "path": "src/app/pos/inventory/actions.ts",
+      "sha256": "40077d087a17929556799c6842858e071016e3416200dab8720a8a50f59c936d"
+    },
+    {
+      "path": "src/app/pos/inventory/error.tsx",
+      "sha256": "ba61d355e3eb3dc24a1399ed0d4e9db2e8e119c21793d108d1f1d5c6a82decab"
+    },
+    {
+      "path": "src/app/pos/inventory/loading.tsx",
+      "sha256": "afeaeadc9925ae7c78c27e2f358c3f9997ffcbd449c23132de516221597a8733"
+    },
+    {
+      "path": "src/app/pos/inventory/page.tsx",
+      "sha256": "38556db4069ef57ff6762311e34efcbc60dcc4987d9a16e6174e8477b38467ca"
+    },
+    {
+      "path": "src/app/pos/layout.tsx",
+      "sha256": "36f8351c9265e9476f09b8ad0f41c159c0682924bfe1222aa6090a176711e5f4"
+    },
+    {
+      "path": "src/app/pos/loading.tsx",
+      "sha256": "afeaeadc9925ae7c78c27e2f358c3f9997ffcbd449c23132de516221597a8733"
+    },
+    {
+      "path": "src/app/pos/orders/OrdersClient.tsx",
+      "sha256": "ae4fb04efa7311e016da3f7d94ca93f79c4fe75960f8e0357a70504d9cb32fae"
+    },
+    {
+      "path": "src/app/pos/orders/[id]/receipt/PrintButton.tsx",
+      "sha256": "9712694ef8d321ae207ff412c34acc3f79d8cd57e63d94f3902b0f0a5a2504ba"
+    },
+    {
+      "path": "src/app/pos/orders/[id]/receipt/page.tsx",
+      "sha256": "1ab73fda00f5c9b8af3b9cce0dacaca41532ce39c66f90f0ab725481f656e98e"
+    },
+    {
+      "path": "src/app/pos/orders/actions.ts",
+      "sha256": "4d006ffaec7b9dd61932a9b8ba8f992e2e7e262464f03954e7702e98a524148b"
+    },
+    {
+      "path": "src/app/pos/orders/error.tsx",
+      "sha256": "c5bf5cce56e6a4052c5bc2606ac48e0dccec6f3f391387a09400dfae9283e9c0"
+    },
+    {
+      "path": "src/app/pos/orders/loading.tsx",
+      "sha256": "afeaeadc9925ae7c78c27e2f358c3f9997ffcbd449c23132de516221597a8733"
+    },
+    {
+      "path": "src/app/pos/orders/page.tsx",
+      "sha256": "c0753f616d24268aad92e805005760d3ac279ad4325960655888afcb77290668"
+    },
+    {
+      "path": "src/app/pos/page.tsx",
+      "sha256": "578b826da10f207c7c064e10fa4f3e4d6c2843a7fd5ea9f7b41c395aa9312a95"
+    },
+    {
+      "path": "src/app/pos/products/ProductModal.tsx",
+      "sha256": "7459f298f239d97b057fbe0039aa1c8113848dfc7d52f8dc8484e906cb37aca4"
+    },
+    {
+      "path": "src/app/pos/products/ProductsClient.tsx",
+      "sha256": "241c613a5b3f458b4fec9fbb1a7dae12325f314dfdff58d47ea6e51aa3d42d96"
+    },
+    {
+      "path": "src/app/pos/products/actions.ts",
+      "sha256": "eee6e981e29958fc61da2566c4baa20edbaaf733751fe65034af396fb7440149"
+    },
+    {
+      "path": "src/app/pos/products/error.tsx",
+      "sha256": "ce23fe53c064929d1f200c6c5122530f4c96af7564e87de8dc260ec0018a450e"
+    },
+    {
+      "path": "src/app/pos/products/loading.tsx",
+      "sha256": "afeaeadc9925ae7c78c27e2f358c3f9997ffcbd449c23132de516221597a8733"
+    },
+    {
+      "path": "src/app/pos/products/page.tsx",
+      "sha256": "b39f13ac15b7d06a350b1949091ccee49f2ddbf86383e2918ecea546d74f1bae"
+    },
+    {
+      "path": "src/app/pos/purchases/PurchasesClient.tsx",
+      "sha256": "7fa90229657c9a89675f55e1ba465d9164085bcfdd1ccaf8dfcb58b9b420d1a5"
+    },
+    {
+      "path": "src/app/pos/purchases/actions.ts",
+      "sha256": "af7382ff8123024a0066540859a18cdd76f1662756e99a3492f07246e93c59b9"
+    },
+    {
+      "path": "src/app/pos/purchases/error.tsx",
+      "sha256": "5eb408442aac281cf4017e54797d6bd6eb24df7b87d326b6737f1879bd3b934a"
+    },
+    {
+      "path": "src/app/pos/purchases/loading.tsx",
+      "sha256": "afeaeadc9925ae7c78c27e2f358c3f9997ffcbd449c23132de516221597a8733"
+    },
+    {
+      "path": "src/app/pos/purchases/page.tsx",
+      "sha256": "da454b54e5e3341ff458dfface346a2989094fd3faa9ca07f9b6e8782ca6c02c"
+    },
+    {
+      "path": "src/app/pos/request-key.ts",
+      "sha256": "b2221f328cc7f169c1e1997a9d0259936fecaecaf87e3b32e30e3444a8b83ed3"
+    },
+    {
+      "path": "src/app/pos/suppliers/SuppliersClient.tsx",
+      "sha256": "20bf65f8defebe477a598c8570455d36c4765ffb9502d33ba1f7215aa1df6dc4"
+    },
+    {
+      "path": "src/app/pos/suppliers/actions.ts",
+      "sha256": "eb62acc65ad35bd5920fb45f4f2f8d7256082aa9c94447e9c1ef74544344d1b3"
+    },
+    {
+      "path": "src/app/pos/suppliers/error.tsx",
+      "sha256": "1795ccba2fecff156ab4d493f001591b7f355c34d8ffc8db527643bc50eb9e30"
+    },
+    {
+      "path": "src/app/pos/suppliers/loading.tsx",
+      "sha256": "c347851a1aa80d60bcd2f0d0b015221c4b919687d002585c7808d1418723ce82"
+    },
+    {
+      "path": "src/app/pos/suppliers/page.tsx",
+      "sha256": "fcc0847cc056157181d8d77569fcd08afcdd2cad31d117b44dd8bd2d5c38c561"
+    },
+    {
+      "path": "src/app/privacy/page.tsx",
+      "sha256": "7fb950afc8a39ceb9f201b319e8f0295ed871d44f7291dedce3afdbb96d3ae30"
+    },
+    {
+      "path": "src/app/products/layout.tsx",
+      "sha256": "eb5c497d0746dfe10d85e47cb7296e59d29236ffbedd0452cfbee1f85749ed55"
+    },
+    {
+      "path": "src/app/products/loading.tsx",
+      "sha256": "77bff8383cc27eb4ab62cd9efbec2094f712577794630e91d9c943ca18661625"
+    },
+    {
+      "path": "src/app/products/page.tsx",
+      "sha256": "37e67be3e94397c2d480661a7ed7cb6661597ba395bc4bc8e869f94661bc85ba"
+    },
+    {
+      "path": "src/app/profile/ProfileIndustrySection.tsx",
+      "sha256": "6cbf744e403114a5383f821220be318ff127af037c14cabcaf5e7ab5d478c1bb"
+    },
+    {
+      "path": "src/app/profile/actions.ts",
+      "sha256": "e5efe1c0897ac55463cdd55375ca463a676d6cf2a54267c4bcfe19c7287f021f"
+    },
+    {
+      "path": "src/app/profile/layout.tsx",
+      "sha256": "8700dc90b8b967c51c8c9510dfec7294397fb27ece4449c35f355e1a907d392c"
+    },
+    {
+      "path": "src/app/profile/page.tsx",
+      "sha256": "b5cd27b99f620e8e07f3b5e9906250bc28e29a45e24f7486b177de4c32da4561"
+    },
+    {
+      "path": "src/app/projects/error.tsx",
+      "sha256": "799418d99cfd4920427544783dddc7014c9ba4569e6a24da82cfd3caeaa99c02"
+    },
+    {
+      "path": "src/app/projects/layout.tsx",
+      "sha256": "7b15d0f657a632bd30839c1d71279aca6bbb0c985b2355af88731f89750c8642"
+    },
+    {
+      "path": "src/app/projects/loading.tsx",
+      "sha256": "77bff8383cc27eb4ab62cd9efbec2094f712577794630e91d9c943ca18661625"
+    },
+    {
+      "path": "src/app/projects/page.tsx",
+      "sha256": "6dc591f169b3afb43e55a6ba73a07b1c253b3afb47a62a9e34cbe185dcf1267f"
+    },
+    {
+      "path": "src/app/recommendations/actions.ts",
+      "sha256": "5256c516601fbfd90013c1d69995251ded2a07f4ddaa3e0fd929682dd1aee860"
+    },
+    {
+      "path": "src/app/recommendations/page.tsx",
+      "sha256": "a45ff7310b985c6cc61c53bf2355aab5630bdb24539a6dc6e828ab4ad718283c"
+    },
+    {
+      "path": "src/app/reports/layout.tsx",
+      "sha256": "de487fdf2334e2c930568fab448230c918778e870ec9bc32f4254e641e94ce7b"
+    },
+    {
+      "path": "src/app/reports/page.tsx",
+      "sha256": "2eef8ba0bb9dd1c2cb93e95e1a9c7cc874ef0955ae884b0ea0485dd12e11f7b2"
+    },
+    {
+      "path": "src/app/robots.ts",
+      "sha256": "b4efd9b17792f2ebb836da92c1b0bce0181ba35d4d1c6b45820b46f0bb393507"
+    },
+    {
+      "path": "src/app/signup/layout.tsx",
+      "sha256": "33c175b16391ecd429ef5a568d6944aaa67df0cc39d7f6e2b1c0339eb7cf4403"
+    },
+    {
+      "path": "src/app/signup/page.tsx",
+      "sha256": "4e6a514249f99c85410b3534890b51a20226ce35e3f426d29f36029326f6932d"
+    },
+    {
+      "path": "src/app/simulator/actions.ts",
+      "sha256": "36c9eb3985dee9ecf2413b2dc820239a3dbb06a15e61a61128c3c64012701ea3"
+    },
+    {
+      "path": "src/app/simulator/baseline.ts",
+      "sha256": "0afbe2dc8e6453f68c3aa5a9cc00d2267af247a2014ecf1a98cd8f570a4580af"
+    },
+    {
+      "path": "src/app/simulator/page.tsx",
+      "sha256": "2686d901d207a32cd8ba3d15f5d37e19f1eb97bd4316a9852389e56c66efd370"
+    },
+    {
+      "path": "src/app/simulator/types.ts",
+      "sha256": "9dffdc42a675e119c940659be2c2b8a7290361fc866b46e48c63acaa699f71e6"
+    },
+    {
+      "path": "src/app/sitemap.ts",
+      "sha256": "eb98cb266cbeb1d98d789d73bca74096479310b11e2686569daedd0819e18ed2"
+    },
+    {
+      "path": "src/app/suppliers/error.tsx",
+      "sha256": "b7ad50d7cad29bd9896d8031a1fe2b253305355b9a0c8eeda2483b649354d97b"
+    },
+    {
+      "path": "src/app/suppliers/layout.tsx",
+      "sha256": "ac32587693a51bb532e65ecc9f28f576510ba9e0335469b389d2a3e4f6e922e6"
+    },
+    {
+      "path": "src/app/suppliers/loading.tsx",
+      "sha256": "77bff8383cc27eb4ab62cd9efbec2094f712577794630e91d9c943ca18661625"
+    },
+    {
+      "path": "src/app/suppliers/page.tsx",
+      "sha256": "b7321d6be6fce372c3c03e74dd57622890e8151dc4c04e924adffb6532fa6a0c"
+    },
+    {
+      "path": "src/app/terms/page.tsx",
+      "sha256": "6ad88bf5de3701f8d3b12b8d3c855571eb1bf44a961b684f458a92b513bb3cc1"
+    },
+    {
+      "path": "src/app/ui.css",
+      "sha256": "3b0ffd8a81ebddb2ad700feb3098c8883b3a3c8c9867ce762c98f97845b8221e"
+    },
+    {
+      "path": "src/app/what-changed/actions.ts",
+      "sha256": "80fbae73603b5c59c86603da3303b78fb73f959f5b7ba5094c57313f8096682c"
+    },
+    {
+      "path": "src/app/what-changed/error.tsx",
+      "sha256": "ea87aa973ed034cd02ac45b6a2f332f16c678c14d2cfefd0a5bdb5cbe9d8ffb6"
+    },
+    {
+      "path": "src/app/what-changed/layout.tsx",
+      "sha256": "d32b6f80d580544474eb431f5e8fa9e2309a43fb4f86e2ffbb10fbffb40dd7ed"
+    },
+    {
+      "path": "src/app/what-changed/loading.tsx",
+      "sha256": "9c2eaee698d7ce4178ff11156aa56b2c60655f9656f0db5a9c7c43f090ce3aa8"
+    },
+    {
+      "path": "src/app/what-changed/page.tsx",
+      "sha256": "9c6247c3ad7ea736d68d197bb256be53445601d567c75e87f1936baca315421e"
+    },
+    {
+      "path": "src/components/actions/ActionsOverview.tsx",
+      "sha256": "712d47d76da7bbb9a34d66bcf350798259b96c09c248859d0bd3fa1a03901f15"
+    },
+    {
+      "path": "src/components/alerts/AlertsOverview.tsx",
+      "sha256": "2abe80e9038728b3079c9f1578795a27dac38ad6aa567787bf5d765ead3311e6"
+    },
+    {
+      "path": "src/components/ask/AskNexora.tsx",
+      "sha256": "40ec61842e9a92eb75b47ea963b4252120775f4c25562d1fd7fe9d07e7f7ec5d"
+    },
+    {
+      "path": "src/components/autopilot/AutopilotActionCard.tsx",
+      "sha256": "5de29e1d7379c7f4b9d4628fd1ff30aecf26ec3f8d647eff4323250c3dd5cd99"
+    },
+    {
+      "path": "src/components/autopilot/AutopilotActionDetailDrawer.tsx",
+      "sha256": "a296a4e6bcc8be2b2426ab2a69704508a0d9887d3cabd281af4c538eb95d3167"
+    },
+    {
+      "path": "src/components/autopilot/AutopilotApprovalModal.tsx",
+      "sha256": "1128d70d4e0aa5aede4fb0d6141eb749b2a9bece41f3d9d05cc0a05591c1eb96"
+    },
+    {
+      "path": "src/components/autopilot/AutopilotFiltersBar.tsx",
+      "sha256": "fe3dde54b8a53377788c8605022b8592bf964c34e04c11c967ab81323208f52c"
+    },
+    {
+      "path": "src/components/autopilot/AutopilotOverviewCards.tsx",
+      "sha256": "d920e3fb265a096184b62df82b6332c94d57a1c3acb07ffbb43515c9dd6113de"
+    },
+    {
+      "path": "src/components/autopilot/AutopilotRejectionModal.tsx",
+      "sha256": "7647228d502075cc1b55b331bd4d45947777b89dd6fbae345949e320afd706ed"
+    },
+    {
+      "path": "src/components/autopilot/AutopilotSimulationModal.tsx",
+      "sha256": "a2648f1e543639f3bce8649bea578348514cfceafc248d7fcb433ab06b65cd5d"
+    },
+    {
+      "path": "src/components/autopilot/AutopilotView.tsx",
+      "sha256": "55794185344e601c1039df6cd879d35492c3d9745fb624785ae1c0d87233ff64"
+    },
+    {
+      "path": "src/components/brain/BusinessBrain.tsx",
+      "sha256": "3d72df97bf2cd5eb546159a2bbfcfd217a6b29612150119eb206bd1d41eeeccf"
+    },
+    {
+      "path": "src/components/dashboard/DashboardOverview.tsx",
+      "sha256": "2244e0de74ecddc5cbf979e4ab5bf2b97fc73abe6f6829200f384fe82c0b8082"
+    },
+    {
+      "path": "src/components/data-hub/DataHubFixed.tsx",
+      "sha256": "c7578838eefbbd8f967ea427d58b0cd54666733a11b7ccd4c03066d453ddff97"
+    },
+    {
+      "path": "src/components/finance/FinanceOverview.tsx",
+      "sha256": "bdea1e699e2d43c3d444d5d2deb7ab095d1878fe178b91eceb106938a4f27550"
+    },
+    {
+      "path": "src/components/intelligence/CrossModuleIntelligence.tsx",
+      "sha256": "1804b60e40f1e060e815993c5e2681e5340393d46dc9f9ac40d1358705919f8c"
+    },
+    {
+      "path": "src/components/intelligence/CustomerOverview.tsx",
+      "sha256": "8810f0de9aa5a68dd477b559ae90512bf884168d6f4cb3edafd4c65a8508602b"
+    },
+    {
+      "path": "src/components/intelligence/ForecastOverview.tsx",
+      "sha256": "f7240999710b1467affbe81ea1536d4112ae8b6fa2e0570355f9c0d59ebe5f64"
+    },
+    {
+      "path": "src/components/intelligence/GoalsOverview.tsx",
+      "sha256": "15dda035db85b7ced73a93b2afc4de6c5a9366b6e54b360abd1c90410058407d"
+    },
+    {
+      "path": "src/components/intelligence/ProductOverview.tsx",
+      "sha256": "90fcba85f9261e810c1fe063dbff93ae4e5de927a7ab845acd253dbf9bfc0263"
+    },
+    {
+      "path": "src/components/investigate/AutopsyView.tsx",
+      "sha256": "3ad8f5684bf5b8e9bb69f78c06a89bf7323b8956961636ee5960d8f3ddfa460c"
+    },
+    {
+      "path": "src/components/investigate/ChangesView.tsx",
+      "sha256": "1f35a7d2a03c003333bb9275ea2643c0f855ca00151dbf5b50f4724eb8a9f1f6"
+    },
+    {
+      "path": "src/components/investigate/EntitiesView.tsx",
+      "sha256": "c30a00f16e2ac7ebda820d7a982ea5443636e4949ce65565161db471544451c5"
+    },
+    {
+      "path": "src/components/investigate/InventoryView.tsx",
+      "sha256": "142602820b88ee84f67d958addb40e371d8eef988281d39ae361a69ddddbdef2"
+    },
+    {
+      "path": "src/components/investigate/InvestigateOverview.tsx",
+      "sha256": "80b730a43b4cef8f48bcd751927844b7db0621e616616c3949aecd5595b69b34"
+    },
+    {
+      "path": "src/components/investigate/ProjectsView.tsx",
+      "sha256": "c06b73b38459c46dfba969aa86611743df3b92187f77b4c4e5ac201c7ade8520"
+    },
+    {
+      "path": "src/components/investigate/SuppliersView.tsx",
+      "sha256": "c786e645b111c3bb029502880c76866169312c74283235981540425a88394447"
+    },
+    {
+      "path": "src/components/landing/FinalCTA.tsx",
+      "sha256": "5e15c8c3d3a2e4f943ded2e787bda566bcded0a7c73b0f79be0df24c0cd0f2e5"
+    },
+    {
+      "path": "src/components/landing/Footer.tsx",
+      "sha256": "9f1c4944cf240532b1e36419d1a3731e5f6a5347c77135fdd864d1a28f76b648"
+    },
+    {
+      "path": "src/components/landing/Hero.tsx",
+      "sha256": "4271b7354df2c73ffda0c35ca598d221dfd270da658a7178f6e3cf859cab8f36"
+    },
+    {
+      "path": "src/components/landing/InteractiveStorySection.tsx",
+      "sha256": "2092ae503de720297f50920fe7f019a91ab3a5c67b1fd3c75c8ffc157ba08ec0"
+    },
+    {
+      "path": "src/components/landing/ModulesSection.tsx",
+      "sha256": "66d111ab6bee756a90f7537556b58ddbb0f368d019d23c8fe6de8c485dc29ac5"
+    },
+    {
+      "path": "src/components/landing/Navbar.tsx",
+      "sha256": "74e1555644b0e2f5a2448adcec51512f062634549e1a66801396047abb2f05bb"
+    },
+    {
+      "path": "src/components/landing/ProblemSection.tsx",
+      "sha256": "a99e3af54bc4009d636e52933451458d8a4f7b60224867cd3505086a3713e3e7"
+    },
+    {
+      "path": "src/components/landing/WorkflowSection.tsx",
+      "sha256": "491153ea6733a2fa255fb50ac538b2c73841bb5833d7d47a2b218818e94ee97e"
+    },
+    {
+      "path": "src/components/layout/AppShell.tsx",
+      "sha256": "09711d260332376de95edc52c3c0de7a0b8b344943651628b199283d01bbbd0e"
+    },
+    {
+      "path": "src/components/layout/Breadcrumbs.tsx",
+      "sha256": "4242d8916653721ae032bbc6d0aef1ddde773f65c1b0aa8b95edb82c74b7a174"
+    },
+    {
+      "path": "src/components/layout/Sidebar.tsx",
+      "sha256": "d90ba93bfe9aa952a3276b24a9c49d58f7039fabe7ea50345545d6431eb46133"
+    },
+    {
+      "path": "src/components/layout/Topbar.tsx",
+      "sha256": "567d889d107bc8120ffbe5eeda92566946e5ae51cb66f495f3a3df145b667977"
+    },
+    {
+      "path": "src/components/operations/OperationsOverview.tsx",
+      "sha256": "d330a6f1975a91078eadd5fef839b1138df75193729d184d732666d370b3028b"
+    },
+    {
+      "path": "src/components/recommendations/RecommendationCard.tsx",
+      "sha256": "c9b83287395ce18c69e57343620a7390c6cbb103000930bb5a4f68214d3d48c3"
+    },
+    {
+      "path": "src/components/recommendations/RecommendationDetailDrawer.tsx",
+      "sha256": "604d304c3a7d981b18ddee42022481cdcfd383104d5f7679f6632f00c33040b6"
+    },
+    {
+      "path": "src/components/recommendations/RecommendationFiltersBar.tsx",
+      "sha256": "c37662bf5a224b58d323dfc6c222063a63b4832f3818e00c01d30a36c8bc34e2"
+    },
+    {
+      "path": "src/components/recommendations/RecommendationsView.tsx",
+      "sha256": "068d6fc266be305bbe561183df5fd6dd76d30b6169a447fca9075da5b52b12f9"
+    },
+    {
+      "path": "src/components/reports/ReportsOverview.tsx",
+      "sha256": "c8ed367fb98483a72f5ea196ec4393bdf2350234c18dc056653f5c575de3cad6"
+    },
+    {
+      "path": "src/components/shared/EmptyState.tsx",
+      "sha256": "e928cf455bd64c6b985a0c9fbd5e38f50b5c242a42d8771f131eee2f414c5cb2"
+    },
+    {
+      "path": "src/components/shared/LoadingSkeleton.tsx",
+      "sha256": "5681f1f471e038e3f9ecb142471b9dfc4cd23a6542d45109aef8ad29ed9914b3"
+    },
+    {
+      "path": "src/components/shared/NexoraError.tsx",
+      "sha256": "bc5bc9457614b63b2e35cc81fc342b6cc2515cb68ca04699bf75da293d80004b"
+    },
+    {
+      "path": "src/components/shared/ReceiptTemplate.tsx",
+      "sha256": "2f9a645a73484646bc68ce15c535350589f538cbf7fd9efb7ec4db81a5753dd1"
+    },
+    {
+      "path": "src/components/simulator/AssumptionControls.tsx",
+      "sha256": "a563d5a8871402662d6a707a3475fd068c62d5f123499267dbc7a4c96991540d"
+    },
+    {
+      "path": "src/components/simulator/ProjectionResults.tsx",
+      "sha256": "f5115de3807ca4f80e34229c646b2a81f68caa4b0695cdcb9059e7d9a252be7e"
+    },
+    {
+      "path": "src/components/simulator/ScenarioWorkspaceList.tsx",
+      "sha256": "936f0a41b6a08e8c76acf84a1eba7bfecdc10ac2075006317b1f0bfa7422392c"
+    },
+    {
+      "path": "src/components/simulator/SimulatorView.tsx",
+      "sha256": "c9c068073a2b3a25c2ea357c64b12b17936de021a46df37bcbafcd2cf61a42c7"
+    },
+    {
+      "path": "src/components/ui/badge.tsx",
+      "sha256": "c868da3d0b79bbcffe689235d8e3d95da00c870170a416d89a85de1ca06e60c8"
+    },
+    {
+      "path": "src/components/ui/button.tsx",
+      "sha256": "8588857d3e75b268fc9fb1f9fc0edd5225c1ef92576e7fdd2c2e8c0df219d775"
+    },
+    {
+      "path": "src/components/ui/data-table.tsx",
+      "sha256": "9ea7e32a823ba7abe2c3a121ce9a5e297dc80bcfffdf6fc4ae216c65dd451b21"
+    },
+    {
+      "path": "src/components/ui/empty-state.tsx",
+      "sha256": "a13519c0d5bfdc4abf144f48c1e7899389b569a087b8be191410ac3f2dfe7150"
+    },
+    {
+      "path": "src/components/ui/evidence-drawer.tsx",
+      "sha256": "efdedfca055b943acbf821410f572ef0eb9152b188ae15b0c8702c86ff5f2eda"
+    },
+    {
+      "path": "src/components/ui/index.ts",
+      "sha256": "f35cce378f4ec351dda928f69cd889a1a51ef0d9b470b493ada7299942ea32f2"
+    },
+    {
+      "path": "src/components/ui/metric-card.tsx",
+      "sha256": "e6c64db86bb49c84a3a154596b7af73e6d82b6dd3b95a22e8c648a1bbbab6a0c"
+    },
+    {
+      "path": "src/components/ui/metric-grid.tsx",
+      "sha256": "40fefd84846ec620c7bed38c06e583debc154909336cea850f63f5cc36f4365e"
+    },
+    {
+      "path": "src/components/ui/section-header.tsx",
+      "sha256": "c09379c4eb7e1ec86c38db6776c371c48970307c84c6e9567eb0b21d04ba2a4c"
+    },
+    {
+      "path": "src/components/what-changed/ChangeDetailDrawer.tsx",
+      "sha256": "d18d29e8cd3ed93642eb1f079160f46f1c78d5efd9d9b79a112152d313d725aa"
+    },
+    {
+      "path": "src/components/what-changed/ChangeFeedCard.tsx",
+      "sha256": "507aa02799ce559f2f149c314199a8fbc8b7d9ce1a1ae69f62611551e4e54869"
+    },
+    {
+      "path": "src/components/what-changed/WhatChangedFilters.tsx",
+      "sha256": "d325f239a2ed9ea8667d8d13716f74ee1e3516fc4bdb9a1ef88462d7d343b76b"
+    },
+    {
+      "path": "src/components/what-changed/WhatChangedView.tsx",
+      "sha256": "5ee223c03873259032d7ba691170135b5d12aec3f477d4d966882b7570222676"
+    },
+    {
+      "path": "src/instrumentation.ts",
+      "sha256": "0494fa75226bf763ce90c369ff0a1b28699f70164defdb1a5a11f25ed7431f10"
+    },
+    {
+      "path": "src/lib/ask-engine.ts",
+      "sha256": "92fbbaf71650f4a442641aae802f8265348a9dabbd6743280bc924a6fe15993f"
+    },
+    {
+      "path": "src/lib/autopilot-calc.ts",
+      "sha256": "3e78c70d246493a8c6134aa6ac1fa8027cfd0a815e928db6d8f70575b08c9b95"
+    },
+    {
+      "path": "src/lib/autopilot-engine.ts",
+      "sha256": "ab0e8167fb3f40ca323e7d3e4e84e22658f77e54a63c49c490447ea45de7f7e0"
+    },
+    {
+      "path": "src/lib/autopilot-simulation.ts",
+      "sha256": "c8d1fcc13aad3a4369135fb83db2aa290e6ecb916c90054c6eebb067f39b2c6d"
+    },
+    {
+      "path": "src/lib/autopilot-types.ts",
+      "sha256": "1391db0041a9df07744103d1aa9e68a882f31657b36584c417a89089627d0251"
+    },
+    {
+      "path": "src/lib/brain-data.ts",
+      "sha256": "e6440f8ba4a48fcda59fc0cb2ac8b0ca4899167b6e1307f5c301bb27b0a04b11"
+    },
+    {
+      "path": "src/lib/business-metrics.ts",
+      "sha256": "7c9465abfd3e454b5056802c9e17a0ac236c41cb2f22a2f6561605c87bf92cc4"
+    },
+    {
+      "path": "src/lib/business-snapshot.ts",
+      "sha256": "2238fd4d9872e19f4f0ddf9cc1dfd8ad891e88e0921d198f73c992dc9e45cd77"
+    },
+    {
+      "path": "src/lib/cart.ts",
+      "sha256": "415fd4daf59bb28e809ce41745588386ccc231bd9cd1d6187927ac8102b92943"
+    },
+    {
+      "path": "src/lib/dashboard-data.ts",
+      "sha256": "a73980f46e509bf4e8e6f1a1b365873532c9869f3dc2eb4cbb89bdb10ebf19af"
+    },
+    {
+      "path": "src/lib/data-utils.ts",
+      "sha256": "dc97aad06b2d05c66976313b1c96daffcd7b1d77e64cf0ca5a3d80e0f5c487f8"
+    },
+    {
+      "path": "src/lib/dataset-metadata.ts",
+      "sha256": "c57eb5e97c0d47f44c6ae5af97e67dbab4e5b55b5dfca7afb2ac131363b2766d"
+    },
+    {
+      "path": "src/lib/dataset-utils.ts",
+      "sha256": "92a81ea35ede15a2d5ca310df4f8c32733d08dbd62f702acdd6d2f4b6d09b3aa"
+    },
+    {
+      "path": "src/lib/entity-insights.ts",
+      "sha256": "70989ab4b1f1c4e1341a11ff0bf5e1fbca179ea2feb5eea0e221515a7d98a097"
+    },
+    {
+      "path": "src/lib/industries/automotive.ts",
+      "sha256": "7ccf0e304c46d4291ec73fe57d6cbbd177d31c90c76c7348df1a9dc6ce6c333d"
+    },
+    {
+      "path": "src/lib/industries/clinic.ts",
+      "sha256": "dcc17da09997409558a0b3f0789fec294f616bd8b762d53f92dab6c71d501c1b"
+    },
+    {
+      "path": "src/lib/industries/education.ts",
+      "sha256": "221c10433327084df3152f44c517c73a356d80748b19c944f5861559409d716e"
+    },
+    {
+      "path": "src/lib/industries/general.ts",
+      "sha256": "654ac20819959dfe4d23dd0129e47038efccb099e6cf2518ce36a340188aef27"
+    },
+    {
+      "path": "src/lib/industries/gym.ts",
+      "sha256": "0157a2eab3931dc0bedc5732651ca9909b9453164abfa81a43b4dafa49d921a2"
+    },
+    {
+      "path": "src/lib/industries/hospitality.ts",
+      "sha256": "622267e6ca8251bb60c3875e9a21a5e9e85a7ccc9d93bc7bf8f6b5ffa5edce5b"
+    },
+    {
+      "path": "src/lib/industries/index.ts",
+      "sha256": "577dbc98878bef244c1af0eb3627181b3d90b5fd14eac75a373ab5afbbfff972"
+    },
+    {
+      "path": "src/lib/industries/registry.ts",
+      "sha256": "aa920f1abb34e784ef83164497a49b173d4ac805232c9f42db6d277ff7b6b3d7"
+    },
+    {
+      "path": "src/lib/industries/restaurant.ts",
+      "sha256": "5c341d3d7b048bd7e993dfd9d2a3960de5a00b7017b308203aa2bcb5e12ec34e"
+    },
+    {
+      "path": "src/lib/industries/retail.ts",
+      "sha256": "6943d166be91be156cf3a5cc9b64f2439cc5f83de621508c52763fd0eab60d68"
+    },
+    {
+      "path": "src/lib/industries/salon.ts",
+      "sha256": "c92bb7bfdf49e62efbc23693f61fa35d987f383fd9be89a91106c1629a2586bc"
+    },
+    {
+      "path": "src/lib/industries/types.ts",
+      "sha256": "93747f9af505440c9710bd4d5c8957b61db401d570222294da30bfee82e397f6"
+    },
+    {
+      "path": "src/lib/investigate.ts",
+      "sha256": "b6044b47a1afcd257376d2dda5a219b6cc73bc79c6e03e005ad1e014303c0f70"
+    },
+    {
+      "path": "src/lib/operational-sales.ts",
+      "sha256": "e9c5c961ac8295d3b45550e379021f645264057f0b6e23882adf379a77b95a22"
+    },
+    {
+      "path": "src/lib/permissions.ts",
+      "sha256": "4f30f875a8d409c0dec04827fa49af3d2f6ed8a1f6e1ea8291775072338a623d"
+    },
+    {
+      "path": "src/lib/pos-integration.ts",
+      "sha256": "9e7d33611d8dc60f8215e76c238ce2f7ffc56b36091ee96e62658b8c39f16ab1"
+    },
+    {
+      "path": "src/lib/provenance.ts",
+      "sha256": "0504e2035d37599ed6a167cabfb78ca2eef7fe1d9d980a60b4ad45b98d7a6659"
+    },
+    {
+      "path": "src/lib/recommendations-context.ts",
+      "sha256": "ebaf7568c48b74d73b63eaa3bcdb7c93cc9be8e5a6ecbe273b4c6c848328fe62"
+    },
+    {
+      "path": "src/lib/recommendations-engine.ts",
+      "sha256": "bea6073da69e09d3116a7f56a34a136130ed14b48a0a650047466995740d3e0b"
+    },
+    {
+      "path": "src/lib/recommendations-persistence.ts",
+      "sha256": "c23d902d1ccf5516bfb3c8749066fed241751b0c2fb5d88cc884f1db1a958bb5"
+    },
+    {
+      "path": "src/lib/recommendations-types.ts",
+      "sha256": "dea360065de3894873d00388d65a3899f45dd75e561d673e6906c4b6e4bbb4bb"
+    },
+    {
+      "path": "src/lib/simulator-calc.ts",
+      "sha256": "26be931fef4309b7db6eeb1afa6a022f24f1216a6756f243774ce3e9c10b7951"
+    },
+    {
+      "path": "src/lib/supabase/client.ts",
+      "sha256": "bc243fddf49f169851e5d53f979e7d55f6e395b5b2bbd4efcae3c54cc973053d"
+    },
+    {
+      "path": "src/lib/supabase/config.mjs",
+      "sha256": "349a2c76a7c84b7ba507d2b970d02f931b002be0414d8677b434bf8ce1eb1caf"
+    },
+    {
+      "path": "src/lib/supabase/server.ts",
+      "sha256": "b4c4530fe0c26cebf9798ffddf99b8423f624d6e4c70903de52d7598b4ec0e59"
+    },
+    {
+      "path": "src/lib/what-changed-calc.ts",
+      "sha256": "7f4fffe8983959342df25f8824192483c23ef6d04c2445464284d19b0e2cbe60"
+    },
+    {
+      "path": "src/lib/what-changed-engine.ts",
+      "sha256": "5c4fd1e4e06fcfbe792b68d21c4d7ef77b6f27ca0b6894ba63a0fac02b9422da"
+    },
+    {
+      "path": "src/lib/what-changed-types.ts",
+      "sha256": "ce3e4cf7e4f98a11290de7e1fd64b25724aaffbca815e0b16025ca90690e8885"
+    },
+    {
+      "path": "src/lib/workspace-data.ts",
+      "sha256": "ca3497eac6635b1f35d9243d47667195e819920794292cae684524170b8dfb0b"
+    },
+    {
+      "path": "supabase/.gitignore",
+      "sha256": "eccd25cd50cd8cb5447b70754f7dfa8dfc0008ce7b147c96f53fc4cfe6c78783"
+    },
+    {
+      "path": "supabase/config.toml",
+      "sha256": "c8736877f3309d24a0ab8152288ef9fa72608371a0e55b049c3ce5a9d22de7e6"
+    },
+    {
+      "path": "supabase/migrations/0001_nexora_foundation.sql",
+      "sha256": "17bdf30639a253d626980f9b65ebeb032e340ec5179adf3c147b565aa9e59dc8"
+    },
+    {
+      "path": "supabase/migrations/0002_create_business_rpc.sql",
+      "sha256": "2cd6644fcc870b8c7c704118c5b551799f3f5fc90b5b1c0c62356f5d2ef6eff7"
+    },
+    {
+      "path": "supabase/migrations/0003_data_hub_rows.sql",
+      "sha256": "0dfd6eb56602ad708b03156d676d17a1ebeeb3a178d67cbf0133fd6b7458f58b"
+    },
+    {
+      "path": "supabase/migrations/0004_goals.sql",
+      "sha256": "d0867db78b2471aee9d82a397306d1bc060068f18c117c1a115a72fe31e519c2"
+    },
+    {
+      "path": "supabase/migrations/0005_workspace_roles_and_quality.sql",
+      "sha256": "c130d934ed42977ff7b964fa23130cc850cc19ec1335aca8856e2ae795141113"
+    },
+    {
+      "path": "supabase/migrations/0006_pos_schema.sql",
+      "sha256": "f1e5e8f5bb641ed00aba74fb91c62b5ef8c64904669f3487884f5b0f467d0e4c"
+    },
+    {
+      "path": "supabase/migrations/0007_pos_hardening.sql",
+      "sha256": "a1b41440cdb9389a7b32ae30513b7012500548a796a6acdc397001a204159402"
+    },
+    {
+      "path": "supabase/migrations/0008_operational_platform.sql",
+      "sha256": "4abc3e3217d9aa9d949a440af3abbd725e0676333072bcf927cac94fb68980b2"
+    },
+    {
+      "path": "supabase/migrations/0009_pos_transaction_lock.sql",
+      "sha256": "05e041d9981d9841930bd544a7b451f7b8b605ba163dd57e4574402211aacc0e"
+    },
+    {
+      "path": "supabase/migrations/0010_product_sku_constraint.sql",
+      "sha256": "b392a1452691f24b65e15a3bc996331ca632d53c2a57760ee6608c4e1a483e10"
+    },
+    {
+      "path": "supabase/migrations/0011_inventory_constraints.sql",
+      "sha256": "0b8f511fb2f4a45c34ac900c1ff355d17070d93017a0d9553188930853aefa05"
+    },
+    {
+      "path": "supabase/migrations/0012_purchase_stock_fixes.sql",
+      "sha256": "dd5654fef22c1b7b4f0ff3a13394d7f168e3aabfa6ee5f7c198e75892bf56687"
+    },
+    {
+      "path": "supabase/migrations/0013_order_idempotency.sql",
+      "sha256": "a957406208243232eba64ce13bc814cfe278c115e9473ce14b4328e30cc3a295"
+    },
+    {
+      "path": "supabase/migrations/0014_harden_returns.sql",
+      "sha256": "9dc47edbaf8301ee8794b790c258c2c25d3d8992f9a2f7c1b17dab7210fa95a1"
+    },
+    {
+      "path": "supabase/migrations/0015_add_customer_is_active.sql",
+      "sha256": "d04ccf7545e534d8320f3627407e0805a7b2d07b8c50cbee64c31ce59287b133"
+    },
+    {
+      "path": "supabase/migrations/0016_fix_customer_rls.sql",
+      "sha256": "e1db2859414cd937c01d91da3b9780b11ea330485e73525c8d827686b13efec1"
+    },
+    {
+      "path": "supabase/migrations/0017_decision_scenarios.sql",
+      "sha256": "646e6ef1e964b70cc51d18eef21b44dcf84aa8773e920074e55e4de46977d385"
+    },
+    {
+      "path": "supabase/migrations/0018_recommendations.sql",
+      "sha256": "049579698b2a3317202f460e692eb796a744ebadc1032a7331d2fd416a17f71a"
+    },
+    {
+      "path": "supabase/migrations/0019_autopilot_governance.sql",
+      "sha256": "7857c35f7b69102124950cab03bde8aa360e0dd799f81590a7f4e3a1946d3b1f"
+    },
+    {
+      "path": "supabase/migrations/0020_add_returned_order_status.sql",
+      "sha256": "debdabe685f41fc1c538e65b6b18b3c3d6644c43f83425c9a720579288fe8758"
+    },
+    {
+      "path": "supabase/migrations/0021_fix_pos_return_overload.sql",
+      "sha256": "1cc82aaed1e41dace890009d10eff0c2a0091b095165d15c0da1dde66115eb21"
+    },
+    {
+      "path": "supabase/migrations/0022_phase25_integrity_boundaries.sql",
+      "sha256": "52ca75cee5522be22745ccfe7ebf698f28256902ced8c9413ed76f8c2878c98f"
+    },
+    {
+      "path": "supabase/migrations/0023_phase25_atomic_operations.sql",
+      "sha256": "10155df09f07dbc5f1aeb389d6f9850184c282648a56ffb496362c9594706ae8"
+    },
+    {
+      "path": "supabase/migrations/0024_phase25_governed_decisions.sql",
+      "sha256": "456a319151a6cb85402fea2f58e79a3b89648699677de9759694eb046afdd474"
+    },
+    {
+      "path": "supabase/migrations/0025_phase26a_ownership.sql",
+      "sha256": "df9a0007e845d47a4e8de874a246226f34120c970a9ba05f023343655adb81ac"
+    },
+    {
+      "path": "supabase/migrations/0026_phase26a_expense_integrity.sql",
+      "sha256": "dd23b024edb7d67ba2b8bf22d0dc7b7efbf1577bdeb212a15168c92e9c4c9bd6"
+    },
+    {
+      "path": "supabase/migrations/0027_phase26a_privileges.sql",
+      "sha256": "588970e25707c67370368d597a184deba90598b425e27b62f79944c42f2f4a16"
+    },
+    {
+      "path": "supabase/migrations/0028_phase26a_checkout_contract.sql",
+      "sha256": "04b0efc4a52706126a1942661738510c4cef60d99521029e0bc17b015c023d1c"
+    },
+    {
+      "path": "tests/ask-investigate.test.ts",
+      "sha256": "7258a49615230ccf98bf55278f35faf7af762f765393f8dd81231cae6528a7d9"
+    },
+    {
+      "path": "tests/autopilot-actions.test.ts",
+      "sha256": "1f08fed09b78d08e850384e5b0af487139e530f210bc21b4f7c5e5df6a9acce1"
+    },
+    {
+      "path": "tests/autopilot-audit-security.test.ts",
+      "sha256": "343104e013b2045ae56125611bb9abae8e7afa41cb5cc4d25036930a46eb1a3c"
+    },
+    {
+      "path": "tests/autopilot-calc.test.ts",
+      "sha256": "77f1a2ea36a30537bd5312530048b89094226b0f631cd87556dac8743affbcac"
+    },
+    {
+      "path": "tests/autopilot-engine.test.ts",
+      "sha256": "411f63e700248debf07631e09208942add29a243bc3c198ce6fadd4394a1b49b"
+    },
+    {
+      "path": "tests/autopilot-proposals.test.ts",
+      "sha256": "a2b90ebab12294dcaa2eedd99002de6a7bc1c2ffbf25a7cc6696fc958003b9e2"
+    },
+    {
+      "path": "tests/autopilot-ui.test.tsx",
+      "sha256": "ef87d08c647d70ddd63e9e1592684965f530eee910b4f6fec056938d0e042bd4"
+    },
+    {
+      "path": "tests/autopsy-ui.test.tsx",
+      "sha256": "54a6056376df504712e664fb3173dc62c8c19415887ef76eeb801fa613ec9a0b"
+    },
+    {
+      "path": "tests/autopsy.test.ts",
+      "sha256": "71cf276ce166cd2e52bd21bba3a721251a03029d564a01142ee4032d1517c619"
+    },
+    {
+      "path": "tests/brain-ui.test.tsx",
+      "sha256": "24c7fdadaccd7ed4f85602b701a7c6f6aa4a7a3956c44dad223f4f8154e1740a"
+    },
+    {
+      "path": "tests/brain.test.ts",
+      "sha256": "85c7f924b6bd38425ffb8faba846e4dd698ecc66d1e3b2481f0efbd07d87a8e6"
+    },
+    {
+      "path": "tests/cart.test.ts",
+      "sha256": "c55235dcca0961adc628edc3954f78ab4da6bb84ee5995f241e9d3a97b5d62cd"
+    },
+    {
+      "path": "tests/changes-investigate.test.ts",
+      "sha256": "ee3c3d3b50da5d990feb48f64ab2166d167691bb3b01778ecd721fcf340de1b3"
+    },
+    {
+      "path": "tests/checkout.test.ts",
+      "sha256": "f43593794083c0e02188aaea72428fb0d2f1208740218e70f7e6e547c7d78156"
+    },
+    {
+      "path": "tests/customers.test.ts",
+      "sha256": "40b4d0f2815fbf684e2941caa20dee4efa3ab09b98c04a7b1166d98ca5e9bb0a"
+    },
+    {
+      "path": "tests/dashboard-ui.test.tsx",
+      "sha256": "e67e7c6d1c5c88bc9bb21d4355f6704a9605ff384c9ce192055720d6d9471032"
+    },
+    {
+      "path": "tests/dashboard.test.ts",
+      "sha256": "f64b2ff71c821cd451c5d8d0378487e05c80f4b28665e41637752bf06c0ff4b2"
+    },
+    {
+      "path": "tests/data-hub.test.ts",
+      "sha256": "f3746104e568862be19b35e43fea81a3cfbbdcc58741bc3f3cf93313f1cfab50"
+    },
+    {
+      "path": "tests/entities.test.ts",
+      "sha256": "51aed748d561042585259930e9add9b06fc8e95a5fab93bf97138ae0960c3768"
+    },
+    {
+      "path": "tests/environment-clients.test.ts",
+      "sha256": "81e858f5ede57d5d7515ceaf1ca1f58d841cd45d6767e50be5549a0b59beedba"
+    },
+    {
+      "path": "tests/environment-isolation.test.ts",
+      "sha256": "5583586e92ea68a9d59dc2c63fd3a9eb11dbbdf5b42770cf6899cd95295ceced"
+    },
+    {
+      "path": "tests/helpers/pos-action-mocks.ts",
+      "sha256": "4e30b39340827a33efdba9a88502d78906eda7be5fb691cc9f40a70504b9e443"
+    },
+    {
+      "path": "tests/industries.test.ts",
+      "sha256": "1625d3ca96d88d9a55db739d92774477a4b63a21de1d165cbb0cb7ee74bec641"
+    },
+    {
+      "path": "tests/inventory-investigate.test.ts",
+      "sha256": "8521ef6e0199b229be68024e9e945c132f6b52bbf0c1df77c2388960a6f41852"
+    },
+    {
+      "path": "tests/inventory.test.ts",
+      "sha256": "0df4a4016dd607efc1dc0e5833c1046c253415694f669639d670423deb7a7c51"
+    },
+    {
+      "path": "tests/landing-page.test.tsx",
+      "sha256": "32bb1045cc7546f85bd46390610b2eb48e0ee9f3e3d02405427fe62e6ccd9b87"
+    },
+    {
+      "path": "tests/migration-0018-compatibility.test.ts",
+      "sha256": "6d5c48c4378898856facd64e45c4bb973384dbb15117a9be535883790a4f69c4"
+    },
+    {
+      "path": "tests/parity.test.ts",
+      "sha256": "fed22f1bcd7d09525b2ee8f80ed833427808955159d069753c0bec5b005ef81f"
+    },
+    {
+      "path": "tests/permissions.test.ts",
+      "sha256": "3f9ff4a8b2dbe94f384b8a3f512ec582615544351648f29e7879238cab06c4d3"
+    },
+    {
+      "path": "tests/phase25-migration-contracts.test.ts",
+      "sha256": "2c746425cd3746af28068f077f1541d2b114e97c2aff7e0328afda07ad98ff0d"
+    },
+    {
+      "path": "tests/phase25-operational-data.test.ts",
+      "sha256": "e6195e5efbf5a3bebae7a0f48b4ea077eb06e2df261327fb3bdbad6d1bb9016f"
+    },
+    {
+      "path": "tests/phase26a-contracts.test.ts",
+      "sha256": "5c8c677c6b62fd71f1db38c1d35c2545fc84dc826059b480093b0cc52860e73e"
+    },
+    {
+      "path": "tests/pos-authorization-security.test.ts",
+      "sha256": "79b0d7dcd1204394e123ebaf8d7862d184b1c039b48e24e3c7abd551ced31f14"
+    },
+    {
+      "path": "tests/pos-expense-retry.test.ts",
+      "sha256": "b0b16a599148df093643f2e3993db4c13105a1f4067db6ed0e04ad964142961f"
+    },
+    {
+      "path": "tests/pos-phase25-permissions.test.ts",
+      "sha256": "0c38adcf0cbe36e4aaf463b42846615e8e57e02d06e661e501578245766e1ebc"
+    },
+    {
+      "path": "tests/pos-phase25-ui.test.tsx",
+      "sha256": "d9153a8a4f3b138aebb203f8786456b41ae64ec6d9310ad6c26481240e966f1f"
+    },
+    {
+      "path": "tests/products.test.ts",
+      "sha256": "a589fe7e77a51e4012d85bffaf4af1ed9af9d44763ca06715d678d5bb9197678"
+    },
+    {
+      "path": "tests/projects-investigate.test.ts",
+      "sha256": "359c89e1a4dfeaadda252f243db7090484bfcdddf3ded515de480e5fc8417940"
+    },
+    {
+      "path": "tests/provenance.test.ts",
+      "sha256": "c5df8bb13809919000d46e87be6eed13dd24eabb4894275b445ad549ecc9fa81"
+    },
+    {
+      "path": "tests/purchases.test.ts",
+      "sha256": "ff9a7571d344d76a7b062ee2a08bf5698b741ef5000276f0ef936f7804f0788c"
+    },
+    {
+      "path": "tests/receipts.test.ts",
+      "sha256": "d1de06a1dc279b9581bf19048265419a52868fe994da841ea1d4254663707afa"
+    },
+    {
+      "path": "tests/recommendations-actions.test.ts",
+      "sha256": "d340bad7b3e0562ebef254c49c068dfea9fab6c004a6bf4309c590fff402ad33"
+    },
+    {
+      "path": "tests/recommendations-engine.test.ts",
+      "sha256": "ebe111e9f19eb1309cc74448223ba0d3f13352253defae66ee9e16f41524f33b"
+    },
+    {
+      "path": "tests/recommendations-ui.test.tsx",
+      "sha256": "acedd40cbcee756f7766dbb7bf4bf666e0a64359c467d5b8d953ab6756834cff"
+    },
+    {
+      "path": "tests/returns.test.ts",
+      "sha256": "982fa3ea01256bc4f4105e8e503a5cfb5556819be4ff8ed5954302af79231eef"
+    },
+    {
+      "path": "tests/security-headers.test.ts",
+      "sha256": "0dbbf5ff28435434a6d12d68f58d8e23f862c4452566b6dff99269e8b4d50693"
+    },
+    {
+      "path": "tests/simulator-actions.test.ts",
+      "sha256": "279eac9f67bc0c0c60be3d651ed21dd26413a2a9b043ffae20f98d0517d748b6"
+    },
+    {
+      "path": "tests/simulator-behavior.test.tsx",
+      "sha256": "e6e8e65eedb5dbb702134d732f1a06ad8eca4dabb1f9c12177d75cf2c090483c"
+    },
+    {
+      "path": "tests/simulator-calc.test.ts",
+      "sha256": "ab8facf3ca6a3982bca5b1959d381af21f2fe49d9e86b345850fa040f8eed8cc"
+    },
+    {
+      "path": "tests/simulator-ui.test.tsx",
+      "sha256": "cdf8000191807655d1b2156a12b166539dd0bcda2373c7cb09dd612e907a5246"
+    },
+    {
+      "path": "tests/staging-environment.test.ts",
+      "sha256": "15e4b10a95ed673c6f6ef02ef25a9635f1ef95e8ba805dbb7e39eeeb1349ab13"
+    },
+    {
+      "path": "tests/step2-bridge-and-changes.test.ts",
+      "sha256": "48c704d8c63270561855596c9c652dd7a847f1f39527cc743d6df8aa17208fdf"
+    },
+    {
+      "path": "tests/suppliers-investigate.test.ts",
+      "sha256": "f26732c3a87380e69ba37ed2340acd26d60011883d0707f3554e6943c3e29778"
+    },
+    {
+      "path": "tests/suppliers.test.ts",
+      "sha256": "cae7de1e2e1dfdb06c050fa6ffe1782375334f90156bfc9b418a9c209871adc6"
+    },
+    {
+      "path": "tests/ui-components.test.tsx",
+      "sha256": "7aaae3c3390064c2e54c492d1b8d2ab730fbc0e5835bf6f42df00e86874678e1"
+    },
+    {
+      "path": "tests/ui-phase2.test.tsx",
+      "sha256": "3fc07454bd20aead79bc70ceaffeb43d8d3a4fb76d81cd9bf341f69c07c74510"
+    },
+    {
+      "path": "tests/what-changed-actions.test.ts",
+      "sha256": "c9e0bb5f5e1dbbadbf3e4a9f551c2de271aaba84b46894905086c90666707af2"
+    },
+    {
+      "path": "tests/what-changed-calc.test.ts",
+      "sha256": "6bca27895703d3ccee4fcf03aff2d03088468fe724e5b0d597b273a9eb480aca"
+    },
+    {
+      "path": "tests/what-changed-engine.test.ts",
+      "sha256": "64711a5d95d9d9cb42b534de4ca269517aefa52daa0eb251f235d38cf465a466"
+    },
+    {
+      "path": "tests/what-changed-ui.test.tsx",
+      "sha256": "93bea9334180fdb639066a887e019f42246df2a25742d836fe1140a35101e62a"
+    },
+    {
+      "path": "transcript_head.jsonl",
+      "sha256": "a07c27fc70894611b480e648dea354deeb3921aa058abfe15865e870aa2bc960"
+    },
+    {
+      "path": "tsconfig.json",
+      "sha256": "dbacf04aa5f38c1ce4b0f030fbb84e5adff19306fb785b2e4aafef9c58705658"
+    },
+    {
+      "path": "vitest.config.ts",
+      "sha256": "8e50f8bfcab74d901d0d5de4b80c62a9f7799e916c4c1d299663aa225d1c3ec0"
+    },
+    {
+      "path": "artifacts/phase26a/dependency-tree.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "artifacts/phase26a/npm-audit-full.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "artifacts/phase26a/npm-audit-production.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "artifacts/phase26a/typescript.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "artifacts/phase26a/vite-patch-version.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "artifacts/phase26a/whitespace.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "artifacts/phase26b/typescript.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "artifacts/phase26b/vite-cache/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/results.json",
+      "sha256": "b7a20e6ec645fe023dad96ee555b55b19f0d534aa3ce55724a65f8445ab990b9"
+    }
+  ],
+  "initialUntracked": [
+    "artifacts/phase26a/dependency-tree.stderr",
+    "artifacts/phase26a/npm-audit-full.stderr",
+    "artifacts/phase26a/npm-audit-production.stderr",
+    "artifacts/phase26a/typescript.log",
+    "artifacts/phase26a/vite-patch-version.stderr",
+    "artifacts/phase26a/whitespace.stderr",
+    "artifacts/phase26b/typescript.log",
+    "artifacts/phase26b/vite-cache/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/results.json"
+  ],
+  "migrationHashes": [
+    {
+      "file": "0001_nexora_foundation.sql",
+      "sha256": "17bdf30639a253d626980f9b65ebeb032e340ec5179adf3c147b565aa9e59dc8",
+      "expected": "17bdf30639a253d626980f9b65ebeb032e340ec5179adf3c147b565aa9e59dc8"
+    },
+    {
+      "file": "0002_create_business_rpc.sql",
+      "sha256": "2cd6644fcc870b8c7c704118c5b551799f3f5fc90b5b1c0c62356f5d2ef6eff7",
+      "expected": "2cd6644fcc870b8c7c704118c5b551799f3f5fc90b5b1c0c62356f5d2ef6eff7"
+    },
+    {
+      "file": "0003_data_hub_rows.sql",
+      "sha256": "0dfd6eb56602ad708b03156d676d17a1ebeeb3a178d67cbf0133fd6b7458f58b",
+      "expected": "0dfd6eb56602ad708b03156d676d17a1ebeeb3a178d67cbf0133fd6b7458f58b"
+    },
+    {
+      "file": "0004_goals.sql",
+      "sha256": "d0867db78b2471aee9d82a397306d1bc060068f18c117c1a115a72fe31e519c2",
+      "expected": "d0867db78b2471aee9d82a397306d1bc060068f18c117c1a115a72fe31e519c2"
+    },
+    {
+      "file": "0005_workspace_roles_and_quality.sql",
+      "sha256": "c130d934ed42977ff7b964fa23130cc850cc19ec1335aca8856e2ae795141113",
+      "expected": "c130d934ed42977ff7b964fa23130cc850cc19ec1335aca8856e2ae795141113"
+    },
+    {
+      "file": "0006_pos_schema.sql",
+      "sha256": "f1e5e8f5bb641ed00aba74fb91c62b5ef8c64904669f3487884f5b0f467d0e4c",
+      "expected": "f1e5e8f5bb641ed00aba74fb91c62b5ef8c64904669f3487884f5b0f467d0e4c"
+    },
+    {
+      "file": "0007_pos_hardening.sql",
+      "sha256": "a1b41440cdb9389a7b32ae30513b7012500548a796a6acdc397001a204159402",
+      "expected": "a1b41440cdb9389a7b32ae30513b7012500548a796a6acdc397001a204159402"
+    },
+    {
+      "file": "0008_operational_platform.sql",
+      "sha256": "4abc3e3217d9aa9d949a440af3abbd725e0676333072bcf927cac94fb68980b2",
+      "expected": "4abc3e3217d9aa9d949a440af3abbd725e0676333072bcf927cac94fb68980b2"
+    },
+    {
+      "file": "0009_pos_transaction_lock.sql",
+      "sha256": "05e041d9981d9841930bd544a7b451f7b8b605ba163dd57e4574402211aacc0e",
+      "expected": "05e041d9981d9841930bd544a7b451f7b8b605ba163dd57e4574402211aacc0e"
+    },
+    {
+      "file": "0010_product_sku_constraint.sql",
+      "sha256": "b392a1452691f24b65e15a3bc996331ca632d53c2a57760ee6608c4e1a483e10",
+      "expected": "b392a1452691f24b65e15a3bc996331ca632d53c2a57760ee6608c4e1a483e10"
+    },
+    {
+      "file": "0011_inventory_constraints.sql",
+      "sha256": "0b8f511fb2f4a45c34ac900c1ff355d17070d93017a0d9553188930853aefa05",
+      "expected": "0b8f511fb2f4a45c34ac900c1ff355d17070d93017a0d9553188930853aefa05"
+    },
+    {
+      "file": "0012_purchase_stock_fixes.sql",
+      "sha256": "dd5654fef22c1b7b4f0ff3a13394d7f168e3aabfa6ee5f7c198e75892bf56687",
+      "expected": "dd5654fef22c1b7b4f0ff3a13394d7f168e3aabfa6ee5f7c198e75892bf56687"
+    },
+    {
+      "file": "0013_order_idempotency.sql",
+      "sha256": "a957406208243232eba64ce13bc814cfe278c115e9473ce14b4328e30cc3a295",
+      "expected": "a957406208243232eba64ce13bc814cfe278c115e9473ce14b4328e30cc3a295"
+    },
+    {
+      "file": "0014_harden_returns.sql",
+      "sha256": "9dc47edbaf8301ee8794b790c258c2c25d3d8992f9a2f7c1b17dab7210fa95a1",
+      "expected": "9dc47edbaf8301ee8794b790c258c2c25d3d8992f9a2f7c1b17dab7210fa95a1"
+    },
+    {
+      "file": "0015_add_customer_is_active.sql",
+      "sha256": "d04ccf7545e534d8320f3627407e0805a7b2d07b8c50cbee64c31ce59287b133",
+      "expected": "d04ccf7545e534d8320f3627407e0805a7b2d07b8c50cbee64c31ce59287b133"
+    },
+    {
+      "file": "0016_fix_customer_rls.sql",
+      "sha256": "e1db2859414cd937c01d91da3b9780b11ea330485e73525c8d827686b13efec1",
+      "expected": "e1db2859414cd937c01d91da3b9780b11ea330485e73525c8d827686b13efec1"
+    },
+    {
+      "file": "0017_decision_scenarios.sql",
+      "sha256": "646e6ef1e964b70cc51d18eef21b44dcf84aa8773e920074e55e4de46977d385",
+      "expected": "646e6ef1e964b70cc51d18eef21b44dcf84aa8773e920074e55e4de46977d385"
+    },
+    {
+      "file": "0018_recommendations.sql",
+      "sha256": "049579698b2a3317202f460e692eb796a744ebadc1032a7331d2fd416a17f71a",
+      "expected": "049579698b2a3317202f460e692eb796a744ebadc1032a7331d2fd416a17f71a"
+    },
+    {
+      "file": "0019_autopilot_governance.sql",
+      "sha256": "7857c35f7b69102124950cab03bde8aa360e0dd799f81590a7f4e3a1946d3b1f",
+      "expected": "7857c35f7b69102124950cab03bde8aa360e0dd799f81590a7f4e3a1946d3b1f"
+    },
+    {
+      "file": "0020_add_returned_order_status.sql",
+      "sha256": "debdabe685f41fc1c538e65b6b18b3c3d6644c43f83425c9a720579288fe8758",
+      "expected": "debdabe685f41fc1c538e65b6b18b3c3d6644c43f83425c9a720579288fe8758"
+    },
+    {
+      "file": "0021_fix_pos_return_overload.sql",
+      "sha256": "1cc82aaed1e41dace890009d10eff0c2a0091b095165d15c0da1dde66115eb21",
+      "expected": "1cc82aaed1e41dace890009d10eff0c2a0091b095165d15c0da1dde66115eb21"
+    },
+    {
+      "file": "0022_phase25_integrity_boundaries.sql",
+      "sha256": "52ca75cee5522be22745ccfe7ebf698f28256902ced8c9413ed76f8c2878c98f",
+      "expected": "52ca75cee5522be22745ccfe7ebf698f28256902ced8c9413ed76f8c2878c98f"
+    },
+    {
+      "file": "0023_phase25_atomic_operations.sql",
+      "sha256": "10155df09f07dbc5f1aeb389d6f9850184c282648a56ffb496362c9594706ae8",
+      "expected": "10155df09f07dbc5f1aeb389d6f9850184c282648a56ffb496362c9594706ae8"
+    },
+    {
+      "file": "0024_phase25_governed_decisions.sql",
+      "sha256": "456a319151a6cb85402fea2f58e79a3b89648699677de9759694eb046afdd474",
+      "expected": "456a319151a6cb85402fea2f58e79a3b89648699677de9759694eb046afdd474"
+    },
+    {
+      "file": "0025_phase26a_ownership.sql",
+      "sha256": "df9a0007e845d47a4e8de874a246226f34120c970a9ba05f023343655adb81ac",
+      "expected": "df9a0007e845d47a4e8de874a246226f34120c970a9ba05f023343655adb81ac"
+    },
+    {
+      "file": "0026_phase26a_expense_integrity.sql",
+      "sha256": "dd23b024edb7d67ba2b8bf22d0dc7b7efbf1577bdeb212a15168c92e9c4c9bd6",
+      "expected": "dd23b024edb7d67ba2b8bf22d0dc7b7efbf1577bdeb212a15168c92e9c4c9bd6"
+    },
+    {
+      "file": "0027_phase26a_privileges.sql",
+      "sha256": "588970e25707c67370368d597a184deba90598b425e27b62f79944c42f2f4a16",
+      "expected": "588970e25707c67370368d597a184deba90598b425e27b62f79944c42f2f4a16"
+    },
+    {
+      "file": "0028_phase26a_checkout_contract.sql",
+      "sha256": "04b0efc4a52706126a1942661738510c4cef60d99521029e0bc17b015c023d1c",
+      "expected": "04b0efc4a52706126a1942661738510c4cef60d99521029e0bc17b015c023d1c"
+    }
+  ],
+  "originalArchiveSHA256": "c7432391c407cc86ac9ef39a664bba2f134f6edd8acfd9ad345c5ab843c05cf8",
+  "SQLExecuted": false
+}

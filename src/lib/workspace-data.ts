@@ -107,7 +107,8 @@ export async function getWorkspaceContext(): Promise<WorkspaceContext> {
  * Fetch all ready datasets for a business.
  */
 export async function getWorkspaceDatasets(
-  businessId: string
+  businessId: string,
+  validateResponse = false
 ): Promise<DatasetInfo[]> {
   const supabase = await createClient()
 
@@ -120,6 +121,10 @@ export async function getWorkspaceDatasets(
     .limit(50)
 
   if (error) throw new Error(error.message)
+
+  if (validateResponse && !Array.isArray(datasets)) {
+    throw new Error("Workspace datasets response was unusable.")
+  }
 
   return (datasets ?? []).map((d) => ({
     id: d.id,
@@ -140,9 +145,9 @@ export async function getWorkspaceDatasets(
  * 3. Append operational data (POS sales, expenses, products, suppliers, projects)
  * 4. Classify each row by its dataset's domain
  */
-export async function getWorkspaceData(options: { strict?: boolean } = {}): Promise<WorkspaceData> {
+export async function getWorkspaceData(options: { strict?: boolean; validateSources?: boolean } = {}): Promise<WorkspaceData> {
   const context = await getWorkspaceContext()
-  const datasets = await getWorkspaceDatasets(context.businessId)
+  const datasets = await getWorkspaceDatasets(context.businessId, options.validateSources)
   const datasetIds = datasets.map((d) => d.id)
 
   let rawStoredRows: RawStoredRow[] = []
@@ -157,7 +162,16 @@ export async function getWorkspaceData(options: { strict?: boolean } = {}): Prom
       .order("row_number", { ascending: true })
 
     if (error) throw new Error(error.message)
+    if (options.validateSources && !Array.isArray(stored)) {
+      throw new Error("Workspace rows response was unusable.")
+    }
     rawStoredRows = (stored ?? []) as RawStoredRow[]
+    if (options.validateSources && rawStoredRows.some((row) =>
+      !row || typeof row.dataset_id !== "string" || !Number.isInteger(row.row_number)
+      || !row.row_data || typeof row.row_data !== "object" || Array.isArray(row.row_data)
+    )) {
+      throw new Error("Workspace rows contained unusable records.")
+    }
   }
 
   // Transform format to match what appendOperationalData expects
