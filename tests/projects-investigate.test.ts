@@ -27,6 +27,8 @@ describe("Project Intelligence Architecture", () => {
   // 1. Operational project integration with actual Supabase schema
   // -------------------------------------------------------------------------
   it("integrates operational projects with actual Supabase schema fields", () => {
+    // Keep this integration fixture in the future regardless of when CI runs.
+    const futureDeadline = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
     const operationalRows = [
       {
         id: "proj-101",
