@@ -24,6 +24,7 @@ describe("Business Autopsy source reliability", () => {
     ["inventory", { product: "Tea" }],
     ["inventory", { product: "Tea", stock: 3, unit_cost: "not recorded as a number" }],
     ["suppliers", { supplier: "Vendor", lead_time_days: "unknown" }],
+    ["suppliers", { supplier_id: "vendor-1", purchase_id: "purchase-1" }],
     ["finance", { category: "Rent", amount: "unknown" }],
   ] as const)("rejects malformed %s records instead of computing metrics", (datasetKind, row) => {
     expect(() => assertAutopsyDataUsable(workspace([

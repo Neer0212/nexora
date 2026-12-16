@@ -3,17 +3,35 @@ import { operationalSalesRows } from "@/lib/operational-sales"
 
 type Row = Record<string, unknown>
 
+export const OPERATIONAL_DATA_SOURCES = [
+  "orders",
+  "expenses",
+  "products",
+  "suppliers",
+  "projects",
+  "inventory_transactions",
+  "purchases",
+] as const
+
+export type OperationalDataSource = (typeof OPERATIONAL_DATA_SOURCES)[number]
+
+/**
+ * Append tenant-scoped POS rows. `sources` may narrow reads for a consumer;
+ * omitting it retains the original all-source behavior.
+ */
 export async function appendOperationalData(
   businessId: string,
   rows: { datasetId: string; rowNumber: number; row: Row }[],
-  options: { strict?: boolean; validateSources?: boolean } = {}
+  options: { strict?: boolean; validateSources?: boolean; sources?: readonly OperationalDataSource[] } = {}
 ) {
   const supabase = await createClient()
   // Every application reader fails visibly on incomplete operational input.
   // Partial reads require an explicit opt-out, never an omitted option.
   const strict = options.strict !== false
+  const sources = new Set(options.sources ?? OPERATIONAL_DATA_SOURCES)
 
   // 1. Fetch POS Orders with items
+  if (sources.has("orders")) {
   try {
     const { data: posOrders, error: ordersError } = await supabase
       .from("orders")
@@ -40,8 +58,10 @@ export async function appendOperationalData(
     if (strict) throw err
     console.error("Error reading operational orders:", err)
   }
+  }
 
   // 2. Fetch POS Expenses
+  if (sources.has("expenses")) {
   try {
     const { data: posExpenses, error: expensesError } = await supabase
       .from("expenses")
@@ -85,8 +105,10 @@ export async function appendOperationalData(
     if (strict) throw err
     console.error("Error reading operational expenses:", err)
   }
+  }
 
   // 3. Fetch POS Inventory/Products
+  if (sources.has("products")) {
   try {
     const { data: posProducts, error: productsError } = await supabase
       .from("products")
@@ -123,8 +145,10 @@ export async function appendOperationalData(
     if (strict) throw err
     console.error("Error reading operational products:", err)
   }
+  }
 
   // 4. Fetch Operational Suppliers
+  if (sources.has("suppliers")) {
   try {
     const { data: posSuppliers, error: suppliersError } = await supabase
       .from("suppliers")
@@ -169,8 +193,10 @@ export async function appendOperationalData(
     if (strict) throw err
     console.error("Error reading operational suppliers:", err)
   }
+  }
 
   // 5. Fetch Operational Projects
+  if (sources.has("projects")) {
   try {
     const { data: posProjects, error: projectsError } = await supabase
       .from("projects")
@@ -226,8 +252,10 @@ export async function appendOperationalData(
     if (strict) throw err
     console.error("Error reading operational projects:", err)
   }
+  }
 
   // 6. Fetch Operational Inventory Movements
+  if (sources.has("inventory_transactions")) {
   try {
     const { data: posMovements, error: movementsError } = await supabase
       .from("inventory_transactions")
@@ -276,8 +304,10 @@ export async function appendOperationalData(
     if (strict) throw err
     console.error("Error reading operational inventory transactions:", err)
   }
+  }
 
   // 7. Fetch Operational Purchases
+  if (sources.has("purchases")) {
   try {
     const { data: posPurchases, error: purchasesError } = await supabase
       .from("purchases")
@@ -294,6 +324,12 @@ export async function appendOperationalData(
     } else if (options.validateSources && !Array.isArray(posPurchases)) {
       throw new Error("Operational purchases response was unusable.")
     } else if (posPurchases && Array.isArray(posPurchases)) {
+      if (options.validateSources && posPurchases.some((purchase) =>
+        purchase.total_amount === null || purchase.total_amount === undefined
+        || !Number.isFinite(Number(purchase.total_amount))
+      )) {
+        throw new Error("Operational purchase amount was unusable.")
+      }
       posPurchases.forEach((p) => {
         const supp = p.supplier as { id?: string; name?: string } | null
         const items = (p.items || []) as Array<{
@@ -333,6 +369,7 @@ export async function appendOperationalData(
   } catch (err) {
     if (strict) throw err
     console.error("Error reading operational purchases:", err)
+  }
   }
 
   return rows

@@ -1,8 +1,18 @@
 import { keyOf, parseDate, text } from "@/lib/data-utils"
 import type { ClassifiedRow, DatasetKind } from "@/lib/dataset-utils"
+import type { OperationalDataSource } from "@/lib/pos-integration"
 import type { WorkspaceData } from "@/lib/workspace-data"
 
 type Row = Record<string, unknown>
+
+/** POS reads that feed Autopsy's sales, expense, inventory, and supplier evidence. */
+export const AUTOPSY_OPERATIONAL_SOURCES: readonly OperationalDataSource[] = [
+  "orders",
+  "expenses",
+  "products",
+  "suppliers",
+  "purchases",
+]
 
 /** Safe, user-independent marker for a source that cannot support an Autopsy. */
 export class AutopsyDataUnavailableError extends Error {
@@ -53,6 +63,11 @@ function validDate(value: unknown) {
   return Boolean(parseDate(raw))
 }
 
+function optionalDate(row: Row, aliases: string[]) {
+  const key = keyOf(row, aliases)
+  return !key || row[key] === null || row[key] === undefined || text(row[key]) === "" || validDate(row[key])
+}
+
 function validRow(kind: DatasetKind, row: Row) {
   switch (kind) {
     case "sales":
@@ -72,9 +87,14 @@ function validRow(kind: DatasetKind, row: Row) {
       const nameKey = keyOf(row, ["supplier", "supplier_name", "vendor", "vendor_name", "supplier_id"])
       const leadTimeKey = keyOf(row, ["lead_time", "lead_time_days", "delivery_days", "days_to_deliver", "average_lead_time"])
       const reliabilityKey = keyOf(row, ["reliability", "reliability_score", "on_time_rate", "reliability_pct"])
+      const isPurchase = Boolean(row.purchase_id || row.purchase_number || row.transaction_type === "purchase")
       return Boolean(nameKey && text(row[nameKey]))
         && (!leadTimeKey || row[leadTimeKey] == null || text(row[leadTimeKey]) === "" || isNumericValue(row[leadTimeKey]))
         && (!reliabilityKey || row[reliabilityKey] == null || text(row[reliabilityKey]) === "" || isNumericValue(row[reliabilityKey]))
+        && (!isPurchase || requiredNumber(row, ["total_amount", "amount"]))
+        && (!isPurchase || optionalDate(row, ["order_date", "date"]))
+        && (!isPurchase || optionalDate(row, ["expected_date"]))
+        && (!isPurchase || optionalDate(row, ["received_date"]))
     }
     case "finance":
       return requiredNumber(row, ["amount", "expense"])

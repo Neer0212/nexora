@@ -11,7 +11,7 @@ import {
   computeProductMetrics,
 } from "@/lib/business-metrics"
 import { detectWorkspaceSourceComposition } from "@/lib/provenance"
-import { assertAutopsyDataUsable, AutopsyDataUnavailableError } from "@/lib/autopsy-data"
+import { assertAutopsyDataUsable, AutopsyDataUnavailableError, AUTOPSY_OPERATIONAL_SOURCES } from "@/lib/autopsy-data"
 import AutopsyView from "@/components/investigate/AutopsyView"
 
 // Autopsy data is user- and cookie-scoped; never prerender it during a build.
@@ -20,7 +20,10 @@ export const dynamic = "force-dynamic"
 export default async function AutopsyPage() {
   let result
   try {
-    result = await getWorkspaceData({ validateSources: true })
+    result = await getWorkspaceData({
+      validateSources: true,
+      operationalSources: AUTOPSY_OPERATIONAL_SOURCES,
+    })
   } catch (e: unknown) {
     if (e instanceof Error && e.message === "AUTH_REQUIRED") redirect("/login")
     if (e instanceof Error && e.message === "BUSINESS_REQUIRED") redirect("/onboarding")

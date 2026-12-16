@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { getWorkspaceData } from "@/lib/workspace-data"
+import { AUTOPSY_OPERATIONAL_SOURCES } from "@/lib/autopsy-data"
 
 const { createClient, state } = vi.hoisted(() => ({
   createClient: vi.fn(),
@@ -75,6 +76,9 @@ describe("Autopsy workspace authentication and tenancy", () => {
       const key = query.table === "businesses" ? "id" : "business_id"
       expect(query.filters).toContainEqual([key, "tenant-a"])
     }
+    expect(state.queries.map((query) => query.table)).toEqual(expect.arrayContaining([
+      "orders", "expenses", "products", "suppliers", "projects", "inventory_transactions", "purchases",
+    ]))
   })
 
   it("does not query business data without an authenticated user or membership", async () => {
@@ -89,16 +93,43 @@ describe("Autopsy workspace authentication and tenancy", () => {
   })
 
   it("propagates source read failures instead of returning an empty ledger", async () => {
-    for (const table of ["business_users", "businesses", "datasets", "dataset_rows", "orders", "expenses", "products", "suppliers"]) {
+    for (const table of ["business_users", "businesses", "datasets", "dataset_rows", "orders", "expenses", "products", "suppliers", "purchases"]) {
       state.failTable = table
       installClient()
-      await expect(getWorkspaceData({ validateSources: true })).rejects.toThrow("provider detail")
+      await expect(getWorkspaceData({
+        validateSources: true,
+        operationalSources: AUTOPSY_OPERATIONAL_SOURCES,
+      })).rejects.toThrow("provider detail")
     }
+  })
+
+  it("does not query or fail on operational sources used only by other workspace features", async () => {
+    state.failTable = "projects"
+    const result = await getWorkspaceData({
+      validateSources: true,
+      operationalSources: AUTOPSY_OPERATIONAL_SOURCES,
+    })
+    expect(result.context.businessId).toBe("tenant-a")
+    expect(state.queries.map((query) => query.table)).not.toContain("projects")
+    expect(state.queries.map((query) => query.table)).not.toContain("inventory_transactions")
+    expect(state.queries.map((query) => query.table)).toContain("purchases")
+  })
+
+  it("keeps successful empty optional domains as empty data", async () => {
+    const result = await getWorkspaceData({
+      validateSources: true,
+      operationalSources: AUTOPSY_OPERATIONAL_SOURCES,
+    })
+    expect(result.rows.filter((row) => ["inventory", "suppliers", "finance"].includes(row.datasetKind))).toEqual([])
+    expect(state.queries.map((query) => query.table)).toEqual(expect.arrayContaining(["orders", "expenses", "products", "suppliers", "purchases"]))
   })
 
   it("rejects malformed successful source responses rather than treating null as empty", async () => {
     state.malformedTable = "orders"
     installClient()
-    await expect(getWorkspaceData({ validateSources: true })).rejects.toThrow("POS orders response was unusable")
+    await expect(getWorkspaceData({
+      validateSources: true,
+      operationalSources: AUTOPSY_OPERATIONAL_SOURCES,
+    })).rejects.toThrow("POS orders response was unusable")
   })
 })
