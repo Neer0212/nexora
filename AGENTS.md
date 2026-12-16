@@ -100,5 +100,10 @@ Migrations are forward-only history. Never edit/replay an applied historical mig
 
 - Product routes: `src/app/`; components: `src/components/`; domain/data logic: `src/lib/`.
 - Database history: `supabase/migrations/`; Supabase config guard: `src/lib/supabase/config.mjs`; environment launcher: `scripts/staging-next.mjs` and `scripts/staging-environment.mjs`.
-- Security and release-gate evidence: `NEXORA_PHASE_2_*`, `NEXORA_SECURITY_*`, and `PHASE_2_6C_A_*` Markdown reports at repository root; local rehearsal/audit scripts and evidence are under `scripts/phase26a`, `scripts/phase26b`, `scripts/phase26c-a`, and `artifacts/`.
+- Security and release-gate evidence: `docs/archive/phase-evidence/` for historical phase reports, security reviews, readiness decisions, plans, registers, and supporting evidence; local rehearsal/audit scripts and evidence are under `scripts/phase26a`, `scripts/phase26b`, `scripts/phase26c-a`, and `artifacts/`.
 - Start a new task by checking `git status --short`, the relevant source/tests/migration, and the newest applicable gate report. Repository state and remote state can differ; establish both independently when needed.
+
+
+## Documentation archive
+
+Historical phase reports, security reviews, readiness decisions, plans, migration registers, and supporting evidence are retained under `docs/archive/phase-evidence/`. These files are historical evidence, not proof of current release readiness. Read the newest applicable decision and verify current state before acting. Do not delete or rewrite archived evidence to make current status appear healthier.
