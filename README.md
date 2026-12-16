@@ -142,3 +142,8 @@ The guarded launcher also accepts staging configuration from the deployment plat
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` = the staging project's publishable key (or staging anon key)
 
 The same validation used locally still runs: the URL must match the approved staging project, and the key must be a publishable/anon key for that project. Never configure production or service-role credentials as preview build inputs. Production deployment remains gated until production readiness is separately certified.
+
+
+### Vercel deployment gate
+
+The Vercel project currently skips Git-triggered Production builds through its Ignored Build Step while Nexora's production release-readiness gates remain uncertified. Preview builds remain enabled and must use the approved staging Supabase URL and a staging publishable/anon key. This is a temporary safety gate, not a production deployment or certification.
