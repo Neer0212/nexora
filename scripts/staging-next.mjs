@@ -1,6 +1,7 @@
 import fs from "node:fs"
 import path from "node:path"
 import { spawn } from "node:child_process"
+import { parseEnv } from "node:util"
 import { fileURLToPath } from "node:url"
 import { createStagingEnvironment } from "./staging-environment.mjs"
 import { resolveStagingConfiguration } from "./staging-config.mjs"
