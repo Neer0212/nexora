@@ -59,7 +59,7 @@ This project follows an integrated workflow across project planning, technical i
 
 Nexora is intended to connect business data to diagnosis and decisions: Business Brain (verified context) → Business Autopsy (investigation) → Recommendations and Decision Simulator → governed Autopilot. It also contains a POS/operations foundation. Treat that as the product direction, not a claim that every connection or automation is production-complete.
 
-The repository is currently a **Next.js 16 App Router** application using React 19, TypeScript, Tailwind CSS 4, Supabase SSR/JS clients, and PostgreSQL migrations. It is **not a Vite application**: Vite/Vitest packages are used for the test runner, while `npm run dev/build/start` invoke Next through `scripts/staging-next.mjs`. Drizzle packages are present but no application imports were found during the 2026-12-16 inventory; do not assume Drizzle is the active persistence layer. Docker is used by the local PostgreSQL rehearsal tooling, not established as the app's deployment runtime. Node >=20.12 is required by package metadata.
+The repository is currently a **Next.js 16 App Router** application using React 19, TypeScript, Tailwind CSS 4, Supabase SSR/JS clients, and PostgreSQL migrations. It is **not a Vite application**: Vite/Vitest packages are used for the test runner, while `npm run dev/build/start` invoke Next through `scripts/staging-next.mjs`. Drizzle packages are present but no application imports were found during the 2026-12-16 inventory; do not assume Drizzle is the active persistence layer. Docker is used by the local PostgreSQL rehearsal tooling, not established as the app's deployment runtime. Node.js 24.x is the supported runtime for local development, CI, and Vercel (package engines and GitHub Actions are pinned to 24.x).
 
 ## Architecture and main workflows
 
@@ -102,3 +102,8 @@ Migrations are forward-only history. Never edit/replay an applied historical mig
 - Database history: `supabase/migrations/`; Supabase config guard: `src/lib/supabase/config.mjs`; environment launcher: `scripts/staging-next.mjs` and `scripts/staging-environment.mjs`.
 - Security and release-gate evidence: `NEXORA_PHASE_2_*`, `NEXORA_SECURITY_*`, and `PHASE_2_6C_A_*` Markdown reports at repository root; local rehearsal/audit scripts and evidence are under `scripts/phase26a`, `scripts/phase26b`, `scripts/phase26c-a`, and `artifacts/`.
 - Start a new task by checking `git status --short`, the relevant source/tests/migration, and the newest applicable gate report. Repository state and remote state can differ; establish both independently when needed.
+
+
+## Hosted staging builds
+
+`scripts/staging-next.mjs` accepts a local `.env.staging.local` file or, when that file is absent, the three explicit staging environment variables provided by a hosted builder. Both paths use `validateSupabaseConfiguration` and enforce the exact approved staging origin and an approved staging publishable/anon key. Never bypass this validation or substitute production/service-role credentials. Vercel Preview builds may use staging-only variables; production deployment remains blocked until the release gates are freshly certified.

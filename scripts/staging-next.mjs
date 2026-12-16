@@ -1,10 +1,9 @@
 import fs from "node:fs"
 import path from "node:path"
 import { spawn } from "node:child_process"
-import { parseEnv } from "node:util"
 import { fileURLToPath } from "node:url"
-import { validateSupabaseConfiguration } from "../src/lib/supabase/config.mjs"
 import { createStagingEnvironment } from "./staging-environment.mjs"
+import { resolveStagingConfiguration } from "./staging-config.mjs"
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const command = process.argv[2]
@@ -16,14 +15,10 @@ if (!["dev", "build", "start", "check"].includes(command)) {
 try {
   // Deliberately do not load .env.local, which belongs to production.
   const file = path.join(root, ".env.staging.local")
-  if (!fs.existsSync(file)) {
-    throw new Error("Create .env.staging.local from config/staging.env.example and supply the staging publishable key.")
-  }
-  const staging = parseEnv(fs.readFileSync(file, "utf8"))
-  const config = validateSupabaseConfiguration({
-    environment: staging.NEXT_PUBLIC_NEXORA_ENVIRONMENT,
-    url: staging.NEXT_PUBLIC_SUPABASE_URL,
-    publishableKey: staging.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+  const hasLocalStagingFile = fs.existsSync(file)
+  const config = resolveStagingConfiguration({
+    localFileContents: hasLocalStagingFile ? fs.readFileSync(file, "utf8") : undefined,
+    processEnvironment: process.env,
   })
   const original = path.join(root, ".env.local")
   if (fs.existsSync(original)) {
