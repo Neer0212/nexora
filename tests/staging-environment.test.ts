@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { spawnSync } from "node:child_process"
 import { createStagingEnvironment } from "../scripts/staging-environment.mjs"
+import { resolveStagingConfiguration } from "../scripts/staging-config.mjs"
 
 const config = {
   url: "https://zhkvjxttphydtzpbraak.supabase.co",
@@ -56,5 +57,42 @@ describe("isolated Next.js child environment", () => {
     `], { env: { ...environment, NODE_ENV: "test" }, encoding: "utf8", windowsHide: true })
     expect(result.status, result.stderr || result.error?.message).toBe(0)
     expect(result.stdout).toBe("dotenv-isolated")
+  })
+})
+
+describe("staging configuration resolution", () => {
+  const stagingEnv = {
+    NEXT_PUBLIC_NEXORA_ENVIRONMENT: "staging",
+    NEXT_PUBLIC_SUPABASE_URL: config.url,
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: config.publishableKey,
+  }
+
+  it("accepts the validated staging values from a hosted build environment", () => {
+    expect(resolveStagingConfiguration({ processEnvironment: stagingEnv })).toEqual(config)
+  })
+
+  it("keeps a local staging file authoritative over inherited environment variables", () => {
+    const contents = Object.entries(stagingEnv).map(([key, value]) => `${key}=${value}`).join("\n")
+    expect(resolveStagingConfiguration({
+      localFileContents: contents,
+      processEnvironment: {
+        NEXT_PUBLIC_NEXORA_ENVIRONMENT: "production",
+        NEXT_PUBLIC_SUPABASE_URL: "https://unapproved.invalid",
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "unapproved",
+      },
+    })).toEqual(config)
+  })
+
+  it("rejects missing or non-staging hosted configuration", () => {
+    expect(() => resolveStagingConfiguration({ processEnvironment: {} })).toThrow(/configure the staging environment/)
+    expect(() => resolveStagingConfiguration({
+      processEnvironment: { ...stagingEnv, NEXT_PUBLIC_SUPABASE_URL: "https://unapproved.invalid" },
+    })).toThrow(/approved staging project/)
+  })
+
+  it("rejects hosted keys that do not identify the approved staging project", () => {
+    expect(() => resolveStagingConfiguration({
+      processEnvironment: { ...stagingEnv, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "service-role-secret" },
+    })).toThrow(/staging publishable key/)
   })
 })
