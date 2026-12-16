@@ -266,3 +266,25 @@ describe("Autopilot State Machine & Calculation Engine (Phase 3G)", () => {
     })
   })
 })
+
+describe("Workspace currency in financial simulations", () => {
+  it("labels every monetary projection with the actual workspace currency", () => {
+    const time = "2026-11-15T00:00:00Z"
+    const results = [
+      calculateSimulatedInventoryReorder({ type: "inventory_reorder", reorderQuantity: 10, unitCost: 5, retailPrice: 10 }, 2, 1, time, "INR"),
+      calculateSimulatedSupplierAdjustment({ type: "supplier_terms_adjustment", supplierName: "Test", currentOnTimeRate: 50, targetOnTimeRate: 90, reorderBufferDays: 2 }, 10, 100, time, "INR"),
+      calculateSimulatedExpenseBudgetCap({ type: "expense_budget_cap", category: "Rent", currentMonthlyRunRate: 1000, monthlyCap: 900, targetReductionPct: 10 }, time, "INR"),
+      calculateSimulatedPricingAdjustment({ type: "pricing_adjustment", product: "Test", priceChangePct: 10, currentPrice: 10, proposedPrice: 11, estimatedElasticity: -0.5 }, 100, time, "INR"),
+    ]
+    for (const result of results) {
+      expect(result.currencyCode).toBe("INR")
+      const money = result.projectedMetrics.filter((metric) => metric.unit === "currency")
+      expect(money.length).toBeGreaterThan(0)
+      for (const metric of money) {
+        expect(String(metric.baselineValue)).toContain("₹")
+        expect(String(metric.simulatedValue)).toContain("₹")
+        expect(JSON.stringify(metric)).not.toContain("$")
+      }
+    }
+  })
+})

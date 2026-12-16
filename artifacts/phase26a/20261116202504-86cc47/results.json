@@ -1,0 +1,275 @@
+{
+  "runId": "20261116202504-86cc47",
+  "container": "nexora-phase26a-20261116202504-86cc47",
+  "volume": "nexora-phase26a-20261116202504-86cc47-data",
+  "image": "postgres@sha256:0d938e975177bef9f1f61f3f9dbcf2e0aa0a139568f66d3415ed8892eb97f6ac",
+  "network": "none",
+  "published_ports": [],
+  "migrations": [
+    {
+      "database": "nexora_clean",
+      "file": "0001_nexora_foundation.sql",
+      "sha256": "17bdf30639a253d626980f9b65ebeb032e340ec5179adf3c147b565aa9e59dc8",
+      "duration_ms": 202,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_clean",
+      "file": "0002_create_business_rpc.sql",
+      "sha256": "2cd6644fcc870b8c7c704118c5b551799f3f5fc90b5b1c0c62356f5d2ef6eff7",
+      "duration_ms": 138,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_clean",
+      "file": "0003_data_hub_rows.sql",
+      "sha256": "0dfd6eb56602ad708b03156d676d17a1ebeeb3a178d67cbf0133fd6b7458f58b",
+      "duration_ms": 135,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_clean",
+      "file": "0004_goals.sql",
+      "sha256": "d0867db78b2471aee9d82a397306d1bc060068f18c117c1a115a72fe31e519c2",
+      "duration_ms": 142,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_clean",
+      "file": "0005_workspace_roles_and_quality.sql",
+      "sha256": "c130d934ed42977ff7b964fa23130cc850cc19ec1335aca8856e2ae795141113",
+      "duration_ms": 138,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_clean",
+      "file": "0006_pos_schema.sql",
+      "sha256": "f1e5e8f5bb641ed00aba74fb91c62b5ef8c64904669f3487884f5b0f467d0e4c",
+      "duration_ms": 140,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_clean",
+      "file": "0007_pos_hardening.sql",
+      "sha256": "a1b41440cdb9389a7b32ae30513b7012500548a796a6acdc397001a204159402",
+      "duration_ms": 136,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_clean",
+      "file": "0008_operational_platform.sql",
+      "sha256": "4abc3e3217d9aa9d949a440af3abbd725e0676333072bcf927cac94fb68980b2",
+      "duration_ms": 142,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_clean",
+      "file": "0009_pos_transaction_lock.sql",
+      "sha256": "05e041d9981d9841930bd544a7b451f7b8b605ba163dd57e4574402211aacc0e",
+      "duration_ms": 132,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_clean",
+      "file": "0010_product_sku_constraint.sql",
+      "sha256": "b392a1452691f24b65e15a3bc996331ca632d53c2a57760ee6608c4e1a483e10",
+      "duration_ms": 132,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_clean",
+      "file": "0011_inventory_constraints.sql",
+      "sha256": "0b8f511fb2f4a45c34ac900c1ff355d17070d93017a0d9553188930853aefa05",
+      "duration_ms": 135,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_clean",
+      "file": "0012_purchase_stock_fixes.sql",
+      "sha256": "dd5654fef22c1b7b4f0ff3a13394d7f168e3aabfa6ee5f7c198e75892bf56687",
+      "duration_ms": 133,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_clean",
+      "file": "0013_order_idempotency.sql",
+      "sha256": "a957406208243232eba64ce13bc814cfe278c115e9473ce14b4328e30cc3a295",
+      "duration_ms": 143,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_clean",
+      "file": "0014_harden_returns.sql",
+      "sha256": "9dc47edbaf8301ee8794b790c258c2c25d3d8992f9a2f7c1b17dab7210fa95a1",
+      "duration_ms": 137,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_clean",
+      "file": "0015_add_customer_is_active.sql",
+      "sha256": "d04ccf7545e534d8320f3627407e0805a7b2d07b8c50cbee64c31ce59287b133",
+      "duration_ms": 134,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_clean",
+      "file": "0016_fix_customer_rls.sql",
+      "sha256": "e1db2859414cd937c01d91da3b9780b11ea330485e73525c8d827686b13efec1",
+      "duration_ms": 138,
+      "exit_code": 0,
+      "error": "NOTICE:  00000: policy \"members can select customers\" for relation \"public.customers\" does not exist, skipping\nLOCATION:  does_not_exist_skipping, dropcmds.c:523\nNOTICE:  00000: policy \"members can insert customers\" for relation \"public.customers\" does not exist, skipping\nLOCATION:  does_not_exist_skipping, dropcmds.c:523\nNOTICE:  00000: policy \"members can update customers\" for relation \"public.customers\" does not exist, skipping\nLOCATION:  does_not_exist_skipping, dropcmds.c:523\nNOTICE:  00000: policy \"members can insert or update customers\" for relation \"public.customers\" does not exist, skipping\nLOCATION:  does_not_exist_skipping, dropcmds.c:523"
+    },
+    {
+      "database": "nexora_clean",
+      "file": "0017_decision_scenarios.sql",
+      "sha256": "646e6ef1e964b70cc51d18eef21b44dcf84aa8773e920074e55e4de46977d385",
+      "duration_ms": 138,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_clean",
+      "file": "0018_recommendations.sql",
+      "sha256": "049579698b2a3317202f460e692eb796a744ebadc1032a7331d2fd416a17f71a",
+      "duration_ms": 158,
+      "exit_code": 0,
+      "error": "NOTICE:  00000: constraint \"recommendations_status_check\" of relation \"recommendations\" does not exist, skipping\nLOCATION:  ATExecDropConstraint, tablecmds.c:13288\nNOTICE:  00000: constraint \"recommendations_category_check\" of relation \"recommendations\" does not exist, skipping\nLOCATION:  ATExecDropConstraint, tablecmds.c:13288\nNOTICE:  00000: constraint \"recommendations_priority_check\" of relation \"recommendations\" does not exist, skipping\nLOCATION:  ATExecDropConstraint, tablecmds.c:13288\nNOTICE:  00000: constraint \"recommendations_estimated_effort_check\" of relation \"recommendations\" does not exist, skipping\nLOCATION:  ATExecDropConstraint, tablecmds.c:13288\nNOTICE:  00000: constraint \"recommendations_title_not_empty\" of relation \"recommendations\" does not exist, skipping\nLOCATION:  ATExecDropConstraint, tablecmds.c:13288\nNOTICE:  00000: policy \"members can view recommendations\" for relation \"public.recommendations\" does not exist, skipping\nLOCATION:  does_not_exist_skipping, dropcmds.c:523\nNOTICE:  00000: policy \"members can insert recommendations\" for relation \"public.recommendations\" does not exist, skipping\nLOCATION:  does_not_exist_skipping, dropcmds.c:523\nNOTICE:  00000: policy \"members can update recommendations\" for relation \"public.recommendations\" does not exist, skipping\nLOCATION:  does_not_exist_skipping, dropcmds.c:523\nNOTICE:  00000: policy \"members can delete recommendations\" for relation \"public.recommendations\" does not exist, skipping\nLOCATION:  does_not_exist_skipping, dropcmds.c:523\nNOTICE:  00000: policy \"members can view recommendation lifecycle events\" for relation \"public.recommendation_lifecycle_events\" does not exist, skipping\nLOCATION:  does_not_exist_skipping, dropcmds.c:523\nNOTICE:  00000: trigger \"recommendation_lifecycle_events_no_update_delete\" for relation \"public.recommendation_lifecycle_events\" does not exist, skipping\nLOCATION:  does_not_exist_skipping, dropcmds.c:523\nNOTICE:  00000: trigger \"recommendations_enforce_immutability\" for relation \"public.recommendations\" does not exist, skipping\nLOCATION:  does_not_exist_skipping, dropcmds.c:523"
+    },
+    {
+      "database": "nexora_clean",
+      "file": "0019_autopilot_governance.sql",
+      "sha256": "7857c35f7b69102124950cab03bde8aa360e0dd799f81590a7f4e3a1946d3b1f",
+      "duration_ms": 145,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_clean",
+      "file": "0020_add_returned_order_status.sql",
+      "sha256": "debdabe685f41fc1c538e65b6b18b3c3d6644c43f83425c9a720579288fe8758",
+      "duration_ms": 128,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_clean",
+      "file": "0021_fix_pos_return_overload.sql",
+      "sha256": "1cc82aaed1e41dace890009d10eff0c2a0091b095165d15c0da1dde66115eb21",
+      "duration_ms": 137,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_clean",
+      "file": "0022_phase25_integrity_boundaries.sql",
+      "sha256": "52ca75cee5522be22745ccfe7ebf698f28256902ced8c9413ed76f8c2878c98f",
+      "duration_ms": 175,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_clean",
+      "file": "0023_phase25_atomic_operations.sql",
+      "sha256": "10155df09f07dbc5f1aeb389d6f9850184c282648a56ffb496362c9594706ae8",
+      "duration_ms": 139,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_clean",
+      "file": "0024_phase25_governed_decisions.sql",
+      "sha256": "9fcb0d9975050bba59a086e98bdcda168aef037fe7d0269d1e2c99bc157e5214",
+      "duration_ms": 134,
+      "exit_code": 3,
+      "error": "ERROR:  42601: syntax error at end of input\nLINE 21:       WHEN 'inventory' THEN 'inventory_reorder' WHEN 'suppli...\n                               ^\nLOCATION:  scanner_yyerror, scan.l:1236"
+    }
+  ],
+  "tests": [],
+  "failures": [
+    "Migration failed: 0024_phase25_governed_decisions.sql\nERROR:  42601: syntax error at end of input\nLINE 21:       WHEN 'inventory' THEN 'inventory_reorder' WHEN 'suppli...\n                               ^\nLOCATION:  scanner_yyerror, scan.l:1236\n"
+  ],
+  "docker": {
+    "Client": {
+      "Version": "29.9.3",
+      "ApiVersion": "1.56",
+      "DefaultAPIVersion": "1.56",
+      "GitCommit": "5457199",
+      "GoVersion": "go1.26.10",
+      "Os": "windows",
+      "Arch": "amd64",
+      "BuildTime": "Tue Nov  3 21:46:10 2026",
+      "Context": "desktop-linux"
+    },
+    "Server": {
+      "Platform": {
+        "Name": "Docker Desktop 4.99.0 (245822)"
+      },
+      "Version": "29.9.3",
+      "ApiVersion": "1.56",
+      "MinAPIVersion": "1.40",
+      "Os": "linux",
+      "Arch": "amd64",
+      "Components": [
+        {
+          "Name": "Engine",
+          "Version": "29.9.3",
+          "Details": {
+            "ApiVersion": "1.56",
+            "Arch": "amd64",
+            "BuildTime": "Tue Nov  3 21:41:42 2026",
+            "Experimental": "false",
+            "GitCommit": "70efc0e",
+            "GoVersion": "go1.26.10",
+            "KernelVersion": "6.18.58.1-microsoft-standard-WSL2",
+            "MinAPIVersion": "1.40",
+            "Module": "github.com/moby/moby/v2",
+            "ModuleVersion": "v2.0.0+unknown",
+            "Os": "linux"
+          }
+        },
+        {
+          "Name": "containerd",
+          "Version": "v2.4.2",
+          "Details": {
+            "GitCommit": "b7a25261e029d68978bbf290df0a62fc819b3c51"
+          }
+        },
+        {
+          "Name": "runc",
+          "Version": "1.5.2",
+          "Details": {
+            "GitCommit": "v1.5.2-0-g29dd3dc2"
+          }
+        },
+        {
+          "Name": "docker-init",
+          "Version": "0.19.0",
+          "Details": {
+            "GitCommit": "de40ad0"
+          }
+        }
+      ],
+      "GitCommit": "70efc0e",
+      "GoVersion": "go1.26.10",
+      "KernelVersion": "6.18.58.1-microsoft-standard-WSL2",
+      "BuildTime": "2026-11-03T21:41:42.000000000+00:00"
+    }
+  },
+  "isolation": "\"none\" {}",
+  "postgres": "PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit"
+}

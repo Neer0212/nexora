@@ -19,10 +19,13 @@ const STATUS_OPTIONS: Array<{ label: string; value: RecommendationStatus | "all"
   { label: "Active", value: "active" },
   { label: "All", value: "all" },
   { label: "Pending", value: "pending" },
+  { label: "New (Legacy)", value: "new" },
+  { label: "Reviewed (Legacy)", value: "reviewed" },
   { label: "In Progress", value: "in_progress" },
   { label: "Accepted", value: "accepted" },
   { label: "Completed", value: "completed" },
   { label: "Dismissed", value: "dismissed" },
+  { label: "Expired", value: "expired" },
 ]
 
 const CATEGORY_OPTIONS: Array<{ label: string; value: RecommendationCategory | "all" }> = [
@@ -32,6 +35,10 @@ const CATEGORY_OPTIONS: Array<{ label: string; value: RecommendationCategory | "
   { label: "Suppliers", value: "supplier" },
   { label: "Expenses", value: "expense" },
   { label: "Customers", value: "customer" },
+  { label: "Operations", value: "operations" },
+  { label: "Pricing", value: "pricing" },
+  { label: "Marketing", value: "marketing" },
+  { label: "Staffing", value: "staffing" },
 ]
 
 const PRIORITY_OPTIONS: Array<{ label: string; value: RecommendationPriority | "all" }> = [

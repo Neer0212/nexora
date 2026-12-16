@@ -62,7 +62,9 @@ export type AutopsyProps = {
     totalRows: number
   }
   inventoryMetrics: {
-    totalValue: number
+    totalValue: number | null
+    isPartialValuation?: boolean
+    valuationCoveragePercent?: number
     recordCount: number
     lowStockCount: number
     outOfStockCount: number
@@ -70,11 +72,11 @@ export type AutopsyProps = {
     items: Array<{
       product: string
       sku: string
-      currentStock: number
+      currentStock: number | null
       reorderLevel: number | null
       status: "Healthy" | "Low" | "Critical" | "Out of stock"
       unitCost: number | null
-      inventoryValue: number
+      inventoryValue: number | null
     }>
   }
   supplierMetrics: {
@@ -205,12 +207,15 @@ export default function AutopsyView(props: AutopsyProps) {
   ]
 
   if (inventoryMetrics.recordCount > 0) {
+    const valuation = inventoryMetrics.totalValue === null
+      ? "Unavailable (unit costs missing)"
+      : formatCurrency(inventoryMetrics.totalValue, currencyCode)
     verifiedEvidenceItems.push({
       metric: "Warehouse Stock Valuation",
-      value: formatCurrency(inventoryMetrics.totalValue, currencyCode),
+      value: inventoryMetrics.isPartialValuation ? `Partial · ${valuation}` : valuation,
       period: "Active Snapshot",
       source: sourceTag === "demo" ? "inventory (demo)" : sourceTag === "uploaded" ? "inventory (upload)" : "inventory",
-      explanation: `${inventoryMetrics.recordCount} catalogued items tracked with ${inventoryMetrics.lowStockCount} items at or below reorder threshold.`,
+      explanation: `${inventoryMetrics.recordCount} catalogued items tracked with ${inventoryMetrics.lowStockCount} items at or below reorder threshold.${inventoryMetrics.isPartialValuation ? ` Valuation covers ${inventoryMetrics.valuationCoveragePercent ?? 0}% of items because unit costs are missing for some records.` : inventoryMetrics.totalValue === null ? " Inventory valuation is unavailable because unit costs are missing." : ""}`,
     })
   }
 
@@ -485,7 +490,11 @@ export default function AutopsyView(props: AutopsyProps) {
                     <span className="text-gunmetal font-medium">
                       Total inventory valuation:{" "}
                       <span className="font-mono font-semibold text-shadow tabular-nums">
-                        {formatCurrency(inventoryMetrics.totalValue, currencyCode)}
+                        {inventoryMetrics.totalValue === null
+                          ? "Unavailable (unit costs missing)"
+                          : inventoryMetrics.isPartialValuation
+                          ? `Partial · ${formatCurrency(inventoryMetrics.totalValue, currencyCode)} (${inventoryMetrics.valuationCoveragePercent ?? 0}% coverage)`
+                          : formatCurrency(inventoryMetrics.totalValue, currencyCode)}
                       </span>{" "}
                       across {inventoryMetrics.recordCount} records
                     </span>
@@ -769,7 +778,7 @@ export default function AutopsyView(props: AutopsyProps) {
                     {topProduct
                       ? `Key SKU "${topProduct.name}" contributed ${topProduct.share.toFixed(1)}% of sales.`
                       : "General catalogue stock evaluation."}
-                    {topProductStockItem &&
+                    {topProductStockItem && topProductStockItem.currentStock !== null &&
                     topProductStockItem.currentStock <=
                       (topProductStockItem.reorderLevel ?? 10)
                       ? ` Stock is below reorder threshold (${topProductStockItem.currentStock} units on hand vs ${topProductStockItem.reorderLevel ?? 10} min).`

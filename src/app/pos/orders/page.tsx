@@ -19,13 +19,13 @@ export default async function POSOrdersPage() {
   if (!context) redirect("/onboarding")
 
   // Fetch recent orders with items and payments
-  const { data: orders } = await supabase
+  const { data: orders, error: ordersError } = await supabase
     .from("orders")
     .select(`
       id, order_number, status, order_date, created_at, subtotal, discount, tax_amount, total_amount, payment_method, payment_status,
       customer:customers(id, name, phone, email),
       items:order_items(
-        id, product_name_snapshot, sku_snapshot, quantity, unit_price, discount, tax, total_amount
+        id, product_name_snapshot, sku_snapshot, quantity, returned_quantity, unit_price, discount, tax, total_amount
       )
     `)
     .eq("business_id", context.businessId)
@@ -33,11 +33,14 @@ export default async function POSOrdersPage() {
     .limit(50)
 
   // Fetch business profile to print on receipts
-  const { data: business } = await supabase
+  const { data: business, error: businessError } = await supabase
     .from("businesses")
     .select("name")
     .eq("id", context.businessId)
     .single()
+
+  if (ordersError) throw new Error("Unable to load orders: " + ordersError.message)
+  if (businessError || !business) throw new Error("Unable to load the business receipt profile")
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8">

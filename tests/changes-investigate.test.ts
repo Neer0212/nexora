@@ -373,7 +373,7 @@ describe("Changes Intelligence Architecture", () => {
   // -------------------------------------------------------------------------
   // 12. Database query failure resilience
   // -------------------------------------------------------------------------
-  it("handles operational query failures without crashing", async () => {
+  it("surfaces operational query failures instead of showing incomplete changes", async () => {
     vi.resetModules()
     const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {})
 
@@ -393,10 +393,8 @@ describe("Changes Intelligence Architecture", () => {
     }))
 
     const { appendOperationalData } = await import("@/lib/pos-integration")
-    const result = await appendOperationalData("biz-fail-test", [])
-
-    expect(Array.isArray(result)).toBe(true)
-    expect(errorSpy).toHaveBeenCalled()
+    await expect(appendOperationalData("biz-fail-test", [])).rejects.toThrow("relation expenses does not exist")
+    expect(errorSpy).not.toHaveBeenCalled()
     errorSpy.mockRestore()
   })
 

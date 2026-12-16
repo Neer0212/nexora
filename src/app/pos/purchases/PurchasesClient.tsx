@@ -1,9 +1,10 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useRef } from "react"
 import { useRouter } from "next/navigation"
 import { Plus, Search, Filter, X, Trash2, Package, Ban, FileText } from "lucide-react"
-import { createPurchase, cancelPurchase } from "./actions"
+import { createPurchase, cancelPurchase, receivePurchase } from "./actions"
+import { requestKeyFor, type RequestIntent } from "../request-key"
 
 export type Purchase = {
   id: string
@@ -14,6 +15,7 @@ export type Purchase = {
   payment_status: string
   total_amount: number
   supplier?: { id: string, name: string }
+  items: { id: string; product_id: string; quantity_ordered: number; quantity_received: number; unit_cost: number }[]
 }
 
 type Product = {
@@ -42,6 +44,11 @@ export default function PurchasesClient({ businessId, purchases, products, suppl
   const [items, setItems] = useState([{ product_id: "", quantity: 1, unit_cost: 0 }])
 
   const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [receiving, setReceiving] = useState<Purchase | null>(null)
+  const [receiveQuantities, setReceiveQuantities] = useState<Record<string, number>>({})
+  const createIntent = useRef<RequestIntent | null>(null)
+  const receiveIntent = useRef<RequestIntent | null>(null)
 
   const filteredPurchases = purchases.filter(p => {
     const matchesSearch = p.purchase_number.toLowerCase().includes(search.toLowerCase()) || 
@@ -82,42 +89,81 @@ export default function PurchasesClient({ businessId, purchases, products, suppl
 
   const handleCreateSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!supplierId || items.some(i => !i.product_id || i.quantity <= 0)) return
+    if (loading || !supplierId || items.some(i => !i.product_id || i.quantity <= 0)) return
     
     setLoading(true)
+    setError(null)
     const payload = {
       supplier_id: supplierId,
       expected_date: expectedDate,
       notes,
       items
     }
-    const res = await createPurchase(businessId, payload)
-    setLoading(false)
-    if (res.success) {
-      setIsCreateModalOpen(false)
-      setSupplierId("")
-      setExpectedDate("")
-      setNotes("")
-      setItems([{ product_id: "", quantity: 1, unit_cost: 0 }])
-      router.refresh()
-    } else {
-      alert(res.error)
-    }
+    createIntent.current = requestKeyFor(createIntent.current, { businessId, ...payload })
+    try {
+      const res = await createPurchase(businessId, { ...payload, idempotency_key: createIntent.current.key })
+      if (res.success) {
+        setIsCreateModalOpen(false)
+        setSupplierId("")
+        setExpectedDate("")
+        setNotes("")
+        setItems([{ product_id: "", quantity: 1, unit_cost: 0 }])
+        createIntent.current = null
+        router.refresh()
+      } else {
+        setError(res.error || "Purchase creation failed")
+      }
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Purchase creation failed. Retry the same request safely.") }
+    finally { setLoading(false) }
   }
 
   const handleCancelPurchase = async (purchaseId: string) => {
+    if (loading) return
     if (confirm("Are you sure you want to cancel this purchase?")) {
-      const res = await cancelPurchase(businessId, purchaseId)
-      if (res.success) {
-        router.refresh()
-      } else {
-        alert(res.error)
-      }
+      setLoading(true)
+      setError(null)
+      try {
+        const res = await cancelPurchase(businessId, purchaseId)
+        if (res.success) {
+          router.refresh()
+        } else {
+          setError(res.error || "Cancellation failed")
+        }
+      } catch (cause) { setError(cause instanceof Error ? cause.message : "Cancellation failed") }
+      finally { setLoading(false) }
     }
+  }
+
+  const openReceiving = (purchase: Purchase) => {
+    setError(null)
+    setReceiving(purchase)
+    setReceiveQuantities(Object.fromEntries(purchase.items.map(item => [item.product_id, Math.max(0, Number(item.quantity_ordered) - Number(item.quantity_received))])))
+  }
+
+  const handleReceive = async (event: React.FormEvent) => {
+    event.preventDefault()
+    if (!receiving || loading) return
+    const payload = receiving.items.map(item => ({ product_id: item.product_id, quantity_received: receiveQuantities[item.product_id] ?? 0, unit_cost: Number(item.unit_cost) })).filter(item => item.quantity_received > 0)
+    if (!payload.length || receiving.items.some(item => !Number.isFinite(receiveQuantities[item.product_id]) || receiveQuantities[item.product_id] < 0 || receiveQuantities[item.product_id] > Number(item.quantity_ordered) - Number(item.quantity_received))) {
+      setError("Choose at least one quantity within the remaining amount to receive.")
+      return
+    }
+    receiveIntent.current = requestKeyFor(receiveIntent.current, { businessId, purchaseId: receiving.id, items: payload })
+    setLoading(true)
+    setError(null)
+    try {
+      const res = await receivePurchase(businessId, receiving.id, payload, receiveIntent.current.key)
+      if (!res.success) { setError(res.error || "Receiving failed"); return }
+      receiveIntent.current = null
+      setReceiving(null)
+      router.refresh()
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Receiving failed. Retry the same request safely.") }
+    finally { setLoading(false) }
   }
 
   return (
     <div className="space-y-6">
+      {error && !isCreateModalOpen && !receiving && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{error}</p>}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h2 className="text-xs font-medium text-blue-600">Stock-In</h2>
@@ -196,9 +242,11 @@ export default function PurchasesClient({ businessId, purchases, products, suppl
                     ₹{purchase.total_amount.toFixed(2)}
                   </td>
                   <td className="px-6 py-4 text-right space-x-2">
-                    {(purchase.status === 'ordered' || purchase.status === 'partial') && (
+                    {['draft', 'ordered', 'partial'].includes(purchase.status) && (
                       <button 
                         title="Receive Items"
+                        disabled={loading}
+                        onClick={() => openReceiving(purchase)}
                         className="p-2 text-emerald-600 hover:bg-emerald-600/10 rounded-lg transition-colors inline-flex active:scale-[0.98]"
                       >
                         <span title="Receive"><Package className="h-4 w-4" /></span>
@@ -207,6 +255,7 @@ export default function PurchasesClient({ businessId, purchases, products, suppl
                     {(purchase.status === 'draft' || purchase.status === 'ordered') && (
                       <button 
                         title="Cancel Purchase"
+                        disabled={loading}
                         onClick={() => handleCancelPurchase(purchase.id)}
                         className="p-2 text-rose-600 hover:bg-rose-600/10 rounded-lg transition-colors inline-flex active:scale-[0.98]"
                       >
@@ -246,6 +295,7 @@ export default function PurchasesClient({ businessId, purchases, products, suppl
             </div>
             
             <div className="p-6 overflow-y-auto flex-1">
+              {error && <p role="alert" className="mb-4 text-sm text-rose-700">{error}</p>}
               <form id="create-po-form" onSubmit={handleCreateSubmit} className="space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
@@ -319,9 +369,10 @@ export default function PurchasesClient({ businessId, purchases, products, suppl
                           <input
                             type="number"
                             required
-                            min="1"
+                            min="0.001"
+                            step="0.001"
                             value={item.quantity}
-                            onChange={(e) => handleItemChange(index, "quantity", parseInt(e.target.value) || 0)}
+                            onChange={(e) => handleItemChange(index, "quantity", Number(e.target.value))}
                             className="w-full px-3 py-2 border border-zinc-300 rounded-lg focus:border-blue-600 focus:ring-1 focus:ring-blue-600 outline-none text-sm"
                           />
                         </div>
@@ -382,6 +433,27 @@ export default function PurchasesClient({ businessId, purchases, products, suppl
               </button>
             </div>
           </div>
+        </div>
+      )}
+      {receiving && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+          <form onSubmit={handleReceive} className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl bg-white p-6 shadow-2xl space-y-4">
+            <h3 className="text-xl font-semibold">Receive {receiving.purchase_number}</h3>
+            <p className="text-sm text-zinc-500">Enter the quantities received now. Leave zero for items still outstanding.</p>
+            {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}
+            {receiving.items.map(item => {
+              const remaining = Math.max(0, Number(item.quantity_ordered) - Number(item.quantity_received))
+              const name = products.find(product => product.id === item.product_id)?.name || item.product_id
+              return <label key={item.id} className="flex items-center justify-between gap-3 text-sm">
+                <span>{name}<span className="block text-xs text-zinc-500">{remaining} outstanding · ₹{Number(item.unit_cost).toFixed(2)} per unit</span></span>
+                <input aria-label={`Receive quantity for ${name}`} type="number" min="0" max={remaining} step="0.001" disabled={loading || remaining === 0} value={receiveQuantities[item.product_id] ?? 0} onChange={e => setReceiveQuantities(prev => ({ ...prev, [item.product_id]: Number(e.target.value) }))} className="w-24 rounded-lg border border-zinc-300 p-2" />
+              </label>
+            })}
+            <div className="flex justify-end gap-3">
+              <button type="button" disabled={loading} onClick={() => setReceiving(null)} className="rounded-xl border border-zinc-300 px-4 py-2">Cancel</button>
+              <button type="submit" disabled={loading} className="rounded-xl bg-zinc-950 px-4 py-2 text-white disabled:opacity-50">{loading ? "Receiving..." : "Confirm Receiving"}</button>
+            </div>
+          </form>
         </div>
       )}
     </div>

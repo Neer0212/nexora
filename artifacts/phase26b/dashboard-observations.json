@@ -1,0 +1,201 @@
+{
+  "recordedAt": "2026-11-17T05:35:23.177Z",
+  "observationDate": "2026-11-17",
+  "source": "Live authenticated Supabase dashboard via Chrome; values transcribed from accessibility observations. Not a direct SQL catalog export.",
+  "project": {
+    "ref": "zhkvjxttphydtzpbraak",
+    "origin": "https://zhkvjxttphydtzpbraak.supabase.co",
+    "name": "nexora-staging",
+    "url": "https://supabase.com/dashboard/project/zhkvjxttphydtzpbraak",
+    "status": "Healthy",
+    "plan": "FREE",
+    "compute": "Nano",
+    "region": "ap-southeast-1",
+    "branches": "No branches",
+    "lastBackup": "No backups",
+    "lastMigration": "fix_pos_return_overload"
+  },
+  "migrationHistory": {
+    "url": "https://supabase.com/dashboard/project/zhkvjxttphydtzpbraak/database/migrations",
+    "versions": [
+      "0001",
+      "0002",
+      "0003",
+      "0004",
+      "0005",
+      "0006",
+      "0007",
+      "0008",
+      "0009",
+      "0010",
+      "0011",
+      "0012",
+      "0013",
+      "0014",
+      "0015",
+      "0016",
+      "0017",
+      "0018",
+      "0019",
+      "0020",
+      "0021"
+    ],
+    "freshDashboardConfirmedVersions": "0001 through 0021 inclusive; 21 rows",
+    "insertedAt": "Unknown for all displayed rows",
+    "pending": [
+      "0022_phase25_integrity_boundaries.sql",
+      "0023_phase25_atomic_operations.sql",
+      "0024_phase25_governed_decisions.sql",
+      "0025_phase26a_ownership.sql",
+      "0026_phase26a_expense_integrity.sql",
+      "0027_phase26a_privileges.sql",
+      "0028_phase26a_checkout_contract.sql"
+    ]
+  },
+  "functions": {
+    "url": "https://supabase.com/dashboard/project/zhkvjxttphydtzpbraak/database/functions",
+    "schema": "public",
+    "displayedRows": 21,
+    "entries": [
+      {
+        "name": "atomic_stock_adjustment",
+        "args": "p_business_id uuid, p_product_id uuid, p_delta numeric, p_type inventory_transaction_type, p_unit_cost numeric DEFAULT NULL::numeric, p_supplier_id uuid DEFAULT NULL::uuid, p_reference text DEFAULT NULL::text",
+        "securityDefiner": false
+      },
+      {
+        "name": "check_low_stock_alerts",
+        "args": "p_business_id uuid, p_product_ids uuid[]",
+        "securityDefiner": false
+      },
+      {
+        "name": "create_business",
+        "args": "p_name text, p_business_type text DEFAULT NULL::text, p_industry text DEFAULT NULL::text",
+        "securityDefiner": true
+      },
+      {
+        "name": "enforce_autopilot_action_event_append_only",
+        "args": "",
+        "securityDefiner": false
+      },
+      {
+        "name": "enforce_autopilot_action_immutability",
+        "args": "",
+        "securityDefiner": true
+      },
+      {
+        "name": "enforce_autopilot_action_initial_state",
+        "args": "",
+        "securityDefiner": false
+      },
+      {
+        "name": "enforce_decision_scenario_immutability",
+        "args": "",
+        "securityDefiner": true
+      },
+      {
+        "name": "enforce_lifecycle_event_append_only",
+        "args": "",
+        "securityDefiner": true
+      },
+      {
+        "name": "enforce_recommendation_immutability",
+        "args": "",
+        "securityDefiner": true
+      },
+      {
+        "name": "is_business_admin",
+        "args": "target_business_id uuid",
+        "securityDefiner": true
+      },
+      {
+        "name": "is_business_member",
+        "args": "target_business_id uuid",
+        "securityDefiner": true
+      },
+      {
+        "name": "is_valid_autopilot_action_transition",
+        "args": "p_from text, p_to text",
+        "securityDefiner": false
+      },
+      {
+        "name": "is_valid_recommendation_transition",
+        "args": "p_from text, p_to text",
+        "securityDefiner": false
+      },
+      {
+        "name": "process_pos_checkout",
+        "args": "p_business_id uuid, p_customer_id uuid, p_order_number text, p_subtotal numeric, p_discount numeric, p_tax numeric, p_total numeric, p_payment_method text, p_items jsonb",
+        "securityDefiner": false
+      },
+      {
+        "name": "process_pos_checkout",
+        "args": "p_business_id uuid, p_customer_id uuid, p_order_number text, p_subtotal numeric, p_discount numeric, p_tax numeric, p_total numeric, p_payment_method text, p_items jsonb, p_idempotency_key uuid DEFAULT NULL::uuid",
+        "securityDefiner": false
+      },
+      {
+        "name": "process_pos_return",
+        "args": "p_business_id uuid, p_original_order_id uuid, p_reason text DEFAULT 'Customer return'::text, p_idempotency_key uuid DEFAULT NULL::uuid",
+        "securityDefiner": false
+      },
+      {
+        "name": "process_stock_in",
+        "args": "p_business_id uuid, p_purchase_id uuid, p_items jsonb",
+        "securityDefiner": false
+      },
+      {
+        "name": "record_autopilot_action_proposed",
+        "args": "",
+        "securityDefiner": true
+      },
+      {
+        "name": "set_updated_at",
+        "args": "",
+        "securityDefiner": false
+      },
+      {
+        "name": "transition_autopilot_action_status",
+        "args": "p_action_id uuid, p_new_status text, p_notes text DEFAULT NULL::text, p_simulation_params jsonb DEFAULT NULL::jsonb, p_simulation_result jsonb DEFAULT NULL::jsonb",
+        "securityDefiner": true
+      },
+      {
+        "name": "transition_recommendation_status",
+        "args": "p_recommendation_id uuid, p_new_status text, p_notes text DEFAULT NULL::text",
+        "securityDefiner": true
+      }
+    ]
+  },
+  "bodyExcerpts": {
+    "checkout10": {
+      "url": "https://supabase.com/dashboard/project/zhkvjxttphydtzpbraak/database/functions?edit=18389",
+      "lines": [
+        "p_subtotal, p_discount, p_tax, p_total,",
+        "WHERE business_id = p_business_id AND idempotency_key = p_idempotency_key;",
+        "IF FOUND THEN\n      RETURN v_order_id;",
+        "CURRENT_DATE, p_total, p_payment_method, p_order_number"
+      ],
+      "observations": "Full displayed body was selected and copied for read-only inspection, then Cancel was clicked. No field edit or Save was performed. It contains stock row locks but trusts financial aggregates and replay does not compare request content."
+    },
+    "recommendation": {
+      "url": "https://supabase.com/dashboard/project/zhkvjxttphydtzpbraak/database/functions?edit=18505",
+      "lines": [
+        "IF NOT public.is_business_member(v_rec.business_id) THEN",
+        "v_dismissed_reason := pg_catalog.coalesce(p_notes, 'Dismissed by user');",
+        "v_completed_notes := pg_catalog.coalesce(p_notes, 'Completed by user');",
+        "PERFORM pg_catalog.set_config('nexora.allow_status_update', 'true', true);"
+      ],
+      "observations": "Full displayed body inspected; owner/admin capability guard absent. No RPC invoked."
+    },
+    "autopilot": {
+      "url": "https://supabase.com/dashboard/project/zhkvjxttphydtzpbraak/database/functions?edit=18594",
+      "lines": [
+        "IF NOT public.is_business_member(v_action.business_id) THEN",
+        "simulation_parameters = coalesce(p_simulation_params, v_action.simulation_parameters),",
+        "simulation_result = coalesce(p_simulation_result, v_action.simulation_result),",
+        "PERFORM pg_catalog.set_config('nexora.allow_autopilot_status_update', 'true', true);"
+      ],
+      "observations": "Full displayed body inspected; owner/admin capability and canonical simulation validation absent. No RPC invoked."
+    }
+  },
+  "blocked": "Automatic approval review failed on further dashboard observation and the completion-summary call due to an internal Azure resource-routing error. Those actions were not executed; this was not a finding that read-only inspection was unsafe. No bypass was attempted.",
+  "directSQL": "BLOCKED — Product Owner confirmed no dedicated read-only login; prohibited elevated substitutes, provisioning and grant/config changes."
+}

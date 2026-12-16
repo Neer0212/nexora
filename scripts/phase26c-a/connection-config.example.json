@@ -1,0 +1,10 @@
+{
+  "projectRef": "zhkvjxttphydtzpbraak",
+  "apiOrigin": "https://zhkvjxttphydtzpbraak.supabase.co",
+  "verifiedHost": "REPLACE_WITH_INDEPENDENTLY_VERIFIED_STAGING_HOST",
+  "port": 5432,
+  "database": "postgres",
+  "user": "nexora_cert_ro",
+  "sslRootCert": "REPLACE_WITH_APPROVED_ABSOLUTE_CA_PATH",
+  "privateOutputDirectory": "REPLACE_WITH_NEW_APPROVED_PRIVATE_DIRECTORY_OUTSIDE_GIT"
+}

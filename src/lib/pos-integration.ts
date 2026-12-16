@@ -1,12 +1,17 @@
 import { createClient } from "@/lib/supabase/server"
+import { operationalSalesRows } from "@/lib/operational-sales"
 
 type Row = Record<string, unknown>
 
 export async function appendOperationalData(
   businessId: string,
-  rows: { datasetId: string; rowNumber: number; row: Row }[]
+  rows: { datasetId: string; rowNumber: number; row: Row }[],
+  options: { strict?: boolean; validateSources?: boolean } = {}
 ) {
   const supabase = await createClient()
+  // Every application reader fails visibly on incomplete operational input.
+  // Partial reads require an explicit opt-out, never an omitted option.
+  const strict = options.strict !== false
 
   // 1. Fetch POS Orders with items
   try {
@@ -15,63 +20,24 @@ export async function appendOperationalData(
       .select(`
         id, order_number, order_date, total_amount, status,
         customer:customers(name),
-        items:order_items(quantity, unit_price, total_amount, product_name_snapshot)
+        items:order_items(id, quantity, total_amount, product_name_snapshot)
       `)
       .eq("business_id", businessId)
 
     if (ordersError) {
+      if (strict) throw new Error(ordersError.message)
       console.error("Failed to load POS orders:", ordersError.message)
+    } else if (options.validateSources && !Array.isArray(posOrders)) {
+      throw new Error("POS orders response was unusable.")
     } else if (posOrders) {
-      posOrders.forEach((o) => {
-        const customerName = (o.customer as { name?: string })?.name || "Walk-in"
-        if (o.items && o.items.length > 0) {
-          o.items.forEach(
-            (item: {
-              quantity?: number
-              unit_price?: number
-              total_amount?: number
-              product_name_snapshot?: string
-            }) => {
-              const qty = Number(item.quantity) || 0
-              const unitPrice = Number(item.unit_price) || 0
-              const lineTotal = Number(item.total_amount) || unitPrice * qty
-              rows.push({
-                datasetId: "pos-sales",
-                rowNumber: 0,
-                row: {
-                  order_id: o.order_number,
-                  revenue: lineTotal,
-                  order_date: o.order_date,
-                  date: o.order_date,
-                  status: o.status,
-                  quantity: qty,
-                  customer_name: customerName,
-                  product: item.product_name_snapshot || "Unknown Product",
-                  source: "operational-ledger",
-                },
-              })
-            }
-          )
-        } else {
-          rows.push({
-            datasetId: "pos-sales",
-            rowNumber: 0,
-            row: {
-              order_id: o.order_number,
-              revenue: o.total_amount,
-              order_date: o.order_date,
-              date: o.order_date,
-              status: o.status,
-              quantity: 0,
-              customer_name: customerName,
-              product: "Unknown Product",
-              source: "operational-ledger",
-            },
-          })
+      posOrders.forEach((order) => {
+        for (const row of operationalSalesRows(order, { validateSource: options.validateSources })) {
+          rows.push({ datasetId: "pos-sales", rowNumber: 0, row })
         }
       })
     }
   } catch (err) {
+    if (strict) throw err
     console.error("Error reading operational orders:", err)
   }
 
@@ -83,8 +49,16 @@ export async function appendOperationalData(
       .eq("business_id", businessId)
 
     if (expensesError) {
+      if (strict) throw new Error(expensesError.message)
       console.error("Failed to load operational expenses:", expensesError.message)
+    } else if (options.validateSources && !Array.isArray(posExpenses)) {
+      throw new Error("Operational expenses response was unusable.")
     } else if (posExpenses) {
+      if (options.validateSources && posExpenses.some((expense) =>
+        expense.amount === null || expense.amount === undefined || !Number.isFinite(Number(expense.amount))
+      )) {
+        throw new Error("Operational expense amount was unusable.")
+      }
       posExpenses.forEach((e) => {
         rows.push({
           datasetId: "pos-expenses",
@@ -108,6 +82,7 @@ export async function appendOperationalData(
       })
     }
   } catch (err) {
+    if (strict) throw err
     console.error("Error reading operational expenses:", err)
   }
 
@@ -119,7 +94,10 @@ export async function appendOperationalData(
       .eq("business_id", businessId)
 
     if (productsError) {
+      if (strict) throw new Error(productsError.message)
       console.error("Failed to load operational products:", productsError.message)
+    } else if (options.validateSources && !Array.isArray(posProducts)) {
+      throw new Error("Operational inventory response was unusable.")
     } else if (posProducts) {
       posProducts.forEach((p) => {
         rows.push({
@@ -142,6 +120,7 @@ export async function appendOperationalData(
       })
     }
   } catch (err) {
+    if (strict) throw err
     console.error("Error reading operational products:", err)
   }
 
@@ -153,7 +132,10 @@ export async function appendOperationalData(
       .eq("business_id", businessId)
 
     if (suppliersError) {
+      if (strict) throw new Error(suppliersError.message)
       console.error("Failed to load operational suppliers:", suppliersError.message)
+    } else if (options.validateSources && !Array.isArray(posSuppliers)) {
+      throw new Error("Operational suppliers response was unusable.")
     } else if (posSuppliers) {
       posSuppliers.forEach((s) => {
         rows.push({
@@ -184,6 +166,7 @@ export async function appendOperationalData(
       })
     }
   } catch (err) {
+    if (strict) throw err
     console.error("Error reading operational suppliers:", err)
   }
 
@@ -195,7 +178,10 @@ export async function appendOperationalData(
       .eq("business_id", businessId)
 
     if (projectsError) {
+      if (strict) throw new Error(projectsError.message)
       console.error("Failed to load operational projects:", projectsError.message)
+    } else if (options.validateSources && !Array.isArray(posProjects)) {
+      throw new Error("Operational projects response was unusable.")
     } else if (posProjects) {
       posProjects.forEach((p) => {
         const estimatedCost = p.estimated_cost !== null && p.estimated_cost !== undefined ? Number(p.estimated_cost) : null
@@ -237,6 +223,7 @@ export async function appendOperationalData(
       })
     }
   } catch (err) {
+    if (strict) throw err
     console.error("Error reading operational projects:", err)
   }
 
@@ -252,7 +239,10 @@ export async function appendOperationalData(
       .eq("business_id", businessId)
 
     if (movementsError) {
+      if (strict) throw new Error(movementsError.message)
       console.error("Failed to load operational inventory transactions:", movementsError.message)
+    } else if (options.validateSources && !Array.isArray(posMovements)) {
+      throw new Error("Inventory movements response was unusable.")
     } else if (posMovements && Array.isArray(posMovements)) {
       posMovements.forEach((tx) => {
         const prod = tx.product as { name?: string; sku?: string; unit?: string } | null
@@ -283,6 +273,7 @@ export async function appendOperationalData(
       })
     }
   } catch (err) {
+    if (strict) throw err
     console.error("Error reading operational inventory transactions:", err)
   }
 
@@ -298,7 +289,10 @@ export async function appendOperationalData(
       .eq("business_id", businessId)
 
     if (purchasesError) {
+      if (strict) throw new Error(purchasesError.message)
       console.error("Failed to load operational purchases:", purchasesError.message)
+    } else if (options.validateSources && !Array.isArray(posPurchases)) {
+      throw new Error("Operational purchases response was unusable.")
     } else if (posPurchases && Array.isArray(posPurchases)) {
       posPurchases.forEach((p) => {
         const supp = p.supplier as { id?: string; name?: string } | null
@@ -337,6 +331,7 @@ export async function appendOperationalData(
       })
     }
   } catch (err) {
+    if (strict) throw err
     console.error("Error reading operational purchases:", err)
   }
 

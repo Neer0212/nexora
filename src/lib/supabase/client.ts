@@ -1,8 +1,11 @@
 import { createBrowserClient } from "@supabase/ssr"
+import { createStagingFetch, getSupabaseConfiguration } from "./config.mjs"
 
 export function createClient() {
+  const config = getSupabaseConfiguration()
   return createBrowserClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!
+    config.url,
+    config.publishableKey,
+    { global: { fetch: createStagingFetch() } },
   )
 }

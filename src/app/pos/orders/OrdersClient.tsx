@@ -1,16 +1,18 @@
 "use client"
 
-import { useState, useTransition, useMemo } from "react"
+import { useState, useTransition, useMemo, useRef } from "react"
 import { useRouter } from "next/navigation"
 import { Search, Calendar, Printer, X, ShoppingBag, RotateCcw, Loader2, AlertCircle, CheckCircle, CreditCard } from "lucide-react"
 import { processReturn } from "./actions"
 import ReceiptTemplate from "@/components/shared/ReceiptTemplate"
+import { requestKeyFor, type RequestIntent } from "../request-key"
 
 type OrderItem = {
   id: string
   product_name_snapshot: string
   sku_snapshot: string | null
   quantity: number
+  returned_quantity: number
   unit_price: number
   discount: number
   tax: number
@@ -35,6 +37,7 @@ export type Order = {
 
 const STATUS_STYLES: Record<string, { bg: string; text: string; label: string }> = {
   confirmed: { bg: "bg-emerald-50", text: "text-emerald-700", label: "Completed" },
+  completed: { bg: "bg-emerald-50", text: "text-emerald-700", label: "Completed" },
   returned: { bg: "bg-[#F5EAEA]", text: "text-rose-800", label: "Returned" },
   draft: { bg: "bg-zinc-100", text: "text-blue-600", label: "Draft" },
 }
@@ -54,6 +57,9 @@ export default function OrdersClient({ orders, businessId, businessName }: {
   const [confirmReturn, setConfirmReturn] = useState<Order | null>(null)
   const [isPending, startTransition] = useTransition()
   const [returnResult, setReturnResult] = useState<{ success: boolean; message: string } | null>(null)
+  const [returnQuantities, setReturnQuantities] = useState<Record<string, number>>({})
+  const [returnReason, setReturnReason] = useState("")
+  const returnIntent = useRef<RequestIntent | null>(null)
 
   const uniquePaymentMethods = useMemo(() => {
     const methods = new Set(orders.map(o => o.payment_method).filter(Boolean))
@@ -96,20 +102,35 @@ export default function OrdersClient({ orders, businessId, businessName }: {
 
   const handleReturn = (order: Order) => {
     setSelectedOrder(null)
+    setReturnResult(null)
+    setReturnReason("")
+    setReturnQuantities(Object.fromEntries(order.items.map(item => [item.id, Math.max(0, Number(item.quantity) - Number(item.returned_quantity))])))
     setConfirmReturn(order)
   }
 
   const confirmProcessReturn = () => {
-    if (!confirmReturn) return
+    if (!confirmReturn || isPending) return
+    const items = confirmReturn.items.map(item => ({ order_item_id: item.id, quantity: returnQuantities[item.id] ?? 0 })).filter(item => item.quantity > 0)
+    if (!items.length || confirmReturn.items.some(item => !Number.isFinite(returnQuantities[item.id]) || returnQuantities[item.id] < 0 || returnQuantities[item.id] > Number(item.quantity) - Number(item.returned_quantity))) {
+      setReturnResult({ success: false, message: "Choose at least one quantity within the remaining returnable amount." })
+      return
+    }
+    const reason = returnReason.trim() || "Customer return"
+    returnIntent.current = requestKeyFor(returnIntent.current, { businessId, orderId: confirmReturn.id, reason, items })
+    const key = returnIntent.current.key
     startTransition(async () => {
-      const res = await processReturn(businessId, confirmReturn.id)
-      if (res.success) {
-        setReturnResult({ success: true, message: `Return processed. Stock re-credited.` })
-        setConfirmReturn(null)
-        router.refresh()
-      } else {
-        setReturnResult({ success: false, message: res.error || "Return failed" })
-        setConfirmReturn(null)
+      try {
+        const res = await processReturn(businessId, confirmReturn.id, reason, key, items)
+        if (res.success) {
+          setReturnResult({ success: true, message: `Return processed. Stock re-credited.` })
+          setConfirmReturn(null)
+          returnIntent.current = null
+          router.refresh()
+        } else {
+          setReturnResult({ success: false, message: res.error || "Return failed" })
+        }
+      } catch (cause) {
+        setReturnResult({ success: false, message: cause instanceof Error ? cause.message : "Return failed. Retry the same request safely." })
       }
     })
   }
@@ -291,7 +312,7 @@ export default function OrdersClient({ orders, businessId, businessName }: {
                 <p className="text-sm text-zinc-500 mt-1">Order #{selectedOrder.order_number}</p>
               </div>
               <div className="flex gap-2">
-                {selectedOrder.status === "confirmed" && (
+                {["confirmed", "completed"].includes(selectedOrder.status) && (
                   <button onClick={() => handleReturn(selectedOrder)} className="px-4 py-2 text-sm font-medium text-rose-600 bg-[#F5EAEA] rounded-xl hover:bg-[#EDD9D9] flex items-center gap-2 transition-colors">
                     <RotateCcw className="w-4 h-4" /> Process Return
                   </button>
@@ -318,6 +339,7 @@ export default function OrdersClient({ orders, businessId, businessName }: {
                           {item.sku_snapshot && <p className="text-sm text-zinc-500 mt-0.5">SKU: {item.sku_snapshot}</p>}
                           <div className="flex items-center gap-4 mt-2 text-sm text-zinc-500">
                             <span>Qty: {item.quantity}</span>
+                            {Number(item.returned_quantity) > 0 && <span>Returned: {item.returned_quantity}</span>}
                             <span>Rate: ₹{Number(item.unit_price).toLocaleString()}</span>
                             {Number(item.discount) > 0 && <span className="text-emerald-600">Discount: -₹{Number(item.discount).toLocaleString()}</span>}
                             {Number(item.tax) > 0 && <span>Tax: ₹{Number(item.tax).toLocaleString()}</span>}
@@ -407,7 +429,7 @@ export default function OrdersClient({ orders, businessId, businessName }: {
       {/* Return Confirmation Modal */}
       {confirmReturn && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-zinc-950/30 backdrop-blur-sm print:hidden">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-md overflow-hidden border border-zinc-200 p-6">
+          <div className="bg-white rounded-xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto border border-zinc-200 p-6">
             <div className="flex items-center gap-3 mb-4">
               <div className="h-10 w-10 rounded-full bg-[#F5EAEA] flex items-center justify-center">
                 <RotateCcw className="h-5 w-5 text-rose-600" />
@@ -417,9 +439,20 @@ export default function OrdersClient({ orders, businessId, businessName }: {
                 <p className="text-xs text-zinc-500">Order {confirmReturn.order_number}</p>
               </div>
             </div>
-            <p className="text-sm text-zinc-500 mb-6">
-              This will reverse the order, re-credit inventory for all items, and mark the order as returned. This action cannot be undone.
-            </p>
+            <p className="text-sm text-zinc-500 mb-4">Select the quantities to refund. Stock is restored for these items; the order is marked returned when all quantities have been returned.</p>
+            {returnResult && !returnResult.success && <p role="alert" className="mb-4 text-sm text-rose-700">{returnResult.message}</p>}
+            <div className="space-y-3 mb-4">
+              {confirmReturn.items.map(item => {
+                const remaining = Math.max(0, Number(item.quantity) - Number(item.returned_quantity))
+                return <label key={item.id} className="flex items-center justify-between gap-3 text-sm">
+                  <span>{item.product_name_snapshot}<span className="block text-xs text-zinc-500">{remaining} remaining</span></span>
+                  <input aria-label={`Return quantity for ${item.product_name_snapshot}`} type="number" min="0" max={remaining} step="0.001" disabled={isPending || remaining === 0} value={returnQuantities[item.id] ?? 0} onChange={e => setReturnQuantities(prev => ({ ...prev, [item.id]: Number(e.target.value) }))} className="w-24 rounded-lg border border-zinc-300 p-2" />
+                </label>
+              })}
+              <label className="block text-sm">Reason
+                <textarea value={returnReason} maxLength={1000} disabled={isPending} onChange={e => setReturnReason(e.target.value)} className="mt-1 w-full rounded-lg border border-zinc-300 p-2" placeholder="Customer return" />
+              </label>
+            </div>
             <div className="flex justify-end gap-3">
               <button onClick={() => setConfirmReturn(null)} disabled={isPending} className="px-5 py-2.5 text-sm font-medium text-zinc-500 bg-white border border-zinc-300 rounded-xl hover:bg-zinc-100 disabled:opacity-50 transition-colors">
                 Cancel

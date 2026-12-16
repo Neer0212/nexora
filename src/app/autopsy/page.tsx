@@ -11,17 +11,20 @@ import {
   computeProductMetrics,
 } from "@/lib/business-metrics"
 import { detectWorkspaceSourceComposition } from "@/lib/provenance"
+import { assertAutopsyDataUsable, AutopsyDataUnavailableError } from "@/lib/autopsy-data"
 import AutopsyView from "@/components/investigate/AutopsyView"
 
 export default async function AutopsyPage() {
   let result
   try {
-    result = await getWorkspaceData()
+    result = await getWorkspaceData({ validateSources: true })
   } catch (e: unknown) {
     if (e instanceof Error && e.message === "AUTH_REQUIRED") redirect("/login")
     if (e instanceof Error && e.message === "BUSINESS_REQUIRED") redirect("/onboarding")
-    throw e
+    throw new AutopsyDataUnavailableError()
   }
+
+  assertAutopsyDataUsable(result)
 
   const salesRows = rowsForDomain(result.rows, "sales")
   const inventoryRows = rowsForDomain(result.rows, "inventory")
@@ -77,19 +80,21 @@ export default async function AutopsyPage() {
       totalRows: orderMetrics.totalRows,
     },
     inventoryMetrics: {
-      totalValue: inventoryMetrics.totalValue ?? 0,
+      totalValue: inventoryMetrics.totalValue,
+      isPartialValuation: inventoryMetrics.isPartialValuation,
+      valuationCoveragePercent: inventoryMetrics.valuationCoveragePercent,
       recordCount: inventoryMetrics.recordCount,
       lowStockCount: inventoryMetrics.lowStockCount,
       outOfStockCount: inventoryMetrics.outOfStockCount,
       hasReorderData: inventoryMetrics.hasReorderData,
-      items: (inventoryMetrics.items || []).map((i) => ({
+      items: inventoryMetrics.items.map((i) => ({
         product: i.product,
         sku: i.sku,
-        currentStock: i.currentStock ?? 0,
+        currentStock: i.currentStock,
         reorderLevel: i.reorderLevel,
         status: (i.status === "Unavailable" ? "Out of stock" : i.status) as "Healthy" | "Low" | "Critical" | "Out of stock",
         unitCost: i.unitCost,
-        inventoryValue: i.inventoryValue ?? 0,
+        inventoryValue: i.inventoryValue,
       })),
     },
     supplierMetrics: {
@@ -97,7 +102,7 @@ export default async function AutopsyPage() {
       riskyCount: supplierMetrics.riskyCount,
       averageLeadTime: supplierMetrics.averageLeadTime,
       hasReliabilityData: supplierMetrics.hasReliabilityData,
-      items: (supplierMetrics.items || []).map((s) => ({
+      items: supplierMetrics.items.map((s) => ({
         name: s.name,
         leadTime: s.leadTime,
         reliability: s.reliability,

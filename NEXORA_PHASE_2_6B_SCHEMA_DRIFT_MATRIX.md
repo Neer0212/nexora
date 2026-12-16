@@ -1,0 +1,34 @@
+# Nexora Phase 2.6B — schema drift matrix
+
+Recorded: 2026-11-17T05:35:23.177Z (UTC); 2026-11-17, Asia/Calcutta. Product Owner: Neer.
+
+**Scope:** staging project `zhkvjxttphydtzpbraak` only, read-only assessment. No remote SQL, operational RPC, migration, fixture, Auth-user creation, backup/restore, settings change or other remote mutation was executed. Production was not accessed. No commits, pushes, merges, deployments or branch changes occurred. `.env.local` was not read; dotenv loading was disabled for local tests. Existing files remain preserved.
+
+Statuses: VERIFIED = observed evidence; FAILED = demonstrated mismatch/check failure; BLOCKED = required access/tooling unavailable; NOT TESTED = no execution evidence; INFERRED = conclusion from source, metadata or provider documentation.
+
+Repository: [baseline.json](C:/Users/Neer/Desktop/Projects/nexora/artifacts/phase26b/baseline.json). Local tests/contracts/bundle: [local-evidence.json](C:/Users/Neer/Desktop/Projects/nexora/artifacts/phase26b/local-evidence.json). Dashboard observations: [dashboard-observations.json](C:/Users/Neer/Desktop/Projects/nexora/artifacts/phase26b/dashboard-observations.json). Public HTTPS probe: [public-preflight.json](C:/Users/Neer/Desktop/Projects/nexora/artifacts/phase26b/public-preflight.json). Advisory refresh: [advisory-refresh.json](C:/Users/Neer/Desktop/Projects/nexora/artifacts/phase26b/advisory-refresh.json).
+
+| Object | Local expected definition | Actual staging definition | Difference | Risk |
+| --- | --- | --- | --- | --- |
+| process_pos_checkout_v26a | 0028 six arguments, invoker, explicit authenticated EXECUTE | Not in live unfiltered public function inventory | Application requires this versioned function | HIGH availability; expected fail-closed; HTTP not tested |
+| process_pos_checkout | One ten-argument definer; catalog totals, locked replay receipt | Nine- and ten-argument invoker overloads; displayed ten-arg body trusts p_subtotal/p_tax/p_total | Extra overload, security and financial/replay body mismatch | HIGH financial integrity on legacy clients |
+| process_pos_return | One five-argument definer including p_items, linked refunds/counters | One four-argument invoker displayed; no three-argument row | Partial-return payload unsupported; new function/ledger absent from inventory | HIGH return compatibility; body fresh check blocked |
+| process_stock_in | Four-argument definer with idempotency key and exact receiving | Three-argument invoker displayed | Payload/signature and security mismatch | HIGH receiving/retry compatibility |
+| atomic_stock_adjustment | Eight-argument definer including idempotency key | Seven-argument invoker displayed | Missing replay argument and canonical security boundary | HIGH stock/retry compatibility |
+| refresh_recommendations / propose_autopilot_actions | 0024 governed definer RPCs, dedupe and nullable/object preservation | Neither in live function inventory | Current application persistence RPCs unavailable in display | HIGH governance functionality |
+| transition_recommendation_status | 0024 capability guard, valid coalesce, immutable events | Displayed body uses is_business_member and pg_catalog.coalesce | Owner/admin policy absent in body; special SQL expression incorrectly qualified | HIGH governance; dismissal/completion runtime defect inferred from SQL, no RPC test |
+| transition_autopilot_action_status | 0024 capability guard plus simulation input validation | Displayed body uses is_business_member, accepts simulation payload without canonical validation | Same name/definer marker conceals body drift | HIGH governance; effective EXECUTE remains unverified |
+| transfer_business_ownership / membership guards | 0025 owner-only atomic transfer, unique owner index and deferred guards | Transfer absent from live public inventory; membership policy/constraint refresh blocked | Pending correction; historical broad membership policy is dated evidence | HIGH ownership enforcement unverified |
+| expenses / expense_events | 0026 finite/nonnegative/scale checks and immutable before/after journal | Fresh table/constraint catalog blocked; 0026 not in history | Historical validation/current rows unknown | HIGH financial validation not certified |
+| Audit/default grants | 0027 SELECT-only trails; no DML/TRUNCATE/TRIGGER/REFERENCES/MAINTAIN; safe global/public defaults | Fresh ACL/default/inheritance inspection blocked; 2026-11-15 audit ACL included Dxtm | No current effective privilege proof | HIGH audit immutability not certified |
+| Returned enum / obsolete return overload | 0020 committed returned label; 0021 three-argument removal | Live history includes 0020/0021; return inventory contains four-argument only | Old two defects appear addressed; enum catalog remains dated | Historical resolution, no fresh full behavioral proof |
+| Stock baselines / tenant guards / receipts | 0022 immutable observed cutover and cross-tenant reference enforcement | 0022 absent from history; full current tables/triggers blocked | Expected pending objects; reject partial/manual object conflicts before migration | HIGH tenant/retry integrity unverified |
+| RLS, constraints, indexes, triggers | Canonical local catalog definitions plus forced/enabled status and validity checks | Fresh full catalog blocked; older export retained | No inference of equality from migration numbers | BLOCKED all-table certification |
+
+All “displayed” entries are fresh dashboard observations. “Blocked” and dated entries are not fresh SQL verification. No function was invoked to test exploitability. The invalid pg_catalog.coalesce form is a source-level defect: COALESCE is a SQL special expression, not an ordinary schema-qualified callable. The ten-argument checkout body also returns an existing idempotency key without request equality. Stock locks in that body do not make its financial inputs authoritative.
+
+[Dashboard-to-application contract comparison](C:/Users/Neer/Desktop/Projects/nexora/artifacts/phase26b/dashboard-contract-comparison.json) records 10 mismatching call sites out of 16, based on named-parameter metadata only. Missing-function/argument errors and their exact HTTP/SQLSTATE responses were not exercised.
+
+[Dated full-function comparison](C:/Users/Neer/Desktop/Projects/nexora/artifacts/phase26b/historical-function-comparison.json) records canonical pg_get_functiondef SHA-256 values versus the 2026-11-15 export, with owners/definer/search paths. It must not substitute for refreshed definitions. Whitespace-only textual changes need semantic review; owner/ACL differences matter even if source hashes match.
+
+The locally certified 0022–0028 plan intentionally replaces older definitions. These expected upgrade differences are not proof of an unexpected manual staging change. Partial application, unexplained extra dependants and out-of-band policies still require a fresh catalog check.

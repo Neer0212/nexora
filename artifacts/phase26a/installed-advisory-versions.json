@@ -1,0 +1,134 @@
+[
+  {
+    "name": "@esbuild-kit/core-utils",
+    "path": "node_modules/@esbuild-kit/core-utils",
+    "lock": "3.3.2",
+    "installed": "3.3.2"
+  },
+  {
+    "name": "@esbuild-kit/esm-loader",
+    "path": "node_modules/@esbuild-kit/esm-loader",
+    "lock": "2.6.5",
+    "installed": "2.6.5"
+  },
+  {
+    "name": "@typescript-eslint/eslint-plugin",
+    "path": "node_modules/@typescript-eslint/eslint-plugin",
+    "lock": "8.68.0",
+    "installed": "8.68.0"
+  },
+  {
+    "name": "@typescript-eslint/parser",
+    "path": "node_modules/@typescript-eslint/parser",
+    "lock": "8.68.0",
+    "installed": "8.68.0"
+  },
+  {
+    "name": "@typescript-eslint/type-utils",
+    "path": "node_modules/@typescript-eslint/type-utils",
+    "lock": "8.68.0",
+    "installed": "8.68.0"
+  },
+  {
+    "name": "@typescript-eslint/typescript-estree",
+    "path": "node_modules/@typescript-eslint/typescript-estree",
+    "lock": "8.68.0",
+    "installed": "8.68.0"
+  },
+  {
+    "name": "@typescript-eslint/utils",
+    "path": "node_modules/@typescript-eslint/utils",
+    "lock": "8.68.0",
+    "installed": "8.68.0"
+  },
+  {
+    "name": "@vitest/mocker",
+    "path": "node_modules/@vitest/mocker",
+    "lock": "4.1.11",
+    "installed": "4.1.11"
+  },
+  {
+    "name": "brace-expansion",
+    "path": "node_modules/@typescript-eslint/typescript-estree/node_modules/brace-expansion",
+    "lock": "5.0.9",
+    "installed": "5.0.9"
+  },
+  {
+    "name": "brace-expansion",
+    "path": "node_modules/brace-expansion",
+    "lock": "1.1.18",
+    "installed": "1.1.18"
+  },
+  {
+    "name": "brace-expansion",
+    "path": "node_modules/readdir-glob/node_modules/brace-expansion",
+    "lock": "2.1.4",
+    "installed": "2.1.4"
+  },
+  {
+    "name": "drizzle-kit",
+    "path": "node_modules/drizzle-kit",
+    "lock": "0.31.10",
+    "installed": "0.31.10"
+  },
+  {
+    "name": "esbuild",
+    "path": "node_modules/@esbuild-kit/core-utils/node_modules/esbuild",
+    "lock": "0.18.20",
+    "installed": "0.18.20"
+  },
+  {
+    "name": "exceljs",
+    "path": "node_modules/exceljs",
+    "lock": "4.4.0",
+    "installed": "4.4.0"
+  },
+  {
+    "name": "js-yaml",
+    "path": "node_modules/js-yaml",
+    "lock": "4.3.1",
+    "installed": "4.3.1"
+  },
+  {
+    "name": "minimatch",
+    "path": "node_modules/@typescript-eslint/typescript-estree/node_modules/minimatch",
+    "lock": "10.2.6",
+    "installed": "10.2.6"
+  },
+  {
+    "name": "source-map-js",
+    "path": "node_modules/source-map-js",
+    "lock": "1.2.1",
+    "installed": "1.2.1"
+  },
+  {
+    "name": "typescript-eslint",
+    "path": "node_modules/typescript-eslint",
+    "lock": "8.68.0",
+    "installed": "8.68.0"
+  },
+  {
+    "name": "undici",
+    "path": "node_modules/undici",
+    "lock": "7.29.1",
+    "installed": "7.29.1"
+  },
+  {
+    "name": "uuid",
+    "path": "node_modules/uuid",
+    "lock": "8.3.2",
+    "installed": "8.3.2"
+  },
+  {
+    "name": "vite",
+    "path": "node_modules/vite",
+    "lock": "8.2.2",
+    "installed": "8.2.2"
+  },
+  {
+    "name": "vitest",
+    "path": "node_modules/vitest",
+    "lock": "4.1.11",
+    "installed": "4.1.11"
+  }
+]

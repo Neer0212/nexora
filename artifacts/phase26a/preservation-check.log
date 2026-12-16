@@ -1,0 +1,300 @@
+{
+  "branch": "fix/security-remediation-phase-2",
+  "head": "0a1267ae7a01e8b17db33d417a7adfbc88f102ad",
+  "archive_preserved": true,
+  "migrations": [
+    {
+      "file": "0001_nexora_foundation.sql",
+      "original": "17bdf30639a253d626980f9b65ebeb032e340ec5179adf3c147b565aa9e59dc8",
+      "current": "17bdf30639a253d626980f9b65ebeb032e340ec5179adf3c147b565aa9e59dc8"
+    },
+    {
+      "file": "0002_create_business_rpc.sql",
+      "original": "2cd6644fcc870b8c7c704118c5b551799f3f5fc90b5b1c0c62356f5d2ef6eff7",
+      "current": "2cd6644fcc870b8c7c704118c5b551799f3f5fc90b5b1c0c62356f5d2ef6eff7"
+    },
+    {
+      "file": "0003_data_hub_rows.sql",
+      "original": "0dfd6eb56602ad708b03156d676d17a1ebeeb3a178d67cbf0133fd6b7458f58b",
+      "current": "0dfd6eb56602ad708b03156d676d17a1ebeeb3a178d67cbf0133fd6b7458f58b"
+    },
+    {
+      "file": "0004_goals.sql",
+      "original": "d0867db78b2471aee9d82a397306d1bc060068f18c117c1a115a72fe31e519c2",
+      "current": "d0867db78b2471aee9d82a397306d1bc060068f18c117c1a115a72fe31e519c2"
+    },
+    {
+      "file": "0005_workspace_roles_and_quality.sql",
+      "original": "c130d934ed42977ff7b964fa23130cc850cc19ec1335aca8856e2ae795141113",
+      "current": "c130d934ed42977ff7b964fa23130cc850cc19ec1335aca8856e2ae795141113"
+    },
+    {
+      "file": "0006_pos_schema.sql",
+      "original": "f1e5e8f5bb641ed00aba74fb91c62b5ef8c64904669f3487884f5b0f467d0e4c",
+      "current": "f1e5e8f5bb641ed00aba74fb91c62b5ef8c64904669f3487884f5b0f467d0e4c"
+    },
+    {
+      "file": "0007_pos_hardening.sql",
+      "original": "a1b41440cdb9389a7b32ae30513b7012500548a796a6acdc397001a204159402",
+      "current": "a1b41440cdb9389a7b32ae30513b7012500548a796a6acdc397001a204159402"
+    },
+    {
+      "file": "0008_operational_platform.sql",
+      "original": "4abc3e3217d9aa9d949a440af3abbd725e0676333072bcf927cac94fb68980b2",
+      "current": "4abc3e3217d9aa9d949a440af3abbd725e0676333072bcf927cac94fb68980b2"
+    },
+    {
+      "file": "0009_pos_transaction_lock.sql",
+      "original": "05e041d9981d9841930bd544a7b451f7b8b605ba163dd57e4574402211aacc0e",
+      "current": "05e041d9981d9841930bd544a7b451f7b8b605ba163dd57e4574402211aacc0e"
+    },
+    {
+      "file": "0010_product_sku_constraint.sql",
+      "original": "b392a1452691f24b65e15a3bc996331ca632d53c2a57760ee6608c4e1a483e10",
+      "current": "b392a1452691f24b65e15a3bc996331ca632d53c2a57760ee6608c4e1a483e10"
+    },
+    {
+      "file": "0011_inventory_constraints.sql",
+      "original": "0b8f511fb2f4a45c34ac900c1ff355d17070d93017a0d9553188930853aefa05",
+      "current": "0b8f511fb2f4a45c34ac900c1ff355d17070d93017a0d9553188930853aefa05"
+    },
+    {
+      "file": "0012_purchase_stock_fixes.sql",
+      "original": "dd5654fef22c1b7b4f0ff3a13394d7f168e3aabfa6ee5f7c198e75892bf56687",
+      "current": "dd5654fef22c1b7b4f0ff3a13394d7f168e3aabfa6ee5f7c198e75892bf56687"
+    },
+    {
+      "file": "0013_order_idempotency.sql",
+      "original": "a957406208243232eba64ce13bc814cfe278c115e9473ce14b4328e30cc3a295",
+      "current": "a957406208243232eba64ce13bc814cfe278c115e9473ce14b4328e30cc3a295"
+    },
+    {
+      "file": "0014_harden_returns.sql",
+      "original": "9dc47edbaf8301ee8794b790c258c2c25d3d8992f9a2f7c1b17dab7210fa95a1",
+      "current": "9dc47edbaf8301ee8794b790c258c2c25d3d8992f9a2f7c1b17dab7210fa95a1"
+    },
+    {
+      "file": "0015_add_customer_is_active.sql",
+      "original": "d04ccf7545e534d8320f3627407e0805a7b2d07b8c50cbee64c31ce59287b133",
+      "current": "d04ccf7545e534d8320f3627407e0805a7b2d07b8c50cbee64c31ce59287b133"
+    },
+    {
+      "file": "0016_fix_customer_rls.sql",
+      "original": "e1db2859414cd937c01d91da3b9780b11ea330485e73525c8d827686b13efec1",
+      "current": "e1db2859414cd937c01d91da3b9780b11ea330485e73525c8d827686b13efec1"
+    },
+    {
+      "file": "0017_decision_scenarios.sql",
+      "original": "646e6ef1e964b70cc51d18eef21b44dcf84aa8773e920074e55e4de46977d385",
+      "current": "646e6ef1e964b70cc51d18eef21b44dcf84aa8773e920074e55e4de46977d385"
+    },
+    {
+      "file": "0018_recommendations.sql",
+      "original": "049579698b2a3317202f460e692eb796a744ebadc1032a7331d2fd416a17f71a",
+      "current": "049579698b2a3317202f460e692eb796a744ebadc1032a7331d2fd416a17f71a"
+    },
+    {
+      "file": "0019_autopilot_governance.sql",
+      "original": "7857c35f7b69102124950cab03bde8aa360e0dd799f81590a7f4e3a1946d3b1f",
+      "current": "7857c35f7b69102124950cab03bde8aa360e0dd799f81590a7f4e3a1946d3b1f"
+    },
+    {
+      "file": "0020_add_returned_order_status.sql",
+      "original": "debdabe685f41fc1c538e65b6b18b3c3d6644c43f83425c9a720579288fe8758",
+      "current": "debdabe685f41fc1c538e65b6b18b3c3d6644c43f83425c9a720579288fe8758"
+    },
+    {
+      "file": "0021_fix_pos_return_overload.sql",
+      "original": "1cc82aaed1e41dace890009d10eff0c2a0091b095165d15c0da1dde66115eb21",
+      "current": "1cc82aaed1e41dace890009d10eff0c2a0091b095165d15c0da1dde66115eb21"
+    },
+    {
+      "file": "0022_phase25_integrity_boundaries.sql",
+      "original": "52ca75cee5522be22745ccfe7ebf698f28256902ced8c9413ed76f8c2878c98f",
+      "current": "52ca75cee5522be22745ccfe7ebf698f28256902ced8c9413ed76f8c2878c98f"
+    },
+    {
+      "file": "0023_phase25_atomic_operations.sql",
+      "original": "10155df09f07dbc5f1aeb389d6f9850184c282648a56ffb496362c9594706ae8",
+      "current": "10155df09f07dbc5f1aeb389d6f9850184c282648a56ffb496362c9594706ae8"
+    },
+    {
+      "file": "0024_phase25_governed_decisions.sql",
+      "original": "9fcb0d9975050bba59a086e98bdcda168aef037fe7d0269d1e2c99bc157e5214",
+      "current": "456a319151a6cb85402fea2f58e79a3b89648699677de9759694eb046afdd474"
+    }
+  ],
+  "protectedChecks": [
+    {
+      "path": "AGENTS.md",
+      "exists": true,
+      "unchanged": true
+    },
+    {
+      "path": "NEXORA_SECURITY_AUDIT_PHASE_1.md",
+      "exists": true,
+      "unchanged": true
+    },
+    {
+      "path": "NEXORA_SECURITY_REMEDIATION_PHASE_2.md",
+      "exists": true,
+      "unchanged": true
+    },
+    {
+      "path": "supabase/migrations/0001_nexora_foundation.sql",
+      "exists": true,
+      "unchanged": true
+    },
+    {
+      "path": "supabase/migrations/0002_create_business_rpc.sql",
+      "exists": true,
+      "unchanged": true
+    },
+    {
+      "path": "supabase/migrations/0003_data_hub_rows.sql",
+      "exists": true,
+      "unchanged": true
+    },
+    {
+      "path": "supabase/migrations/0004_goals.sql",
+      "exists": true,
+      "unchanged": true
+    },
+    {
+      "path": "supabase/migrations/0005_workspace_roles_and_quality.sql",
+      "exists": true,
+      "unchanged": true
+    },
+    {
+      "path": "supabase/migrations/0006_pos_schema.sql",
+      "exists": true,
+      "unchanged": true
+    },
+    {
+      "path": "supabase/migrations/0007_pos_hardening.sql",
+      "exists": true,
+      "unchanged": true
+    },
+    {
+      "path": "supabase/migrations/0008_operational_platform.sql",
+      "exists": true,
+      "unchanged": true
+    },
+    {
+      "path": "supabase/migrations/0009_pos_transaction_lock.sql",
+      "exists": true,
+      "unchanged": true
+    },
+    {
+      "path": "supabase/migrations/0010_product_sku_constraint.sql",
+      "exists": true,
+      "unchanged": true
+    },
+    {
+      "path": "supabase/migrations/0011_inventory_constraints.sql",
+      "exists": true,
+      "unchanged": true
+    },
+    {
+      "path": "supabase/migrations/0012_purchase_stock_fixes.sql",
+      "exists": true,
+      "unchanged": true
+    },
+    {
+      "path": "supabase/migrations/0013_order_idempotency.sql",
+      "exists": true,
+      "unchanged": true
+    },
+    {
+      "path": "supabase/migrations/0014_harden_returns.sql",
+      "exists": true,
+      "unchanged": true
+    },
+    {
+      "path": "supabase/migrations/0015_add_customer_is_active.sql",
+      "exists": true,
+      "unchanged": true
+    },
+    {
+      "path": "supabase/migrations/0016_fix_customer_rls.sql",
+      "exists": true,
+      "unchanged": true
+    },
+    {
+      "path": "supabase/migrations/0017_decision_scenarios.sql",
+      "exists": true,
+      "unchanged": true
+    },
+    {
+      "path": "supabase/migrations/0018_recommendations.sql",
+      "exists": true,
+      "unchanged": true
+    },
+    {
+      "path": "supabase/migrations/0019_autopilot_governance.sql",
+      "exists": true,
+      "unchanged": true
+    },
+    {
+      "path": "NEXORA_PHASE_2_1A_INDEPENDENT_SQL_REVIEW.md",
+      "exists": true,
+      "unchanged": true
+    },
+    {
+      "path": "NEXORA_PHASE_2_1B_DATA_INTEGRITY_CORRECTIONS.md",
+      "exists": true,
+      "unchanged": true
+    },
+    {
+      "path": "NEXORA_PHASE_2_1C_INDEPENDENT_IMPLEMENTATION_REVIEW.md",
+      "exists": true,
+      "unchanged": true
+    },
+    {
+      "path": "NEXORA_PHASE_2_1_DATABASE_MIGRATION_REMEDIATION.md",
+      "exists": true,
+      "unchanged": true
+    },
+    {
+      "path": "NEXORA_PHASE_2_3_LIVE_TENANT_SECURITY_REPORT.md",
+      "exists": true,
+      "unchanged": true
+    },
+    {
+      "path": "NEXORA_PHASE_2_4_PRODUCTION_READINESS_AUDIT.md",
+      "exists": true,
+      "unchanged": true
+    },
+    {
+      "path": "NEXORA_PHASE_2_SECURITY_CONSOLIDATION.md",
+      "exists": true,
+      "unchanged": true
+    },
+    {
+      "path": "NEXORA_SECURITY_PHASE_2_INDEPENDENT_VERIFICATION.md",
+      "exists": true,
+      "unchanged": true
+    },
+    {
+      "path": "supabase/migrations/0020_add_returned_order_status.sql",
+      "exists": true,
+      "unchanged": true
+    },
+    {
+      "path": "supabase/migrations/0021_fix_pos_return_overload.sql",
+      "exists": true,
+      "unchanged": true
+    },
+    {
+      "path": "tests/migration-0018-compatibility.test.ts",
+      "exists": true,
+      "unchanged": true
+    },
+    {
+      "path": ".env.local",
+      "exists": true,
+      "unchanged": true
+    }
+  ],
+  "only_approved_0024_edit": true
+}

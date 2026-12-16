@@ -10,6 +10,7 @@ interface AutopilotRejectionModalProps {
   onClose: () => void
   onConfirm: (actionId: string, reason?: string) => Promise<void>
   isSubmitting: boolean
+  errorMessage?: string | null
 }
 
 export default function AutopilotRejectionModal({
@@ -18,6 +19,7 @@ export default function AutopilotRejectionModal({
   onClose,
   onConfirm,
   isSubmitting,
+  errorMessage,
 }: AutopilotRejectionModalProps) {
   const [reason, setReason] = useState("")
 
@@ -26,7 +28,6 @@ export default function AutopilotRejectionModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     await onConfirm(action.id, reason.trim() || undefined)
-    setReason("")
   }
 
   return (
@@ -61,6 +62,7 @@ export default function AutopilotRejectionModal({
         </div>
 
         <form onSubmit={handleSubmit} className="p-5 space-y-4">
+          {errorMessage && <p role="alert" className="text-sm text-rose-700">{errorMessage}</p>}
           <div className="rounded-xl border border-stone-200 dark:border-stone-800 bg-stone-50/60 dark:bg-stone-950/40 p-3.5 text-xs">
             <span className="text-[10px] uppercase font-semibold text-stone-400 tracking-wider">
               Target Action

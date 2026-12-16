@@ -3,19 +3,18 @@
 import { NexoraError } from "@/components/shared/NexoraError"
 
 export default function AutopsyError({
-  error,
-  reset,
+  retry,
 }: {
   error: Error & { digest?: string }
-  reset: () => void
+  retry: () => void
 }) {
   return (
     <div className="min-h-[60vh] flex items-center justify-center px-4 py-12">
       <NexoraError
         title="Business Autopsy Error"
-        message={error.message || "Failed to analyze business health records. Please try again."}
+        message="Business intelligence could not be loaded reliably. Please try again."
         errorType="UNKNOWN_ERROR"
-        reset={reset}
+        reset={retry}
       />
     </div>
   )

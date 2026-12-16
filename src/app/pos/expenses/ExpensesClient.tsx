@@ -1,9 +1,10 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useRef } from "react"
 import { useRouter } from "next/navigation"
 import { Plus, Search, Filter, Pencil, Trash2, IndianRupee, PieChart, Activity, X } from "lucide-react"
 import { saveExpense, deleteExpense } from "./actions"
+import { requestKeyFor, type RequestIntent } from "../request-key"
 
 type Supplier = {
   id: string
@@ -40,6 +41,8 @@ export default function ExpensesClient({
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [isDeleting, setIsDeleting] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const expenseIntent = useRef<RequestIntent | null>(null)
 
   const [formData, setFormData] = useState({
     category: "Other",
@@ -86,6 +89,7 @@ export default function ExpensesClient({
   })
 
   const handleOpenModal = (expense?: Expense) => {
+    setError(null)
     if (expense) {
       setEditingExpense(expense)
       setFormData({
@@ -118,9 +122,11 @@ export default function ExpensesClient({
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (isLoading) return
     setIsLoading(true)
+    setError(null)
     try {
-      await saveExpense(businessId, {
+      const payload = {
         id: editingExpense?.id,
         category: formData.category as "Other" | "Rent" | "Utilities" | "Salary" | "Marketing" | "Transport" | "Supplies" | "Packaging" | "Maintenance" | "Insurance",
         description: formData.description,
@@ -131,26 +137,29 @@ export default function ExpensesClient({
         payment_status: formData.payment_status,
         tax_amount: Number(formData.tax_amount),
         reference_number: formData.reference_number
-      })
+      }
+      expenseIntent.current = requestKeyFor(expenseIntent.current, { businessId, ...payload })
+      await saveExpense(businessId, payload, expenseIntent.current.key)
+      expenseIntent.current = null
       setIsModalOpen(false)
       router.refresh()
     } catch (error) {
-      console.error(error)
-      alert("Failed to save expense")
+      setError(error instanceof Error ? error.message : "Failed to save expense")
     } finally {
       setIsLoading(false)
     }
   }
 
   const handleDelete = async (id: string) => {
+    if (isDeleting) return
     if (!confirm("Are you sure you want to delete this expense?")) return
     setIsDeleting(id)
+    setError(null)
     try {
       await deleteExpense(businessId, id)
       router.refresh()
     } catch (error) {
-      console.error(error)
-      alert("Failed to delete expense")
+      setError(error instanceof Error ? error.message : "Failed to delete expense")
     } finally {
       setIsDeleting(null)
     }
@@ -158,6 +167,7 @@ export default function ExpensesClient({
 
   return (
     <div className="p-6 max-w-7xl mx-auto space-y-6">
+      {error && !isModalOpen && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{error}</p>}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h1 className="text-3xl font-semibold tracking-tight text-zinc-950 sm:text-4xl">Expenses</h1>
@@ -333,6 +343,7 @@ export default function ExpensesClient({
             </div>
             
             <form onSubmit={handleSave} className="flex-1 overflow-y-auto p-6">
+              {error && <p role="alert" className="mb-4 text-sm text-rose-700">{error}</p>}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="col-span-2 md:col-span-1">
                   <label className="block text-sm font-medium text-zinc-950 mb-1.5">Amount (₹)*</label>

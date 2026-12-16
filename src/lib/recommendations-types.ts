@@ -12,6 +12,9 @@ export type RecommendationCategory =
   | "expense"
   | "operations"
   | "customer"
+  | "pricing"
+  | "marketing"
+  | "staffing"
 
 export type RecommendationPriority =
   | "critical"
@@ -25,6 +28,8 @@ export type RecommendationEffort =
   | "high"
 
 export type RecommendationStatus =
+  | "new"
+  | "reviewed"
   | "pending"
   | "accepted"
   | "in_progress"
@@ -76,12 +81,13 @@ export interface RecommendationRecord {
   reasoning: string
   priority: RecommendationPriority
   priorityScore: number // 0 - 100
-  confidence: number // 0 - 100
+  confidence: number | null // 0 - 100, or null if uncalculated/unknown
   potentialImpact: string
   impactValue: number | null
   estimatedEffort: RecommendationEffort
   affectedEntities: AffectedEntity[]
   evidence: RecommendationEvidenceItem[]
+  legacyEvidence?: Record<string, unknown> | null
   status: RecommendationStatus
   dismissedReason?: string | null
   completedNotes?: string | null

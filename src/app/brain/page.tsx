@@ -27,7 +27,7 @@ export default async function BusinessBrainPage() {
     .limit(1)
     .maybeSingle();
 
-  if (membershipError) throw new Error(membershipError.message);
+  if (membershipError) throw new Error("BUSINESS_MEMBERSHIP_UNAVAILABLE");
   if (!membership) redirect("/onboarding");
 
   const businessId = membership.business_id;

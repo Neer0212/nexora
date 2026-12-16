@@ -328,9 +328,9 @@ export default function BusinessBrain({ data }: { data: BrainData }) {
         detail:
           "This recommendation was generated from verified operational findings in Nexora's decision engine. Review the underlying evidence before authorizing actions.",
         icon: Sparkles,
-        priority: recommendation.confidence >= 80 ? "high" : "medium",
+        priority: (recommendation.confidence ?? 0) >= 80 ? "high" : "medium",
         evidence: [
-          recommendation.confidence > 0
+          recommendation.confidence !== null && recommendation.confidence !== undefined && recommendation.confidence > 0
             ? `Confidence rating: ${recommendation.confidence.toFixed(0)}%`
             : "Confidence score: Deterministic rule match",
           recommendation.reason || "Operational rule threshold breached",
@@ -1009,9 +1009,9 @@ export default function BusinessBrain({ data }: { data: BrainData }) {
                           <p className="text-xs font-semibold text-shadow">
                             {recommendation.title}
                           </p>
-                          {recommendation.confidence > 0 && (
+                          {recommendation.confidence !== null && recommendation.confidence !== undefined && recommendation.confidence > 0 && (
                             <Badge
-                              variant={recommendation.confidence >= 80 ? "success" : "neutral"}
+                              variant={(recommendation.confidence ?? 0) >= 80 ? "success" : "neutral"}
                               size="sm"
                               status={`${recommendation.confidence.toFixed(0)}% confidence`}
                             />

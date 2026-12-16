@@ -1,0 +1,3299 @@
+{
+  "runId": "20261116204109-9a6239",
+  "container": "nexora-phase26a-20261116204109-9a6239",
+  "volume": "nexora-phase26a-20261116204109-9a6239-data",
+  "image": "postgres@sha256:0d938e975177bef9f1f61f3f9dbcf2e0aa0a139568f66d3415ed8892eb97f6ac",
+  "network": "none",
+  "published_ports": [],
+  "migrations": [
+    {
+      "database": "nexora_clean",
+      "file": "0001_nexora_foundation.sql",
+      "sha256": "17bdf30639a253d626980f9b65ebeb032e340ec5179adf3c147b565aa9e59dc8",
+      "duration_ms": 317,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_clean",
+      "file": "0002_create_business_rpc.sql",
+      "sha256": "2cd6644fcc870b8c7c704118c5b551799f3f5fc90b5b1c0c62356f5d2ef6eff7",
+      "duration_ms": 231,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_clean",
+      "file": "0003_data_hub_rows.sql",
+      "sha256": "0dfd6eb56602ad708b03156d676d17a1ebeeb3a178d67cbf0133fd6b7458f58b",
+      "duration_ms": 241,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_clean",
+      "file": "0004_goals.sql",
+      "sha256": "d0867db78b2471aee9d82a397306d1bc060068f18c117c1a115a72fe31e519c2",
+      "duration_ms": 235,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_clean",
+      "file": "0005_workspace_roles_and_quality.sql",
+      "sha256": "c130d934ed42977ff7b964fa23130cc850cc19ec1335aca8856e2ae795141113",
+      "duration_ms": 236,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_clean",
+      "file": "0006_pos_schema.sql",
+      "sha256": "f1e5e8f5bb641ed00aba74fb91c62b5ef8c64904669f3487884f5b0f467d0e4c",
+      "duration_ms": 229,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_clean",
+      "file": "0007_pos_hardening.sql",
+      "sha256": "a1b41440cdb9389a7b32ae30513b7012500548a796a6acdc397001a204159402",
+      "duration_ms": 209,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_clean",
+      "file": "0008_operational_platform.sql",
+      "sha256": "4abc3e3217d9aa9d949a440af3abbd725e0676333072bcf927cac94fb68980b2",
+      "duration_ms": 243,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_clean",
+      "file": "0009_pos_transaction_lock.sql",
+      "sha256": "05e041d9981d9841930bd544a7b451f7b8b605ba163dd57e4574402211aacc0e",
+      "duration_ms": 218,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_clean",
+      "file": "0010_product_sku_constraint.sql",
+      "sha256": "b392a1452691f24b65e15a3bc996331ca632d53c2a57760ee6608c4e1a483e10",
+      "duration_ms": 222,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_clean",
+      "file": "0011_inventory_constraints.sql",
+      "sha256": "0b8f511fb2f4a45c34ac900c1ff355d17070d93017a0d9553188930853aefa05",
+      "duration_ms": 208,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_clean",
+      "file": "0012_purchase_stock_fixes.sql",
+      "sha256": "dd5654fef22c1b7b4f0ff3a13394d7f168e3aabfa6ee5f7c198e75892bf56687",
+      "duration_ms": 217,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_clean",
+      "file": "0013_order_idempotency.sql",
+      "sha256": "a957406208243232eba64ce13bc814cfe278c115e9473ce14b4328e30cc3a295",
+      "duration_ms": 211,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_clean",
+      "file": "0014_harden_returns.sql",
+      "sha256": "9dc47edbaf8301ee8794b790c258c2c25d3d8992f9a2f7c1b17dab7210fa95a1",
+      "duration_ms": 226,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_clean",
+      "file": "0015_add_customer_is_active.sql",
+      "sha256": "d04ccf7545e534d8320f3627407e0805a7b2d07b8c50cbee64c31ce59287b133",
+      "duration_ms": 231,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_clean",
+      "file": "0016_fix_customer_rls.sql",
+      "sha256": "e1db2859414cd937c01d91da3b9780b11ea330485e73525c8d827686b13efec1",
+      "duration_ms": 236,
+      "exit_code": 0,
+      "error": "psql:<stdin>:6: NOTICE:  00000: policy \"members can select customers\" for relation \"public.customers\" does not exist, skipping\nLOCATION:  does_not_exist_skipping, dropcmds.c:523\npsql:<stdin>:7: NOTICE:  00000: policy \"members can insert customers\" for relation \"public.customers\" does not exist, skipping\nLOCATION:  does_not_exist_skipping, dropcmds.c:523\npsql:<stdin>:8: NOTICE:  00000: policy \"members can update customers\" for relation \"public.customers\" does not exist, skipping\nLOCATION:  does_not_exist_skipping, dropcmds.c:523\npsql:<stdin>:9: NOTICE:  00000: policy \"members can insert or update customers\" for relation \"public.customers\" does not exist, skipping\nLOCATION:  does_not_exist_skipping, dropcmds.c:523"
+    },
+    {
+      "database": "nexora_clean",
+      "file": "0017_decision_scenarios.sql",
+      "sha256": "646e6ef1e964b70cc51d18eef21b44dcf84aa8773e920074e55e4de46977d385",
+      "duration_ms": 244,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_clean",
+      "file": "0018_recommendations.sql",
+      "sha256": "049579698b2a3317202f460e692eb796a744ebadc1032a7331d2fd416a17f71a",
+      "duration_ms": 267,
+      "exit_code": 0,
+      "error": "psql:<stdin>:122: NOTICE:  00000: constraint \"recommendations_status_check\" of relation \"recommendations\" does not exist, skipping\nLOCATION:  ATExecDropConstraint, tablecmds.c:13288\npsql:<stdin>:134: NOTICE:  00000: constraint \"recommendations_category_check\" of relation \"recommendations\" does not exist, skipping\nLOCATION:  ATExecDropConstraint, tablecmds.c:13288\npsql:<stdin>:143: NOTICE:  00000: constraint \"recommendations_priority_check\" of relation \"recommendations\" does not exist, skipping\nLOCATION:  ATExecDropConstraint, tablecmds.c:13288\npsql:<stdin>:152: NOTICE:  00000: constraint \"recommendations_estimated_effort_check\" of relation \"recommendations\" does not exist, skipping\nLOCATION:  ATExecDropConstraint, tablecmds.c:13288\npsql:<stdin>:161: NOTICE:  00000: constraint \"recommendations_title_not_empty\" of relation \"recommendations\" does not exist, skipping\nLOCATION:  ATExecDropConstraint, tablecmds.c:13288\npsql:<stdin>:239: NOTICE:  00000: policy \"members can view recommendations\" for relation \"public.recommendations\" does not exist, skipping\nLOCATION:  does_not_exist_skipping, dropcmds.c:523\npsql:<stdin>:240: NOTICE:  00000: policy \"members can insert recommendations\" for relation \"public.recommendations\" does not exist, skipping\nLOCATION:  does_not_exist_skipping, dropcmds.c:523\npsql:<stdin>:241: NOTICE:  00000: policy \"members can update recommendations\" for relation \"public.recommendations\" does not exist, skipping\nLOCATION:  does_not_exist_skipping, dropcmds.c:523\npsql:<stdin>:242: NOTICE:  00000: policy \"members can delete recommendations\" for relation \"public.recommendations\" does not exist, skipping\nLOCATION:  does_not_exist_skipping, dropcmds.c:523\npsql:<stdin>:283: NOTICE:  00000: policy \"members can view recommendation lifecycle events\" for relation \"public.recommendation_lifecycle_events\" does not exist, skipping\nLOCATION:  does_not_exist_skipping, dropcmds.c:523\npsql:<stdin>:447: NOTICE:  00000: trigger \"recommendation_lifecycle_events_no_update_delete\" for relation \"public.recommendation_lifecycle_events\" does not exist, skipping\nLOCATION:  does_not_exist_skipping, dropcmds.c:523\npsql:<stdin>:497: NOTICE:  00000: trigger \"recommendations_enforce_immutability\" for relation \"public.recommendations\" does not exist, skipping\nLOCATION:  does_not_exist_skipping, dropcmds.c:523"
+    },
+    {
+      "database": "nexora_clean",
+      "file": "0019_autopilot_governance.sql",
+      "sha256": "7857c35f7b69102124950cab03bde8aa360e0dd799f81590a7f4e3a1946d3b1f",
+      "duration_ms": 245,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_clean",
+      "file": "0020_add_returned_order_status.sql",
+      "sha256": "debdabe685f41fc1c538e65b6b18b3c3d6644c43f83425c9a720579288fe8758",
+      "duration_ms": 221,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_clean",
+      "file": "0021_fix_pos_return_overload.sql",
+      "sha256": "1cc82aaed1e41dace890009d10eff0c2a0091b095165d15c0da1dde66115eb21",
+      "duration_ms": 227,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_clean",
+      "file": "0022_phase25_integrity_boundaries.sql",
+      "sha256": "52ca75cee5522be22745ccfe7ebf698f28256902ced8c9413ed76f8c2878c98f",
+      "duration_ms": 275,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_clean",
+      "file": "0023_phase25_atomic_operations.sql",
+      "sha256": "10155df09f07dbc5f1aeb389d6f9850184c282648a56ffb496362c9594706ae8",
+      "duration_ms": 236,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_clean",
+      "file": "0024_phase25_governed_decisions.sql",
+      "sha256": "456a319151a6cb85402fea2f58e79a3b89648699677de9759694eb046afdd474",
+      "duration_ms": 241,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_clean",
+      "file": "0025_phase26a_ownership.sql",
+      "sha256": "df9a0007e845d47a4e8de874a246226f34120c970a9ba05f023343655adb81ac",
+      "duration_ms": 237,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_clean",
+      "file": "0026_phase26a_expense_integrity.sql",
+      "sha256": "dd23b024edb7d67ba2b8bf22d0dc7b7efbf1577bdeb212a15168c92e9c4c9bd6",
+      "duration_ms": 240,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_clean",
+      "file": "0027_phase26a_privileges.sql",
+      "sha256": "588970e25707c67370368d597a184deba90598b425e27b62f79944c42f2f4a16",
+      "duration_ms": 247,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_clean",
+      "file": "0028_phase26a_checkout_contract.sql",
+      "sha256": "04b0efc4a52706126a1942661738510c4cef60d99521029e0bc17b015c023d1c",
+      "duration_ms": 218,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_history",
+      "file": "0001_nexora_foundation.sql",
+      "sha256": "17bdf30639a253d626980f9b65ebeb032e340ec5179adf3c147b565aa9e59dc8",
+      "duration_ms": 348,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_history",
+      "file": "0002_create_business_rpc.sql",
+      "sha256": "2cd6644fcc870b8c7c704118c5b551799f3f5fc90b5b1c0c62356f5d2ef6eff7",
+      "duration_ms": 250,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_history",
+      "file": "0003_data_hub_rows.sql",
+      "sha256": "0dfd6eb56602ad708b03156d676d17a1ebeeb3a178d67cbf0133fd6b7458f58b",
+      "duration_ms": 249,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_history",
+      "file": "0004_goals.sql",
+      "sha256": "d0867db78b2471aee9d82a397306d1bc060068f18c117c1a115a72fe31e519c2",
+      "duration_ms": 228,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_history",
+      "file": "0005_workspace_roles_and_quality.sql",
+      "sha256": "c130d934ed42977ff7b964fa23130cc850cc19ec1335aca8856e2ae795141113",
+      "duration_ms": 247,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_history",
+      "file": "0006_pos_schema.sql",
+      "sha256": "f1e5e8f5bb641ed00aba74fb91c62b5ef8c64904669f3487884f5b0f467d0e4c",
+      "duration_ms": 258,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_history",
+      "file": "0007_pos_hardening.sql",
+      "sha256": "a1b41440cdb9389a7b32ae30513b7012500548a796a6acdc397001a204159402",
+      "duration_ms": 277,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_history",
+      "file": "0008_operational_platform.sql",
+      "sha256": "4abc3e3217d9aa9d949a440af3abbd725e0676333072bcf927cac94fb68980b2",
+      "duration_ms": 274,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_history",
+      "file": "0009_pos_transaction_lock.sql",
+      "sha256": "05e041d9981d9841930bd544a7b451f7b8b605ba163dd57e4574402211aacc0e",
+      "duration_ms": 268,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_history",
+      "file": "0010_product_sku_constraint.sql",
+      "sha256": "b392a1452691f24b65e15a3bc996331ca632d53c2a57760ee6608c4e1a483e10",
+      "duration_ms": 262,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_history",
+      "file": "0011_inventory_constraints.sql",
+      "sha256": "0b8f511fb2f4a45c34ac900c1ff355d17070d93017a0d9553188930853aefa05",
+      "duration_ms": 261,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_history",
+      "file": "0012_purchase_stock_fixes.sql",
+      "sha256": "dd5654fef22c1b7b4f0ff3a13394d7f168e3aabfa6ee5f7c198e75892bf56687",
+      "duration_ms": 273,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_history",
+      "file": "0013_order_idempotency.sql",
+      "sha256": "a957406208243232eba64ce13bc814cfe278c115e9473ce14b4328e30cc3a295",
+      "duration_ms": 273,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_history",
+      "file": "0014_harden_returns.sql",
+      "sha256": "9dc47edbaf8301ee8794b790c258c2c25d3d8992f9a2f7c1b17dab7210fa95a1",
+      "duration_ms": 279,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_history",
+      "file": "0015_add_customer_is_active.sql",
+      "sha256": "d04ccf7545e534d8320f3627407e0805a7b2d07b8c50cbee64c31ce59287b133",
+      "duration_ms": 281,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_history",
+      "file": "0016_fix_customer_rls.sql",
+      "sha256": "e1db2859414cd937c01d91da3b9780b11ea330485e73525c8d827686b13efec1",
+      "duration_ms": 263,
+      "exit_code": 0,
+      "error": "psql:<stdin>:6: NOTICE:  00000: policy \"members can select customers\" for relation \"public.customers\" does not exist, skipping\nLOCATION:  does_not_exist_skipping, dropcmds.c:523\npsql:<stdin>:7: NOTICE:  00000: policy \"members can insert customers\" for relation \"public.customers\" does not exist, skipping\nLOCATION:  does_not_exist_skipping, dropcmds.c:523\npsql:<stdin>:8: NOTICE:  00000: policy \"members can update customers\" for relation \"public.customers\" does not exist, skipping\nLOCATION:  does_not_exist_skipping, dropcmds.c:523\npsql:<stdin>:9: NOTICE:  00000: policy \"members can insert or update customers\" for relation \"public.customers\" does not exist, skipping\nLOCATION:  does_not_exist_skipping, dropcmds.c:523"
+    },
+    {
+      "database": "nexora_history",
+      "file": "0017_decision_scenarios.sql",
+      "sha256": "646e6ef1e964b70cc51d18eef21b44dcf84aa8773e920074e55e4de46977d385",
+      "duration_ms": 270,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_history",
+      "file": "0018_recommendations.sql",
+      "sha256": "049579698b2a3317202f460e692eb796a744ebadc1032a7331d2fd416a17f71a",
+      "duration_ms": 304,
+      "exit_code": 0,
+      "error": "psql:<stdin>:122: NOTICE:  00000: constraint \"recommendations_status_check\" of relation \"recommendations\" does not exist, skipping\nLOCATION:  ATExecDropConstraint, tablecmds.c:13288\npsql:<stdin>:134: NOTICE:  00000: constraint \"recommendations_category_check\" of relation \"recommendations\" does not exist, skipping\nLOCATION:  ATExecDropConstraint, tablecmds.c:13288\npsql:<stdin>:143: NOTICE:  00000: constraint \"recommendations_priority_check\" of relation \"recommendations\" does not exist, skipping\nLOCATION:  ATExecDropConstraint, tablecmds.c:13288\npsql:<stdin>:152: NOTICE:  00000: constraint \"recommendations_estimated_effort_check\" of relation \"recommendations\" does not exist, skipping\nLOCATION:  ATExecDropConstraint, tablecmds.c:13288\npsql:<stdin>:161: NOTICE:  00000: constraint \"recommendations_title_not_empty\" of relation \"recommendations\" does not exist, skipping\nLOCATION:  ATExecDropConstraint, tablecmds.c:13288\npsql:<stdin>:239: NOTICE:  00000: policy \"members can view recommendations\" for relation \"public.recommendations\" does not exist, skipping\nLOCATION:  does_not_exist_skipping, dropcmds.c:523\npsql:<stdin>:240: NOTICE:  00000: policy \"members can insert recommendations\" for relation \"public.recommendations\" does not exist, skipping\nLOCATION:  does_not_exist_skipping, dropcmds.c:523\npsql:<stdin>:241: NOTICE:  00000: policy \"members can update recommendations\" for relation \"public.recommendations\" does not exist, skipping\nLOCATION:  does_not_exist_skipping, dropcmds.c:523\npsql:<stdin>:242: NOTICE:  00000: policy \"members can delete recommendations\" for relation \"public.recommendations\" does not exist, skipping\nLOCATION:  does_not_exist_skipping, dropcmds.c:523\npsql:<stdin>:283: NOTICE:  00000: policy \"members can view recommendation lifecycle events\" for relation \"public.recommendation_lifecycle_events\" does not exist, skipping\nLOCATION:  does_not_exist_skipping, dropcmds.c:523\npsql:<stdin>:447: NOTICE:  00000: trigger \"recommendation_lifecycle_events_no_update_delete\" for relation \"public.recommendation_lifecycle_events\" does not exist, skipping\nLOCATION:  does_not_exist_skipping, dropcmds.c:523\npsql:<stdin>:497: NOTICE:  00000: trigger \"recommendations_enforce_immutability\" for relation \"public.recommendations\" does not exist, skipping\nLOCATION:  does_not_exist_skipping, dropcmds.c:523"
+    },
+    {
+      "database": "nexora_history",
+      "file": "0019_autopilot_governance.sql",
+      "sha256": "7857c35f7b69102124950cab03bde8aa360e0dd799f81590a7f4e3a1946d3b1f",
+      "duration_ms": 275,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_history",
+      "file": "0020_add_returned_order_status.sql",
+      "sha256": "debdabe685f41fc1c538e65b6b18b3c3d6644c43f83425c9a720579288fe8758",
+      "duration_ms": 250,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_history",
+      "file": "0021_fix_pos_return_overload.sql",
+      "sha256": "1cc82aaed1e41dace890009d10eff0c2a0091b095165d15c0da1dde66115eb21",
+      "duration_ms": 253,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_history",
+      "file": "0022_phase25_integrity_boundaries.sql",
+      "sha256": "52ca75cee5522be22745ccfe7ebf698f28256902ced8c9413ed76f8c2878c98f",
+      "duration_ms": 315,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_history",
+      "file": "0023_phase25_atomic_operations.sql",
+      "sha256": "10155df09f07dbc5f1aeb389d6f9850184c282648a56ffb496362c9594706ae8",
+      "duration_ms": 256,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_history",
+      "file": "0024_phase25_governed_decisions.sql",
+      "sha256": "456a319151a6cb85402fea2f58e79a3b89648699677de9759694eb046afdd474",
+      "duration_ms": 251,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_history",
+      "file": "0025_phase26a_ownership.sql",
+      "sha256": "df9a0007e845d47a4e8de874a246226f34120c970a9ba05f023343655adb81ac",
+      "duration_ms": 252,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_history",
+      "file": "0026_phase26a_expense_integrity.sql",
+      "sha256": "dd23b024edb7d67ba2b8bf22d0dc7b7efbf1577bdeb212a15168c92e9c4c9bd6",
+      "duration_ms": 248,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_history",
+      "file": "0027_phase26a_privileges.sql",
+      "sha256": "588970e25707c67370368d597a184deba90598b425e27b62f79944c42f2f4a16",
+      "duration_ms": 267,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "database": "nexora_history",
+      "file": "0028_phase26a_checkout_contract.sql",
+      "sha256": "04b0efc4a52706126a1942661738510c4cef60d99521029e0bc17b015c023d1c",
+      "duration_ms": 274,
+      "exit_code": 0,
+      "error": null
+    }
+  ],
+  "tests": [
+    {
+      "name": "actual application RPC names and parameters match PostgreSQL catalog",
+      "status": "passed",
+      "duration_ms": 302,
+      "calls": [
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT jsonb_agg(jsonb_build_object('name',proname,'args',coalesce(proargnames,ARRAY[]::text[]),'required',pronargs-pronargdefaults,'signature',oid::regprocedure::text)) FROM pg_proc WHERE pronamespace='public'::regnamespace;",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "[{\"args\": [], \"name\": \"digest\", \"required\": 2, \"signature\": \"digest(text,text)\"}, {\"args\": [], \"name\": \"digest\", \"required\": 2, \"signature\": \"digest(bytea,text)\"}, {\"args\": [], \"name\": \"hmac\", \"required\": 3, \"signature\": \"hmac(text,text,text)\"}, {\"args\": [], \"name\": \"hmac\", \"required\": 3, \"signature\": \"hmac(bytea,bytea,text)\"}, {\"args\": [], \"name\": \"crypt\", \"required\": 2, \"signature\": \"crypt(text,text)\"}, {\"args\": [], \"name\": \"gen_salt\", \"required\": 1, \"signature\": \"gen_salt(text)\"}, {\"args\": [], \"name\": \"gen_salt\", \"required\": 2, \"signature\": \"gen_salt(text,integer)\"}, {\"args\": [], \"name\": \"encrypt\", \"required\": 3, \"signature\": \"encrypt(bytea,bytea,text)\"}, {\"args\": [], \"name\": \"decrypt\", \"required\": 3, \"signature\": \"decrypt(bytea,bytea,text)\"}, {\"args\": [], \"name\": \"encrypt_iv\", \"required\": 4, \"signature\": \"encrypt_iv(bytea,bytea,bytea,text)\"}, {\"args\": [], \"name\": \"decrypt_iv\", \"required\": 4, \"signature\": \"decrypt_iv(bytea,bytea,bytea,text)\"}, {\"args\": [], \"name\": \"gen_random_bytes\", \"required\": 1, \"signature\": \"gen_random_bytes(integer)\"}, {\"args\": [], \"name\": \"gen_random_uuid\", \"required\": 0, \"signature\": \"public.gen_random_uuid()\"}, {\"args\": [], \"name\": \"pgp_sym_encrypt\", \"required\": 2, \"signature\": \"pgp_sym_encrypt(text,text)\"}, {\"args\": [], \"name\": \"pgp_sym_encrypt_bytea\", \"required\": 2, \"signature\": \"pgp_sym_encrypt_bytea(bytea,text)\"}, {\"args\": [], \"name\": \"pgp_sym_encrypt\", \"required\": 3, \"signature\": \"pgp_sym_encrypt(text,text,text)\"}, {\"args\": [], \"name\": \"pgp_sym_encrypt_bytea\", \"required\": 3, \"signature\": \"pgp_sym_encrypt_bytea(bytea,text,text)\"}, {\"args\": [], \"name\": \"pgp_sym_decrypt\", \"required\": 2, \"signature\": \"pgp_sym_decrypt(bytea,text)\"}, {\"args\": [], \"name\": \"pgp_sym_decrypt_bytea\", \"required\": 2, \"signature\": \"pgp_sym_decrypt_bytea(bytea,text)\"}, {\"args\": [], \"name\": \"pgp_sym_decrypt\", \"required\": 3, \"signature\": \"pgp_sym_decrypt(bytea,text,text)\"}, {\"args\": [], \"name\": \"pgp_sym_decrypt_bytea\", \"required\": 3, \"signature\": \"pgp_sym_decrypt_bytea(bytea,text,text)\"}, {\"args\": [], \"name\": \"pgp_pub_encrypt\", \"required\": 2, \"signature\": \"pgp_pub_encrypt(text,bytea)\"}, {\"args\": [], \"name\": \"pgp_pub_encrypt_bytea\", \"required\": 2, \"signature\": \"pgp_pub_encrypt_bytea(bytea,bytea)\"}, {\"args\": [], \"name\": \"pgp_pub_encrypt\", \"required\": 3, \"signature\": \"pgp_pub_encrypt(text,bytea,text)\"}, {\"args\": [], \"name\": \"pgp_pub_encrypt_bytea\", \"required\": 3, \"signature\": \"pgp_pub_encrypt_bytea(bytea,bytea,text)\"}, {\"args\": [], \"name\": \"pgp_pub_decrypt\", \"required\": 2, \"signature\": \"pgp_pub_decrypt(bytea,bytea)\"}, {\"args\": [], \"name\": \"pgp_pub_decrypt_bytea\", \"required\": 2, \"signature\": \"pgp_pub_decrypt_bytea(bytea,bytea)\"}, {\"args\": [], \"name\": \"pgp_pub_decrypt\", \"required\": 3, \"signature\": \"pgp_pub_decrypt(bytea,bytea,text)\"}, {\"args\": [], \"name\": \"pgp_pub_decrypt_bytea\", \"required\": 3, \"signature\": \"pgp_pub_decrypt_bytea(bytea,bytea,text)\"}, {\"args\": [], \"name\": \"pgp_pub_decrypt\", \"required\": 4, \"signature\": \"pgp_pub_decrypt(bytea,bytea,text,text)\"}, {\"args\": [], \"name\": \"pgp_pub_decrypt_bytea\", \"required\": 4, \"signature\": \"pgp_pub_decrypt_bytea(bytea,bytea,text,text)\"}, {\"args\": [], \"name\": \"pgp_key_id\", \"required\": 1, \"signature\": \"pgp_key_id(bytea)\"}, {\"args\": [], \"name\": \"armor\", \"required\": 1, \"signature\": \"armor(bytea)\"}, {\"args\": [], \"name\": \"armor\", \"required\": 3, \"signature\": \"armor(bytea,text[],text[])\"}, {\"args\": [], \"name\": \"dearmor\", \"required\": 1, \"signature\": \"dearmor(text)\"}, {\"args\": [\"\", \"key\", \"value\"], \"name\": \"pgp_armor_headers\", \"required\": 1, \"signature\": \"pgp_armor_headers(text)\"}, {\"args\": [], \"name\": \"set_updated_at\", \"required\": 0, \"signature\": \"set_updated_at()\"}, {\"args\": [], \"name\": \"enforce_autopilot_action_event_append_only\", \"required\": 0, \"signature\": \"enforce_autopilot_action_event_append_only()\"}, {\"args\": [\"p_name\", \"p_business_type\", \"p_industry\"], \"name\": \"create_business\", \"required\": 1, \"signature\": \"create_business(text,text,text)\"}, {\"args\": [\"p_object\", \"p_key\", \"p_min\", \"p_max\", \"p_scale\"], \"name\": \"nexora_json_number\", \"required\": 5, \"signature\": \"nexora_json_number(jsonb,text,numeric,numeric,integer)\"}, {\"args\": [], \"name\": \"enforce_decision_scenario_immutability\", \"required\": 0, \"signature\": \"enforce_decision_scenario_immutability()\"}, {\"args\": [\"p_table\"], \"name\": \"nexora_tenant_reference_map\", \"required\": 1, \"signature\": \"nexora_tenant_reference_map(text)\"}, {\"args\": [\"p_action_id\", \"p_new_status\", \"p_notes\", \"p_simulation_params\", \"p_simulation_result\"], \"name\": \"transition_autopilot_action_status\", \"required\": 2, \"signature\": \"transition_autopilot_action_status(uuid,text,text,jsonb,jsonb)\"}, {\"args\": [\"p_business_id\", \"p_product_ids\"], \"name\": \"check_low_stock_alerts\", \"required\": 2, \"signature\": \"check_low_stock_alerts(uuid,uuid[])\"}, {\"args\": [\"p_from\", \"p_to\"], \"name\": \"is_valid_recommendation_transition\", \"required\": 2, \"signature\": \"is_valid_recommendation_transition(text,text)\"}, {\"args\": [], \"name\": \"enforce_recommendation_immutability\", \"required\": 0, \"signature\": \"enforce_recommendation_immutability()\"}, {\"args\": [], \"name\": \"enforce_lifecycle_event_append_only\", \"required\": 0, \"signature\": \"enforce_lifecycle_event_append_only()\"}, {\"args\": [\"p_from\", \"p_to\"], \"name\": \"is_valid_autopilot_action_transition\", \"required\": 2, \"signature\": \"is_valid_autopilot_action_transition(text,text)\"}, {\"args\": [], \"name\": \"enforce_autopilot_action_immutability\", \"required\": 0, \"signature\": \"enforce_autopilot_action_immutability()\"}, {\"args\": [], \"name\": \"enforce_autopilot_action_initial_state\", \"required\": 0, \"signature\": \"enforce_autopilot_action_initial_state()\"}, {\"args\": [], \"name\": \"record_autopilot_action_proposed\", \"required\": 0, \"signature\": \"record_autopilot_action_proposed()\"}, {\"args\": [\"p_business_id\", \"p_capability\"], \"name\": \"has_business_permission\", \"required\": 2, \"signature\": \"has_business_permission(uuid,text)\"}, {\"args\": [\"p_business_id\", \"p_capability\"], \"name\": \"nexora_require_permission\", \"required\": 2, \"signature\": \"nexora_require_permission(uuid,text)\"}, {\"args\": [\"p_business_id\", \"p_operation\", \"p_key\", \"p_request\"], \"name\": \"nexora_replay\", \"required\": 4, \"signature\": \"nexora_replay(uuid,text,uuid,jsonb)\"}, {\"args\": [\"p_business_id\", \"p_operation\", \"p_key\", \"p_request\", \"p_result\"], \"name\": \"nexora_record_receipt\", \"required\": 5, \"signature\": \"nexora_record_receipt(uuid,text,uuid,jsonb,jsonb)\"}, {\"args\": [\"p_table\", \"p_id\"], \"name\": \"nexora_row_business\", \"required\": 2, \"signature\": \"nexora_row_business(text,uuid)\"}, {\"args\": [\"p_table\", \"p_row\"], \"name\": \"nexora_check_tenant_row\", \"required\": 2, \"signature\": \"nexora_check_tenant_row(text,jsonb)\"}, {\"args\": [], \"name\": \"nexora_enforce_tenant_row\", \"required\": 0, \"signature\": \"nexora_enforce_tenant_row()\"}, {\"args\": [], \"name\": \"nexora_immutable_record\", \"required\": 0, \"signature\": \"nexora_immutable_record()\"}, {\"args\": [\"target_business_id\"], \"name\": \"is_business_member\", \"required\": 1, \"signature\": \"is_business_member(uuid)\"}, {\"args\": [\"target_business_id\"], \"name\": \"is_business_admin\", \"required\": 1, \"signature\": \"is_business_admin(uuid)\"}, {\"args\": [\"p_business_id\", \"p_product_id\", \"p_delta\", \"p_type\", \"p_cost\", \"p_supplier_id\", \"p_reference\", \"p_metadata\"], \"name\": \"nexora_apply_stock\", \"required\": 8, \"signature\": \"nexora_apply_stock(uuid,uuid,numeric,inventory_transaction_type,numeric,uuid,text,jsonb)\"}, {\"args\": [\"p_business_id\", \"p_customer_id\", \"p_order_number\", \"p_subtotal\", \"p_discount\", \"p_tax\", \"p_total\", \"p_payment_method\", \"p_items\", \"p_idempotency_key\"], \"name\": \"process_pos_checkout\", \"required\": 9, \"signature\": \"process_pos_checkout(uuid,uuid,text,numeric,numeric,numeric,numeric,text,jsonb,uuid)\"}, {\"args\": [\"p_business_id\", \"p_original_order_id\", \"p_reason\", \"p_idempotency_key\", \"p_items\"], \"name\": \"process_pos_return\", \"required\": 2, \"signature\": \"process_pos_return(uuid,uuid,text,uuid,jsonb)\"}, {\"args\": [\"p_business_id\", \"p_supplier_id\", \"p_items\", \"p_notes\", \"p_expected_date\", \"p_idempotency_key\"], \"name\": \"process_purchase_create\", \"required\": 6, \"signature\": \"process_purchase_create(uuid,uuid,jsonb,text,date,uuid)\"}, {\"args\": [\"p_business_id\", \"p_purchase_id\", \"p_items\", \"p_idempotency_key\"], \"name\": \"process_stock_in\", \"required\": 4, \"signature\": \"process_stock_in(uuid,uuid,jsonb,uuid)\"}, {\"args\": [\"p_business_id\", \"p_purchase_id\"], \"name\": \"cancel_purchase\", \"required\": 2, \"signature\": \"cancel_purchase(uuid,uuid)\"}, {\"args\": [\"p_business_id\", \"p_product_id\", \"p_delta\", \"p_type\", \"p_unit_cost\", \"p_supplier_id\", \"p_reference\", \"p_idempotency_key\"], \"name\": \"atomic_stock_adjustment\", \"required\": 8, \"signature\": \"atomic_stock_adjustment(uuid,uuid,numeric,inventory_transaction_type,numeric,uuid,text,uuid)\"}, {\"args\": [], \"name\": \"enforce_recommendation_initial_state\", \"required\": 0, \"signature\": \"enforce_recommendation_initial_state()\"}, {\"args\": [], \"name\": \"nexora_guard_membership\", \"required\": 0, \"signature\": \"nexora_guard_membership()\"}, {\"args\": [], \"name\": \"nexora_check_single_owner\", \"required\": 0, \"signature\": \"nexora_check_single_owner()\"}, {\"args\": [\"p_business_id\", \"p_product\", \"p_idempotency_key\"], \"name\": \"save_pos_product\", \"required\": 3, \"signature\": \"save_pos_product(uuid,jsonb,uuid)\"}, {\"args\": [\"p_business_id\", \"p_recommendations\"], \"name\": \"refresh_recommendations\", \"required\": 2, \"signature\": \"refresh_recommendations(uuid,jsonb)\"}, {\"args\": [\"p_business_id\", \"p_proposals\"], \"name\": \"propose_autopilot_actions\", \"required\": 2, \"signature\": \"propose_autopilot_actions(uuid,jsonb)\"}, {\"args\": [\"p_recommendation_id\", \"p_new_status\", \"p_notes\"], \"name\": \"transition_recommendation_status\", \"required\": 2, \"signature\": \"transition_recommendation_status(uuid,text,text)\"}, {\"args\": [\"p_business_id\", \"p_customer_id\", \"p_discount\", \"p_payment_method\", \"p_items\", \"p_idempotency_key\"], \"name\": \"process_pos_checkout_v26a\", \"required\": 6, \"signature\": \"process_pos_checkout_v26a(uuid,uuid,numeric,text,jsonb,uuid)\"}, {\"args\": [\"p_business_id\", \"p_new_owner_user_id\"], \"name\": \"transfer_business_ownership\", \"required\": 2, \"signature\": \"transfer_business_ownership(uuid,uuid)\"}, {\"args\": [], \"name\": \"nexora_record_expense_event\", \"required\": 0, \"signature\": \"nexora_record_expense_event()\"}]",
+          "stderr": ""
+        }
+      ]
+    },
+    {
+      "name": "role 1 owner: real RLS read and cross-tenant isolation",
+      "status": "passed",
+      "duration_ms": 1192,
+      "calls": [
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000001",
+          "sql": "SELECT current_user='authenticated' AND NOT rolsuper AND NOT rolbypassrls FROM pg_roles WHERE rolname=current_user;",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000001\nauthenticated\nt",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000001",
+          "sql": "SELECT count(*)=0 FROM public.products WHERE business_id='00000000-0000-4000-8000-000000000200';",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000001\nauthenticated\nt",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000001",
+          "sql": "SELECT count(*)>0 FROM public.products WHERE business_id='00000000-0000-4000-8000-000000000100';",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000001\nauthenticated\nt",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000001",
+          "sql": "INSERT INTO public.expenses(business_id,category,amount,expense_date) VALUES ('00000000-0000-4000-8000-000000000200','Other',1,CURRENT_DATE);",
+          "exit_code": 3,
+          "sqlstate": "42501",
+          "stdout": "00000000-0000-4000-8000-000000000001\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  42501: new row violates row-level security policy for table \"expenses\"\nLOCATION:  ExecWithCheckOptions, execMain.c:2221"
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000001",
+          "sql": "UPDATE public.products SET selling_price=0 WHERE business_id='00000000-0000-4000-8000-000000000100';",
+          "exit_code": 3,
+          "sqlstate": "42501",
+          "stdout": "00000000-0000-4000-8000-000000000001\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  42501: permission denied for table products\nLOCATION:  aclcheck_error, aclchk.c:2843"
+        }
+      ]
+    },
+    {
+      "name": "role 1 owner: routine expense boundary",
+      "status": "passed",
+      "duration_ms": 256,
+      "calls": [
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000001",
+          "sql": "INSERT INTO public.expenses(id,business_id,category,amount,tax_amount,expense_date) VALUES ('00000000-0000-4000-8000-000000000600','00000000-0000-4000-8000-000000000100','Other',0,1,CURRENT_DATE);",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000001\nauthenticated",
+          "stderr": ""
+        }
+      ]
+    },
+    {
+      "name": "role 2 admin: real RLS read and cross-tenant isolation",
+      "status": "passed",
+      "duration_ms": 1145,
+      "calls": [
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000002",
+          "sql": "SELECT current_user='authenticated' AND NOT rolsuper AND NOT rolbypassrls FROM pg_roles WHERE rolname=current_user;",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000002\nauthenticated\nt",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000002",
+          "sql": "SELECT count(*)=0 FROM public.products WHERE business_id='00000000-0000-4000-8000-000000000200';",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000002\nauthenticated\nt",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000002",
+          "sql": "SELECT count(*)>0 FROM public.products WHERE business_id='00000000-0000-4000-8000-000000000100';",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000002\nauthenticated\nt",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000002",
+          "sql": "INSERT INTO public.expenses(business_id,category,amount,expense_date) VALUES ('00000000-0000-4000-8000-000000000200','Other',1,CURRENT_DATE);",
+          "exit_code": 3,
+          "sqlstate": "42501",
+          "stdout": "00000000-0000-4000-8000-000000000002\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  42501: new row violates row-level security policy for table \"expenses\"\nLOCATION:  ExecWithCheckOptions, execMain.c:2221"
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000002",
+          "sql": "UPDATE public.products SET selling_price=0 WHERE business_id='00000000-0000-4000-8000-000000000100';",
+          "exit_code": 3,
+          "sqlstate": "42501",
+          "stdout": "00000000-0000-4000-8000-000000000002\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  42501: permission denied for table products\nLOCATION:  aclcheck_error, aclchk.c:2843"
+        }
+      ]
+    },
+    {
+      "name": "role 2 admin: routine expense boundary",
+      "status": "passed",
+      "duration_ms": 230,
+      "calls": [
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000002",
+          "sql": "INSERT INTO public.expenses(id,business_id,category,amount,tax_amount,expense_date) VALUES ('00000000-0000-4000-8000-000000000601','00000000-0000-4000-8000-000000000100','Other',0,1,CURRENT_DATE);",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000002\nauthenticated",
+          "stderr": ""
+        }
+      ]
+    },
+    {
+      "name": "role 3 member: real RLS read and cross-tenant isolation",
+      "status": "passed",
+      "duration_ms": 1133,
+      "calls": [
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000003",
+          "sql": "SELECT current_user='authenticated' AND NOT rolsuper AND NOT rolbypassrls FROM pg_roles WHERE rolname=current_user;",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000003\nauthenticated\nt",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000003",
+          "sql": "SELECT count(*)=0 FROM public.products WHERE business_id='00000000-0000-4000-8000-000000000200';",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000003\nauthenticated\nt",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000003",
+          "sql": "SELECT count(*)>0 FROM public.products WHERE business_id='00000000-0000-4000-8000-000000000100';",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000003\nauthenticated\nt",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000003",
+          "sql": "INSERT INTO public.expenses(business_id,category,amount,expense_date) VALUES ('00000000-0000-4000-8000-000000000200','Other',1,CURRENT_DATE);",
+          "exit_code": 3,
+          "sqlstate": "42501",
+          "stdout": "00000000-0000-4000-8000-000000000003\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  42501: new row violates row-level security policy for table \"expenses\"\nLOCATION:  ExecWithCheckOptions, execMain.c:2221"
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000003",
+          "sql": "UPDATE public.products SET selling_price=0 WHERE business_id='00000000-0000-4000-8000-000000000100';",
+          "exit_code": 3,
+          "sqlstate": "42501",
+          "stdout": "00000000-0000-4000-8000-000000000003\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  42501: permission denied for table products\nLOCATION:  aclcheck_error, aclchk.c:2843"
+        }
+      ]
+    },
+    {
+      "name": "role 3 member: routine expense boundary",
+      "status": "passed",
+      "duration_ms": 250,
+      "calls": [
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000003",
+          "sql": "INSERT INTO public.expenses(id,business_id,category,amount,tax_amount,expense_date) VALUES ('00000000-0000-4000-8000-000000000602','00000000-0000-4000-8000-000000000100','Other',0,1,CURRENT_DATE);",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000003\nauthenticated",
+          "stderr": ""
+        }
+      ]
+    },
+    {
+      "name": "role 4 viewer: real RLS read and cross-tenant isolation",
+      "status": "passed",
+      "duration_ms": 1127,
+      "calls": [
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000004",
+          "sql": "SELECT current_user='authenticated' AND NOT rolsuper AND NOT rolbypassrls FROM pg_roles WHERE rolname=current_user;",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000004\nauthenticated\nt",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000004",
+          "sql": "SELECT count(*)=0 FROM public.products WHERE business_id='00000000-0000-4000-8000-000000000200';",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000004\nauthenticated\nt",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000004",
+          "sql": "SELECT count(*)>0 FROM public.products WHERE business_id='00000000-0000-4000-8000-000000000100';",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000004\nauthenticated\nt",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000004",
+          "sql": "INSERT INTO public.expenses(business_id,category,amount,expense_date) VALUES ('00000000-0000-4000-8000-000000000200','Other',1,CURRENT_DATE);",
+          "exit_code": 3,
+          "sqlstate": "42501",
+          "stdout": "00000000-0000-4000-8000-000000000004\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  42501: new row violates row-level security policy for table \"expenses\"\nLOCATION:  ExecWithCheckOptions, execMain.c:2221"
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000004",
+          "sql": "UPDATE public.products SET selling_price=0 WHERE business_id='00000000-0000-4000-8000-000000000100';",
+          "exit_code": 3,
+          "sqlstate": "42501",
+          "stdout": "00000000-0000-4000-8000-000000000004\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  42501: permission denied for table products\nLOCATION:  aclcheck_error, aclchk.c:2843"
+        }
+      ]
+    },
+    {
+      "name": "role 4 viewer: routine expense boundary",
+      "status": "passed",
+      "duration_ms": 213,
+      "calls": [
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000004",
+          "sql": "INSERT INTO public.expenses(id,business_id,category,amount,tax_amount,expense_date) VALUES ('00000000-0000-4000-8000-000000000603','00000000-0000-4000-8000-000000000100','Other',0,1,CURRENT_DATE);",
+          "exit_code": 3,
+          "sqlstate": "42501",
+          "stdout": "00000000-0000-4000-8000-000000000004\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  42501: new row violates row-level security policy for table \"expenses\"\nLOCATION:  ExecWithCheckOptions, execMain.c:2221"
+        }
+      ]
+    },
+    {
+      "name": "role 5 owner: real RLS read and cross-tenant isolation",
+      "status": "passed",
+      "duration_ms": 1093,
+      "calls": [
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000005",
+          "sql": "SELECT current_user='authenticated' AND NOT rolsuper AND NOT rolbypassrls FROM pg_roles WHERE rolname=current_user;",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000005\nauthenticated\nt",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000005",
+          "sql": "SELECT count(*)=0 FROM public.products WHERE business_id='00000000-0000-4000-8000-000000000100';",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000005\nauthenticated\nt",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000005",
+          "sql": "SELECT count(*)>0 FROM public.products WHERE business_id='00000000-0000-4000-8000-000000000200';",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000005\nauthenticated\nt",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000005",
+          "sql": "INSERT INTO public.expenses(business_id,category,amount,expense_date) VALUES ('00000000-0000-4000-8000-000000000100','Other',1,CURRENT_DATE);",
+          "exit_code": 3,
+          "sqlstate": "42501",
+          "stdout": "00000000-0000-4000-8000-000000000005\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  42501: new row violates row-level security policy for table \"expenses\"\nLOCATION:  ExecWithCheckOptions, execMain.c:2221"
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000005",
+          "sql": "UPDATE public.products SET selling_price=0 WHERE business_id='00000000-0000-4000-8000-000000000200';",
+          "exit_code": 3,
+          "sqlstate": "42501",
+          "stdout": "00000000-0000-4000-8000-000000000005\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  42501: permission denied for table products\nLOCATION:  aclcheck_error, aclchk.c:2843"
+        }
+      ]
+    },
+    {
+      "name": "role 5 owner: routine expense boundary",
+      "status": "passed",
+      "duration_ms": 231,
+      "calls": [
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000005",
+          "sql": "INSERT INTO public.expenses(id,business_id,category,amount,tax_amount,expense_date) VALUES ('00000000-0000-4000-8000-000000000604','00000000-0000-4000-8000-000000000200','Other',0,1,CURRENT_DATE);",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000005\nauthenticated",
+          "stderr": ""
+        }
+      ]
+    },
+    {
+      "name": "role 6 admin: real RLS read and cross-tenant isolation",
+      "status": "passed",
+      "duration_ms": 1183,
+      "calls": [
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000006",
+          "sql": "SELECT current_user='authenticated' AND NOT rolsuper AND NOT rolbypassrls FROM pg_roles WHERE rolname=current_user;",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000006\nauthenticated\nt",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000006",
+          "sql": "SELECT count(*)=0 FROM public.products WHERE business_id='00000000-0000-4000-8000-000000000100';",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000006\nauthenticated\nt",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000006",
+          "sql": "SELECT count(*)>0 FROM public.products WHERE business_id='00000000-0000-4000-8000-000000000200';",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000006\nauthenticated\nt",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000006",
+          "sql": "INSERT INTO public.expenses(business_id,category,amount,expense_date) VALUES ('00000000-0000-4000-8000-000000000100','Other',1,CURRENT_DATE);",
+          "exit_code": 3,
+          "sqlstate": "42501",
+          "stdout": "00000000-0000-4000-8000-000000000006\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  42501: new row violates row-level security policy for table \"expenses\"\nLOCATION:  ExecWithCheckOptions, execMain.c:2221"
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000006",
+          "sql": "UPDATE public.products SET selling_price=0 WHERE business_id='00000000-0000-4000-8000-000000000200';",
+          "exit_code": 3,
+          "sqlstate": "42501",
+          "stdout": "00000000-0000-4000-8000-000000000006\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  42501: permission denied for table products\nLOCATION:  aclcheck_error, aclchk.c:2843"
+        }
+      ]
+    },
+    {
+      "name": "role 6 admin: routine expense boundary",
+      "status": "passed",
+      "duration_ms": 230,
+      "calls": [
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000006",
+          "sql": "INSERT INTO public.expenses(id,business_id,category,amount,tax_amount,expense_date) VALUES ('00000000-0000-4000-8000-000000000605','00000000-0000-4000-8000-000000000200','Other',0,1,CURRENT_DATE);",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000006\nauthenticated",
+          "stderr": ""
+        }
+      ]
+    },
+    {
+      "name": "role 7 member: real RLS read and cross-tenant isolation",
+      "status": "passed",
+      "duration_ms": 1090,
+      "calls": [
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000007",
+          "sql": "SELECT current_user='authenticated' AND NOT rolsuper AND NOT rolbypassrls FROM pg_roles WHERE rolname=current_user;",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000007\nauthenticated\nt",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000007",
+          "sql": "SELECT count(*)=0 FROM public.products WHERE business_id='00000000-0000-4000-8000-000000000100';",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000007\nauthenticated\nt",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000007",
+          "sql": "SELECT count(*)>0 FROM public.products WHERE business_id='00000000-0000-4000-8000-000000000200';",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000007\nauthenticated\nt",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000007",
+          "sql": "INSERT INTO public.expenses(business_id,category,amount,expense_date) VALUES ('00000000-0000-4000-8000-000000000100','Other',1,CURRENT_DATE);",
+          "exit_code": 3,
+          "sqlstate": "42501",
+          "stdout": "00000000-0000-4000-8000-000000000007\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  42501: new row violates row-level security policy for table \"expenses\"\nLOCATION:  ExecWithCheckOptions, execMain.c:2221"
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000007",
+          "sql": "UPDATE public.products SET selling_price=0 WHERE business_id='00000000-0000-4000-8000-000000000200';",
+          "exit_code": 3,
+          "sqlstate": "42501",
+          "stdout": "00000000-0000-4000-8000-000000000007\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  42501: permission denied for table products\nLOCATION:  aclcheck_error, aclchk.c:2843"
+        }
+      ]
+    },
+    {
+      "name": "role 7 member: routine expense boundary",
+      "status": "passed",
+      "duration_ms": 250,
+      "calls": [
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000007",
+          "sql": "INSERT INTO public.expenses(id,business_id,category,amount,tax_amount,expense_date) VALUES ('00000000-0000-4000-8000-000000000606','00000000-0000-4000-8000-000000000200','Other',0,1,CURRENT_DATE);",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000007\nauthenticated",
+          "stderr": ""
+        }
+      ]
+    },
+    {
+      "name": "role 8 viewer: real RLS read and cross-tenant isolation",
+      "status": "passed",
+      "duration_ms": 1090,
+      "calls": [
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000008",
+          "sql": "SELECT current_user='authenticated' AND NOT rolsuper AND NOT rolbypassrls FROM pg_roles WHERE rolname=current_user;",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000008\nauthenticated\nt",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000008",
+          "sql": "SELECT count(*)=0 FROM public.products WHERE business_id='00000000-0000-4000-8000-000000000100';",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000008\nauthenticated\nt",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000008",
+          "sql": "SELECT count(*)>0 FROM public.products WHERE business_id='00000000-0000-4000-8000-000000000200';",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000008\nauthenticated\nt",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000008",
+          "sql": "INSERT INTO public.expenses(business_id,category,amount,expense_date) VALUES ('00000000-0000-4000-8000-000000000100','Other',1,CURRENT_DATE);",
+          "exit_code": 3,
+          "sqlstate": "42501",
+          "stdout": "00000000-0000-4000-8000-000000000008\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  42501: new row violates row-level security policy for table \"expenses\"\nLOCATION:  ExecWithCheckOptions, execMain.c:2221"
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000008",
+          "sql": "UPDATE public.products SET selling_price=0 WHERE business_id='00000000-0000-4000-8000-000000000200';",
+          "exit_code": 3,
+          "sqlstate": "42501",
+          "stdout": "00000000-0000-4000-8000-000000000008\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  42501: permission denied for table products\nLOCATION:  aclcheck_error, aclchk.c:2843"
+        }
+      ]
+    },
+    {
+      "name": "role 8 viewer: routine expense boundary",
+      "status": "passed",
+      "duration_ms": 231,
+      "calls": [
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000008",
+          "sql": "INSERT INTO public.expenses(id,business_id,category,amount,tax_amount,expense_date) VALUES ('00000000-0000-4000-8000-000000000607','00000000-0000-4000-8000-000000000200','Other',0,1,CURRENT_DATE);",
+          "exit_code": 3,
+          "sqlstate": "42501",
+          "stdout": "00000000-0000-4000-8000-000000000008\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  42501: new row violates row-level security policy for table \"expenses\"\nLOCATION:  ExecWithCheckOptions, execMain.c:2221"
+        }
+      ]
+    },
+    {
+      "name": "unknown capability and missing membership fail closed",
+      "status": "passed",
+      "duration_ms": 445,
+      "calls": [
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000001",
+          "sql": "SELECT NOT public.has_business_permission('00000000-0000-4000-8000-000000000100','unsupported.capability');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000001\nauthenticated\nt",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000005",
+          "sql": "SELECT NOT public.has_business_permission('00000000-0000-4000-8000-000000000100','read');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000005\nauthenticated\nt",
+          "stderr": ""
+        }
+      ]
+    },
+    {
+      "name": "admin cannot assign, demote, remove or relocate owners",
+      "status": "passed",
+      "duration_ms": 1755,
+      "calls": [
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000002",
+          "sql": "UPDATE public.business_users SET role='owner' WHERE business_id='00000000-0000-4000-8000-000000000100' AND user_id='00000000-0000-4000-8000-000000000002';",
+          "exit_code": 3,
+          "sqlstate": "42501",
+          "stdout": "00000000-0000-4000-8000-000000000002\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  42501: Owner changes require the ownership transfer RPC\nCONTEXT:  PL/pgSQL function nexora_guard_membership() line 23 at RAISE\nLOCATION:  exec_stmt_raise, pl_exec.c:3913"
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000002",
+          "sql": "UPDATE public.business_users SET role='member' WHERE business_id='00000000-0000-4000-8000-000000000100' AND user_id='00000000-0000-4000-8000-000000000001'; DELETE FROM public.business_users WHERE business_id='00000000-0000-4000-8000-000000000100' AND user_id='00000000-0000-4000-8000-000000000001';",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000002\nauthenticated",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT count(*)=1 FROM public.business_users WHERE business_id='00000000-0000-4000-8000-000000000100' AND role='owner' AND user_id='00000000-0000-4000-8000-000000000001';",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000002",
+          "sql": "UPDATE public.business_users SET business_id='00000000-0000-4000-8000-000000000200' WHERE business_id='00000000-0000-4000-8000-000000000100' AND user_id='00000000-0000-4000-8000-000000000003';",
+          "exit_code": 3,
+          "sqlstate": "23514",
+          "stdout": "00000000-0000-4000-8000-000000000002\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  23514: Membership identity and tenant are immutable\nCONTEXT:  PL/pgSQL function nexora_guard_membership() line 7 at RAISE\nLOCATION:  exec_stmt_raise, pl_exec.c:3913"
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000002",
+          "sql": "SELECT public.transfer_business_ownership('00000000-0000-4000-8000-000000000100','00000000-0000-4000-8000-000000000002');",
+          "exit_code": 3,
+          "sqlstate": "42501",
+          "stdout": "00000000-0000-4000-8000-000000000002\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  42501: Only the current owner can transfer ownership\nCONTEXT:  PL/pgSQL function transfer_business_ownership(uuid,uuid) line 10 at RAISE\nLOCATION:  exec_stmt_raise, pl_exec.c:3913"
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000001",
+          "sql": "SELECT public.transfer_business_ownership('00000000-0000-4000-8000-000000000200','00000000-0000-4000-8000-000000000005');",
+          "exit_code": 3,
+          "sqlstate": "42501",
+          "stdout": "00000000-0000-4000-8000-000000000001\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  42501: Only the current owner can transfer ownership\nCONTEXT:  PL/pgSQL function transfer_business_ownership(uuid,uuid) line 10 at RAISE\nLOCATION:  exec_stmt_raise, pl_exec.c:3913"
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000001",
+          "sql": "SELECT public.transfer_business_ownership('00000000-0000-4000-8000-000000000100','00000000-0000-4000-8000-000000000005');",
+          "exit_code": 3,
+          "sqlstate": "23514",
+          "stdout": "00000000-0000-4000-8000-000000000001\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  23514: New owner must be an existing valid workspace member\nCONTEXT:  PL/pgSQL function transfer_business_ownership(uuid,uuid) line 14 at RAISE\nLOCATION:  exec_stmt_raise, pl_exec.c:3913"
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000002",
+          "sql": "SELECT set_config('nexora.owner_transfer_actor','00000000-0000-4000-8000-000000000002',true); UPDATE public.business_users SET role='owner' WHERE business_id='00000000-0000-4000-8000-000000000100' AND user_id='00000000-0000-4000-8000-000000000002';",
+          "exit_code": 3,
+          "sqlstate": "42501",
+          "stdout": "00000000-0000-4000-8000-000000000002\nauthenticated\n00000000-0000-4000-8000-000000000002",
+          "stderr": "psql:<stdin>:1: ERROR:  42501: Owner changes require the ownership transfer RPC\nCONTEXT:  PL/pgSQL function nexora_guard_membership() line 23 at RAISE\nLOCATION:  exec_stmt_raise, pl_exec.c:3913"
+        }
+      ]
+    },
+    {
+      "name": "owner/admin legitimate non-owner membership edits remain available",
+      "status": "passed",
+      "duration_ms": 635,
+      "calls": [
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000002",
+          "sql": "UPDATE public.business_users SET role='viewer' WHERE business_id='00000000-0000-4000-8000-000000000100' AND user_id='00000000-0000-4000-8000-000000000003'; UPDATE public.business_users SET role='member' WHERE business_id='00000000-0000-4000-8000-000000000100' AND user_id='00000000-0000-4000-8000-000000000003';",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000002\nauthenticated",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000001",
+          "sql": "UPDATE public.business_users SET role='viewer' WHERE business_id='00000000-0000-4000-8000-000000000200' AND user_id='00000000-0000-4000-8000-000000000007';",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000001\nauthenticated",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT role='member' FROM public.business_users WHERE business_id='00000000-0000-4000-8000-000000000200' AND user_id='00000000-0000-4000-8000-000000000007';",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        }
+      ]
+    },
+    {
+      "name": "workspace creation retains one owner and direct ownerless creation is denied",
+      "status": "passed",
+      "duration_ms": 862,
+      "calls": [
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000001",
+          "sql": "SELECT public.create_business('New local workspace');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000001\nauthenticated\nd47c8ea3-cafe-47b0-b34a-5d02556f86f7",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT count(*)=1 FROM public.business_users WHERE business_id='d47c8ea3-cafe-47b0-b34a-5d02556f86f7' AND role='owner' AND user_id='00000000-0000-4000-8000-000000000001';",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000001",
+          "sql": "INSERT INTO public.businesses(name,slug) VALUES ('Unowned','unowned');",
+          "exit_code": 3,
+          "sqlstate": "42501",
+          "stdout": "00000000-0000-4000-8000-000000000001\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  42501: permission denied for table businesses\nLOCATION:  aclcheck_error, aclchk.c:2843"
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "DELETE FROM public.business_users WHERE business_id='00000000-0000-4000-8000-000000000100' AND role='owner';",
+          "exit_code": 3,
+          "sqlstate": "23514",
+          "stdout": "",
+          "stderr": "ERROR:  23514: Workspace must retain exactly one owner: 00000000-0000-4000-8000-000000000100\nCONTEXT:  PL/pgSQL function nexora_check_single_owner() line 8 at RAISE\nLOCATION:  exec_stmt_raise, pl_exec.c:3913"
+        }
+      ]
+    },
+    {
+      "name": "expense finite/nonnegative constraints and tenant references",
+      "status": "passed",
+      "duration_ms": 2590,
+      "calls": [
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000003",
+          "sql": "INSERT INTO public.expenses(business_id,category,amount,tax_amount,expense_date) VALUES ('00000000-0000-4000-8000-000000000100','Other',-1,0,CURRENT_DATE);",
+          "exit_code": 3,
+          "sqlstate": "23514",
+          "stdout": "00000000-0000-4000-8000-000000000003\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  23514: new row for relation \"expenses\" violates check constraint \"expenses_amount_finite_nonnegative\"\nSCHEMA NAME:  public\nTABLE NAME:  expenses\nCONSTRAINT NAME:  expenses_amount_finite_nonnegative\nLOCATION:  ExecConstraints, execMain.c:2090"
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000003",
+          "sql": "INSERT INTO public.expenses(business_id,category,amount,tax_amount,expense_date) VALUES ('00000000-0000-4000-8000-000000000100','Other','NaN'::numeric,0,CURRENT_DATE);",
+          "exit_code": 3,
+          "sqlstate": "23514",
+          "stdout": "00000000-0000-4000-8000-000000000003\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  23514: new row for relation \"expenses\" violates check constraint \"expenses_amount_finite_nonnegative\"\nSCHEMA NAME:  public\nTABLE NAME:  expenses\nCONSTRAINT NAME:  expenses_amount_finite_nonnegative\nLOCATION:  ExecConstraints, execMain.c:2090"
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000003",
+          "sql": "INSERT INTO public.expenses(business_id,category,amount,tax_amount,expense_date) VALUES ('00000000-0000-4000-8000-000000000100','Other',0,-1,CURRENT_DATE);",
+          "exit_code": 3,
+          "sqlstate": "23514",
+          "stdout": "00000000-0000-4000-8000-000000000003\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  23514: new row for relation \"expenses\" violates check constraint \"expenses_tax_finite_nonnegative\"\nSCHEMA NAME:  public\nTABLE NAME:  expenses\nCONSTRAINT NAME:  expenses_tax_finite_nonnegative\nLOCATION:  ExecConstraints, execMain.c:2090"
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000003",
+          "sql": "INSERT INTO public.expenses(business_id,category,amount,tax_amount,expense_date) VALUES ('00000000-0000-4000-8000-000000000100','Other',0,'NaN'::numeric,CURRENT_DATE);",
+          "exit_code": 3,
+          "sqlstate": "23514",
+          "stdout": "00000000-0000-4000-8000-000000000003\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  23514: new row for relation \"expenses\" violates check constraint \"expenses_tax_finite_nonnegative\"\nSCHEMA NAME:  public\nTABLE NAME:  expenses\nCONSTRAINT NAME:  expenses_tax_finite_nonnegative\nLOCATION:  ExecConstraints, execMain.c:2090"
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000003",
+          "sql": "INSERT INTO public.expenses(business_id,category,amount,tax_amount,expense_date) VALUES ('00000000-0000-4000-8000-000000000100','Other','Infinity'::numeric,0,CURRENT_DATE);",
+          "exit_code": 3,
+          "sqlstate": "23514",
+          "stdout": "00000000-0000-4000-8000-000000000003\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  23514: new row for relation \"expenses\" violates check constraint \"expenses_amount_finite_nonnegative\"\nSCHEMA NAME:  public\nTABLE NAME:  expenses\nCONSTRAINT NAME:  expenses_amount_finite_nonnegative\nLOCATION:  ExecConstraints, execMain.c:2090"
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000003",
+          "sql": "INSERT INTO public.expenses(business_id,category,amount,tax_amount,expense_date) VALUES ('00000000-0000-4000-8000-000000000100','Other',NULL,0,CURRENT_DATE);",
+          "exit_code": 3,
+          "sqlstate": "23502",
+          "stdout": "00000000-0000-4000-8000-000000000003\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  23502: null value in column \"amount\" of relation \"expenses\" violates not-null constraint\nSCHEMA NAME:  public\nTABLE NAME:  expenses\nCOLUMN NAME:  amount\nLOCATION:  ExecConstraints, execMain.c:2038"
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000003",
+          "sql": "INSERT INTO public.expenses(business_id,category,amount,tax_amount,expense_date) VALUES ('00000000-0000-4000-8000-000000000100','Other',0,NULL,CURRENT_DATE);",
+          "exit_code": 3,
+          "sqlstate": "23502",
+          "stdout": "00000000-0000-4000-8000-000000000003\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  23502: null value in column \"tax_amount\" of relation \"expenses\" violates not-null constraint\nSCHEMA NAME:  public\nTABLE NAME:  expenses\nCOLUMN NAME:  tax_amount\nLOCATION:  ExecConstraints, execMain.c:2038"
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000003",
+          "sql": "INSERT INTO public.expenses(business_id,category,amount,tax_amount,expense_date) VALUES ('00000000-0000-4000-8000-000000000100','Other',0.001,0,CURRENT_DATE);",
+          "exit_code": 3,
+          "sqlstate": "23514",
+          "stdout": "00000000-0000-4000-8000-000000000003\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  23514: new row for relation \"expenses\" violates check constraint \"expenses_amount_finite_nonnegative\"\nSCHEMA NAME:  public\nTABLE NAME:  expenses\nCONSTRAINT NAME:  expenses_amount_finite_nonnegative\nLOCATION:  ExecConstraints, execMain.c:2090"
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000003",
+          "sql": "INSERT INTO public.expenses(business_id,category,amount,tax_amount,expense_date) VALUES ('00000000-0000-4000-8000-000000000100','Other',1,0.001,CURRENT_DATE);",
+          "exit_code": 3,
+          "sqlstate": "23514",
+          "stdout": "00000000-0000-4000-8000-000000000003\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  23514: new row for relation \"expenses\" violates check constraint \"expenses_tax_finite_nonnegative\"\nSCHEMA NAME:  public\nTABLE NAME:  expenses\nCONSTRAINT NAME:  expenses_tax_finite_nonnegative\nLOCATION:  ExecConstraints, execMain.c:2090"
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000003",
+          "sql": "INSERT INTO public.expenses(business_id,category,amount,tax_amount,expense_date) VALUES ('00000000-0000-4000-8000-000000000100','Other',1000000000000,0,CURRENT_DATE);",
+          "exit_code": 3,
+          "sqlstate": "23514",
+          "stdout": "00000000-0000-4000-8000-000000000003\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  23514: new row for relation \"expenses\" violates check constraint \"expenses_amount_finite_nonnegative\"\nSCHEMA NAME:  public\nTABLE NAME:  expenses\nCONSTRAINT NAME:  expenses_amount_finite_nonnegative\nLOCATION:  ExecConstraints, execMain.c:2090"
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000003",
+          "sql": "INSERT INTO public.expenses(business_id,category,amount,expense_date,supplier_id) VALUES ('00000000-0000-4000-8000-000000000100','Other',1,CURRENT_DATE,'00000000-0000-4000-8000-000000000502');",
+          "exit_code": 3,
+          "sqlstate": "23514",
+          "stdout": "00000000-0000-4000-8000-000000000003\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  23514: Tenant reference violation: table expenses, row 6f0c8cdd-a311-45dc-a7d5-6916e539db42, field supplier_id\nCONTEXT:  PL/pgSQL function nexora_check_tenant_row(text,jsonb) line 10 at RAISE\nSQL statement \"SELECT public.nexora_check_tenant_row(TG_TABLE_NAME,to_jsonb(NEW))\"\nPL/pgSQL function nexora_enforce_tenant_row() line 11 at PERFORM\nLOCATION:  exec_stmt_raise, pl_exec.c:3913"
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000003",
+          "sql": "INSERT INTO public.expenses(business_id,category,amount,tax_amount,expense_date) VALUES ('00000000-0000-4000-8000-000000000100','Unusual historical category',0,999999999999.99,CURRENT_DATE);",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000003\nauthenticated",
+          "stderr": ""
+        }
+      ]
+    },
+    {
+      "name": "expense retries create one event and edits/deletion retain immutable history",
+      "status": "passed",
+      "duration_ms": 1396,
+      "calls": [
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000003",
+          "sql": "INSERT INTO public.expenses(id,business_id,category,amount,tax_amount,expense_date) VALUES ('00000000-0000-4000-8000-000000000650','00000000-0000-4000-8000-000000000100','Rent',100,10,CURRENT_DATE);",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000003\nauthenticated",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000003",
+          "sql": "INSERT INTO public.expenses(id,business_id,category,amount,tax_amount,expense_date) VALUES ('00000000-0000-4000-8000-000000000650','00000000-0000-4000-8000-000000000100','Rent',100,10,CURRENT_DATE);",
+          "exit_code": 3,
+          "sqlstate": "23505",
+          "stdout": "00000000-0000-4000-8000-000000000003\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  23505: duplicate key value violates unique constraint \"expenses_pkey\"\nSCHEMA NAME:  public\nTABLE NAME:  expenses\nCONSTRAINT NAME:  expenses_pkey\nLOCATION:  _bt_check_unique, nbtinsert.c:666"
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT count(*)=1 AND bool_and(actor_id='00000000-0000-4000-8000-000000000003') FROM public.expense_events WHERE expense_id='00000000-0000-4000-8000-000000000650';",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000003",
+          "sql": "UPDATE public.expenses SET amount=101 WHERE id='00000000-0000-4000-8000-000000000650'; DELETE FROM public.expenses WHERE id='00000000-0000-4000-8000-000000000650';",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000003\nauthenticated",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT count(*)=3 AND count(*) FILTER(WHERE event_type='deleted' AND (before_record->>'amount')::numeric=101)=1 FROM public.expense_events WHERE expense_id='00000000-0000-4000-8000-000000000650';",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000001",
+          "sql": "UPDATE public.expense_events SET actor_id=NULL;",
+          "exit_code": 3,
+          "sqlstate": "42501",
+          "stdout": "00000000-0000-4000-8000-000000000001\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  42501: permission denied for table expense_events\nLOCATION:  aclcheck_error, aclchk.c:2843"
+        }
+      ]
+    },
+    {
+      "name": "checkout uses catalog prices, exact rounded tax/discount and immutable receipt",
+      "status": "passed",
+      "duration_ms": 1642,
+      "calls": [
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000003",
+          "sql": "SELECT public.process_pos_checkout_v26a('00000000-0000-4000-8000-000000000100','00000000-0000-4000-8000-000000000401',1,'cash','[{\"product_id\":\"00000000-0000-4000-8000-000000000301\",\"name\":\"Display\",\"quantity\":2,\"price\":0,\"cost\":0,\"tax\":0}]'::jsonb,'00000000-0000-4000-8000-000000001000');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000003\nauthenticated\nfe9373ce-9e2c-46f0-be5a-ca50270d384c",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT subtotal=20.10 AND tax_amount=1.01 AND discount=1 AND total_amount=20.11 FROM public.orders WHERE id='fe9373ce-9e2c-46f0-be5a-ca50270d384c';",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT amount=20.11 FROM public.payments WHERE order_id='fe9373ce-9e2c-46f0-be5a-ca50270d384c';",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT stock_quantity=18 FROM public.products WHERE id='00000000-0000-4000-8000-000000000301';",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000003",
+          "sql": "SELECT public.process_pos_checkout_v26a('00000000-0000-4000-8000-000000000100','00000000-0000-4000-8000-000000000401',1,'cash','[{\"product_id\":\"00000000-0000-4000-8000-000000000301\",\"name\":\"Display\",\"quantity\":2,\"price\":0,\"cost\":0,\"tax\":0}]'::jsonb,'00000000-0000-4000-8000-000000001000');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000003\nauthenticated\nfe9373ce-9e2c-46f0-be5a-ca50270d384c",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000003",
+          "sql": "SELECT public.process_pos_checkout_v26a('00000000-0000-4000-8000-000000000100','00000000-0000-4000-8000-000000000401',1,'cash','[{\"product_id\":\"00000000-0000-4000-8000-000000000301\",\"name\":\"Display\",\"quantity\":1,\"price\":0,\"cost\":0,\"tax\":0}]'::jsonb,'00000000-0000-4000-8000-000000001000');",
+          "exit_code": 3,
+          "sqlstate": "P0001",
+          "stdout": "00000000-0000-4000-8000-000000000003\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  P0001: Idempotency key was already used with a different request\nCONTEXT:  PL/pgSQL function nexora_replay(uuid,text,uuid,jsonb) line 9 at RAISE\nPL/pgSQL function process_pos_checkout(uuid,uuid,text,numeric,numeric,numeric,numeric,text,jsonb,uuid) line 8 at assignment\nSQL function \"process_pos_checkout_v26a\" statement 1\nLOCATION:  exec_stmt_raise, pl_exec.c:3913"
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT id FROM public.order_items WHERE order_id='fe9373ce-9e2c-46f0-be5a-ca50270d384c';",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "ef207c0d-1b6e-4758-a774-c17d536a63ac",
+          "stderr": ""
+        }
+      ]
+    },
+    {
+      "name": "checkout invalid quantities/totals/tenant inputs roll back",
+      "status": "passed",
+      "duration_ms": 1203,
+      "calls": [
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000003",
+          "sql": "SELECT public.process_pos_checkout_v26a('00000000-0000-4000-8000-000000000100','00000000-0000-4000-8000-000000000401',0,'cash','[{\"product_id\":\"00000000-0000-4000-8000-000000000301\",\"name\":\"Display\",\"quantity\":-1,\"price\":0,\"cost\":0,\"tax\":0}]'::jsonb,'00000000-0000-4000-8000-000000001001');",
+          "exit_code": 3,
+          "sqlstate": "P0001",
+          "stdout": "00000000-0000-4000-8000-000000000003\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  P0001: Numeric field out of range: quantity\nCONTEXT:  PL/pgSQL function nexora_json_number(jsonb,text,numeric,numeric,integer) line 6 at RAISE\nPL/pgSQL function process_pos_checkout(uuid,uuid,text,numeric,numeric,numeric,numeric,text,jsonb,uuid) line 18 at assignment\nSQL function \"process_pos_checkout_v26a\" statement 1\nLOCATION:  exec_stmt_raise, pl_exec.c:3913"
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000003",
+          "sql": "SELECT public.process_pos_checkout_v26a('00000000-0000-4000-8000-000000000100','00000000-0000-4000-8000-000000000401',100000,'cash','[{\"product_id\":\"00000000-0000-4000-8000-000000000301\",\"name\":\"Display\",\"quantity\":1,\"price\":0,\"cost\":0,\"tax\":0}]'::jsonb,'00000000-0000-4000-8000-000000001002');",
+          "exit_code": 3,
+          "sqlstate": "P0001",
+          "stdout": "00000000-0000-4000-8000-000000000003\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  P0001: Discount exceeds subtotal\nCONTEXT:  PL/pgSQL function process_pos_checkout(uuid,uuid,text,numeric,numeric,numeric,numeric,text,jsonb,uuid) line 38 at RAISE\nSQL function \"process_pos_checkout_v26a\" statement 1\nLOCATION:  exec_stmt_raise, pl_exec.c:3913"
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000003",
+          "sql": "SELECT public.process_pos_checkout_v26a('00000000-0000-4000-8000-000000000100','00000000-0000-4000-8000-000000000401',0,'cash','[{\"product_id\":\"00000000-0000-4000-8000-000000000303\",\"name\":\"Display\",\"quantity\":1,\"price\":0,\"cost\":0,\"tax\":0}]'::jsonb,'00000000-0000-4000-8000-000000001003');",
+          "exit_code": 3,
+          "sqlstate": "P0001",
+          "stdout": "00000000-0000-4000-8000-000000000003\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  P0001: Product not found in workspace\nCONTEXT:  PL/pgSQL function process_pos_checkout(uuid,uuid,text,numeric,numeric,numeric,numeric,text,jsonb,uuid) line 22 at RAISE\nSQL function \"process_pos_checkout_v26a\" statement 1\nLOCATION:  exec_stmt_raise, pl_exec.c:3913"
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000003",
+          "sql": "SELECT public.process_pos_checkout_v26a('00000000-0000-4000-8000-000000000100','00000000-0000-4000-8000-000000000402',0,'cash','[{\"product_id\":\"00000000-0000-4000-8000-000000000301\",\"name\":\"Display\",\"quantity\":1,\"price\":0,\"cost\":0,\"tax\":0}]'::jsonb,'00000000-0000-4000-8000-000000001004');",
+          "exit_code": 3,
+          "sqlstate": "P0001",
+          "stdout": "00000000-0000-4000-8000-000000000003\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  P0001: Customer not found in workspace\nCONTEXT:  PL/pgSQL function process_pos_checkout(uuid,uuid,text,numeric,numeric,numeric,numeric,text,jsonb,uuid) line 13 at RAISE\nSQL function \"process_pos_checkout_v26a\" statement 1\nLOCATION:  exec_stmt_raise, pl_exec.c:3913"
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000004",
+          "sql": "SELECT public.process_pos_checkout_v26a('00000000-0000-4000-8000-000000000100','00000000-0000-4000-8000-000000000401',0,'cash','[{\"product_id\":\"00000000-0000-4000-8000-000000000301\",\"name\":\"Display\",\"quantity\":1,\"price\":0,\"cost\":0,\"tax\":0}]'::jsonb,'00000000-0000-4000-8000-000000001005');",
+          "exit_code": 3,
+          "sqlstate": "42501",
+          "stdout": "00000000-0000-4000-8000-000000000004\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  42501: Permission denied for workspace operation\nCONTEXT:  PL/pgSQL function nexora_require_permission(uuid,text) line 4 at RAISE\nSQL statement \"SELECT public.nexora_require_permission(p_business_id,'sales.create')\"\nPL/pgSQL function process_pos_checkout(uuid,uuid,text,numeric,numeric,numeric,numeric,text,jsonb,uuid) line 5 at PERFORM\nSQL function \"process_pos_checkout_v26a\" statement 1\nLOCATION:  exec_stmt_raise, pl_exec.c:3913"
+        }
+      ]
+    },
+    {
+      "name": "partial/full returns reconcile refunds, counters, status and stock",
+      "status": "passed",
+      "duration_ms": 2405,
+      "calls": [
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000003",
+          "sql": "SELECT public.process_pos_return('00000000-0000-4000-8000-000000000100','fe9373ce-9e2c-46f0-be5a-ca50270d384c','Partial','00000000-0000-4000-8000-000000001006','[{\"order_item_id\":\"ef207c0d-1b6e-4758-a774-c17d536a63ac\",\"quantity\":1}]'::jsonb);",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000003\nauthenticated\nd3601ae8-0e9d-4962-a10e-6f3e17279a96",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000003",
+          "sql": "SELECT public.process_pos_return('00000000-0000-4000-8000-000000000100','fe9373ce-9e2c-46f0-be5a-ca50270d384c','Partial','00000000-0000-4000-8000-000000001006','[{\"order_item_id\":\"ef207c0d-1b6e-4758-a774-c17d536a63ac\",\"quantity\":1}]'::jsonb);",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000003\nauthenticated\nd3601ae8-0e9d-4962-a10e-6f3e17279a96",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT returned_quantity=1 FROM public.order_items WHERE id='ef207c0d-1b6e-4758-a774-c17d536a63ac';",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000003",
+          "sql": "SELECT public.process_pos_return('00000000-0000-4000-8000-000000000100','fe9373ce-9e2c-46f0-be5a-ca50270d384c','Excess','00000000-0000-4000-8000-000000001007','[{\"order_item_id\":\"ef207c0d-1b6e-4758-a774-c17d536a63ac\",\"quantity\":2}]'::jsonb);",
+          "exit_code": 3,
+          "sqlstate": "P0001",
+          "stdout": "00000000-0000-4000-8000-000000000003\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  P0001: Return quantity exceeds remaining sold quantity\nCONTEXT:  PL/pgSQL function process_pos_return(uuid,uuid,text,uuid,jsonb) line 32 at RAISE\nLOCATION:  exec_stmt_raise, pl_exec.c:3913"
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000003",
+          "sql": "SELECT public.process_pos_return('00000000-0000-4000-8000-000000000100','fe9373ce-9e2c-46f0-be5a-ca50270d384c','Rest','00000000-0000-4000-8000-000000001008','[{\"order_item_id\":\"ef207c0d-1b6e-4758-a774-c17d536a63ac\",\"quantity\":1}]'::jsonb);",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000003\nauthenticated\nc1f33a38-3301-45dc-99e3-270d222e219b",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT sum(total_amount)=-20.11 FROM public.orders WHERE original_order_id='fe9373ce-9e2c-46f0-be5a-ca50270d384c';",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT sum(amount)=-20.11 FROM public.payments WHERE order_id IN ('d3601ae8-0e9d-4962-a10e-6f3e17279a96','c1f33a38-3301-45dc-99e3-270d222e219b');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT status='returned' FROM public.orders WHERE id='fe9373ce-9e2c-46f0-be5a-ca50270d384c';",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT stock_quantity=20 FROM public.products WHERE id='00000000-0000-4000-8000-000000000301';",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000003",
+          "sql": "SELECT public.process_pos_return('00000000-0000-4000-8000-000000000100','fe9373ce-9e2c-46f0-be5a-ca50270d384c','Again',NULL,'00000000-0000-4000-8000-000000001009');",
+          "exit_code": 3,
+          "sqlstate": "22P02",
+          "stdout": "00000000-0000-4000-8000-000000000003\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  22P02: invalid input syntax for type json\nLINE 1: ...e9373ce-9e2c-46f0-be5a-ca50270d384c','Again',NULL,'00000000-...\n                                                             ^\nDETAIL:  Token \"00000000\" is invalid.\nCONTEXT:  JSON data, line 1: 00000000...\nLOCATION:  json_errsave_error, jsonfuncs.c:657"
+        }
+      ]
+    },
+    {
+      "name": "atomic purchase creation and keyed receiving preserve totals and stock",
+      "status": "passed",
+      "duration_ms": 2170,
+      "calls": [
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000003",
+          "sql": "SELECT public.process_purchase_create('00000000-0000-4000-8000-000000000100','00000000-0000-4000-8000-000000000501','[{\"product_id\":\"00000000-0000-4000-8000-000000000301\",\"quantity_ordered\":2,\"unit_cost\":4}]'::jsonb,'Local',CURRENT_DATE,'00000000-0000-4000-8000-000000001010');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000003\nauthenticated\n25fc06ca-e469-4233-a1f2-6625865d021f",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000003",
+          "sql": "SELECT public.process_stock_in('00000000-0000-4000-8000-000000000100','25fc06ca-e469-4233-a1f2-6625865d021f','[{\"product_id\":\"00000000-0000-4000-8000-000000000301\",\"quantity_received\":1,\"unit_cost\":4}]'::jsonb,'00000000-0000-4000-8000-000000001011');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000003\nauthenticated",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000003",
+          "sql": "SELECT public.process_stock_in('00000000-0000-4000-8000-000000000100','25fc06ca-e469-4233-a1f2-6625865d021f','[{\"product_id\":\"00000000-0000-4000-8000-000000000301\",\"quantity_received\":1,\"unit_cost\":4}]'::jsonb,'00000000-0000-4000-8000-000000001011');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000003\nauthenticated",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT quantity_received=1 FROM public.purchase_items WHERE purchase_id='25fc06ca-e469-4233-a1f2-6625865d021f';",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT count(*)=1 FROM public.inventory_transactions WHERE metadata->>'purchase_id'='25fc06ca-e469-4233-a1f2-6625865d021f';",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000003",
+          "sql": "SELECT public.process_stock_in('00000000-0000-4000-8000-000000000100','25fc06ca-e469-4233-a1f2-6625865d021f','[{\"product_id\":\"00000000-0000-4000-8000-000000000301\",\"quantity_received\":2,\"unit_cost\":4}]'::jsonb,'00000000-0000-4000-8000-000000001012');",
+          "exit_code": 3,
+          "sqlstate": "P0001",
+          "stdout": "00000000-0000-4000-8000-000000000003\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  P0001: Receipt exceeds remaining ordered quantity\nCONTEXT:  PL/pgSQL function process_stock_in(uuid,uuid,jsonb,uuid) line 27 at RAISE\nLOCATION:  exec_stmt_raise, pl_exec.c:3913"
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000003",
+          "sql": "SELECT public.process_purchase_create('00000000-0000-4000-8000-000000000100','00000000-0000-4000-8000-000000000502','[{\"product_id\":\"00000000-0000-4000-8000-000000000301\",\"quantity_ordered\":2,\"unit_cost\":4}]'::jsonb,NULL,CURRENT_DATE,'00000000-0000-4000-8000-000000001013');",
+          "exit_code": 3,
+          "sqlstate": "P0001",
+          "stdout": "00000000-0000-4000-8000-000000000003\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  P0001: Supplier not found in workspace\nCONTEXT:  PL/pgSQL function process_purchase_create(uuid,uuid,jsonb,text,date,uuid) line 8 at RAISE\nLOCATION:  exec_stmt_raise, pl_exec.c:3913"
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000003",
+          "sql": "SELECT public.process_purchase_create('00000000-0000-4000-8000-000000000100','00000000-0000-4000-8000-000000000501','[{\"product_id\":\"00000000-0000-4000-8000-000000000303\",\"quantity_ordered\":1,\"unit_cost\":1}]'::jsonb,NULL,CURRENT_DATE,'00000000-0000-4000-8000-000000001014');",
+          "exit_code": 3,
+          "sqlstate": "P0001",
+          "stdout": "00000000-0000-4000-8000-000000000003\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  P0001: Product not found in workspace\nCONTEXT:  PL/pgSQL function process_purchase_create(uuid,uuid,jsonb,text,date,uuid) line 14 at RAISE\nLOCATION:  exec_stmt_raise, pl_exec.c:3913"
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000003",
+          "sql": "SELECT public.cancel_purchase('00000000-0000-4000-8000-000000000100','25fc06ca-e469-4233-a1f2-6625865d021f');",
+          "exit_code": 3,
+          "sqlstate": "P0001",
+          "stdout": "00000000-0000-4000-8000-000000000003\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  P0001: Received purchases cannot be cancelled\nCONTEXT:  PL/pgSQL function cancel_purchase(uuid,uuid) line 8 at RAISE\nLOCATION:  exec_stmt_raise, pl_exec.c:3913"
+        }
+      ]
+    },
+    {
+      "name": "product metadata, opening stock and manual stock permissions",
+      "status": "passed",
+      "duration_ms": 1738,
+      "calls": [
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000001",
+          "sql": "SELECT public.save_pos_product('00000000-0000-4000-8000-000000000100','{\"name\":\"Opening\",\"sku\":\"OPENING\",\"selling_price\":1,\"unit_cost\":0,\"tax_rate\":0,\"opening_stock\":3}'::jsonb,'00000000-0000-4000-8000-000000001015');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000001\nauthenticated\ncaf761bf-2cae-42c6-9992-cd38823617f6",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT stock_quantity=3 FROM public.products WHERE id='caf761bf-2cae-42c6-9992-cd38823617f6';",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT count(*)=1 AND sum(quantity)=3 FROM public.inventory_transactions WHERE product_id='caf761bf-2cae-42c6-9992-cd38823617f6';",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000003",
+          "sql": "SELECT public.save_pos_product('00000000-0000-4000-8000-000000000100','{\"name\":\"Opening\",\"sku\":\"DENIED\",\"selling_price\":1,\"unit_cost\":0,\"tax_rate\":0,\"opening_stock\":3}'::jsonb,'00000000-0000-4000-8000-000000001016');",
+          "exit_code": 3,
+          "sqlstate": "42501",
+          "stdout": "00000000-0000-4000-8000-000000000003\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  42501: Permission denied for workspace operation\nCONTEXT:  PL/pgSQL function nexora_require_permission(uuid,text) line 4 at RAISE\nSQL statement \"SELECT public.nexora_require_permission(p_business_id,'products.write')\"\nPL/pgSQL function save_pos_product(uuid,jsonb,uuid) line 4 at PERFORM\nLOCATION:  exec_stmt_raise, pl_exec.c:3913"
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000003",
+          "sql": "SELECT public.atomic_stock_adjustment('00000000-0000-4000-8000-000000000100','00000000-0000-4000-8000-000000000301',1,'adjustment',0,NULL,'Count','00000000-0000-4000-8000-000000001017');",
+          "exit_code": 3,
+          "sqlstate": "42501",
+          "stdout": "00000000-0000-4000-8000-000000000003\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  42501: Permission denied for workspace operation\nCONTEXT:  PL/pgSQL function nexora_require_permission(uuid,text) line 4 at RAISE\nSQL statement \"SELECT public.nexora_require_permission(p_business_id,'stock.adjust')\"\nPL/pgSQL function atomic_stock_adjustment(uuid,uuid,numeric,inventory_transaction_type,numeric,uuid,text,uuid) line 4 at PERFORM\nLOCATION:  exec_stmt_raise, pl_exec.c:3913"
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000001",
+          "sql": "SELECT public.atomic_stock_adjustment('00000000-0000-4000-8000-000000000100','00000000-0000-4000-8000-000000000301',-1000,'adjustment',0,NULL,'Count','00000000-0000-4000-8000-000000001018');",
+          "exit_code": 3,
+          "sqlstate": "P0001",
+          "stdout": "00000000-0000-4000-8000-000000000001\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  P0001: Insufficient stock or stock balance out of range\nCONTEXT:  PL/pgSQL function nexora_apply_stock(uuid,uuid,numeric,inventory_transaction_type,numeric,uuid,text,jsonb) line 7 at RAISE\nPL/pgSQL function atomic_stock_adjustment(uuid,uuid,numeric,inventory_transaction_type,numeric,uuid,text,uuid) line 9 at assignment\nLOCATION:  exec_stmt_raise, pl_exec.c:3913"
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000001",
+          "sql": "SELECT public.atomic_stock_adjustment('00000000-0000-4000-8000-000000000100','00000000-0000-4000-8000-000000000301',1,'adjustment',0,NULL,'Count','00000000-0000-4000-8000-000000001019');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000001\nauthenticated\n22.000",
+          "stderr": ""
+        }
+      ]
+    },
+    {
+      "name": "recommendation refresh preserves null/object evidence and lifecycle events",
+      "status": "passed",
+      "duration_ms": 2678,
+      "calls": [
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000001",
+          "sql": "SELECT count(*) FROM public.refresh_recommendations('00000000-0000-4000-8000-000000000100','[{\"rule_id\":\"LOCAL_INVENTORY\",\"rule_version\":\"1.0\",\"dedupe_key\":\"local-rec\",\"title\":\"Local reorder\",\"category\":\"inventory\",\"priority\":\"high\",\"priority_score\":80,\"confidence\":null,\"potential_impact\":\"Projection\",\"impact_value\":null,\"estimated_effort\":\"low\",\"affected_entities\":[{\"type\":\"product\",\"id\":\"00000000-0000-4000-8000-000000000301\",\"name\":\"Product\"}],\"evidence\":{\"historical\":\"object\"}}]'::jsonb);",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000001\nauthenticated\n1",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT id FROM public.recommendations WHERE dedupe_key='local-rec';",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "b0e47b87-7b0e-4b6f-ac14-a1b8317446e0",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000001",
+          "sql": "SELECT public.transition_recommendation_status('b0e47b87-7b0e-4b6f-ac14-a1b8317446e0','accepted',NULL);",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000001\nauthenticated\n(b0e47b87-7b0e-4b6f-ac14-a1b8317446e0,00000000-0000-4000-8000-000000000100,\"Local reorder\",,\"{\"\"historical\"\": \"\"object\"\"}\",{},,accepted,,,\"2026-11-16 20:41:48.822519+00\",\"2026-11-16 20:41:49.323233+00\",LOCAL_INVENTORY,1.0,local-rec,\"\",inventory,\"\",\"\",high,80.00,Projection,,low,\"[{\"\"id\"\": \"\"00000000-0000-4000-8000-000000000301\"\", \"\"name\"\": \"\"Product\"\", \"\"type\"\": \"\"product\"\"}]\",,,\"2026-11-16 20:41:48.822519+00\",,,)",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000001",
+          "sql": "SELECT count(*) FROM public.refresh_recommendations('00000000-0000-4000-8000-000000000100','[{\"rule_id\":\"LOCAL_INVENTORY\",\"rule_version\":\"1.0\",\"dedupe_key\":\"local-rec\",\"title\":\"Local reorder\",\"category\":\"inventory\",\"priority\":\"high\",\"priority_score\":80,\"confidence\":99,\"potential_impact\":\"Projection\",\"impact_value\":null,\"estimated_effort\":\"low\",\"affected_entities\":[{\"type\":\"product\",\"id\":\"00000000-0000-4000-8000-000000000301\",\"name\":\"Product\"}],\"evidence\":[]}]'::jsonb);",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000001\nauthenticated\n1",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT status='accepted' AND confidence IS NULL AND jsonb_typeof(evidence)='object' FROM public.recommendations WHERE id='b0e47b87-7b0e-4b6f-ac14-a1b8317446e0';",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000001",
+          "sql": "SELECT public.transition_recommendation_status('b0e47b87-7b0e-4b6f-ac14-a1b8317446e0','in_progress',NULL); SELECT public.transition_recommendation_status('b0e47b87-7b0e-4b6f-ac14-a1b8317446e0','completed','Done');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000001\nauthenticated\n(b0e47b87-7b0e-4b6f-ac14-a1b8317446e0,00000000-0000-4000-8000-000000000100,\"Local reorder\",,\"{\"\"historical\"\": \"\"object\"\"}\",{},,in_progress,,,\"2026-11-16 20:41:48.822519+00\",\"2026-11-16 20:41:50.051238+00\",LOCAL_INVENTORY,1.0,local-rec,\"\",inventory,\"\",\"\",high,80.00,Projection,,low,\"[{\"\"id\"\": \"\"00000000-0000-4000-8000-000000000301\"\", \"\"name\"\": \"\"Product\"\", \"\"type\"\": \"\"product\"\"}]\",,,\"2026-11-16 20:41:49.558826+00\",,,)\n(b0e47b87-7b0e-4b6f-ac14-a1b8317446e0,00000000-0000-4000-8000-000000000100,\"Local reorder\",,\"{\"\"historical\"\": \"\"object\"\"}\",{},,completed,,,\"2026-11-16 20:41:48.822519+00\",\"2026-11-16 20:41:50.051238+00\",LOCAL_INVENTORY,1.0,local-rec,\"\",inventory,\"\",\"\",high,80.00,Projection,,low,\"[{\"\"id\"\": \"\"00000000-0000-4000-8000-000000000301\"\", \"\"name\"\": \"\"Product\"\", \"\"type\"\": \"\"product\"\"}]\",,Done,\"2026-11-16 20:41:49.558826+00\",,,)",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT count(*)=3 AND bool_and(actor_id='00000000-0000-4000-8000-000000000001') FROM public.recommendation_lifecycle_events WHERE recommendation_id='b0e47b87-7b0e-4b6f-ac14-a1b8317446e0';",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000001",
+          "sql": "SELECT public.transition_recommendation_status('b0e47b87-7b0e-4b6f-ac14-a1b8317446e0','completed',NULL);",
+          "exit_code": 3,
+          "sqlstate": "P0001",
+          "stdout": "00000000-0000-4000-8000-000000000001\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  P0001: Recommendation is already in status \"completed\". No state transition occurred.\nCONTEXT:  PL/pgSQL function transition_recommendation_status(uuid,text,text) line 40 at RAISE\nLOCATION:  exec_stmt_raise, pl_exec.c:3913"
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000005",
+          "sql": "SELECT public.transition_recommendation_status('b0e47b87-7b0e-4b6f-ac14-a1b8317446e0','pending',NULL);",
+          "exit_code": 3,
+          "sqlstate": "P0001",
+          "stdout": "00000000-0000-4000-8000-000000000005\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  P0001: Access denied to recommendation workspace.\nCONTEXT:  PL/pgSQL function transition_recommendation_status(uuid,text,text) line 32 at RAISE\nLOCATION:  exec_stmt_raise, pl_exec.c:3913"
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000003",
+          "sql": "SELECT count(*) FROM public.refresh_recommendations('00000000-0000-4000-8000-000000000100','[{\"rule_id\":\"LOCAL_INVENTORY\",\"rule_version\":\"1.0\",\"dedupe_key\":\"local-rec\",\"title\":\"Local reorder\",\"category\":\"inventory\",\"priority\":\"high\",\"priority_score\":80,\"confidence\":null,\"potential_impact\":\"Projection\",\"impact_value\":null,\"estimated_effort\":\"low\",\"affected_entities\":[{\"type\":\"product\",\"id\":\"00000000-0000-4000-8000-000000000301\",\"name\":\"Product\"}],\"evidence\":{\"historical\":\"object\"}}]'::jsonb);",
+          "exit_code": 3,
+          "sqlstate": "42501",
+          "stdout": "00000000-0000-4000-8000-000000000003\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  42501: Permission denied for workspace operation\nCONTEXT:  PL/pgSQL function nexora_require_permission(uuid,text) line 4 at RAISE\nSQL statement \"SELECT public.nexora_require_permission(p_business_id,'governance.manage')\"\nPL/pgSQL function refresh_recommendations(uuid,jsonb) line 4 at PERFORM\nLOCATION:  exec_stmt_raise, pl_exec.c:3913"
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000001",
+          "sql": "INSERT INTO public.recommendations(business_id,title,rule_id,dedupe_key,status) VALUES ('00000000-0000-4000-8000-000000000100','Forged','X','X','completed');",
+          "exit_code": 3,
+          "sqlstate": "42501",
+          "stdout": "00000000-0000-4000-8000-000000000001\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  42501: permission denied for table recommendations\nLOCATION:  aclcheck_error, aclchk.c:2843"
+        }
+      ]
+    },
+    {
+      "name": "recommendation dismissal and Autopilot dedupe/governance execute on PostgreSQL",
+      "status": "passed",
+      "duration_ms": 3466,
+      "calls": [
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000001",
+          "sql": "SELECT count(*) FROM public.refresh_recommendations('00000000-0000-4000-8000-000000000100','[{\"rule_id\":\"LOCAL_INVENTORY\",\"rule_version\":\"1.0\",\"dedupe_key\":\"action-rec\",\"title\":\"Local reorder\",\"category\":\"inventory\",\"priority\":\"high\",\"priority_score\":80,\"confidence\":null,\"potential_impact\":\"Projection\",\"impact_value\":null,\"estimated_effort\":\"low\",\"affected_entities\":[{\"type\":\"product\",\"id\":\"00000000-0000-4000-8000-000000000301\",\"name\":\"Product\"}],\"evidence\":{\"historical\":\"object\"}},{\"rule_id\":\"LOCAL_INVENTORY\",\"rule_version\":\"1.0\",\"dedupe_key\":\"dismiss-rec\",\"title\":\"Local reorder\",\"category\":\"inventory\",\"priority\":\"high\",\"priority_score\":80,\"confidence\":null,\"potential_impact\":\"Projection\",\"impact_value\":null,\"estimated_effort\":\"low\",\"affected_entities\":[{\"type\":\"product\",\"id\":\"00000000-0000-4000-8000-000000000301\",\"name\":\"Product\"}],\"evidence\":{\"historical\":\"object\"}}]'::jsonb);",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000001\nauthenticated\n3",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT id FROM public.recommendations WHERE dedupe_key='dismiss-rec';",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "8b450392-21d7-4615-98ad-1fc1dfbfeda0",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000001",
+          "sql": "SELECT public.transition_recommendation_status('8b450392-21d7-4615-98ad-1fc1dfbfeda0','dismissed','No');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000001\nauthenticated\n(8b450392-21d7-4615-98ad-1fc1dfbfeda0,00000000-0000-4000-8000-000000000100,\"Local reorder\",,\"{\"\"historical\"\": \"\"object\"\"}\",{},,dismissed,,,\"2026-11-16 20:41:51.542171+00\",\"2026-11-16 20:41:52.004634+00\",LOCAL_INVENTORY,1.0,dismiss-rec,\"\",inventory,\"\",\"\",high,80.00,Projection,,low,\"[{\"\"id\"\": \"\"00000000-0000-4000-8000-000000000301\"\", \"\"name\"\": \"\"Product\"\", \"\"type\"\": \"\"product\"\"}]\",No,,\"2026-11-16 20:41:51.542171+00\",,,)",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT id FROM public.recommendations WHERE dedupe_key='action-rec';",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "bb2959ea-64a8-42da-bf23-3007691a1de2",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000001",
+          "sql": "SELECT count(*) FROM public.propose_autopilot_actions('00000000-0000-4000-8000-000000000100','[{\"recommendation_id\":\"bb2959ea-64a8-42da-bf23-3007691a1de2\",\"action_type\":\"inventory_reorder\"}]'::jsonb);",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000001\nauthenticated\n1",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000001",
+          "sql": "SELECT count(*) FROM public.propose_autopilot_actions('00000000-0000-4000-8000-000000000100','[{\"recommendation_id\":\"bb2959ea-64a8-42da-bf23-3007691a1de2\",\"action_type\":\"inventory_reorder\"}]'::jsonb);",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000001\nauthenticated\n1",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT id FROM public.autopilot_actions WHERE recommendation_id='bb2959ea-64a8-42da-bf23-3007691a1de2';",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "6ebd02d7-6e6b-4180-b109-fc2ecb6e1cd4",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT count(*)=1 AND bool_and(status='pending_approval' AND confidence IS NULL) FROM public.autopilot_actions WHERE recommendation_id='bb2959ea-64a8-42da-bf23-3007691a1de2';",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000001",
+          "sql": "SELECT public.transition_autopilot_action_status('6ebd02d7-6e6b-4180-b109-fc2ecb6e1cd4','approved',NULL,NULL,NULL);",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000001\nauthenticated\n(6ebd02d7-6e6b-4180-b109-fc2ecb6e1cd4,00000000-0000-4000-8000-000000000100,bb2959ea-64a8-42da-bf23-3007691a1de2,,\"Local reorder\",\"\",inventory,inventory_reorder,product,00000000-0000-4000-8000-000000000301,Product,high,80.00,,Projection,,\"\",\"{\"\"historical\"\": \"\"object\"\"}\",approved,approved,not_started,00000000-0000-4000-8000-000000000001,\"2026-11-16 20:41:53.449551+00\",,,,,\"2026-11-16 20:41:52.475157+00\",\"2026-11-16 20:41:53.449551+00\")",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000001",
+          "sql": "SELECT public.transition_autopilot_action_status('6ebd02d7-6e6b-4180-b109-fc2ecb6e1cd4','approved',NULL,NULL,NULL);",
+          "exit_code": 3,
+          "sqlstate": "P0001",
+          "stdout": "00000000-0000-4000-8000-000000000001\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  P0001: Action is already in status \"approved\". No state transition occurred.\nCONTEXT:  PL/pgSQL function transition_autopilot_action_status(uuid,text,text,jsonb,jsonb) line 45 at RAISE\nLOCATION:  exec_stmt_raise, pl_exec.c:3913"
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000003",
+          "sql": "SELECT public.transition_autopilot_action_status('6ebd02d7-6e6b-4180-b109-fc2ecb6e1cd4','rejected','No',NULL,NULL);",
+          "exit_code": 3,
+          "sqlstate": "42501",
+          "stdout": "00000000-0000-4000-8000-000000000003\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  42501: Permission denied for workspace operation\nCONTEXT:  PL/pgSQL function nexora_require_permission(uuid,text) line 4 at RAISE\nSQL statement \"SELECT public.nexora_require_permission(v_action.business_id, 'governance.manage')\"\nPL/pgSQL function transition_autopilot_action_status(uuid,text,text,jsonb,jsonb) line 40 at PERFORM\nLOCATION:  exec_stmt_raise, pl_exec.c:3913"
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000005",
+          "sql": "SELECT public.transition_autopilot_action_status('6ebd02d7-6e6b-4180-b109-fc2ecb6e1cd4','rejected','No',NULL,NULL);",
+          "exit_code": 3,
+          "sqlstate": "P0001",
+          "stdout": "00000000-0000-4000-8000-000000000005\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  P0001: Access denied to action workspace.\nCONTEXT:  PL/pgSQL function transition_autopilot_action_status(uuid,text,text,jsonb,jsonb) line 37 at RAISE\nLOCATION:  exec_stmt_raise, pl_exec.c:3913"
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000001",
+          "sql": "SELECT public.transition_autopilot_action_status('6ebd02d7-6e6b-4180-b109-fc2ecb6e1cd4','simulated',NULL,'{\"type\":\"inventory_reorder\"}'::jsonb,'{\"isSimulated\":true,\"disclaimer\":\"Simulated Projection — No Actual Business Data Modified\",\"projectedMetrics\":[]}'::jsonb);",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000001\nauthenticated\n(6ebd02d7-6e6b-4180-b109-fc2ecb6e1cd4,00000000-0000-4000-8000-000000000100,bb2959ea-64a8-42da-bf23-3007691a1de2,,\"Local reorder\",\"\",inventory,inventory_reorder,product,00000000-0000-4000-8000-000000000301,Product,high,80.00,,Projection,,\"\",\"{\"\"historical\"\": \"\"object\"\"}\",simulated,approved,simulated,00000000-0000-4000-8000-000000000001,\"2026-11-16 20:41:53.449551+00\",,\"{\"\"type\"\": \"\"inventory_reorder\"\"}\",\"{\"\"disclaimer\"\": \"\"Simulated Projection — No Actual Business Data Modified\"\", \"\"isSimulated\"\": true, \"\"projectedMetrics\"\": []}\",\"2026-11-16 20:41:54.430635+00\",\"2026-11-16 20:41:52.475157+00\",\"2026-11-16 20:41:54.430635+00\")",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT count(*)=3 FROM public.autopilot_action_events WHERE action_id='6ebd02d7-6e6b-4180-b109-fc2ecb6e1cd4';",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        }
+      ]
+    },
+    {
+      "name": "existing audit objects and future postgres/supabase_admin defaults are least privilege",
+      "status": "passed",
+      "duration_ms": 11744,
+      "calls": [
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT NOT has_table_privilege('authenticated','public.recommendation_lifecycle_events','INSERT');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT NOT has_table_privilege('authenticated','public.recommendation_lifecycle_events','UPDATE');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT NOT has_table_privilege('authenticated','public.recommendation_lifecycle_events','DELETE');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT NOT has_table_privilege('authenticated','public.recommendation_lifecycle_events','TRUNCATE');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT NOT has_table_privilege('authenticated','public.recommendation_lifecycle_events','TRIGGER');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT NOT has_table_privilege('authenticated','public.recommendation_lifecycle_events','REFERENCES');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT NOT has_table_privilege('authenticated','public.recommendation_lifecycle_events','MAINTAIN');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT NOT has_table_privilege('authenticated','public.autopilot_action_events','INSERT');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT NOT has_table_privilege('authenticated','public.autopilot_action_events','UPDATE');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT NOT has_table_privilege('authenticated','public.autopilot_action_events','DELETE');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT NOT has_table_privilege('authenticated','public.autopilot_action_events','TRUNCATE');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT NOT has_table_privilege('authenticated','public.autopilot_action_events','TRIGGER');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT NOT has_table_privilege('authenticated','public.autopilot_action_events','REFERENCES');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT NOT has_table_privilege('authenticated','public.autopilot_action_events','MAINTAIN');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT NOT has_table_privilege('authenticated','public.expense_events','INSERT');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT NOT has_table_privilege('authenticated','public.expense_events','UPDATE');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT NOT has_table_privilege('authenticated','public.expense_events','DELETE');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT NOT has_table_privilege('authenticated','public.expense_events','TRUNCATE');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT NOT has_table_privilege('authenticated','public.expense_events','TRIGGER');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT NOT has_table_privilege('authenticated','public.expense_events','REFERENCES');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT NOT has_table_privilege('authenticated','public.expense_events','MAINTAIN');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT NOT has_table_privilege('authenticated','public.business_ownership_events','INSERT');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT NOT has_table_privilege('authenticated','public.business_ownership_events','UPDATE');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT NOT has_table_privilege('authenticated','public.business_ownership_events','DELETE');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT NOT has_table_privilege('authenticated','public.business_ownership_events','TRUNCATE');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT NOT has_table_privilege('authenticated','public.business_ownership_events','TRIGGER');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT NOT has_table_privilege('authenticated','public.business_ownership_events','REFERENCES');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT NOT has_table_privilege('authenticated','public.business_ownership_events','MAINTAIN');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT NOT has_table_privilege('authenticated','public.operation_receipts','INSERT');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT NOT has_table_privilege('authenticated','public.operation_receipts','UPDATE');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT NOT has_table_privilege('authenticated','public.operation_receipts','DELETE');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT NOT has_table_privilege('authenticated','public.operation_receipts','TRUNCATE');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT NOT has_table_privilege('authenticated','public.operation_receipts','TRIGGER');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT NOT has_table_privilege('authenticated','public.operation_receipts','REFERENCES');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT NOT has_table_privilege('authenticated','public.operation_receipts','MAINTAIN');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT NOT has_table_privilege('authenticated','public.inventory_transactions','INSERT');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT NOT has_table_privilege('authenticated','public.inventory_transactions','UPDATE');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT NOT has_table_privilege('authenticated','public.inventory_transactions','DELETE');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT NOT has_table_privilege('authenticated','public.inventory_transactions','TRUNCATE');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT NOT has_table_privilege('authenticated','public.inventory_transactions','TRIGGER');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT NOT has_table_privilege('authenticated','public.inventory_transactions','REFERENCES');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT NOT has_table_privilege('authenticated','public.inventory_transactions','MAINTAIN');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SET LOCAL ROLE postgres; CREATE TABLE public.future_postgres(id integer); CREATE SEQUENCE public.future_postgres_seq; CREATE FUNCTION public.future_postgres_fn() RETURNS int LANGUAGE sql AS 'SELECT 1';",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT NOT has_table_privilege('authenticated','public.future_postgres','SELECT') AND NOT has_sequence_privilege('authenticated','public.future_postgres_seq','USAGE') AND NOT has_function_privilege('authenticated','public.future_postgres_fn()','EXECUTE') AND NOT has_function_privilege('anon','public.future_postgres_fn()','EXECUTE');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SET LOCAL ROLE supabase_admin; CREATE TABLE public.future_supabaseadmin(id integer); CREATE SEQUENCE public.future_supabaseadmin_seq; CREATE FUNCTION public.future_supabaseadmin_fn() RETURNS int LANGUAGE sql AS 'SELECT 1';",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT NOT has_table_privilege('authenticated','public.future_supabaseadmin','SELECT') AND NOT has_sequence_privilege('authenticated','public.future_supabaseadmin_seq','USAGE') AND NOT has_function_privilege('authenticated','public.future_supabaseadmin_fn()','EXECUTE') AND NOT has_function_privilege('anon','public.future_supabaseadmin_fn()','EXECUTE');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000001",
+          "sql": "TRUNCATE public.expense_events;",
+          "exit_code": 3,
+          "sqlstate": "42501",
+          "stdout": "00000000-0000-4000-8000-000000000001\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  42501: permission denied for table expense_events\nLOCATION:  aclcheck_error, aclchk.c:2843"
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000001",
+          "sql": "INSERT INTO public.business_events(business_id,event_type,title) VALUES ('00000000-0000-4000-8000-000000000100','local','Legitimate event');",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "00000000-0000-4000-8000-000000000001\nauthenticated",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "00000000-0000-4000-8000-000000000001",
+          "sql": "DELETE FROM public.business_events WHERE business_id='00000000-0000-4000-8000-000000000100';",
+          "exit_code": 3,
+          "sqlstate": "42501",
+          "stdout": "00000000-0000-4000-8000-000000000001\nauthenticated",
+          "stderr": "psql:<stdin>:1: ERROR:  42501: permission denied for table business_events\nLOCATION:  aclcheck_error, aclchk.c:2843"
+        }
+      ]
+    },
+    {
+      "name": "movement reconciliation remains exact after all committed operations",
+      "status": "passed",
+      "duration_ms": 449,
+      "calls": [
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT count(*)=0 FROM public.inventory_stock_reconciliation WHERE discrepancy IS DISTINCT FROM 0;",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        },
+        {
+          "database": "nexora_clean",
+          "actor": "privileged_setup_or_verification",
+          "sql": "SELECT count(*)=0 FROM public.products WHERE stock_quantity<0;",
+          "exit_code": 0,
+          "sqlstate": null,
+          "stdout": "t",
+          "stderr": ""
+        }
+      ]
+    }
+  ],
+  "failures": [],
+  "docker": {
+    "Client": {
+      "Version": "29.9.3",
+      "ApiVersion": "1.56",
+      "DefaultAPIVersion": "1.56",
+      "GitCommit": "5457199",
+      "GoVersion": "go1.26.10",
+      "Os": "windows",
+      "Arch": "amd64",
+      "BuildTime": "Tue Nov  3 21:46:10 2026",
+      "Context": "desktop-linux"
+    },
+    "Server": {
+      "Platform": {
+        "Name": "Docker Desktop 4.99.0 (245822)"
+      },
+      "Version": "29.9.3",
+      "ApiVersion": "1.56",
+      "MinAPIVersion": "1.40",
+      "Os": "linux",
+      "Arch": "amd64",
+      "Components": [
+        {
+          "Name": "Engine",
+          "Version": "29.9.3",
+          "Details": {
+            "ApiVersion": "1.56",
+            "Arch": "amd64",
+            "BuildTime": "Tue Nov  3 21:41:42 2026",
+            "Experimental": "false",
+            "GitCommit": "70efc0e",
+            "GoVersion": "go1.26.10",
+            "KernelVersion": "6.18.58.1-microsoft-standard-WSL2",
+            "MinAPIVersion": "1.40",
+            "Module": "github.com/moby/moby/v2",
+            "ModuleVersion": "v2.0.0+unknown",
+            "Os": "linux"
+          }
+        },
+        {
+          "Name": "containerd",
+          "Version": "v2.4.2",
+          "Details": {
+            "GitCommit": "b7a25261e029d68978bbf290df0a62fc819b3c51"
+          }
+        },
+        {
+          "Name": "runc",
+          "Version": "1.5.2",
+          "Details": {
+            "GitCommit": "v1.5.2-0-g29dd3dc2"
+          }
+        },
+        {
+          "Name": "docker-init",
+          "Version": "0.19.0",
+          "Details": {
+            "GitCommit": "de40ad0"
+          }
+        }
+      ],
+      "GitCommit": "70efc0e",
+      "GoVersion": "go1.26.10",
+      "KernelVersion": "6.18.58.1-microsoft-standard-WSL2",
+      "BuildTime": "2026-11-03T21:41:42.000000000+00:00"
+    }
+  },
+  "isolation": "\"none\" {}",
+  "postgres": "PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+  "rpc_contracts": {
+    "calls": [
+      {
+        "file": "src/app/pos/actions.ts",
+        "name": "process_pos_checkout_v26a",
+        "keys": [
+          "p_business_id",
+          "p_customer_id",
+          "p_discount",
+          "p_payment_method",
+          "p_items",
+          "p_idempotency_key"
+        ]
+      },
+      {
+        "file": "src/app/pos/orders/actions.ts",
+        "name": "process_pos_return",
+        "keys": [
+          "p_business_id",
+          "p_original_order_id",
+          "p_reason",
+          "p_idempotency_key",
+          "p_items"
+        ]
+      },
+      {
+        "file": "src/app/pos/purchases/actions.ts",
+        "name": "process_purchase_create",
+        "keys": [
+          "p_business_id",
+          "p_supplier_id",
+          "p_items",
+          "p_notes",
+          "p_expected_date",
+          "p_idempotency_key"
+        ]
+      },
+      {
+        "file": "src/app/pos/purchases/actions.ts",
+        "name": "process_stock_in",
+        "keys": [
+          "p_business_id",
+          "p_purchase_id",
+          "p_items",
+          "p_idempotency_key"
+        ]
+      },
+      {
+        "file": "src/app/pos/purchases/actions.ts",
+        "name": "cancel_purchase",
+        "keys": [
+          "p_business_id",
+          "p_purchase_id"
+        ]
+      },
+      {
+        "file": "src/app/pos/products/actions.ts",
+        "name": "save_pos_product",
+        "keys": [
+          "p_business_id",
+          "p_product",
+          "p_idempotency_key"
+        ]
+      },
+      {
+        "file": "src/app/pos/products/actions.ts",
+        "name": "save_pos_product",
+        "keys": [
+          "p_business_id",
+          "p_product",
+          "p_idempotency_key"
+        ]
+      },
+      {
+        "file": "src/app/pos/inventory/actions.ts",
+        "name": "atomic_stock_adjustment",
+        "keys": [
+          "p_business_id",
+          "p_product_id",
+          "p_delta",
+          "p_type",
+          "p_unit_cost",
+          "p_supplier_id",
+          "p_reference",
+          "p_idempotency_key"
+        ]
+      },
+      {
+        "file": "src/app/recommendations/actions.ts",
+        "name": "refresh_recommendations",
+        "keys": [
+          "p_business_id",
+          "p_recommendations"
+        ]
+      },
+      {
+        "file": "src/app/recommendations/actions.ts",
+        "name": "transition_recommendation_status",
+        "keys": [
+          "p_recommendation_id",
+          "p_new_status",
+          "p_notes"
+        ]
+      },
+      {
+        "file": "src/app/autopilot/actions.ts",
+        "name": "transition_autopilot_action_status",
+        "keys": [
+          "p_action_id",
+          "p_new_status",
+          "p_notes"
+        ]
+      },
+      {
+        "file": "src/app/autopilot/actions.ts",
+        "name": "transition_autopilot_action_status",
+        "keys": [
+          "p_action_id",
+          "p_new_status",
+          "p_notes"
+        ]
+      },
+      {
+        "file": "src/app/autopilot/actions.ts",
+        "name": "transition_autopilot_action_status",
+        "keys": [
+          "p_action_id",
+          "p_new_status",
+          "p_notes",
+          "p_simulation_params",
+          "p_simulation_result"
+        ]
+      },
+      {
+        "file": "src/app/autopilot/actions.ts",
+        "name": "transition_autopilot_action_status",
+        "keys": [
+          "p_action_id",
+          "p_new_status",
+          "p_notes"
+        ]
+      },
+      {
+        "file": "src/app/autopilot/actions.ts",
+        "name": "transition_autopilot_action_status",
+        "keys": [
+          "p_action_id",
+          "p_new_status",
+          "p_notes"
+        ]
+      },
+      {
+        "file": "src/app/autopilot/actions.ts",
+        "name": "propose_autopilot_actions",
+        "keys": [
+          "p_business_id",
+          "p_proposals"
+        ]
+      }
+    ],
+    "catalog": [
+      {
+        "args": [],
+        "name": "digest",
+        "required": 2,
+        "signature": "digest(text,text)"
+      },
+      {
+        "args": [],
+        "name": "digest",
+        "required": 2,
+        "signature": "digest(bytea,text)"
+      },
+      {
+        "args": [],
+        "name": "hmac",
+        "required": 3,
+        "signature": "hmac(text,text,text)"
+      },
+      {
+        "args": [],
+        "name": "hmac",
+        "required": 3,
+        "signature": "hmac(bytea,bytea,text)"
+      },
+      {
+        "args": [],
+        "name": "crypt",
+        "required": 2,
+        "signature": "crypt(text,text)"
+      },
+      {
+        "args": [],
+        "name": "gen_salt",
+        "required": 1,
+        "signature": "gen_salt(text)"
+      },
+      {
+        "args": [],
+        "name": "gen_salt",
+        "required": 2,
+        "signature": "gen_salt(text,integer)"
+      },
+      {
+        "args": [],
+        "name": "encrypt",
+        "required": 3,
+        "signature": "encrypt(bytea,bytea,text)"
+      },
+      {
+        "args": [],
+        "name": "decrypt",
+        "required": 3,
+        "signature": "decrypt(bytea,bytea,text)"
+      },
+      {
+        "args": [],
+        "name": "encrypt_iv",
+        "required": 4,
+        "signature": "encrypt_iv(bytea,bytea,bytea,text)"
+      },
+      {
+        "args": [],
+        "name": "decrypt_iv",
+        "required": 4,
+        "signature": "decrypt_iv(bytea,bytea,bytea,text)"
+      },
+      {
+        "args": [],
+        "name": "gen_random_bytes",
+        "required": 1,
+        "signature": "gen_random_bytes(integer)"
+      },
+      {
+        "args": [],
+        "name": "gen_random_uuid",
+        "required": 0,
+        "signature": "public.gen_random_uuid()"
+      },
+      {
+        "args": [],
+        "name": "pgp_sym_encrypt",
+        "required": 2,
+        "signature": "pgp_sym_encrypt(text,text)"
+      },
+      {
+        "args": [],
+        "name": "pgp_sym_encrypt_bytea",
+        "required": 2,
+        "signature": "pgp_sym_encrypt_bytea(bytea,text)"
+      },
+      {
+        "args": [],
+        "name": "pgp_sym_encrypt",
+        "required": 3,
+        "signature": "pgp_sym_encrypt(text,text,text)"
+      },
+      {
+        "args": [],
+        "name": "pgp_sym_encrypt_bytea",
+        "required": 3,
+        "signature": "pgp_sym_encrypt_bytea(bytea,text,text)"
+      },
+      {
+        "args": [],
+        "name": "pgp_sym_decrypt",
+        "required": 2,
+        "signature": "pgp_sym_decrypt(bytea,text)"
+      },
+      {
+        "args": [],
+        "name": "pgp_sym_decrypt_bytea",
+        "required": 2,
+        "signature": "pgp_sym_decrypt_bytea(bytea,text)"
+      },
+      {
+        "args": [],
+        "name": "pgp_sym_decrypt",
+        "required": 3,
+        "signature": "pgp_sym_decrypt(bytea,text,text)"
+      },
+      {
+        "args": [],
+        "name": "pgp_sym_decrypt_bytea",
+        "required": 3,
+        "signature": "pgp_sym_decrypt_bytea(bytea,text,text)"
+      },
+      {
+        "args": [],
+        "name": "pgp_pub_encrypt",
+        "required": 2,
+        "signature": "pgp_pub_encrypt(text,bytea)"
+      },
+      {
+        "args": [],
+        "name": "pgp_pub_encrypt_bytea",
+        "required": 2,
+        "signature": "pgp_pub_encrypt_bytea(bytea,bytea)"
+      },
+      {
+        "args": [],
+        "name": "pgp_pub_encrypt",
+        "required": 3,
+        "signature": "pgp_pub_encrypt(text,bytea,text)"
+      },
+      {
+        "args": [],
+        "name": "pgp_pub_encrypt_bytea",
+        "required": 3,
+        "signature": "pgp_pub_encrypt_bytea(bytea,bytea,text)"
+      },
+      {
+        "args": [],
+        "name": "pgp_pub_decrypt",
+        "required": 2,
+        "signature": "pgp_pub_decrypt(bytea,bytea)"
+      },
+      {
+        "args": [],
+        "name": "pgp_pub_decrypt_bytea",
+        "required": 2,
+        "signature": "pgp_pub_decrypt_bytea(bytea,bytea)"
+      },
+      {
+        "args": [],
+        "name": "pgp_pub_decrypt",
+        "required": 3,
+        "signature": "pgp_pub_decrypt(bytea,bytea,text)"
+      },
+      {
+        "args": [],
+        "name": "pgp_pub_decrypt_bytea",
+        "required": 3,
+        "signature": "pgp_pub_decrypt_bytea(bytea,bytea,text)"
+      },
+      {
+        "args": [],
+        "name": "pgp_pub_decrypt",
+        "required": 4,
+        "signature": "pgp_pub_decrypt(bytea,bytea,text,text)"
+      },
+      {
+        "args": [],
+        "name": "pgp_pub_decrypt_bytea",
+        "required": 4,
+        "signature": "pgp_pub_decrypt_bytea(bytea,bytea,text,text)"
+      },
+      {
+        "args": [],
+        "name": "pgp_key_id",
+        "required": 1,
+        "signature": "pgp_key_id(bytea)"
+      },
+      {
+        "args": [],
+        "name": "armor",
+        "required": 1,
+        "signature": "armor(bytea)"
+      },
+      {
+        "args": [],
+        "name": "armor",
+        "required": 3,
+        "signature": "armor(bytea,text[],text[])"
+      },
+      {
+        "args": [],
+        "name": "dearmor",
+        "required": 1,
+        "signature": "dearmor(text)"
+      },
+      {
+        "args": [
+          "",
+          "key",
+          "value"
+        ],
+        "name": "pgp_armor_headers",
+        "required": 1,
+        "signature": "pgp_armor_headers(text)"
+      },
+      {
+        "args": [],
+        "name": "set_updated_at",
+        "required": 0,
+        "signature": "set_updated_at()"
+      },
+      {
+        "args": [],
+        "name": "enforce_autopilot_action_event_append_only",
+        "required": 0,
+        "signature": "enforce_autopilot_action_event_append_only()"
+      },
+      {
+        "args": [
+          "p_name",
+          "p_business_type",
+          "p_industry"
+        ],
+        "name": "create_business",
+        "required": 1,
+        "signature": "create_business(text,text,text)"
+      },
+      {
+        "args": [
+          "p_object",
+          "p_key",
+          "p_min",
+          "p_max",
+          "p_scale"
+        ],
+        "name": "nexora_json_number",
+        "required": 5,
+        "signature": "nexora_json_number(jsonb,text,numeric,numeric,integer)"
+      },
+      {
+        "args": [],
+        "name": "enforce_decision_scenario_immutability",
+        "required": 0,
+        "signature": "enforce_decision_scenario_immutability()"
+      },
+      {
+        "args": [
+          "p_table"
+        ],
+        "name": "nexora_tenant_reference_map",
+        "required": 1,
+        "signature": "nexora_tenant_reference_map(text)"
+      },
+      {
+        "args": [
+          "p_action_id",
+          "p_new_status",
+          "p_notes",
+          "p_simulation_params",
+          "p_simulation_result"
+        ],
+        "name": "transition_autopilot_action_status",
+        "required": 2,
+        "signature": "transition_autopilot_action_status(uuid,text,text,jsonb,jsonb)"
+      },
+      {
+        "args": [
+          "p_business_id",
+          "p_product_ids"
+        ],
+        "name": "check_low_stock_alerts",
+        "required": 2,
+        "signature": "check_low_stock_alerts(uuid,uuid[])"
+      },
+      {
+        "args": [
+          "p_from",
+          "p_to"
+        ],
+        "name": "is_valid_recommendation_transition",
+        "required": 2,
+        "signature": "is_valid_recommendation_transition(text,text)"
+      },
+      {
+        "args": [],
+        "name": "enforce_recommendation_immutability",
+        "required": 0,
+        "signature": "enforce_recommendation_immutability()"
+      },
+      {
+        "args": [],
+        "name": "enforce_lifecycle_event_append_only",
+        "required": 0,
+        "signature": "enforce_lifecycle_event_append_only()"
+      },
+      {
+        "args": [
+          "p_from",
+          "p_to"
+        ],
+        "name": "is_valid_autopilot_action_transition",
+        "required": 2,
+        "signature": "is_valid_autopilot_action_transition(text,text)"
+      },
+      {
+        "args": [],
+        "name": "enforce_autopilot_action_immutability",
+        "required": 0,
+        "signature": "enforce_autopilot_action_immutability()"
+      },
+      {
+        "args": [],
+        "name": "enforce_autopilot_action_initial_state",
+        "required": 0,
+        "signature": "enforce_autopilot_action_initial_state()"
+      },
+      {
+        "args": [],
+        "name": "record_autopilot_action_proposed",
+        "required": 0,
+        "signature": "record_autopilot_action_proposed()"
+      },
+      {
+        "args": [
+          "p_business_id",
+          "p_capability"
+        ],
+        "name": "has_business_permission",
+        "required": 2,
+        "signature": "has_business_permission(uuid,text)"
+      },
+      {
+        "args": [
+          "p_business_id",
+          "p_capability"
+        ],
+        "name": "nexora_require_permission",
+        "required": 2,
+        "signature": "nexora_require_permission(uuid,text)"
+      },
+      {
+        "args": [
+          "p_business_id",
+          "p_operation",
+          "p_key",
+          "p_request"
+        ],
+        "name": "nexora_replay",
+        "required": 4,
+        "signature": "nexora_replay(uuid,text,uuid,jsonb)"
+      },
+      {
+        "args": [
+          "p_business_id",
+          "p_operation",
+          "p_key",
+          "p_request",
+          "p_result"
+        ],
+        "name": "nexora_record_receipt",
+        "required": 5,
+        "signature": "nexora_record_receipt(uuid,text,uuid,jsonb,jsonb)"
+      },
+      {
+        "args": [
+          "p_table",
+          "p_id"
+        ],
+        "name": "nexora_row_business",
+        "required": 2,
+        "signature": "nexora_row_business(text,uuid)"
+      },
+      {
+        "args": [
+          "p_table",
+          "p_row"
+        ],
+        "name": "nexora_check_tenant_row",
+        "required": 2,
+        "signature": "nexora_check_tenant_row(text,jsonb)"
+      },
+      {
+        "args": [],
+        "name": "nexora_enforce_tenant_row",
+        "required": 0,
+        "signature": "nexora_enforce_tenant_row()"
+      },
+      {
+        "args": [],
+        "name": "nexora_immutable_record",
+        "required": 0,
+        "signature": "nexora_immutable_record()"
+      },
+      {
+        "args": [
+          "target_business_id"
+        ],
+        "name": "is_business_member",
+        "required": 1,
+        "signature": "is_business_member(uuid)"
+      },
+      {
+        "args": [
+          "target_business_id"
+        ],
+        "name": "is_business_admin",
+        "required": 1,
+        "signature": "is_business_admin(uuid)"
+      },
+      {
+        "args": [
+          "p_business_id",
+          "p_product_id",
+          "p_delta",
+          "p_type",
+          "p_cost",
+          "p_supplier_id",
+          "p_reference",
+          "p_metadata"
+        ],
+        "name": "nexora_apply_stock",
+        "required": 8,
+        "signature": "nexora_apply_stock(uuid,uuid,numeric,inventory_transaction_type,numeric,uuid,text,jsonb)"
+      },
+      {
+        "args": [
+          "p_business_id",
+          "p_customer_id",
+          "p_order_number",
+          "p_subtotal",
+          "p_discount",
+          "p_tax",
+          "p_total",
+          "p_payment_method",
+          "p_items",
+          "p_idempotency_key"
+        ],
+        "name": "process_pos_checkout",
+        "required": 9,
+        "signature": "process_pos_checkout(uuid,uuid,text,numeric,numeric,numeric,numeric,text,jsonb,uuid)"
+      },
+      {
+        "args": [
+          "p_business_id",
+          "p_original_order_id",
+          "p_reason",
+          "p_idempotency_key",
+          "p_items"
+        ],
+        "name": "process_pos_return",
+        "required": 2,
+        "signature": "process_pos_return(uuid,uuid,text,uuid,jsonb)"
+      },
+      {
+        "args": [
+          "p_business_id",
+          "p_supplier_id",
+          "p_items",
+          "p_notes",
+          "p_expected_date",
+          "p_idempotency_key"
+        ],
+        "name": "process_purchase_create",
+        "required": 6,
+        "signature": "process_purchase_create(uuid,uuid,jsonb,text,date,uuid)"
+      },
+      {
+        "args": [
+          "p_business_id",
+          "p_purchase_id",
+          "p_items",
+          "p_idempotency_key"
+        ],
+        "name": "process_stock_in",
+        "required": 4,
+        "signature": "process_stock_in(uuid,uuid,jsonb,uuid)"
+      },
+      {
+        "args": [
+          "p_business_id",
+          "p_purchase_id"
+        ],
+        "name": "cancel_purchase",
+        "required": 2,
+        "signature": "cancel_purchase(uuid,uuid)"
+      },
+      {
+        "args": [
+          "p_business_id",
+          "p_product_id",
+          "p_delta",
+          "p_type",
+          "p_unit_cost",
+          "p_supplier_id",
+          "p_reference",
+          "p_idempotency_key"
+        ],
+        "name": "atomic_stock_adjustment",
+        "required": 8,
+        "signature": "atomic_stock_adjustment(uuid,uuid,numeric,inventory_transaction_type,numeric,uuid,text,uuid)"
+      },
+      {
+        "args": [],
+        "name": "enforce_recommendation_initial_state",
+        "required": 0,
+        "signature": "enforce_recommendation_initial_state()"
+      },
+      {
+        "args": [],
+        "name": "nexora_guard_membership",
+        "required": 0,
+        "signature": "nexora_guard_membership()"
+      },
+      {
+        "args": [],
+        "name": "nexora_check_single_owner",
+        "required": 0,
+        "signature": "nexora_check_single_owner()"
+      },
+      {
+        "args": [
+          "p_business_id",
+          "p_product",
+          "p_idempotency_key"
+        ],
+        "name": "save_pos_product",
+        "required": 3,
+        "signature": "save_pos_product(uuid,jsonb,uuid)"
+      },
+      {
+        "args": [
+          "p_business_id",
+          "p_recommendations"
+        ],
+        "name": "refresh_recommendations",
+        "required": 2,
+        "signature": "refresh_recommendations(uuid,jsonb)"
+      },
+      {
+        "args": [
+          "p_business_id",
+          "p_proposals"
+        ],
+        "name": "propose_autopilot_actions",
+        "required": 2,
+        "signature": "propose_autopilot_actions(uuid,jsonb)"
+      },
+      {
+        "args": [
+          "p_recommendation_id",
+          "p_new_status",
+          "p_notes"
+        ],
+        "name": "transition_recommendation_status",
+        "required": 2,
+        "signature": "transition_recommendation_status(uuid,text,text)"
+      },
+      {
+        "args": [
+          "p_business_id",
+          "p_customer_id",
+          "p_discount",
+          "p_payment_method",
+          "p_items",
+          "p_idempotency_key"
+        ],
+        "name": "process_pos_checkout_v26a",
+        "required": 6,
+        "signature": "process_pos_checkout_v26a(uuid,uuid,numeric,text,jsonb,uuid)"
+      },
+      {
+        "args": [
+          "p_business_id",
+          "p_new_owner_user_id"
+        ],
+        "name": "transfer_business_ownership",
+        "required": 2,
+        "signature": "transfer_business_ownership(uuid,uuid)"
+      },
+      {
+        "args": [],
+        "name": "nexora_record_expense_event",
+        "required": 0,
+        "signature": "nexora_record_expense_event()"
+      }
+    ]
+  }
+}

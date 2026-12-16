@@ -71,6 +71,9 @@ function getPriorityBadge(priority: RecommendationRecord["priority"]) {
 
 function getStatusBadge(status: RecommendationRecord["status"]) {
   switch (status) {
+    case "new":
+    case "reviewed":
+      return <span className="rounded border border-bone bg-parchment px-2 py-0.5 text-[10px] font-semibold capitalize text-taupe">{status} (legacy)</span>
     case "pending":
       return null
     case "accepted":
@@ -159,8 +162,8 @@ export function RecommendationCard({
 
         <div className="flex items-center gap-2 text-[11px] font-mono text-taupe">
           <span className="inline-flex items-center gap-1" title="Evidence confidence">
-            <ShieldCheck className="h-3 w-3 text-emerald-600" />
-            <span>{confidence}% Conf.</span>
+            <ShieldCheck className={`h-3 w-3 ${confidence !== null && confidence !== undefined ? "text-emerald-600" : "text-taupe/60"}`} />
+            <span>{confidence !== null && confidence !== undefined ? `${confidence}% Conf.` : "Uncalculated"}</span>
           </span>
           <span className="text-bone">•</span>
           <span>Score {priorityScore}</span>

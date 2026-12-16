@@ -41,6 +41,7 @@ export default function CustomersClient({ businessId, customers, orderData }: { 
   const [expandedRow, setExpandedRow] = useState<string | null>(null)
   const [historyData, setHistoryData] = useState<Record<string, OrderHistory[]>>({})
   const [loadingHistory, setLoadingHistory] = useState<Record<string, boolean>>({})
+  const [historyErrors, setHistoryErrors] = useState<Record<string, string>>({})
 
   const [form, setForm] = useState<CustomerFormValues>({
     name: "", email: "", phone: "", type: "Individual", location: "", is_active: true
@@ -87,7 +88,7 @@ export default function CustomersClient({ businessId, customers, orderData }: { 
       phone: c.phone || "",
       type: c.type as "Individual" | "Business" | "Wholesale",
       location: c.location || "",
-      is_active: true // Default to active when editing
+      is_active: c.is_active
     })
     setError(null)
     setShowModal(true)
@@ -102,13 +103,15 @@ export default function CustomersClient({ businessId, customers, orderData }: { 
   const handleSave = () => {
     setError(null)
     startTransition(async () => {
-      const res = await saveCustomer(businessId, form)
-      if (res.success) {
-        setShowModal(false)
-        router.refresh()
-      } else {
-        setError(res.error || "Failed to save customer")
-      }
+      try {
+        const res = await saveCustomer(businessId, form)
+        if (res.success) {
+          setShowModal(false)
+          router.refresh()
+        } else {
+          setError(res.error || "Failed to save customer")
+        }
+      } catch (cause) { setError(cause instanceof Error ? cause.message : "Customer save failed") }
     })
   }
 
@@ -121,9 +124,12 @@ export default function CustomersClient({ businessId, customers, orderData }: { 
     setExpandedRow(customerId)
     if (!historyData[customerId]) {
       setLoadingHistory(prev => ({ ...prev, [customerId]: true }))
-      const history = await getCustomerHistory(businessId, customerId)
-      setHistoryData(prev => ({ ...prev, [customerId]: history }))
-      setLoadingHistory(prev => ({ ...prev, [customerId]: false }))
+      setHistoryErrors(prev => ({ ...prev, [customerId]: "" }))
+      try {
+        const history = await getCustomerHistory(businessId, customerId)
+        setHistoryData(prev => ({ ...prev, [customerId]: history }))
+      } catch (cause) { setHistoryErrors(prev => ({ ...prev, [customerId]: cause instanceof Error ? cause.message : "Unable to load customer history" })) }
+      finally { setLoadingHistory(prev => ({ ...prev, [customerId]: false })) }
     }
   }
 
@@ -230,7 +236,7 @@ export default function CustomersClient({ businessId, customers, orderData }: { 
                             </h4>
                             {loadingHistory[c.id] ? (
                               <div className="flex items-center gap-2 text-sm text-zinc-500"><Loader2 className="w-4 h-4 animate-spin" /> Loading history...</div>
-                            ) : !historyData[c.id] || historyData[c.id].length === 0 ? (
+                            ) : historyErrors[c.id] ? <p role="alert" className="text-sm text-rose-700">{historyErrors[c.id]} Close and reopen this row to retry.</p> : !historyData[c.id] || historyData[c.id].length === 0 ? (
                               <p className="text-sm text-zinc-500">No orders found for this customer.</p>
                             ) : (
                               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">

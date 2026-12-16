@@ -2,51 +2,44 @@
 
 import Link from "next/link"
 import { motion, useReducedMotion } from "motion/react"
-import { ArrowRight, Sparkles } from "lucide-react"
+import { ArrowRight } from "lucide-react"
 
 export default function FinalCTA() {
   const shouldReduceMotion = useReducedMotion()
 
   return (
-    <section className="relative overflow-hidden bg-zinc-950 text-white py-24 sm:py-32">
-      {/* Radiant glow effect */}
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_60%_at_50%_50%,rgba(37,99,235,0.2),transparent)]" />
-
-      <div className="relative mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 text-center">
+    <section className="relative border-t border-[#E0DDCF] bg-[#FFFFFF] py-20 sm:py-28">
+      <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 text-center">
         <motion.div
-          initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.95 }}
-          whileInView={{ opacity: 1, scale: 1 }}
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.6 }}
+          transition={{ duration: 0.5 }}
+          className="rounded-3xl border border-[#E0DDCF] bg-[#F7F6F2] p-8 sm:p-14 shadow-xs"
         >
-          <div className="inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900/90 px-4 py-1.5 text-xs font-semibold text-zinc-300 backdrop-blur-md mb-8">
-            <Sparkles className="h-4 w-4 text-blue-400" />
-            Get Started in Under 2 Minutes
-          </div>
-
-          <h2 className="text-4xl font-extrabold tracking-tight sm:text-6xl max-w-3xl mx-auto leading-tight">
-            Ready to bring clarity to your business?
+          <h2 className="text-3xl font-semibold tracking-tight text-[#2D232E] sm:text-5xl max-w-2xl mx-auto leading-tight">
+            Make better decisions with a clearer view of your business.
           </h2>
 
-          <p className="mx-auto mt-6 max-w-xl text-lg text-zinc-400 leading-relaxed">
-            Create your account today. Connect your store, inventory, and supplier channels in one unified, intelligent workspace.
+          <p className="mx-auto mt-5 max-w-xl text-base text-[#534B52] leading-relaxed">
+            Connect your sales, inventory, suppliers, and financial data into one governed intelligence workspace.
           </p>
 
-          <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
+          <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
             <Link
               href="/signup"
-              className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-2xl bg-white px-8 py-4 text-sm font-bold text-zinc-950 shadow-lg hover:bg-zinc-100 transition-all active:scale-[0.98]"
+              className="group inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-[#2D232E] px-7 py-3.5 text-sm font-semibold text-[#F1F0EA] shadow-sm transition-all hover:bg-[#474448] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D232E] focus-visible:ring-offset-2"
             >
-              Get Started for Free
-              <ArrowRight className="h-4 w-4" />
+              <span>Explore Nexora</span>
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
             </Link>
 
-            <Link
-              href="/login"
-              className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-2xl border border-zinc-800 bg-zinc-900/80 px-8 py-4 text-sm font-semibold text-zinc-300 hover:bg-zinc-800 hover:text-white transition-all active:scale-[0.98]"
+            <a
+              href="#product-story"
+              className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-[#E0DDCF] bg-[#FFFFFF] px-7 py-3.5 text-sm font-semibold text-[#2D232E] shadow-2xs transition-all hover:bg-[#F1F0EA] hover:border-[#C4BFB0] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D232E] focus-visible:ring-offset-2"
             >
-              Sign In to Existing Store
-            </Link>
+              <span>View live demo</span>
+            </a>
           </div>
         </motion.div>
       </div>

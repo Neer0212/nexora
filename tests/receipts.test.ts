@@ -16,6 +16,7 @@ vi.mock('next/navigation', () => ({
 const mockSelect = vi.fn();
 const mockEq = vi.fn();
 const mockSingle = vi.fn();
+const mockMaybeSingle = vi.fn();
 
 vi.mock('@/lib/supabase/server', () => ({
   createClient: vi.fn(() => ({
@@ -26,6 +27,7 @@ vi.mock('@/lib/supabase/server', () => ({
       select: mockSelect.mockReturnThis(),
       eq: mockEq.mockReturnThis(),
       single: mockSingle,
+      maybeSingle: mockMaybeSingle,
     })),
   })),
 }));
@@ -37,16 +39,32 @@ vi.mock('@/lib/workspace-data', () => ({
 describe('Receipt Page', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockSingle.mockReset();
+    mockMaybeSingle.mockReset();
   });
 
   it('rejects cross-workspace receipt access via query filtering', async () => {
     // Return null when searching for order with another business_id
-    mockSingle.mockResolvedValueOnce({ data: null, error: { message: 'Not found' } });
+    mockMaybeSingle.mockResolvedValueOnce({ data: null, error: null });
 
     await expect(ReceiptPage({ params: Promise.resolve({ id: 'order-from-other-workspace' }) }))
       .rejects.toThrow('NEXT_NOT_FOUND');
 
     expect(mockNotFound).toHaveBeenCalled();
+    expect(mockEq).toHaveBeenCalledWith('business_id', 'b-123');
+  });
+
+  it('surfaces query failures instead of displaying a missing receipt', async () => {
+    mockMaybeSingle.mockResolvedValueOnce({ data: null, error: { message: 'Database offline' } });
+    await expect(ReceiptPage({ params: Promise.resolve({ id: 'order-1' }) })).rejects.toThrow('Unable to load receipt: Database offline');
+    expect(mockNotFound).not.toHaveBeenCalled();
+  });
+
+  it('surfaces business profile failures instead of inventing receipt identity', async () => {
+    mockMaybeSingle.mockResolvedValueOnce({ data: { id: 'order-1' }, error: null });
+    mockSingle.mockResolvedValueOnce({ data: null, error: { message: 'Database offline' } });
+    await expect(ReceiptPage({ params: Promise.resolve({ id: 'order-1' }) })).rejects.toThrow('Unable to load the business receipt profile');
+    expect(mockNotFound).not.toHaveBeenCalled();
   });
 
   it('preserves historical snapshot prices and names from order_items', async () => {
@@ -75,9 +93,9 @@ describe('Receipt Page', () => {
       ],
     };
 
-    // First single() call is for order query
-    mockSingle.mockResolvedValueOnce({ data: historicalOrder, error: null });
-    // Second single() call is for business profile
+    // Order lookup distinguishes a missing row from a query error.
+    mockMaybeSingle.mockResolvedValueOnce({ data: historicalOrder, error: null });
+    // Business profile is required for a valid receipt.
     mockSingle.mockResolvedValueOnce({ data: { name: 'My Store' }, error: null });
 
     const jsx = await ReceiptPage({ params: Promise.resolve({ id: 'order-1' }) });

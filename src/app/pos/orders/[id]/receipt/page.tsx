@@ -39,18 +39,19 @@ export default async function ReceiptPage({ params }: Props) {
     `)
     .eq("id", orderId)
     .eq("business_id", context.businessId)
-    .single()
+    .maybeSingle()
 
-  if (error || !order) {
-    notFound()
-  }
+  if (error) throw new Error("Unable to load receipt: " + error.message)
+  if (!order) notFound()
 
   // Fetch business details
-  const { data: business } = await supabase
+  const { data: business, error: businessError } = await supabase
     .from("businesses")
     .select("name")
     .eq("id", context.businessId)
     .single()
+
+  if (businessError || !business) throw new Error("Unable to load the business receipt profile")
 
   const receiptData = {
     businessName: business?.name || "Nexora Business",

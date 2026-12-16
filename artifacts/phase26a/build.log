@@ -1,0 +1,77 @@
+
+> nexora@0.1.0 build
+> node scripts/staging-next.mjs build
+
+Staging configuration validated locally. Remote identity and migration state are not verified by this check.
+▲ Next.js 16.4.5 (Turbopack)
+- Environments: .env.local
+✓ Running next.config.ts took 204ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 12.8s
+  Running TypeScript ...
+  Finished TypeScript in 12.0s ...
+  Collecting page data using 21 workers ...
+  Generating static pages using 21 workers (0/49) ...
+  Generating static pages using 21 workers (12/49) 
+  Generating static pages using 21 workers (24/49) 
+  Generating static pages using 21 workers (36/49) 
+✓ Generating static pages using 21 workers (49/49) in 1174ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /303
+├ ○ /about
+├ ƒ /actions
+├ ƒ /alerts
+├ ƒ /ask
+├ ƒ /autopilot
+├ ƒ /autopsy
+├ ƒ /brain
+├ ƒ /changes
+├ ○ /contact
+├ ƒ /customers
+├ ƒ /dashboard
+├ ƒ /data-hub
+├ ƒ /entities
+├ ƒ /finance
+├ ƒ /forecasting
+├ ƒ /goals
+├ ○ /icon.png
+├ ƒ /intelligence
+├ ƒ /inventory
+├ ○ /investigate
+├ ○ /login
+├ ○ /onboarding
+├ ƒ /operations
+├ ƒ /pos
+├ ƒ /pos/customers
+├ ƒ /pos/expenses
+├ ƒ /pos/inventory
+├ ƒ /pos/orders
+├ ƒ /pos/orders/[id]/receipt
+├ ƒ /pos/products
+├ ƒ /pos/purchases
+├ ƒ /pos/suppliers
+├ ○ /privacy
+├ ƒ /products
+├ ƒ /profile
+├ ƒ /projects
+├ ƒ /recommendations
+├ ƒ /reports
+├ ○ /robots.txt
+├ ○ /signup
+├ ƒ /simulator
+├ ○ /sitemap.xml
+├ ƒ /suppliers
+├ ○ /terms
+└ ƒ /what-changed
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

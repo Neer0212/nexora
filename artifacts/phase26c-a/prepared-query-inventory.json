@@ -1,0 +1,11 @@
+{
+  "preparedAt": "2026-11-20T14:09:33.146Z",
+  "catalogQueries": 22,
+  "historicalQueries": 101,
+  "tenantReferenceEdges": 22,
+  "tenantGuardTables": 21,
+  "applicationRpcCalls": 16,
+  "sqlExecuted": false,
+  "staticShapeChecks": true,
+  "scope": "Owner-review templates and aggregate-view reads only; no remote/local SQL execution"
+}

@@ -1,239 +1,52 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from "vitest"
+import { saveCustomer, getCustomerHistory } from "@/app/pos/customers/actions"
+import { BIZ, RECORD, mocks, client, chain, resetPOSMocks } from "./helpers/pos-action-mocks"
 
-// Mock the modules at the top level
-vi.mock('@/lib/supabase/server', () => ({
-  createClient: vi.fn(),
-}));
-vi.mock('@/lib/workspace-data', () => ({
-  getWorkspaceContext: vi.fn(),
-}));
-vi.mock('next/cache', () => ({
-  revalidatePath: vi.fn(),
-}));
-vi.mock('next/headers', () => ({
-  cookies: vi.fn().mockResolvedValue({ getAll: () => [] }),
-}));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }))
+vi.mock("@/lib/supabase/server", async () => ({ createClient: (await import("./helpers/pos-action-mocks")).mocks.createClient }))
+vi.mock("@/lib/workspace-data", async () => ({ getWorkspaceContext: (await import("./helpers/pos-action-mocks")).mocks.getWorkspaceContext }))
 
-describe('Customer Management', () => {
-  let mockSupabase: {
-    auth: {
-      getUser: ReturnType<typeof vi.fn>;
-    };
-    from: ReturnType<typeof vi.fn>;
-    select: ReturnType<typeof vi.fn>;
-    eq: ReturnType<typeof vi.fn>;
-    order: ReturnType<typeof vi.fn>;
-    limit: ReturnType<typeof vi.fn>;
-    insert: ReturnType<typeof vi.fn>;
-    update: ReturnType<typeof vi.fn>;
-  };
-  let mockWorkspaceData: {
-    getWorkspaceContext: ReturnType<typeof vi.fn>;
-  };
+const customer = { name: "Customer", email: "person@example.com", phone: "123456", type: "Individual" as const, location: "Town", is_active: true }
 
-  beforeEach(async () => {
-    vi.resetAllMocks();
-
-    const { createClient } = await import('@/lib/supabase/server');
-    const { getWorkspaceContext } = await import('@/lib/workspace-data');
-
-    mockSupabase = {
-      auth: { getUser: vi.fn() },
-      from: vi.fn().mockReturnThis(),
-      insert: vi.fn(),
-      update: vi.fn().mockReturnThis(),
-      select: vi.fn().mockReturnThis(),
-      eq: vi.fn().mockReturnThis(),
-      order: vi.fn().mockReturnThis(),
-      limit: vi.fn(),
-    };
-    (createClient as any).mockImplementation(() => Promise.resolve(mockSupabase));
-
-    mockWorkspaceData = { getWorkspaceContext: vi.fn() };
-    (getWorkspaceContext as any).mockImplementation(() => Promise.resolve({ businessId: 'b-123' }));
-
-    delete process.env.NEXT_PUBLIC_SUPABASE_URL;
-    delete process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  });
-
-  describe('saveCustomer', () => {
-    it('creates a new customer', async () => {
-      process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://test.supabase.co';
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = 'test-key';
-
-      mockSupabase.auth.getUser.mockResolvedValue({ data: { user: { id: 'test-user-id' } } });
-      (mockWorkspaceData.getWorkspaceContext as any).mockResolvedValue({ businessId: 'b-123' });
-
-      mockSupabase.insert.mockResolvedValue({
-        data: [{ id: 'cust-123', name: 'Test Customer', email: 'test@example.com', phone: '1234567890', is_active: true }],
-        error: null
-      });
-
-      const { saveCustomer } = await import('../src/app/pos/customers/actions');
-
-      const result = await saveCustomer('b-123', {
-        name: 'Test Customer',
-        email: 'test@example.com',
-        phone: '1234567890',
-        type: 'Individual',
-        location: 'Test Location',
-        is_active: true,
-      });
-
-      expect(result.success).toBe(true);
-      expect(mockSupabase.insert).toHaveBeenCalledWith({
-        business_id: 'b-123',
-        name: 'Test Customer',
-        email: 'test@example.com',
-        phone: '1234567890',
-        type: 'Individual',
-        location: 'Test Location',
-        is_active: true,
-      });
-    });
-
-    it('updates an existing customer', async () => {
-      process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://test.supabase.co';
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = 'test-key';
-
-      mockSupabase.auth.getUser.mockResolvedValue({ data: { user: { id: 'test-user-id' } } });
-      (mockWorkspaceData.getWorkspaceContext as any).mockResolvedValue({ businessId: 'b-123' });
-
-      const mockSecondEq = vi.fn().mockResolvedValueOnce({ data: [{ id: 'cust-123' }], error: null });
-      const mockFirstEq = vi.fn().mockReturnValue({ eq: mockSecondEq });
-      mockSupabase.update.mockReturnValue({ eq: mockFirstEq });
-
-      const { saveCustomer } = await import('../src/app/pos/customers/actions');
-
-      const result = await saveCustomer('b-123', {
-        id: 'cust-123',
-        name: 'Updated Customer',
-        email: 'updated@example.com',
-        phone: '0987654321',
-        type: 'Business',
-        location: 'Updated Location',
-        is_active: false,
-      });
-
-      expect(result.success).toBe(true);
-      expect(mockSupabase.update).toHaveBeenCalledWith({
-        business_id: 'b-123',
-        name: 'Updated Customer',
-        email: 'updated@example.com',
-        phone: '0987654321',
-        type: 'Business',
-        location: 'Updated Location',
-        is_active: false,
-      });
-      expect(mockFirstEq).toHaveBeenCalledWith('id', 'cust-123');
-      expect(mockSecondEq).toHaveBeenCalledWith('business_id', 'b-123');
-    });
-
-    it('rejects invalid customer data', async () => {
-      process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://test.supabase.co';
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = 'test-key';
-
-      mockSupabase.auth.getUser.mockResolvedValue({ data: { user: { id: 'test-user-id' } } });
-      (mockWorkspaceData.getWorkspaceContext as any).mockResolvedValue({ businessId: 'b-123' });
-
-      const { saveCustomer } = await import('../src/app/pos/customers/actions');
-
-      const result = await saveCustomer('b-123', {
-        name: '',
-        email: 'invalid-email',
-        phone: '123',
-        type: 'Individual',
-        location: '',
-        is_active: true,
-      });
-
-      expect(result.success).toBe(false);
-      expect(result.error).toBe('Name is required');
-    });
-
-    it('rejects unauthorized workspace', async () => {
-      process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://test.supabase.co';
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = 'test-key';
-
-      const { saveCustomer } = await import('../src/app/pos/customers/actions');
-
-      mockSupabase.auth.getUser.mockResolvedValue({ data: { user: null } });
-      (mockWorkspaceData.getWorkspaceContext as any).mockResolvedValue({ businessId: 'b-123' });
-      mockSupabase.insert.mockResolvedValue({ data: [], error: null });
-
-      const result = await saveCustomer('wrong-business', {
-        name: 'Test Customer',
-        email: 'test@example.com',
-        phone: '1234567890',
-        type: 'Individual',
-        location: 'Test Location',
-        is_active: true,
-      });
-
-      expect(result.success).toBe(false);
-      expect(result.error).toBe('Unauthorized');
-    });
-  });
-
-  describe('getCustomerHistory', () => {
-    it('returns customer order history', async () => {
-      process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://test.supabase.co';
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = 'test-key';
-
-      mockSupabase.auth.getUser.mockResolvedValue({ data: { user: { id: 'test-user-id' } } });
-      (mockWorkspaceData.getWorkspaceContext as any).mockResolvedValue({ businessId: 'b-123' });
-
-      const mockHistory = [
-        { id: 'order-1', order_number: 'ORD-001', order_date: '2026-01-01', total_amount: 100, status: 'confirmed', payment_method: 'cash' },
-        { id: 'order-2', order_number: 'ORD-002', order_date: '2026-01-02', total_amount: 200, status: 'returned', payment_method: 'card' }
-      ];
-
-      // Build mock chain bottom-up; keep all refs so we can assert on them directly
-      const mockLimit = vi.fn().mockResolvedValueOnce({ data: mockHistory, error: null });
-      const mockOrder = vi.fn().mockReturnValue({ limit: mockLimit });
-      const mockSecondEq = vi.fn().mockReturnValue({ order: mockOrder });
-      const mockFirstEq = vi.fn().mockReturnValue({ eq: mockSecondEq });
-      const mockSelect = vi.fn().mockReturnValue({ eq: mockFirstEq });
-      mockSupabase.from = vi.fn().mockReturnValue({ select: mockSelect });
-
-      const { getCustomerHistory } = await import('../src/app/pos/customers/actions');
-      const result = await getCustomerHistory('b-123', 'cust-123');
-
-      expect(result).toEqual(mockHistory);
-      expect(mockSupabase.from).toHaveBeenCalledWith('orders');
-      expect(mockSelect).toHaveBeenCalledWith('id, order_number, order_date, total_amount, status, payment_method');
-      expect(mockFirstEq).toHaveBeenCalledWith('business_id', 'b-123');
-      expect(mockSecondEq).toHaveBeenCalledWith('customer_id', 'cust-123');
-      expect(mockOrder).toHaveBeenCalledWith('order_date', { ascending: false });
-      expect(mockLimit).toHaveBeenCalledWith(50);
-    });
-
-    it('returns empty array on error', async () => {
-      process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://test.supabase.co';
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = 'test-key';
-
-      mockSupabase.auth.getUser.mockResolvedValue({ data: { user: { id: 'test-user-id' } } });
-      (mockWorkspaceData.getWorkspaceContext as any).mockResolvedValue({ businessId: 'b-123' });
-
-      // Build mock chain bottom-up; keep all refs so we can assert on them directly
-      const mockLimit = vi.fn().mockResolvedValueOnce({ data: null, error: { message: 'Database error' } });
-      const mockOrder = vi.fn().mockReturnValue({ limit: mockLimit });
-      const mockSecondEq = vi.fn().mockReturnValue({ order: mockOrder });
-      const mockFirstEq = vi.fn().mockReturnValue({ eq: mockSecondEq });
-      const mockSelect = vi.fn().mockReturnValue({ eq: mockFirstEq });
-      mockSupabase.from = vi.fn().mockReturnValue({ select: mockSelect });
-
-      const { getCustomerHistory } = await import('../src/app/pos/customers/actions');
-      const result = await getCustomerHistory('b-123', 'cust-123');
-
-      expect(result).toEqual([]);
-      expect(mockSupabase.from).toHaveBeenCalledWith('orders');
-      expect(mockSelect).toHaveBeenCalledWith('id, order_number, order_date, total_amount, status, payment_method');
-      expect(mockFirstEq).toHaveBeenCalledWith('business_id', 'b-123');
-      expect(mockSecondEq).toHaveBeenCalledWith('customer_id', 'cust-123');
-      expect(mockOrder).toHaveBeenCalledWith('order_date', { ascending: false });
-      expect(mockLimit).toHaveBeenCalledWith(50);
-    });
-  });
-});
+describe("customer management (mocked data boundary)", () => {
+  beforeEach(() => resetPOSMocks())
+  it("creates a customer with workspace ownership", async () => {
+    expect((await saveCustomer(BIZ, customer)).success).toBe(true)
+    expect(chain.insert).toHaveBeenCalledWith({ business_id: BIZ, ...customer })
+  })
+  it("updates an existing customer and preserves inactive status", async () => {
+    expect((await saveCustomer(BIZ, { ...customer, id: RECORD, is_active: false })).success).toBe(true)
+    expect(chain.update).toHaveBeenCalledWith({ business_id: BIZ, ...customer, is_active: false })
+    expect(chain.eq).toHaveBeenCalledWith("id", RECORD)
+    expect(chain.eq).toHaveBeenCalledWith("business_id", BIZ)
+  })
+  it("rejects invalid customer data", async () => {
+    expect((await saveCustomer(BIZ, { ...customer, name: "", email: "invalid" })).error).toBe("Name is required")
+    expect(chain.insert).not.toHaveBeenCalled()
+  })
+  it("rejects unauthenticated and foreign workspaces", async () => {
+    expect((await saveCustomer("other", customer)).error).toBe("Unauthorized")
+    client.auth.getUser.mockResolvedValue({ data: { user: null } })
+    expect((await saveCustomer(BIZ, customer)).error).toBe("Unauthorized")
+    expect(chain.insert).not.toHaveBeenCalled()
+  })
+  it("returns same-tenant history", async () => {
+    const history = [{ id: RECORD, order_number: "ORD-1", total_amount: 100, order_date: "2026-01-01", status: "confirmed", payment_method: "cash" }]
+    chain.limit.mockResolvedValue({ data: history, error: null })
+    expect(await getCustomerHistory(BIZ, RECORD)).toEqual(history)
+    expect(client.from).toHaveBeenCalledWith("orders")
+    expect(chain.eq).toHaveBeenCalledWith("business_id", BIZ)
+    expect(chain.eq).toHaveBeenCalledWith("customer_id", RECORD)
+    expect(chain.limit).toHaveBeenCalledWith(50)
+  })
+  it("surfaces history errors and rejects unauthorized history", async () => {
+    chain.limit.mockResolvedValue({ data: null, error: { message: "Database error" } })
+    await expect(getCustomerHistory(BIZ, RECORD)).rejects.toThrow("Database error")
+    mocks.getWorkspaceContext.mockRejectedValue(new Error("AUTH_REQUIRED"))
+    await expect(getCustomerHistory(BIZ, RECORD)).rejects.toThrow("Unauthorized workspace")
+  })
+  it("fails if an update matched no customer", async () => {
+    chain.single.mockResolvedValue({ data: null, error: null })
+    expect((await saveCustomer(BIZ, { ...customer, id: RECORD })).success).toBe(false)
+  })
+})

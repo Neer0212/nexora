@@ -1,0 +1,19 @@
+{
+  "timestamp": "2026-11-17T05:22:18.898Z",
+  "expectedProject": "zhkvjxttphydtzpbraak",
+  "expectedOrigin": "https://zhkvjxttphydtzpbraak.supabase.co",
+  "requests": [
+    {
+      "endpoint": "/auth/v1/settings",
+      "status": "blocked",
+      "reason": "Public HTTPS request did not complete; credentials and raw errors suppressed."
+    },
+    {
+      "endpoint": "/rest/v1/",
+      "status": "blocked",
+      "reason": "Public HTTPS request did not complete; credentials and raw errors suppressed."
+    }
+  ],
+  "remoteSQLExecuted": false,
+  "publicConfigurationAccepted": true
+}

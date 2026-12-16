@@ -1,14 +1,20 @@
+// @vitest-environment jsdom
+
 /**
  * Tests for Phase 3A: Business Autopsy UI Redesign
  * Uses react-dom/server renderToStaticMarkup for deterministic rendering tests without external dependencies.
  */
 
 import React from "react"
+import { act } from "react"
+import { createRoot } from "react-dom/client"
 import { describe, it, expect, vi } from "vitest"
 import { renderToStaticMarkup } from "react-dom/server"
 
 import AutopsyView, { type AutopsyProps } from "../src/components/investigate/AutopsyView"
 import { getIndustryConfig } from "../src/lib/industries"
+
+;(globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
 // Mock next/navigation
 vi.mock("next/navigation", () => ({
@@ -226,6 +232,39 @@ describe("Phase 3A — Business Autopsy UI Redesign", () => {
     const html = renderToStaticMarkup(<AutopsyView {...emptyProps} />)
     expect(html).toContain("No significant operational anomalies detected.")
     expect(html).toContain("Return to Business Brain")
+  })
+
+  it("does not show missing or partial inventory valuation as a complete zero", async () => {
+    const unavailableProps: AutopsyProps = {
+      ...baseMockProps,
+      inventoryMetrics: {
+        ...baseMockProps.inventoryMetrics,
+        totalValue: null,
+        isPartialValuation: false,
+        items: baseMockProps.inventoryMetrics.items.map((item) => ({ ...item, unitCost: null, inventoryValue: null })),
+      },
+    }
+    const container = document.createElement("div")
+    const root = createRoot(container)
+    await act(async () => root.render(<AutopsyView {...unavailableProps} />))
+    const inventoryButton = [...container.querySelectorAll("button")].find((button) => button.textContent?.includes("Inventory"))
+    await act(async () => inventoryButton?.click())
+    expect(container.innerHTML).toContain("Unavailable (unit costs missing)")
+    expect(container.innerHTML).not.toContain("$0.00")
+    await act(async () => root.unmount())
+
+    const partialProps: AutopsyProps = {
+      ...baseMockProps,
+      inventoryMetrics: { ...baseMockProps.inventoryMetrics, isPartialValuation: true, valuationCoveragePercent: 50 },
+    }
+    const partialContainer = document.createElement("div")
+    const partialRoot = createRoot(partialContainer)
+    await act(async () => partialRoot.render(<AutopsyView {...partialProps} />))
+    const partialInventoryButton = [...partialContainer.querySelectorAll("button")].find((button) => button.textContent?.includes("Inventory"))
+    await act(async () => partialInventoryButton?.click())
+    expect(partialContainer.innerHTML).toContain("Partial ·")
+    expect(partialContainer.innerHTML).toContain("50% coverage")
+    await act(async () => partialRoot.unmount())
   })
 
   it("renders insufficient operational evidence state when variance exists without attribution data", () => {

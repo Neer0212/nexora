@@ -196,7 +196,7 @@ export default function AutopilotActionCard({
           <div>
             <span>Confidence: </span>
             <span className="font-semibold text-stone-800 dark:text-stone-200">
-              {action.confidence}%
+              {action.confidence == null ? "Uncalculated" : `${action.confidence}%`}
             </span>
           </div>
           <div>

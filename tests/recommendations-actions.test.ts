@@ -1,933 +1,219 @@
-/**
- * Tests for Nexora Recommendations Server Actions & Persistence (Phase 3E)
- */
+import { beforeEach, describe, expect, it, vi } from "vitest"
+import { getRecommendations, refreshRecommendations, updateRecommendationStatus, getRecommendationLifecycleHistory } from "@/app/recommendations/actions"
+import { mapRecommendationRow, serializeRecommendationEvaluation } from "@/lib/recommendations-persistence"
+import { reconcileRecommendations } from "@/lib/recommendations-engine"
+import * as engine from "@/lib/recommendations-engine"
+import * as workspace from "@/lib/workspace-data"
+import * as server from "@/lib/supabase/server"
+import { getIndustryConfig } from "@/lib/industries"
 
-import { describe, it, expect, vi, beforeEach } from "vitest"
-import {
-  getRecommendations,
-  updateRecommendationStatus,
-  getRecommendationLifecycleHistory,
-} from "@/app/simulator/../recommendations/actions"
-import * as workspaceDataModule from "@/lib/workspace-data"
-import * as supabaseServerModule from "@/lib/supabase/server"
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }))
+vi.mock("@/lib/workspace-data", () => ({ getWorkspaceContext: vi.fn(), getWorkspaceData: vi.fn() }))
+vi.mock("@/lib/supabase/server", () => ({ createClient: vi.fn() }))
 
-type MockWorkspaceContext = Awaited<ReturnType<typeof workspaceDataModule.getWorkspaceContext>>
-type MockWorkspaceData = Awaited<ReturnType<typeof workspaceDataModule.getWorkspaceData>>
-type MockSupabaseClient = Awaited<ReturnType<typeof supabaseServerModule.createClient>>
+const context = { userId: "user-1", userEmail: "owner@example.test", businessId: "biz-1", businessName: "Test",
+  currencyCode: "USD", role: "owner", industry: "retail" as const, businessType: null, industryConfig: getIndustryConfig("retail") }
+const row = {
+  id: "ea67058a-5d07-46fb-a129-aa0c62ae20ee", business_id: "biz-1", rule_id: "inventory-low", rule_version: "1",
+  dedupe_key: "inventory:product-1", title: "Low stock", short_description: "Restock", category: "inventory",
+  recommended_action: "Review reorder", reasoning: "Observed stock", priority: "high", priority_score: 80,
+  confidence: null, potential_impact: "Prevent stockout", impact_value: null, estimated_effort: "low",
+  affected_entities: [], evidence: { historical: { original: "unchanged" } }, status: "accepted",
+  dismissed_reason: null, completed_notes: "User note", created_at: "2026-01-01", updated_at: "2026-02-01",
+  last_evaluated_at: "2026-02-01", expires_at: null,
+}
+type DbResult = { data: unknown; error: { message: string; code?: string } | null }
+let queryResult: DbResult
+let scopeResult: DbResult
+let rpc: ReturnType<typeof vi.fn>
+let query: Record<string, ReturnType<typeof vi.fn>>
+let from: ReturnType<typeof vi.fn>
 
-// Mock next/cache
-vi.mock("next/cache", () => ({
-  revalidatePath: vi.fn(),
-}))
-
-describe("Phase 3E — Recommendations Server Actions", () => {
-  const mockContext = {
-    userId: "user-1",
-    userEmail: "owner@acme.com",
-    businessId: "biz-1",
-    businessName: "Acme Coffee",
-    currencyCode: "USD",
-    role: "owner",
-    industry: "general_retail" as const,
-    businessType: null,
-    industryConfig: {
-      id: "general_retail" as const,
-      name: "Retail",
-      shortName: "Retail",
-      navigation: {
-        operationsLabel: "Operations",
-        operationsItems: [],
-      },
-    },
+beforeEach(() => {
+  vi.restoreAllMocks()
+  vi.mocked(workspace.getWorkspaceContext).mockResolvedValue(context)
+  vi.mocked(workspace.getWorkspaceData).mockResolvedValue({ context, rows: [], datasets: [] })
+  queryResult = { data: [row], error: null }
+  scopeResult = { data: { id: row.id }, error: null }
+  query = {
+    select: vi.fn().mockReturnThis(), eq: vi.fn().mockReturnThis(), in: vi.fn().mockReturnThis(),
+    order: vi.fn().mockImplementation(() => Promise.resolve(queryResult)),
+    maybeSingle: vi.fn().mockImplementation(() => Promise.resolve(scopeResult)),
   }
+  from = vi.fn().mockReturnValue(query)
+  rpc = vi.fn().mockResolvedValue({ data: row, error: null })
+  vi.mocked(server.createClient).mockResolvedValue({ from, rpc } as unknown as Awaited<ReturnType<typeof server.createClient>>)
+})
 
-  const mockWsData = {
-    context: mockContext,
-    datasets: [],
-    rows: [],
-  }
-
-  beforeEach(() => {
-    vi.clearAllMocks()
-    vi.spyOn(workspaceDataModule, "getWorkspaceContext").mockResolvedValue(mockContext as unknown as MockWorkspaceContext)
-    vi.spyOn(workspaceDataModule, "getWorkspaceData").mockResolvedValue(mockWsData as unknown as MockWorkspaceData)
+describe("Recommendation persistence: mocked application boundary (not PostgreSQL execution)", () => {
+  it("returns persisted UUIDs, nullable confidence and original object evidence", async () => {
+    const result = await getRecommendations()
+    expect(result.success).toBe(true)
+    if (result.success) {
+      expect(result.data.recommendations[0]).toMatchObject({ id: row.id, confidence: null, evidence: [], legacyEvidence: row.evidence })
+      expect(result.data.overview.totalActive).toBe(1)
+    }
+    expect(rpc).not.toHaveBeenCalled()
+    expect(workspace.getWorkspaceData).not.toHaveBeenCalled()
   })
 
-  it("denies access when requesting another business's workspace", async () => {
-    const res = await getRecommendations(undefined, "other-biz-id")
-    expect(res.success).toBe(false)
-    if (!res.success) {
-      expect(res.error).toContain("Access denied")
-    }
+  it("does not generate or persist on an empty read", async () => {
+    queryResult.data = []
+    expect(await getRecommendations()).toMatchObject({ success: true, data: { recommendations: [] } })
+    expect(rpc).not.toHaveBeenCalled()
+    expect(workspace.getWorkspaceData).not.toHaveBeenCalled()
   })
 
-  it("evaluates and returns recommendations when database is initialized", async () => {
-    const mockSupabase = {
-      from: vi.fn().mockReturnValue({
-        select: vi.fn().mockReturnValue({
-          eq: vi.fn().mockReturnValue({
-            order: vi.fn().mockResolvedValue({
-              data: [
-                {
-                  id: "rec-1",
-                  business_id: "biz-1",
-                  rule_id: "RULE_INVENTORY_STOCKOUT_RISK_V1",
-                  rule_version: "1.0.0",
-                  dedupe_key: "RULE_INVENTORY_STOCKOUT_RISK_V1:prod:p1",
-                  title: "Urgent Reorder Required: Espresso",
-                  short_description: "3 days runway",
-                  category: "inventory",
-                  recommended_action: "Order 50 units",
-                  reasoning: "High velocity",
-                  priority: "critical",
-                  priority_score: 85,
-                  confidence: 95,
-                  potential_impact: "Avoid lost sales",
-                  impact_value: 2500,
-                  estimated_effort: "low",
-                  affected_entities: [],
-                  evidence: [],
-                  status: "pending",
-                  created_at: "2026-10-31T00:00:00Z",
-                  updated_at: "2026-10-31T00:00:00Z",
-                  last_evaluated_at: "2026-10-31T00:00:00Z",
-                },
-              ],
-              error: null,
-            }),
-          }),
-        }),
-      }),
-    }
-
-    vi.spyOn(supabaseServerModule, "createClient").mockResolvedValue(mockSupabase as unknown as MockSupabaseClient)
-
-    const res = await getRecommendations()
-    expect(res.success).toBe(true)
-    if (res.success) {
-      expect(res.data.recommendations).toHaveLength(1)
-      expect(res.data.recommendations[0].title).toBe("Urgent Reorder Required: Espresso")
-      expect(res.data.overview.criticalCount).toBe(1)
-      expect(res.data.overview.totalActive).toBe(1)
-    }
+  it("does not manufacture successful results after a database read failure", async () => {
+    queryResult = { data: null, error: { message: "table unavailable", code: "42P01" } }
+    expect(await getRecommendations()).toEqual({ success: false, error: "table unavailable", code: "42P01" })
+    expect(workspace.getWorkspaceData).not.toHaveBeenCalled()
+    expect(rpc).not.toHaveBeenCalled()
   })
 
-  it("rejects invalid status transitions", async () => {
-    const mockSupabase = {
-      from: vi.fn().mockReturnValue({
-        select: vi.fn().mockReturnValue({
-          eq: vi.fn().mockReturnValue({
-            eq: vi.fn().mockReturnValue({
-              maybeSingle: vi.fn().mockResolvedValue({
-                data: {
-                  id: "rec-1",
-                  business_id: "biz-1",
-                  status: "pending",
-                },
-                error: null,
-              }),
-            }),
-          }),
-        }),
-      }),
+  it.each(["read", "refresh", "transition", "history"])("rejects explicit foreign workspace in %s", async (operation) => {
+    const result = operation === "read" ? await getRecommendations(undefined, "foreign") :
+      operation === "refresh" ? await refreshRecommendations("foreign") :
+      operation === "history" ? await getRecommendationLifecycleHistory(row.id, "foreign") :
+      await updateRecommendationStatus({ recommendationId: row.id, newStatus: "completed", explicitBusinessId: "foreign" })
+    expect(result).toMatchObject({ success: false, error: expect.stringContaining("Access denied") })
+    expect(rpc).not.toHaveBeenCalled()
+    expect(from).not.toHaveBeenCalled()
+  })
+
+  it("submits generated fields only and uses authoritative refreshed records", async () => {
+    const fresh = { ...mapRecommendationRow(row), id: "synthetic", status: "completed" as const, completedNotes: "must not send" }
+    vi.spyOn(engine, "evaluateAllRecommendations").mockReturnValue([fresh])
+    rpc.mockResolvedValue({ data: [row], error: null })
+    const result = await refreshRecommendations()
+    expect(workspace.getWorkspaceData).toHaveBeenCalledWith({ strict: true })
+    const [name, args] = rpc.mock.calls[0]
+    expect(name).toBe("refresh_recommendations")
+    expect(args.p_business_id).toBe(context.businessId)
+    expect(args.p_recommendations[0]).toEqual(serializeRecommendationEvaluation(fresh))
+    for (const field of ["id", "business_id", "status", "created_at", "updated_at", "dismissed_reason", "completed_notes"]) {
+      expect(args.p_recommendations[0]).not.toHaveProperty(field)
     }
+    expect(result).toMatchObject({ success: true, data: { recommendations: [expect.objectContaining({
+      id: row.id, status: "accepted", completedNotes: "User note", confidence: null, legacyEvidence: row.evidence,
+    })] } })
+    expect(from).not.toHaveBeenCalled()
+  })
 
-    vi.spyOn(supabaseServerModule, "createClient").mockResolvedValue(mockSupabase as unknown as MockSupabaseClient)
+  it("propagates failed refresh writes instead of returning synthetic records", async () => {
+    rpc.mockResolvedValue({ data: null, error: { message: "permission denied", code: "42501" } })
+    expect(await refreshRecommendations()).toEqual({ success: false, error: "permission denied", code: "42501" })
+  })
 
-    // Cannot transition directly from 'pending' to 'completed' without accepting or in_progress
-    const res = await updateRecommendationStatus({
-      recommendationId: "rec-1",
-      newStatus: "completed",
+  it("rejects malformed refresh responses", async () => {
+    rpc.mockResolvedValue({ data: null, error: null })
+    expect(await refreshRecommendations()).toMatchObject({ success: false, error: expect.stringContaining("no records") })
+  })
+
+  it("fails generation before persistence when operational inputs are unavailable", async () => {
+    vi.mocked(workspace.getWorkspaceData).mockRejectedValue(new Error("Inventory unavailable"))
+    expect(await refreshRecommendations()).toEqual({ success: false, error: "Inventory unavailable" })
+    expect(rpc).not.toHaveBeenCalled()
+  })
+
+  it("rejects a workspace switch while loading source data", async () => {
+    vi.mocked(workspace.getWorkspaceData).mockResolvedValue({ context: { ...context, businessId: "foreign" }, rows: [], datasets: [] })
+    expect(await refreshRecommendations()).toMatchObject({ success: false, error: expect.stringContaining("Workspace changed") })
+    expect(rpc).not.toHaveBeenCalled()
+  })
+
+  it.each(["accepted", "in_progress", "dismissed", "completed"] as const)("delegates %s to atomic RPC without actor/from-state spoofing", async (newStatus) => {
+    rpc.mockResolvedValue({ data: { ...row, status: newStatus }, error: null })
+    const input = { recommendationId: row.id, newStatus, notes: "Operator notes", actorId: "spoofed", fromStatus: "spoofed" }
+    expect(await updateRecommendationStatus(input)).toMatchObject({ success: true, data: { status: newStatus } })
+    expect(query.eq).toHaveBeenCalledWith("business_id", context.businessId)
+    expect(rpc).toHaveBeenCalledWith("transition_recommendation_status", {
+      p_recommendation_id: row.id, p_new_status: newStatus, p_notes: "Operator notes",
     })
-
-    expect(res.success).toBe(false)
-    if (!res.success) {
-      expect(res.error).toContain("Invalid status transition")
-    }
+    expect(from).toHaveBeenCalledTimes(1)
+    expect(from).not.toHaveBeenCalledWith("recommendation_lifecycle_events")
   })
 
-  it("updates status and creates an audit lifecycle event on valid transition", async () => {
-    const updateSpy = vi.fn().mockReturnValue({
-      eq: vi.fn().mockReturnValue({
-        eq: vi.fn().mockReturnValue({
-          select: vi.fn().mockReturnValue({
-            single: vi.fn().mockResolvedValue({
-              data: {
-                id: "rec-1",
-                business_id: "biz-1",
-                rule_id: "RULE_INVENTORY_STOCKOUT_RISK_V1",
-                rule_version: "1.0.0",
-                dedupe_key: "RULE_INVENTORY_STOCKOUT_RISK_V1:prod:p1",
-                title: "Urgent Reorder Required: Espresso",
-                short_description: "3 days runway",
-                category: "inventory",
-                recommended_action: "Order 50 units",
-                reasoning: "High velocity",
-                priority: "critical",
-                priority_score: 85,
-                confidence: 95,
-                potential_impact: "Avoid lost sales",
-                impact_value: 2500,
-                estimated_effort: "low",
-                affected_entities: [],
-                evidence: [],
-                status: "accepted",
-                created_at: "2026-10-31T00:00:00Z",
-                updated_at: "2026-10-31T01:00:00Z",
-                last_evaluated_at: "2026-10-31T00:00:00Z",
-              },
-              error: null,
-            }),
-          }),
-        }),
-      }),
-    })
-
-    const insertEventSpy = vi.fn().mockResolvedValue({ error: null })
-
-    const mockSupabase = {
-      from: vi.fn((table: string) => {
-        if (table === "recommendations") {
-          return {
-            select: vi.fn().mockReturnValue({
-              eq: vi.fn().mockReturnValue({
-                eq: vi.fn().mockReturnValue({
-                  maybeSingle: vi.fn().mockResolvedValue({
-                    data: {
-                      id: "rec-1",
-                      business_id: "biz-1",
-                      status: "pending",
-                    },
-                    error: null,
-                  }),
-                }),
-              }),
-            }),
-            update: updateSpy,
-          }
-        }
-        if (table === "recommendation_lifecycle_events") {
-          return {
-            insert: insertEventSpy,
-          }
-        }
-        return {}
-      }),
-    }
-
-    vi.spyOn(supabaseServerModule, "createClient").mockResolvedValue(mockSupabase as unknown as MockSupabaseClient)
-
-    const res = await updateRecommendationStatus({
-      recommendationId: "rec-1",
-      newStatus: "accepted",
-      notes: "Reviewed and approved by owner",
-    })
-
-    expect(res.success).toBe(true)
-    if (res.success) {
-      expect(res.data.status).toBe("accepted")
-    }
-    expect(insertEventSpy).toHaveBeenCalledWith(
-      expect.objectContaining({
-        recommendation_id: "rec-1",
-        from_status: "pending",
-        to_status: "accepted",
-        notes: "Reviewed and approved by owner",
-      })
-    )
+  it.each(["Invalid status transition", "Already in status", "Audit event insertion failed", "Permission denied"])("propagates SQL rejection: %s", async (message) => {
+    rpc.mockResolvedValue({ data: null, error: { message, code: "P0001" } })
+    expect(await updateRecommendationStatus({ recommendationId: row.id, newStatus: "completed" })).toEqual({ success: false, error: message, code: "P0001" })
+    expect(from).toHaveBeenCalledTimes(1)
   })
 
-  it("fetches lifecycle history for a recommendation", async () => {
-    const mockSupabase = {
-      from: vi.fn().mockReturnValue({
-        select: vi.fn().mockReturnValue({
-          eq: vi.fn().mockReturnValue({
-            eq: vi.fn().mockReturnValue({
-              order: vi.fn().mockResolvedValue({
-                data: [
-                  {
-                    id: "event-1",
-                    recommendation_id: "rec-1",
-                    business_id: "biz-1",
-                    from_status: "pending",
-                    to_status: "accepted",
-                    actor_id: "user-1",
-                    notes: "Authorized for execution",
-                    created_at: "2026-10-31T01:00:00Z",
-                  },
-                ],
-                error: null,
-              }),
-            }),
-          }),
-        }),
-      }),
-    }
+  it("denies IDs outside the active workspace before invoking a mutation", async () => {
+    scopeResult.data = null
+    expect(await updateRecommendationStatus({ recommendationId: row.id, newStatus: "accepted" })).toMatchObject({ success: false })
+    expect(rpc).not.toHaveBeenCalled()
+  })
 
-    vi.spyOn(supabaseServerModule, "createClient").mockResolvedValue(mockSupabase as unknown as MockSupabaseClient)
+  it("propagates scope lookup errors and missing transition results", async () => {
+    scopeResult.error = { message: "lookup failed" }
+    expect(await updateRecommendationStatus({ recommendationId: row.id, newStatus: "accepted" })).toMatchObject({ success: false, error: "lookup failed" })
+    expect(rpc).not.toHaveBeenCalled()
+    scopeResult.error = null
+    rpc.mockResolvedValue({ data: null, error: null })
+    expect(await updateRecommendationStatus({ recommendationId: row.id, newStatus: "accepted" })).toMatchObject({ success: false, error: expect.stringContaining("no record") })
+  })
 
-    const res = await getRecommendationLifecycleHistory("rec-1")
-    expect(res.success).toBe(true)
-    if (res.success) {
-      expect(res.data).toHaveLength(1)
-      expect(res.data[0].toStatus).toBe("accepted")
-      expect(res.data[0].notes).toBe("Authorized for execution")
+  it("requires the RPC in every environment", async () => {
+    vi.mocked(server.createClient).mockResolvedValue({ from } as unknown as Awaited<ReturnType<typeof server.createClient>>)
+    expect(await updateRecommendationStatus({ recommendationId: row.id, newStatus: "accepted" })).toMatchObject({ success: false, error: expect.stringContaining("RPC is unavailable") })
+    expect(from).not.toHaveBeenCalled()
+  })
+
+  it("surfaces history query failure and preserves recorded audit actor", async () => {
+    queryResult = { data: null, error: { message: "audit unavailable" } }
+    expect(await getRecommendationLifecycleHistory(row.id)).toMatchObject({ success: false, error: "audit unavailable" })
+    queryResult = { data: [{ id: "event-1", recommendation_id: row.id, business_id: "biz-1", from_status: "pending", to_status: "accepted", actor_id: "actor-1", created_at: "2026-01-01" }], error: null }
+    expect(await getRecommendationLifecycleHistory(row.id)).toMatchObject({ success: true, data: [expect.objectContaining({ actorId: "actor-1" })] })
+  })
+
+  it.each(["member", "viewer", "manager", "staff"])("denies %s governance writes before SQL", async (role) => {
+    vi.mocked(workspace.getWorkspaceContext).mockResolvedValue({ ...context, role })
+    expect(await refreshRecommendations()).toMatchObject({ success: false, error: expect.stringContaining("Permission denied") })
+    expect(await updateRecommendationStatus({ recommendationId: row.id, newStatus: "accepted" })).toMatchObject({ success: false })
+    expect(rpc).not.toHaveBeenCalled()
+    expect(from).not.toHaveBeenCalled()
+  })
+
+  it.each(["owner", "admin"])("allows %s to request refresh", async (role) => {
+    vi.mocked(workspace.getWorkspaceContext).mockResolvedValue({ ...context, role })
+    rpc.mockResolvedValue({ data: [], error: null })
+    expect(await refreshRecommendations()).toMatchObject({ success: true })
+  })
+
+  it("propagates authentication errors without SQL access", async () => {
+    vi.mocked(workspace.getWorkspaceContext).mockRejectedValue(new Error("AUTH_REQUIRED"))
+    expect(await getRecommendations()).toEqual({ success: false, error: "AUTH_REQUIRED" })
+    expect(await refreshRecommendations()).toEqual({ success: false, error: "AUTH_REQUIRED" })
+    expect(from).not.toHaveBeenCalled()
+    expect(rpc).not.toHaveBeenCalled()
+  })
+
+  it("round-trips empty and nested historical evidence objects without inventing confidence", () => {
+    for (const evidence of [{}, row.evidence]) {
+      const record = mapRecommendationRow({ ...row, evidence })
+      expect(serializeRecommendationEvaluation(record).evidence).toEqual(evidence)
+      expect(record.confidence).toBeNull()
     }
   })
 
-  it("rejects invalid transition from dismissed directly to in_progress", async () => {
-    const mockSupabase = {
-      from: vi.fn().mockReturnValue({
-        select: vi.fn().mockReturnValue({
-          eq: vi.fn().mockReturnValue({
-            eq: vi.fn().mockReturnValue({
-              maybeSingle: vi.fn().mockResolvedValue({
-                data: {
-                  id: "rec-dismissed",
-                  business_id: "biz-1",
-                  status: "dismissed",
-                },
-                error: null,
-              }),
-            }),
-          }),
-        }),
-      }),
-    }
-
-    vi.spyOn(supabaseServerModule, "createClient").mockResolvedValue(mockSupabase as unknown as MockSupabaseClient)
-
-    const res = await updateRecommendationStatus({
-      recommendationId: "rec-dismissed",
-      newStatus: "in_progress",
-    })
-
-    expect(res.success).toBe(false)
-    if (!res.success) {
-      expect(res.error).toContain("Invalid status transition")
-    }
+  it("reconciliation preserves historical evidence, null confidence and unmatched pending rows", () => {
+    const persisted = mapRecommendationRow(row)
+    const pending = { ...persisted, id: "pending", dedupeKey: "other", status: "pending" as const }
+    const refreshed = { ...persisted, id: "fresh", confidence: 90, legacyEvidence: null, completedNotes: null }
+    const result = reconcileRecommendations([persisted, pending], [refreshed])
+    expect(result).toContainEqual(expect.objectContaining({ id: persisted.id, confidence: null, legacyEvidence: row.evidence, completedNotes: "User note" }))
+    expect(result).toContainEqual(pending)
   })
-
-  it("rejects updating recommendation when explicit business ID does not match active workspace", async () => {
-    const res = await updateRecommendationStatus({
-      recommendationId: "rec-1",
-      newStatus: "accepted",
-      explicitBusinessId: "foreign-biz-999",
-    })
-
-    expect(res.success).toBe(false)
-    if (!res.success) {
-      expect(res.error).toContain("Access denied")
-    }
-  })
-
-  it("returns not found error when recommendation does not exist in business workspace", async () => {
-    const mockSupabase = {
-      from: vi.fn().mockReturnValue({
-        select: vi.fn().mockReturnValue({
-          eq: vi.fn().mockReturnValue({
-            eq: vi.fn().mockReturnValue({
-              maybeSingle: vi.fn().mockResolvedValue({
-                data: null,
-                error: null,
-              }),
-            }),
-          }),
-        }),
-      }),
-    }
-
-    vi.spyOn(supabaseServerModule, "createClient").mockResolvedValue(mockSupabase as unknown as MockSupabaseClient)
-
-    const res = await updateRecommendationStatus({
-      recommendationId: "rec-missing",
-      newStatus: "accepted",
-    })
-
-    expect(res.success).toBe(false)
-    if (!res.success) {
-      expect(res.error).toContain("Recommendation not found or access denied")
-    }
-  })
-
-  it("enforces that actor_id in lifecycle event is server-authoritative from context and cannot be spoofed", async () => {
-    const insertEventSpy = vi.fn().mockResolvedValue({ error: null })
-    const updateSpy = vi.fn().mockReturnValue({
-      eq: vi.fn().mockReturnValue({
-        eq: vi.fn().mockReturnValue({
-          select: vi.fn().mockReturnValue({
-            single: vi.fn().mockResolvedValue({
-              data: {
-                id: "rec-1",
-                business_id: "biz-1",
-                status: "in_progress",
-              },
-              error: null,
-            }),
-          }),
-        }),
-      }),
-    })
-
-    const mockSupabase = {
-      from: vi.fn().mockImplementation((table: string) => {
-        if (table === "recommendations") {
-          return {
-            select: vi.fn().mockReturnValue({
-              eq: vi.fn().mockReturnValue({
-                eq: vi.fn().mockReturnValue({
-                  maybeSingle: vi.fn().mockResolvedValue({
-                    data: {
-                      id: "rec-1",
-                      business_id: "biz-1",
-                      status: "accepted",
-                    },
-                    error: null,
-                  }),
-                }),
-              }),
-            }),
-            update: updateSpy,
-          }
-        }
-        if (table === "recommendation_lifecycle_events") {
-          return {
-            insert: insertEventSpy,
-          }
-        }
-        return {}
-      }),
-    }
-
-    vi.spyOn(supabaseServerModule, "createClient").mockResolvedValue(mockSupabase as unknown as MockSupabaseClient)
-
-    const res = await updateRecommendationStatus({
-      recommendationId: "rec-1",
-      newStatus: "in_progress",
-      notes: "Starting implementation",
-    })
-
-    expect(res.success).toBe(true)
-    // Server Action MUST bind actor_id strictly to mockContext.userId ("user-1")
-    expect(insertEventSpy).toHaveBeenCalledWith(
-      expect.objectContaining({
-        recommendation_id: "rec-1",
-        business_id: "biz-1",
-        actor_id: "user-1",
-        from_status: "accepted",
-        to_status: "in_progress",
-      })
-    )
-  })
-
-  it("rejects fabricated transition from completed to dismissed", async () => {
-    const mockSupabase = {
-      from: vi.fn().mockReturnValue({
-        select: vi.fn().mockReturnValue({
-          eq: vi.fn().mockReturnValue({
-            eq: vi.fn().mockReturnValue({
-              maybeSingle: vi.fn().mockResolvedValue({
-                data: {
-                  id: "rec-done",
-                  business_id: "biz-1",
-                  status: "completed",
-                },
-                error: null,
-              }),
-            }),
-          }),
-        }),
-      }),
-    }
-
-    vi.spyOn(supabaseServerModule, "createClient").mockResolvedValue(mockSupabase as unknown as MockSupabaseClient)
-
-    const res = await updateRecommendationStatus({
-      recommendationId: "rec-done",
-      newStatus: "dismissed",
-    })
-
-    expect(res.success).toBe(false)
-    if (!res.success) {
-      expect(res.error).toContain("Invalid status transition")
-    }
-  })
-
-  describe("Phase 3E — Lifecycle Audit Event Integrity & Database Transition Security", () => {
-    it("prevents fabricated from_status by delegating state transition to database RPC with row-locked old status", async () => {
-      const rpcSpy = vi.fn().mockResolvedValue({
-        data: {
-          id: "rec-1",
-          business_id: "biz-1",
-          rule_id: "RULE_INVENTORY_STOCKOUT_RISK_V1",
-          rule_version: "1.0.0",
-          dedupe_key: "RULE_INVENTORY_STOCKOUT_RISK_V1:prod:p1",
-          title: "Urgent Reorder Required: Espresso",
-          short_description: "3 days runway",
-          category: "inventory",
-          recommended_action: "Order 50 units",
-          reasoning: "High velocity",
-          priority: "critical",
-          priority_score: 85,
-          confidence: 95,
-          potential_impact: "Avoid lost sales",
-          impact_value: 2500,
-          estimated_effort: "low",
-          affected_entities: [],
-          evidence: [],
-          status: "accepted",
-          created_at: "2026-10-31T00:00:00Z",
-          updated_at: "2026-10-31T01:00:00Z",
-          last_evaluated_at: "2026-10-31T00:00:00Z",
-        },
-        error: null,
-      })
-
-      const mockSupabase = {
-        rpc: rpcSpy,
-      }
-
-      vi.spyOn(supabaseServerModule, "createClient").mockResolvedValue(mockSupabase as unknown as MockSupabaseClient)
-
-      // Caller attempts to transition status; cannot supply or forge from_status
-      const res = await updateRecommendationStatus({
-        recommendationId: "rec-1",
-        newStatus: "accepted",
-        notes: "Approved plan",
-      })
-
-      expect(res.success).toBe(true)
-      // RPC only accepts recommendation ID, new status, and notes. from_status is strictly row-locked in DB.
-      expect(rpcSpy).toHaveBeenCalledWith("transition_recommendation_status", {
-        p_recommendation_id: "rec-1",
-        p_new_status: "accepted",
-        p_notes: "Approved plan",
-      })
-    })
-
-    it("rejects transition when to_status matches current status (no state transition occurred)", async () => {
-      const mockSupabase = {
-        from: vi.fn().mockReturnValue({
-          select: vi.fn().mockReturnValue({
-            eq: vi.fn().mockReturnValue({
-              eq: vi.fn().mockReturnValue({
-                maybeSingle: vi.fn().mockResolvedValue({
-                  data: {
-                    id: "rec-pending",
-                    business_id: "biz-1",
-                    status: "pending",
-                  },
-                  error: null,
-                }),
-              }),
-            }),
-          }),
-        }),
-      }
-
-      vi.spyOn(supabaseServerModule, "createClient").mockResolvedValue(mockSupabase as unknown as MockSupabaseClient)
-
-      // Attempting to transition from pending to pending
-      const res = await updateRecommendationStatus({
-        recommendationId: "rec-pending",
-        newStatus: "pending",
-      })
-
-      expect(res.success).toBe(false)
-      if (!res.success) {
-        expect(res.error).toContain('already in status "pending"')
-      }
-    })
-
-    it("prevents actor spoofing by strictly deriving actor from authenticated session context", async () => {
-      const insertEventSpy = vi.fn().mockResolvedValue({ error: null })
-      const updateSpy = vi.fn().mockReturnValue({
-        eq: vi.fn().mockReturnValue({
-          eq: vi.fn().mockReturnValue({
-            select: vi.fn().mockReturnValue({
-              single: vi.fn().mockResolvedValue({
-                data: {
-                  id: "rec-1",
-                  business_id: "biz-1",
-                  status: "accepted",
-                },
-                error: null,
-              }),
-            }),
-          }),
-        }),
-      })
-
-      const mockSupabase = {
-        from: vi.fn().mockImplementation((table: string) => {
-          if (table === "recommendations") {
-            return {
-              select: vi.fn().mockReturnValue({
-                eq: vi.fn().mockReturnValue({
-                  eq: vi.fn().mockReturnValue({
-                    maybeSingle: vi.fn().mockResolvedValue({
-                      data: {
-                        id: "rec-1",
-                        business_id: "biz-1",
-                        status: "pending",
-                      },
-                      error: null,
-                    }),
-                  }),
-                }),
-              }),
-              update: updateSpy,
-            }
-          }
-          if (table === "recommendation_lifecycle_events") {
-            return {
-              insert: insertEventSpy,
-            }
-          }
-          return {}
-        }),
-      }
-
-      vi.spyOn(supabaseServerModule, "createClient").mockResolvedValue(mockSupabase as unknown as MockSupabaseClient)
-
-      const res = await updateRecommendationStatus({
-        recommendationId: "rec-1",
-        newStatus: "accepted",
-      })
-
-      expect(res.success).toBe(true)
-      // Actor ID must equal mockContext.userId ("user-1"), never client-provided spoof
-      expect(insertEventSpy).toHaveBeenCalledWith(
-        expect.objectContaining({
-          actor_id: "user-1",
-        })
-      )
-    })
-
-    it("rejects cross-business transition when database RPC reports workspace boundary denial", async () => {
-      const rpcSpy = vi.fn().mockResolvedValue({
-        data: null,
-        error: { message: "Access denied to recommendation workspace." },
-      })
-
-      const mockSupabase = {
-        rpc: rpcSpy,
-      }
-
-      vi.spyOn(supabaseServerModule, "createClient").mockResolvedValue(mockSupabase as unknown as MockSupabaseClient)
-
-      const res = await updateRecommendationStatus({
-        recommendationId: "rec-foreign-1",
-        newStatus: "accepted",
-      })
-
-      expect(res.success).toBe(false)
-      if (!res.success) {
-        expect(res.error).toBe("Access denied to recommendation workspace.")
-      }
-    })
-
-    it("rejects invalid status transitions in the state machine (e.g. completed directly to dismissed)", async () => {
-      const rpcSpy = vi.fn().mockResolvedValue({
-        data: null,
-        error: { message: 'Invalid status transition from "completed" to "dismissed".' },
-      })
-
-      const mockSupabase = {
-        rpc: rpcSpy,
-      }
-
-      vi.spyOn(supabaseServerModule, "createClient").mockResolvedValue(mockSupabase as unknown as MockSupabaseClient)
-
-      const res = await updateRecommendationStatus({
-        recommendationId: "rec-completed-1",
-        newStatus: "dismissed",
-      })
-
-      expect(res.success).toBe(false)
-      if (!res.success) {
-        expect(res.error).toContain('Invalid status transition from "completed" to "dismissed"')
-      }
-    })
-
-    it("executes valid transition atomically and creates exactly one corresponding lifecycle event", async () => {
-      let rpcCallCount = 0
-      const rpcSpy = vi.fn().mockImplementation(() => {
-        rpcCallCount++
-        return Promise.resolve({
-          data: {
-            id: "rec-1",
-            business_id: "biz-1",
-            rule_id: "RULE_INVENTORY_STOCKOUT_RISK_V1",
-            rule_version: "1.0.0",
-            dedupe_key: "RULE_INVENTORY_STOCKOUT_RISK_V1:prod:p1",
-            title: "Urgent Reorder Required: Espresso",
-            short_description: "3 days runway",
-            category: "inventory",
-            recommended_action: "Order 50 units",
-            reasoning: "High velocity",
-            priority: "critical",
-            priority_score: 85,
-            confidence: 95,
-            potential_impact: "Avoid lost sales",
-            impact_value: 2500,
-            estimated_effort: "low",
-            affected_entities: [],
-            evidence: [],
-            status: "in_progress",
-            created_at: "2026-10-31T00:00:00Z",
-            updated_at: "2026-10-31T02:00:00Z",
-            last_evaluated_at: "2026-10-31T00:00:00Z",
-          },
-          error: null,
-        })
-      })
-
-      const mockSupabase = {
-        rpc: rpcSpy,
-      }
-
-      vi.spyOn(supabaseServerModule, "createClient").mockResolvedValue(mockSupabase as unknown as MockSupabaseClient)
-
-      const res = await updateRecommendationStatus({
-        recommendationId: "rec-1",
-        newStatus: "in_progress",
-        notes: "Work started on purchase order",
-      })
-
-      expect(res.success).toBe(true)
-      expect(rpcCallCount).toBe(1)
-      if (res.success) {
-        expect(res.data.status).toBe("in_progress")
-      }
-    })
-
-    it("rejects concurrent or repeated transitions when current state has already moved", async () => {
-      const rpcSpy = vi.fn().mockResolvedValue({
-        data: null,
-        error: { message: 'Recommendation is already in status "accepted". No state transition occurred.' },
-      })
-
-      const mockSupabase = {
-        rpc: rpcSpy,
-      }
-
-      vi.spyOn(supabaseServerModule, "createClient").mockResolvedValue(mockSupabase as unknown as MockSupabaseClient)
-
-      const res = await updateRecommendationStatus({
-        recommendationId: "rec-1",
-        newStatus: "accepted",
-      })
-
-      expect(res.success).toBe(false)
-      if (!res.success) {
-        expect(res.error).toContain('Recommendation is already in status "accepted"')
-      }
-    })
-
-    it("reverts recommendation status update if lifecycle event insertion fails (guaranteeing transaction atomicity)", async () => {
-      const revertSpy = vi.fn().mockReturnValue({
-        eq: vi.fn().mockReturnValue({
-          eq: vi.fn().mockResolvedValue({ data: null, error: null }),
-        }),
-      })
-
-      const updateSpy = vi.fn().mockReturnValue({
-        eq: vi.fn().mockReturnValue({
-          eq: vi.fn().mockReturnValue({
-            select: vi.fn().mockReturnValue({
-              single: vi.fn().mockResolvedValue({
-                data: {
-                  id: "rec-1",
-                  business_id: "biz-1",
-                  status: "accepted",
-                },
-                error: null,
-              }),
-            }),
-          }),
-        }),
-      })
-
-      const insertEventSpy = vi.fn().mockResolvedValue({
-        data: null,
-        error: { message: "violates foreign key constraint recommendation_lifecycle_events_rec_biz_fkey" },
-      })
-
-      let updateCalls = 0
-      const mockSupabase = {
-        from: vi.fn().mockImplementation((table: string) => {
-          if (table === "recommendations") {
-            return {
-              select: vi.fn().mockReturnValue({
-                eq: vi.fn().mockReturnValue({
-                  eq: vi.fn().mockReturnValue({
-                    maybeSingle: vi.fn().mockResolvedValue({
-                      data: {
-                        id: "rec-1",
-                        business_id: "biz-1",
-                        status: "pending",
-                      },
-                      error: null,
-                    }),
-                  }),
-                }),
-              }),
-              update: (...args: unknown[]) => {
-                updateCalls++
-                if (updateCalls === 1) {
-                  return updateSpy(...args)
-                }
-                return revertSpy(...args)
-              },
-            }
-          }
-          if (table === "recommendation_lifecycle_events") {
-            return {
-              insert: insertEventSpy,
-            }
-          }
-          return {}
-        }),
-      }
-
-      vi.spyOn(supabaseServerModule, "createClient").mockResolvedValue(mockSupabase as unknown as MockSupabaseClient)
-
-      const res = await updateRecommendationStatus({
-        recommendationId: "rec-1",
-        newStatus: "accepted",
-      })
-
-      expect(res.success).toBe(false)
-      if (!res.success) {
-        expect(res.error).toContain("Failed to record lifecycle audit event")
-        expect(res.error).toContain("Status update reverted")
-      }
-      // Revert update was executed to restore previous status ('pending')
-      expect(revertSpy).toHaveBeenCalledWith(
-        expect.objectContaining({
-          status: "pending",
-        })
-      )
-    })
-  })
-
-  describe("Phase 3E — RPC Privilege & Status-Guard Security Audit", () => {
-    it("rejects direct status update when RPC is unavailable in production (prevents silent non-atomic fallback)", async () => {
-      const originalNodeEnv = process.env.NODE_ENV
-      try {
-        // @ts-expect-error mutating NODE_ENV for test
-        process.env.NODE_ENV = "production"
-
-        const mockSupabase = {
-          from: vi.fn(),
-          // rpc is completely absent
-        }
-
-        vi.spyOn(supabaseServerModule, "createClient").mockResolvedValue(mockSupabase as unknown as MockSupabaseClient)
-
-        const res = await updateRecommendationStatus({
-          recommendationId: "rec-1",
-          newStatus: "accepted",
-        })
-
-        expect(res.success).toBe(false)
-        if (!res.success) {
-          expect(res.error).toContain("Database transition RPC is unavailable")
-        }
-      } finally {
-        // @ts-expect-error restoring NODE_ENV
-        process.env.NODE_ENV = originalNodeEnv
-      }
-    })
-
-    it("surfaces database-level permission denied error if unauthorized role attempts RPC execution", async () => {
-      const mockSupabase = {
-        rpc: vi.fn().mockResolvedValue({
-          data: null,
-          error: { message: "permission denied for function transition_recommendation_status" },
-        }),
-      }
-
-      vi.spyOn(supabaseServerModule, "createClient").mockResolvedValue(mockSupabase as unknown as MockSupabaseClient)
-
-      const res = await updateRecommendationStatus({
-        recommendationId: "rec-1",
-        newStatus: "accepted",
-      })
-
-      expect(res.success).toBe(false)
-      if (!res.success) {
-        expect(res.error).toBe("permission denied for function transition_recommendation_status")
-      }
-    })
-
-    it("surfaces database-level authentication required error for unauthenticated RPC execution", async () => {
-      const mockSupabase = {
-        rpc: vi.fn().mockResolvedValue({
-          data: null,
-          error: { message: "Authentication required." },
-        }),
-      }
-
-      vi.spyOn(supabaseServerModule, "createClient").mockResolvedValue(mockSupabase as unknown as MockSupabaseClient)
-
-      const res = await updateRecommendationStatus({
-        recommendationId: "rec-1",
-        newStatus: "accepted",
-      })
-
-      expect(res.success).toBe(false)
-      if (!res.success) {
-        expect(res.error).toBe("Authentication required.")
-      }
-    })
-
-    it("verifies static SQL migration 0018 schema grants, execution privileges, search_path, and immutability guards", async () => {
-      const fs = await import("fs")
-      const path = await import("path")
-      const migrationSql = fs.readFileSync(
-        path.join(process.cwd(), "supabase/migrations/0018_recommendations.sql"),
-        "utf8"
-      )
-
-      // 1. Verify search_path is safe and fixed
-      expect(migrationSql).toContain("SET search_path = pg_catalog, public, pg_temp")
-
-      // 2. Verify EXECUTE privilege is revoked from PUBLIC and anon, granted only to authenticated
-      expect(migrationSql).toMatch(
-        /REVOKE ALL ON FUNCTION public\.transition_recommendation_status\([^)]*\) FROM PUBLIC;/
-      )
-      expect(migrationSql).toMatch(
-        /REVOKE ALL ON FUNCTION public\.transition_recommendation_status\([^)]*\) FROM anon;/
-      )
-      expect(migrationSql).toMatch(
-        /GRANT EXECUTE ON FUNCTION public\.transition_recommendation_status\([^)]*\) TO authenticated;/
-      )
-
-      // 3. Verify status, dismissed_reason, and completed_notes are excluded from direct UPDATE grants
-      const grantUpdateMatch = migrationSql.match(/GRANT UPDATE \(([\s\S]*?)\) ON public\.recommendations TO authenticated;/i)
-      expect(grantUpdateMatch).toBeTruthy()
-      if (grantUpdateMatch) {
-        const grantedColumns = grantUpdateMatch[1]
-          .split(",")
-          .map((c) => c.trim().toLowerCase())
-        expect(grantedColumns).not.toContain("status")
-        expect(grantedColumns).not.toContain("dismissed_reason")
-        expect(grantedColumns).not.toContain("completed_notes")
-        expect(grantedColumns).toContain("title")
-        expect(grantedColumns).toContain("priority_score")
-      }
-
-      // 4. Verify immutability trigger blocks direct updates by authenticated/anon roles
-      expect(migrationSql).toContain("current_user IN ('authenticated', 'anon')")
-      expect(migrationSql).toContain("Recommendation status and lifecycle notes cannot be updated directly")
-
-      // 5. Verify immutability trigger checks transaction session guard
-      expect(migrationSql).toContain("current_setting('nexora.allow_status_update', true)")
-
-      // 6. Verify transition function resets the guard immediately after updating
-      expect(migrationSql).toContain("set_config('nexora.allow_status_update', 'false', true)")
-    })
+})
+
+describe("Generated financial serialization", () => {
+  it("normalizes fresh calculated money to the database scale without modifying historical source objects", () => {
+    const record = { ...mapRecommendationRow(row), impactValue: 0.1 + 0.2 }
+    expect(serializeRecommendationEvaluation(record).impact_value).toBe(0.3)
+    expect(record.impactValue).toBe(0.1 + 0.2)
+    expect(serializeRecommendationEvaluation(record).evidence).toBe(record.legacyEvidence)
+    expect(() => serializeRecommendationEvaluation({ ...record, impactValue: Infinity })).toThrow("invalid numeric")
   })
 })

@@ -1,0 +1,15 @@
+{
+  "args": [
+    "node_modules/vitest/vitest.mjs",
+    "run",
+    "--config",
+    "scripts/phase26b/vitest.config.mts",
+    "--reporter=json",
+    "--outputFile=artifacts/phase26b/vitest.json"
+  ],
+  "code": 0,
+  "started": "2026-11-17T05:20:51.086Z",
+  "finished": "2026-11-17T05:21:04.741Z",
+  "stdout": "JSON report written to C:/Users/Neer/Desktop/Projects/nexora/artifacts/phase26b/vitest.json\n",
+  "stderr": "(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:\n  - import \"../../vitest.config\" without a file extension (scripts/phase26b/vitest.config.mts:2:22). Add the file extension\n  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `\"type\": \"module\"` in the closest package.json\nSet `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.\n"
+}

@@ -43,7 +43,8 @@ export default function AutopilotActionDetailDrawer({
   onClose,
 }: AutopilotActionDetailDrawerProps) {
   const [auditEvents, setAuditEvents] = useState<AutopilotActionEvent[]>([])
-  const [loadingHistory, setLoadingHistory] = useState(false)
+  const [loadingHistory, setLoadingHistory] = useState(true)
+  const [historyError, setHistoryError] = useState<string | null>(null)
 
   const actionId = action?.id
 
@@ -53,12 +54,13 @@ export default function AutopilotActionDetailDrawer({
 
     getActionAuditHistory(actionId)
       .then((res) => {
-        if (isMounted && res.success) {
-          setAuditEvents(res.data)
+        if (isMounted) {
+          if (res.success) setAuditEvents(res.data)
+          else setHistoryError(res.error)
         }
       })
-      .catch(() => {
-        if (isMounted) setAuditEvents([])
+      .catch((err) => {
+        if (isMounted) setHistoryError(err instanceof Error ? err.message : "Failed to load audit history.")
       })
       .finally(() => {
         if (isMounted) setLoadingHistory(false)
@@ -127,7 +129,7 @@ export default function AutopilotActionDetailDrawer({
             <div className="p-3 rounded-xl border border-stone-200 dark:border-stone-800 bg-stone-50/50 dark:bg-stone-950/50">
               <span className="text-stone-400 uppercase text-[10px] font-semibold">Confidence</span>
               <div className="font-semibold text-stone-900 dark:text-stone-100 mt-0.5">
-                {action.confidence}%
+                {action.confidence == null ? "Uncalculated" : `${action.confidence}%`}
               </div>
             </div>
           </div>
@@ -266,6 +268,12 @@ export default function AutopilotActionDetailDrawer({
             </div>
           </div>
 
+          {action.legacyEvidence != null && <div className="space-y-2">
+            <h3 className="text-xs font-bold text-stone-500">Historical Evidence</h3>
+            <p className="text-xs text-stone-500">Original object preserved; these fields have not been converted into verified evidence items.</p>
+            <pre className="whitespace-pre-wrap break-all text-xs">{JSON.stringify(action.legacyEvidence, null, 2)}</pre>
+          </div>}
+
           {/* Append-Only Audit History Timeline */}
           <div className="space-y-3 pt-2">
             <div className="flex items-center justify-between">
@@ -276,7 +284,7 @@ export default function AutopilotActionDetailDrawer({
               <span className="text-[10px] font-mono text-stone-400">Append-Only</span>
             </div>
 
-            {loadingHistory ? (
+            {historyError ? <p role="alert" className="text-xs text-rose-700">{historyError}</p> : loadingHistory ? (
               <div className="text-xs text-stone-400 py-3">Loading history...</div>
             ) : auditEvents.length > 0 ? (
               <div className="space-y-3 relative before:absolute before:left-3.5 before:top-2 before:bottom-2 before:w-px before:bg-stone-200 dark:before:bg-stone-800">
@@ -298,7 +306,7 @@ export default function AutopilotActionDetailDrawer({
                         <p className="text-stone-600 dark:text-stone-400 mt-1">{evt.notes}</p>
                       )}
                       <div className="mt-1.5 text-[10px] font-mono text-stone-400">
-                        Actor: {evt.actorId || "System / Verified Member"}
+                        Actor: {evt.actorId || "Not recorded"}
                       </div>
                     </div>
                   </div>
@@ -306,7 +314,7 @@ export default function AutopilotActionDetailDrawer({
               </div>
             ) : (
               <div className="p-4 rounded-xl border border-stone-200 dark:border-stone-800 text-xs text-stone-500 text-center">
-                Initial proposal recorded at {new Date(action.createdAt).toLocaleDateString()}.
+                No audit events were returned for this action.
               </div>
             )}
           </div>

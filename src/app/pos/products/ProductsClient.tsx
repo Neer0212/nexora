@@ -1,10 +1,11 @@
 "use client"
 
-import { useState, useMemo } from "react"
+import { useState, useMemo, useRef } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { Search, Plus, Archive, Edit2, ArchiveRestore, Package, AlertCircle } from "lucide-react"
 import { toggleProductActive } from "./actions"
 import ProductModal from "./ProductModal"
+import { requestKeyFor, type RequestIntent } from "../request-key"
 
 type Product = {
   id: string
@@ -26,6 +27,11 @@ export default function ProductsClient({ businessId, initialProducts }: { busine
   const router = useRouter()
   const searchParams = useSearchParams()
   const [products, setProducts] = useState<Product[]>(initialProducts)
+  const [previousProducts, setPreviousProducts] = useState(initialProducts)
+  if (previousProducts !== initialProducts) { setPreviousProducts(initialProducts); setProducts(initialProducts) }
+  const [error, setError] = useState<string | null>(null)
+  const [pendingId, setPendingId] = useState<string | null>(null)
+  const toggleIntents = useRef<Record<string, RequestIntent>>({})
   const [search, setSearch] = useState("")
   const [showInactive, setShowInactive] = useState(false)
   const [modalOpen, setModalOpen] = useState(false)
@@ -68,12 +74,23 @@ export default function ProductsClient({ businessId, initialProducts }: { busine
   }
 
   const handleToggleActive = async (id: string, active: boolean) => {
-    setProducts(prev => prev.map(p => p.id === id ? { ...p, active } : p))
-    await toggleProductActive(businessId, id, active)
+    if (pendingId) return
+    setPendingId(id)
+    setError(null)
+    toggleIntents.current[id] = requestKeyFor(toggleIntents.current[id] ?? null, { businessId, id, active })
+    try {
+      const res = await toggleProductActive(businessId, id, active, toggleIntents.current[id].key)
+      if (!res.success) { setError(res.error || "Product update failed"); return }
+      delete toggleIntents.current[id]
+      setProducts(prev => prev.map(p => p.id === id ? { ...p, active } : p))
+      router.refresh()
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Product update failed") }
+    finally { setPendingId(null) }
   }
 
   return (
     <div className="space-y-6">
+      {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{error}</p>}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <p className="text-xs font-medium text-blue-600">Operations</p>

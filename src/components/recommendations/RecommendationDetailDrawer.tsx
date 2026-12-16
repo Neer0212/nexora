@@ -51,7 +51,8 @@ export function RecommendationDetailDrawer({
   isUpdating,
 }: RecommendationDetailDrawerProps) {
   const [historyEvents, setHistoryEvents] = useState<RecommendationLifecycleEvent[]>([])
-  const [isLoadingHistory, setIsLoadingHistory] = useState(false)
+  const [isLoadingHistory, setIsLoadingHistory] = useState(true)
+  const [historyError, setHistoryError] = useState<string | null>(null)
 
   // Modals for notes
   const [isDismissModalOpen, setIsDismissModalOpen] = useState(false)
@@ -74,8 +75,8 @@ export function RecommendationDetailDrawer({
           setHistoryEvents(events)
         }
       })
-      .catch(() => {
-        if (isMounted) setHistoryEvents([])
+      .catch((err) => {
+        if (isMounted) setHistoryError(err instanceof Error ? err.message : "Failed to load audit history.")
       })
       .finally(() => {
         if (isMounted) setIsLoadingHistory(false)
@@ -165,8 +166,8 @@ export function RecommendationDetailDrawer({
 
         <div className="flex flex-wrap items-center gap-3 text-xs text-taupe mt-2 font-mono">
           <span className="inline-flex items-center gap-1 text-emerald-800 font-medium">
-            <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-            <span>Confidence: {recommendation.confidence}%</span>
+            <ShieldCheck className={`h-3.5 w-3.5 ${recommendation.confidence !== null && recommendation.confidence !== undefined ? "text-emerald-600" : "text-taupe/60"}`} />
+            <span>Confidence: {recommendation.confidence !== null && recommendation.confidence !== undefined ? `${recommendation.confidence}%` : "Uncalculated"}</span>
           </span>
           <span>•</span>
           <span>Priority Score: {recommendation.priorityScore}/100</span>
@@ -248,10 +249,47 @@ export function RecommendationDetailDrawer({
                     </TableCell>
                   </TableRow>
                 ))}
+                {recommendation.evidence.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={3} className="text-center py-4 text-xs text-taupe">
+                      No structured telemetry indicators attached.
+                    </TableCell>
+                  </TableRow>
+                )}
               </TableBody>
             </Table>
           </TableScrollWrapper>
         </div>
+
+        {/* 4B. Legacy / Unstructured Evidence (Phase A Historical Context) */}
+        {recommendation.legacyEvidence && Object.keys(recommendation.legacyEvidence).length > 0 && (
+          <div className="rounded-lg border border-bone/80 bg-parchment/40 p-3.5 space-y-2.5">
+            <div className="flex items-center justify-between">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-taupe flex items-center gap-1.5">
+                <FileText className="h-3.5 w-3.5 text-taupe" />
+                Legacy / Unstructured Evidence
+              </h4>
+              <span className="text-[10px] font-mono rounded bg-parchment px-1.5 py-0.5 text-taupe border border-bone">
+                Phase A Context
+              </span>
+            </div>
+            <p className="text-[11px] text-taupe leading-relaxed">
+              Historical contextual evidence preserved from previous system records. Not scored as structured deterministic telemetry.
+            </p>
+            <div className="rounded border border-bone bg-white/70 p-2.5 font-mono text-[11px] text-gunmetal max-h-48 overflow-y-auto">
+              <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2">
+                {Object.entries(recommendation.legacyEvidence).map(([key, value]) => (
+                  <div key={key} className="border-b border-bone/40 pb-1">
+                    <dt className="text-[10px] uppercase font-semibold text-taupe">{key}</dt>
+                    <dd className="text-xs text-shadow mt-0.5 break-all">
+                      {typeof value === "object" && value !== null ? JSON.stringify(value) : String(value)}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </div>
+        )}
 
         {/* 5. Affected Entities */}
         {recommendation.affectedEntities.length > 0 && (
@@ -301,7 +339,7 @@ export function RecommendationDetailDrawer({
             <History className="h-3.5 w-3.5" />
             <span>Lifecycle Audit Trail</span>
           </h3>
-          {isLoadingHistory ? (
+          {historyError ? <p role="alert" className="text-xs text-rose-700">{historyError}</p> : isLoadingHistory ? (
             <p className="text-xs text-taupe italic">Loading history...</p>
           ) : historyEvents.length === 0 ? (
             <p className="text-xs text-taupe">No historical state transitions recorded yet.</p>
@@ -336,7 +374,7 @@ export function RecommendationDetailDrawer({
         </Link>
 
         <div className="flex items-center gap-1.5">
-          {recommendation.status === "pending" && (
+          {["pending", "new", "reviewed"].includes(recommendation.status) && (
             <>
               <Button
                 type="button"
@@ -412,7 +450,7 @@ export function RecommendationDetailDrawer({
             </Button>
           )}
 
-          {recommendation.status === "dismissed" && (
+          {["dismissed", "expired"].includes(recommendation.status) && (
             <Button
               type="button"
               variant="outline"
@@ -427,7 +465,7 @@ export function RecommendationDetailDrawer({
           )}
         </div>
 
-        {recommendation.status !== "dismissed" && recommendation.status !== "completed" && (
+        {recommendation.status !== "dismissed" && recommendation.status !== "completed" && recommendation.status !== "expired" && (
           <Button
             type="button"
             variant="ghost"

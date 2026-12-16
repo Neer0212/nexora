@@ -801,8 +801,9 @@ export function evaluateAllRecommendations(
 /**
  * Reconciles newly generated recommendations against existing persisted recommendations:
  * - If an existing recommendation has status 'accepted', 'in_progress', 'completed', or 'dismissed':
- *   ITS STATUS AND USER NOTES ARE PRESERVED. Its evidence is refreshed.
- * - If an existing recommendation is 'pending', its scores and evidence are refreshed.
+ *   ITS STATUS AND USER NOTES ARE PRESERVED. Structured evidence is refreshed.
+ * - Historical evidence objects and uncalculated confidence remain unchanged.
+ * - Recommendations no longer generated remain available for review and history.
  * - If a recommendation is new, it is returned with status 'pending'.
  */
 export function reconcileRecommendations(
@@ -828,6 +829,8 @@ export function reconcileRecommendations(
         dismissedReason: existing.dismissedReason ?? null,
         completedNotes: existing.completedNotes ?? null,
         createdAt: existing.createdAt,
+        confidence: existing.confidence === null ? null : fresh.confidence,
+        legacyEvidence: existing.legacyEvidence ?? fresh.legacyEvidence,
         updatedAt: new Date().toISOString(),
         lastEvaluatedAt: new Date().toISOString(),
       })
@@ -840,9 +843,7 @@ export function reconcileRecommendations(
   // Preserve existing recommendations that may no longer be triggered by current rules
   // (e.g. previously completed or dismissed tasks remain in history!)
   for (const leftover of existingMap.values()) {
-    if (leftover.status !== "pending") {
-      result.push(leftover)
-    }
+    result.push(leftover)
   }
 
   return result.sort((a, b) => {
@@ -858,6 +859,8 @@ export function reconcileRecommendations(
 // ---------------------------------------------------------------------------
 
 const VALID_TRANSITIONS: Record<RecommendationStatus, RecommendationStatus[]> = {
+  new: ["accepted", "in_progress", "dismissed", "expired", "pending"],
+  reviewed: ["accepted", "in_progress", "dismissed", "pending"],
   pending: ["accepted", "in_progress", "dismissed", "expired"],
   accepted: ["in_progress", "completed", "dismissed", "pending"],
   in_progress: ["completed", "dismissed", "accepted", "pending"],

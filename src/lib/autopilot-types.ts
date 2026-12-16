@@ -42,6 +42,8 @@ export interface AutopilotInventorySimulationParams {
   reorderQuantity: number
   unitCost: number
   retailPrice: number
+  currentStock?: number
+  avgDailySales?: number
   supplierName?: string
   targetLeadDays?: number
 }
@@ -52,6 +54,8 @@ export interface AutopilotSupplierSimulationParams {
   targetOnTimeRate: number
   reorderBufferDays: number
   currentOnTimeRate: number
+  totalDeliveries?: number
+  avgOrderValue?: number
 }
 
 export interface AutopilotExpenseSimulationParams {
@@ -69,6 +73,7 @@ export interface AutopilotPricingSimulationParams {
   currentPrice: number
   proposedPrice: number
   estimatedElasticity: number
+  baselineMonthlyUnits?: number
 }
 
 export interface AutopilotGeneralSimulationParams {
@@ -92,6 +97,7 @@ export interface SimulatedMetricVariance {
 }
 
 export interface AutopilotSimulationResult {
+  currencyCode?: string
   simulatedAt: string
   isSimulated: true
   disclaimer: "Simulated Projection — No Actual Business Data Modified"
@@ -142,11 +148,12 @@ export interface AutopilotActionRecord {
   entityName?: string | null
   priority: AutopilotActionPriority
   priorityScore: number
-  confidence: number
+  confidence: number | null
   expectedImpact: string
   impactValue: number | null
   evidenceSummary: string
   evidence: RecommendationEvidenceItem[]
+  legacyEvidence?: Record<string, unknown> | null
   status: AutopilotActionStatus
   approvalStatus: AutopilotApprovalStatus
   executionStatus: AutopilotExecutionStatus

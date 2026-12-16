@@ -1,127 +1,104 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { processCheckout } from '../src/app/pos/actions';
+import { beforeEach, describe, expect, it, vi } from "vitest"
+import { processCheckout, getPOSProducts, type CheckoutPayload } from "@/app/pos/actions"
+import { BIZ, PRODUCT, RECORD, KEY, mocks, client, chain, resetPOSMocks } from "./helpers/pos-action-mocks"
 
-// Mock the Next.js cache and cookies modules before anything else
-vi.mock('next/cache', () => ({
-  revalidatePath: vi.fn(),
-}));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }))
+vi.mock("@/lib/supabase/server", async () => ({ createClient: (await import("./helpers/pos-action-mocks")).mocks.createClient }))
+vi.mock("@/lib/workspace-data", async () => ({ getWorkspaceContext: (await import("./helpers/pos-action-mocks")).mocks.getWorkspaceContext }))
 
-// Mock the Supabase client
-const mockRpc = vi.fn();
-const mockSelect = vi.fn();
-const mockEq = vi.fn();
-const mockIn = vi.fn();
+const payload = (): CheckoutPayload => ({
+  customer_id: RECORD, discount: 10, payment_method: "card", idempotency_key: KEY,
+  items: [{ product_id: PRODUCT, name: "Coffee", quantity: 2, price: 90, cost: 0, tax: 0 }],
+})
 
-vi.mock('@/lib/supabase/server', () => ({
-  createClient: vi.fn(() => ({
-    auth: {
-      getUser: vi.fn().mockResolvedValue({ data: { user: { id: 'test-user-id' } } }),
-    },
-    from: vi.fn(() => ({
-      select: mockSelect.mockReturnThis(),
-      eq: mockEq.mockReturnThis(),
-      in: mockIn.mockReturnThis(),
-    })),
-    rpc: mockRpc,
-  })),
-}));
+describe("checkout actions (mocked RPC contracts, not SQL integration)", () => {
+  beforeEach(() => resetPOSMocks())
 
-vi.mock('@/lib/workspace-data', () => ({
-  getWorkspaceContext: vi.fn().mockResolvedValue({ businessId: 'b-123' }),
-}));
+  it("rejects cross-workspace calls before creating a client", async () => {
+    expect((await processCheckout("other", payload())).error).toBe("Unauthorized workspace")
+    expect(mocks.createClient).not.toHaveBeenCalled()
+  })
 
-describe('processCheckout', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
+  it("leaves authoritative totals to SQL and reads back the actual receipt", async () => {
+    expect(await processCheckout(BIZ, payload())).toEqual({ success: true, orderId: RECORD, orderNumber: "ORD-stored", total: 210 })
+    expect(client.rpc).toHaveBeenCalledWith("process_pos_checkout_v26a", {
+      p_business_id: BIZ, p_customer_id: RECORD,
+      p_discount: 10, p_payment_method: "card",
+      p_items: payload().items, p_idempotency_key: KEY,
+    })
+    expect(client.from).toHaveBeenCalledTimes(1)
+    expect(client.from).toHaveBeenCalledWith("orders")
+    expect(chain.eq).toHaveBeenCalledWith("business_id", BIZ)
+    expect(chain.eq).toHaveBeenCalledWith("id", RECORD)
+  })
 
-  it('rejects invalid workspace', async () => {
-    const result = await processCheckout('wrong-business', {
-      customer_id: undefined,
-      discount: 0,
-      payment_method: 'cash',
-      items: [{ product_id: 'p1', name: 'P1', quantity: 1, price: 100, cost: 50, tax: 0 }],
-    });
-    expect(result.success).toBe(false);
-    expect(result.error).toBe('Unauthorized workspace');
-  });
+  it("replays with the same key without checking current product stock", async () => {
+    const first = await processCheckout(BIZ, payload())
+    const retry = await processCheckout(BIZ, payload())
+    expect(retry).toEqual(first)
+    expect(client.rpc.mock.calls[0]).toEqual(client.rpc.mock.calls[1])
+    expect(client.from.mock.calls.every(([table]) => table === "orders")).toBe(true)
+  })
 
-  it('calculates totals server-side and calls rpc', async () => {
-    // Mock database products returning stock and cost
-    mockIn.mockResolvedValueOnce({
-      data: [
-        { id: 'p1', name: 'Product 1', selling_price: 100, unit_cost: 40, tax_rate: 10, stock_quantity: 10 }
-      ]
-    });
-    mockRpc.mockResolvedValueOnce({ data: 'order-123', error: null });
+  it.each(["Insufficient stock", "Product not found for this business", "Customer not found for this business", "duplicate key"])("surfaces database rejection: %s", async message => {
+    client.rpc.mockResolvedValue({ data: null, error: { message } })
+    expect((await processCheckout(BIZ, payload())).error).toBe(message)
+    expect(client.rpc).toHaveBeenCalledTimes(1)
+    expect(client.from).not.toHaveBeenCalled()
+  })
 
-    const result = await processCheckout('b-123', {
-      customer_id: 'c1',
-      discount: 10,
-      payment_method: 'card',
-      items: [{ product_id: 'p1', name: 'Product 1', quantity: 2, price: 90, cost: 0, tax: 0 }],
-    });
+  it.each([0, -1, NaN, Infinity, 0.0001, 1_000_000_001])("rejects invalid quantity %s", async quantity => {
+    const input = payload(); input.items[0].quantity = quantity
+    expect((await processCheckout(BIZ, input)).success).toBe(false)
+    expect(client.rpc).not.toHaveBeenCalled()
+  })
 
-    expect(result.success).toBe(true);
-    
-    // Check RPC was called with recalculated totals
-    // 2 * 100 = 200 subtotal (price overridden from DB!)
-    // Tax = 200 * 0.10 = 20
-    // Discount = 10
-    // Total = 200 + 20 - 10 = 210
-    expect(mockRpc).toHaveBeenCalledWith('process_pos_checkout', expect.objectContaining({
-      p_subtotal: 200,
-      p_tax: 20,
-      p_discount: 10,
-      p_total: 210,
-      p_items: [expect.objectContaining({
-        product_id: 'p1',
-        quantity: 2,
-        price: 100, // overridden from DB
-        cost: 40, // overridden from DB
-        tax: 20,
-        total: 220 // line total + tax
-      })]
-    }));
-  });
+  it.each([{ discount: -1 }, { discount: Infinity }, { idempotency_key: undefined }, { idempotency_key: "bad" }, { customer_id: "bad" }, { items: [] }])("rejects malformed input %j", async patch => {
+    expect((await processCheckout(BIZ, { ...payload(), ...patch } as CheckoutPayload)).success).toBe(false)
+    expect(client.rpc).not.toHaveBeenCalled()
+  })
 
-  it('rejects checkout if stock is insufficient', async () => {
-    mockIn.mockResolvedValueOnce({
-      data: [
-        { id: 'p1', name: 'Product 1', selling_price: 100, unit_cost: 40, tax_rate: 10, stock_quantity: 1 }
-      ]
-    });
+  it.each(["price", "cost", "tax"] as const)("rejects negative %s", async field => {
+    const input = payload(); input.items[0][field] = -1
+    expect((await processCheckout(BIZ, input)).success).toBe(false)
+    expect(client.rpc).not.toHaveBeenCalled()
+  })
 
-    const result = await processCheckout('b-123', {
-      customer_id: undefined,
-      discount: 0,
-      payment_method: 'cash',
-      items: [{ product_id: 'p1', name: 'Product 1', quantity: 2, price: 100, cost: 40, tax: 0 }],
-    });
+  it("rejects duplicate products and excessive custom tax", async () => {
+    const input = payload(); input.items.push(input.items[0])
+    expect((await processCheckout(BIZ, input)).success).toBe(false)
+    input.items = [{ product_id: null, name: "Custom", quantity: 1, price: 10, cost: 0, tax: 11 }]
+    expect((await processCheckout(BIZ, input)).success).toBe(false)
+    expect(client.rpc).not.toHaveBeenCalled()
+  })
 
-    expect(result.success).toBe(false);
-    expect(result.error).toContain('Insufficient stock for Product 1');
-    expect(mockRpc).not.toHaveBeenCalled();
-  });
+  it("supports bounded custom lines", async () => {
+    const input = payload(); input.items[0].product_id = null
+    expect((await processCheckout(BIZ, input)).success).toBe(true)
+  })
 
-  it('retries on order number collision', async () => {
-    mockIn.mockResolvedValueOnce({
-      data: [{ id: 'p1', name: 'Product 1', selling_price: 100, unit_cost: 40, tax_rate: 10, stock_quantity: 10 }]
-    });
+  it("does not report success when receipt loading fails", async () => {
+    chain.single.mockResolvedValue({ data: null, error: { message: "offline" } })
+    expect((await processCheckout(BIZ, payload())).error).toContain("Retry the same checkout")
+  })
 
-    // Mock RPC failing once with duplicate error, then succeeding
-    mockRpc
-      .mockResolvedValueOnce({ data: null, error: { message: 'duplicate key value violates unique constraint' } })
-      .mockResolvedValueOnce({ data: 'order-123', error: null });
+  it.each([null, "", "not-an-id"])("rejects invalid RPC result %s", async data => {
+    client.rpc.mockResolvedValue({ data, error: null })
+    expect((await processCheckout(BIZ, payload())).success).toBe(false)
+  })
 
-    const result = await processCheckout('b-123', {
-      customer_id: undefined,
-      discount: 0,
-      payment_method: 'cash',
-      items: [{ product_id: 'p1', name: 'Product 1', quantity: 1, price: 100, cost: 0, tax: 0 }],
-    });
+  it("surfaces transport failure", async () => {
+    client.rpc.mockRejectedValue(new Error("connection lost"))
+    expect((await processCheckout(BIZ, payload())).error).toBe("connection lost")
+  })
 
-    expect(result.success).toBe(true);
-    expect(mockRpc).toHaveBeenCalledTimes(2);
-  });
-});
+  it("does not hide search errors behind empty products", async () => {
+    chain.limit.mockResolvedValue({ data: null, error: { message: "unavailable" } })
+    await expect(getPOSProducts(BIZ, "coffee")).rejects.toThrow("unavailable")
+  })
+
+  it("quotes punctuation in search predicates", async () => {
+    await getPOSProducts(BIZ, "a,b)")
+    expect(chain.or).toHaveBeenCalledWith('name.ilike."%a,b)%",sku.ilike."%a,b)%",barcode.ilike."%a,b)%"')
+  })
+})
