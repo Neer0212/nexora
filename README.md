@@ -132,3 +132,8 @@ Do not claim that migrations have been applied remotely, that staging matches th
 - Database migrations: `supabase/migrations/`
 - Tests: `tests/`
 - Staging configuration example: `config/staging.env.example`
+
+
+## Historical engineering evidence
+
+Historical phase reports, security reviews, readiness decisions, migration registers, and supporting evidence are retained in [`docs/archive/phase-evidence/`](docs/archive/phase-evidence/README.md), outside the repository root. They document prior decisions and verification snapshots; they are not a substitute for fresh verification of current release readiness.
