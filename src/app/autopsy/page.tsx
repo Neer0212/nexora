@@ -14,6 +14,9 @@ import { detectWorkspaceSourceComposition } from "@/lib/provenance"
 import { assertAutopsyDataUsable, AutopsyDataUnavailableError } from "@/lib/autopsy-data"
 import AutopsyView from "@/components/investigate/AutopsyView"
 
+// Autopsy data is user- and cookie-scoped; never prerender it during a build.
+export const dynamic = "force-dynamic"
+
 export default async function AutopsyPage() {
   let result
   try {
