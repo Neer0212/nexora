@@ -13,6 +13,11 @@ updates:
         dependency-type: production
       development-dependencies:
         dependency-type: development
+    ignore:
+      # eslint-config-next currently requires TypeScript <6.1.0.
+      # Prevent Dependabot from proposing incompatible TypeScript 6.1+/7 updates.
+      - dependency-name: typescript
+        versions: [">=6.1.0"]
     commit-message:
       prefix: chore
       include: scope
