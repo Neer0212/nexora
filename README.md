@@ -36,7 +36,7 @@ The application runs on Next.js. Vite-related packages are used by the Vitest te
 
 ## Requirements
 
-- Node.js **24.x**
+- Node.js **20.12 or newer**
 - npm
 - A separately configured **staging** Supabase project for local application runtime
 
@@ -133,17 +133,7 @@ Do not claim that migrations have been applied remotely, that staging matches th
 - Tests: `tests/`
 - Staging configuration example: `config/staging.env.example`
 
-### Hosted preview builds (Vercel)
 
-The guarded launcher also accepts staging configuration from the deployment platform when `.env.staging.local` is not present. Configure these three environment variables for **Preview** deployments only:
+## Historical engineering evidence
 
-- `NEXT_PUBLIC_NEXORA_ENVIRONMENT=staging`
-- `NEXT_PUBLIC_SUPABASE_URL=https://zhkvjxttphydtzpbraak.supabase.co`
-- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` = the staging project's publishable key (or staging anon key)
-
-The same validation used locally still runs: the URL must match the approved staging project, and the key must be a publishable/anon key for that project. Never configure production or service-role credentials as preview build inputs. Production deployment remains gated until production readiness is separately certified.
-
-
-### Vercel deployment gate
-
-The Vercel project currently skips Git-triggered Production builds through its Ignored Build Step while Nexora's production release-readiness gates remain uncertified. Preview builds remain enabled and must use the approved staging Supabase URL and a staging publishable/anon key. This is a temporary safety gate, not a production deployment or certification.
+Historical phase reports, security reviews, readiness decisions, migration registers, and supporting evidence are retained in [`docs/archive/phase-evidence/`](docs/archive/phase-evidence/README.md), outside the repository root. They document prior decisions and verification snapshots; they are not a substitute for fresh verification of current release readiness.
