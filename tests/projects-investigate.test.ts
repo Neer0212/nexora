@@ -27,6 +27,8 @@ describe("Project Intelligence Architecture", () => {
   // 1. Operational project integration with actual Supabase schema
   // -------------------------------------------------------------------------
   it("integrates operational projects with actual Supabase schema fields", () => {
+    // Keep this integration fixture in the future regardless of when CI runs.
+    const futureDeadline = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
     const operationalRows = [
       {
         id: "proj-101",
@@ -35,8 +37,8 @@ describe("Project Intelligence Architecture", () => {
         code: "PRJ-POS-01",
         status: "in_progress",
         start_date: "2026-01-15",
-        deadline: "2026-11-30",
-        expected_end_date: "2026-11-30",
+        deadline: futureDeadline,
+        expected_end_date: futureDeadline,
         budget: 50000,
         estimated_cost: 50000,
         contract_value: 65000,
