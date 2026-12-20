@@ -61,7 +61,7 @@ export function RecommendationFiltersBar({
   return (
     <div className="space-y-3 pb-2">
       {/* ── Status Tabs ────────────────────────────────────────────────────── */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-bone pb-2">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-default pb-2">
         <div className="flex flex-wrap items-center gap-1">
           {STATUS_OPTIONS.map((opt) => {
             const isActive = activeStatus === opt.value
@@ -72,8 +72,8 @@ export function RecommendationFiltersBar({
                 onClick={() => onChange({ ...filters, status: opt.value })}
                 className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
                   isActive
-                    ? "bg-shadow text-parchment shadow-xs"
-                    : "text-taupe hover:text-shadow hover:bg-parchment/60"
+                    ? "bg-surface-inverse text-text-inverse shadow-xs"
+                    : "text-text-secondary hover:text-text-primary hover:bg-surface-subtle/60"
                 }`}
                 aria-pressed={isActive}
               >
@@ -83,7 +83,7 @@ export function RecommendationFiltersBar({
           })}
         </div>
 
-        <span className="text-xs text-taupe font-medium">
+        <span className="text-xs text-text-secondary font-medium">
           {totalCount} recommendation{totalCount === 1 ? "" : "s"} shown
         </span>
       </div>
@@ -101,7 +101,7 @@ export function RecommendationFiltersBar({
                 category: e.target.value as RecommendationCategory | "all",
               })
             }
-            className="rounded-lg border border-bone bg-surface px-2.5 py-1.5 text-xs font-medium text-shadow outline-none focus:ring-1 focus:ring-shadow cursor-pointer"
+            className="rounded-lg border border-border-default bg-surface px-2.5 py-1.5 text-xs font-medium text-text-primary outline-none focus:ring-1 focus:ring-focus-ring cursor-pointer"
             aria-label="Filter by category"
           >
             {CATEGORY_OPTIONS.map((opt) => (
@@ -121,7 +121,7 @@ export function RecommendationFiltersBar({
                 priority: e.target.value as RecommendationPriority | "all",
               })
             }
-            className="rounded-lg border border-bone bg-surface px-2.5 py-1.5 text-xs font-medium text-shadow outline-none focus:ring-1 focus:ring-shadow cursor-pointer"
+            className="rounded-lg border border-border-default bg-surface px-2.5 py-1.5 text-xs font-medium text-text-primary outline-none focus:ring-1 focus:ring-focus-ring cursor-pointer"
             aria-label="Filter by priority"
           >
             {PRIORITY_OPTIONS.map((opt) => (
@@ -134,13 +134,13 @@ export function RecommendationFiltersBar({
 
         {/* Text Search */}
         <div className="relative w-full sm:w-64">
-          <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-taupe pointer-events-none" />
+          <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-text-secondary pointer-events-none" />
           <input
             type="text"
             placeholder="Search recommendations..."
             value={filters.search || ""}
             onChange={(e) => onChange({ ...filters, search: e.target.value })}
-            className="w-full rounded-lg border border-bone bg-surface pl-8 pr-3 py-1.5 text-xs text-shadow placeholder:text-taupe/60 outline-none focus:ring-1 focus:ring-shadow"
+            className="w-full rounded-lg border border-border-default bg-surface pl-8 pr-3 py-1.5 text-xs text-text-primary placeholder:text-text-secondary/60 outline-none focus:ring-1 focus:ring-focus-ring"
             aria-label="Search recommendations"
           />
         </div>

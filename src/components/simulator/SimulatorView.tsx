@@ -287,7 +287,7 @@ export default function SimulatorView({
             </ProvenancePill>
             <Link
               href="/autopilot"
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-sky-300 dark:border-sky-800 bg-sky-50 dark:bg-sky-950/40 text-[11px] font-semibold text-sky-800 dark:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-900/40 transition"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-status-info-border dark:border-status-info-border bg-status-info-bg dark:bg-status-info-bg/40 text-[11px] font-semibold text-status-info-text dark:text-status-info-text hover:bg-status-info-bg dark:hover:bg-status-info-bg/40 transition"
             >
               <Bot className="w-3 h-3" />
               <span>Autopilot</span>
@@ -302,9 +302,9 @@ export default function SimulatorView({
           role="alert"
           aria-live="assertive"
           aria-atomic="true"
-          className="flex items-center gap-2.5 rounded-xl border border-rose-300 bg-rose-50 p-4 text-xs font-medium text-rose-800 shadow-xs"
+          className="flex items-center gap-2.5 rounded-xl border border-status-danger-border bg-status-danger-bg p-4 text-xs font-medium text-status-danger-text shadow-xs"
         >
-          <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
+          <AlertCircle className="h-4 w-4 shrink-0 text-status-danger-text" />
           <span>{errorMessage}</span>
         </div>
       )}
@@ -314,9 +314,9 @@ export default function SimulatorView({
           role="status"
           aria-live="polite"
           aria-atomic="true"
-          className="flex items-center gap-2.5 rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-xs font-medium text-emerald-800 shadow-xs"
+          className="flex items-center gap-2.5 rounded-xl border border-status-success-border bg-status-success-bg p-4 text-xs font-medium text-status-success-text shadow-xs"
         >
-          <Info className="h-4 w-4 shrink-0 text-emerald-600" />
+          <Info className="h-4 w-4 shrink-0 text-status-success-text" />
           <span>{successMessage}</span>
         </div>
       )}
@@ -342,14 +342,14 @@ export default function SimulatorView({
           {!currentScenario ? (
             <>
               <EmptyState
-                icon={<SlidersHorizontal className="h-7 w-7 text-taupe" />}
+                icon={<SlidersHorizontal className="h-7 w-7 text-text-secondary" />}
                 title="No Scenario Selected"
                 description="Create a scenario to capture a server-verified 30-day operational baseline and simulate pricing, cost, and volume outcomes."
                 ctaLabel="Create First Scenario"
                 onAction={() => handleCreateScenario("Base Model")}
               />
               <div className="text-center">
-                <Link href="/simulator?sample=1" prefetch={false} className="rounded text-sm font-semibold text-shadow underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4">
+                <Link href="/simulator?sample=1" prefetch={false} className="rounded text-sm font-semibold text-text-primary underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4">
                   Try a sample scenario without saving
                 </Link>
               </div>
@@ -357,47 +357,47 @@ export default function SimulatorView({
           ) : (
             <>
               {/* Active Scenario Header Banner */}
-              <div className="rounded-xl border border-bone bg-surface p-4 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div className="rounded-xl border border-border-default bg-surface p-4 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2">
-                    <h2 className="text-lg font-semibold text-shadow">{currentScenario.name}</h2>
+                    <h2 className="text-lg font-semibold text-text-primary">{currentScenario.name}</h2>
                     {isDirty && (
-                      <span className="inline-flex items-center text-[10px] font-semibold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
+                      <span className="inline-flex items-center text-[10px] font-semibold text-status-warning-text bg-status-warning-bg px-2 py-0.5 rounded-full border border-status-warning-border">
                         Unsaved Changes
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-taupe mt-0.5">
+                  <p className="text-xs text-text-secondary mt-0.5">
                     {currentScenario.description || "Deterministic scenario workspace"} • Model v{currentScenario.model_version}
                   </p>
                 </div>
-                <div className="text-xs text-taupe">
+                <div className="text-xs text-text-secondary">
                   Frozen Window:{" "}
-                  <strong className="text-shadow font-medium">
+                  <strong className="text-text-primary font-medium">
                     {currentScenario.baseline_snapshot.windowStart} to {currentScenario.baseline_snapshot.windowEnd}
                   </strong>
                 </div>
               </div>
 
               {/* Frozen Trailing-30d Baseline Context Strip */}
-              <div className="rounded-xl border border-bone bg-surface p-4 shadow-xs">
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-3 mb-3 border-b border-bone gap-2">
+              <div className="rounded-xl border border-border-default bg-surface p-4 shadow-xs">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-3 mb-3 border-b border-border-default gap-2">
                   <div>
-                    <h3 className="text-xs font-semibold uppercase tracking-wider text-shadow">
+                    <h3 className="text-xs font-semibold uppercase tracking-wider text-text-primary">
                       Frozen Trailing-30d Baseline Context
                     </h3>
-                    <p className="text-[11px] text-taupe">
+                    <p className="text-[11px] text-text-secondary">
                       Snapshot captured for window {currentScenario.baseline_snapshot.windowStart} to {currentScenario.baseline_snapshot.windowEnd}.
                     </p>
                   </div>
-                  <span className="text-[11px] font-mono font-medium text-taupe">
+                  <span className="text-[11px] font-mono font-medium text-text-secondary">
                     {currentScenario.baseline_snapshot.currencyCode}
                   </span>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">
                   <div>
-                    <span className="text-taupe block text-[10px] uppercase">Gross Sales</span>
-                    <span className="font-semibold text-shadow font-mono">
+                    <span className="text-text-secondary block text-[10px] uppercase">Gross Sales</span>
+                    <span className="font-semibold text-text-primary font-mono">
                       {currentScenario.baseline_snapshot.baseline.grossSales !== null &&
                       currentScenario.baseline_snapshot.baseline.grossSales !== undefined
                         ? `${currentScenario.baseline_snapshot.currencyCode} ${currentScenario.baseline_snapshot.baseline.grossSales.toLocaleString("en-US")}`
@@ -405,8 +405,8 @@ export default function SimulatorView({
                     </span>
                   </div>
                   <div>
-                    <span className="text-taupe block text-[10px] uppercase">Returns</span>
-                    <span className="font-semibold text-shadow font-mono">
+                    <span className="text-text-secondary block text-[10px] uppercase">Returns</span>
+                    <span className="font-semibold text-text-primary font-mono">
                       {currentScenario.baseline_snapshot.baseline.returns !== null &&
                       currentScenario.baseline_snapshot.baseline.returns !== undefined
                         ? `${currentScenario.baseline_snapshot.currencyCode} ${currentScenario.baseline_snapshot.baseline.returns.toLocaleString("en-US")}`
@@ -414,8 +414,8 @@ export default function SimulatorView({
                     </span>
                   </div>
                   <div>
-                    <span className="text-taupe block text-[10px] uppercase">Net Sales</span>
-                    <span className="font-semibold text-shadow font-mono">
+                    <span className="text-text-secondary block text-[10px] uppercase">Net Sales</span>
+                    <span className="font-semibold text-text-primary font-mono">
                       {currentScenario.baseline_snapshot.baseline.grossSales !== null &&
                       currentScenario.baseline_snapshot.baseline.grossSales !== undefined &&
                       currentScenario.baseline_snapshot.baseline.returns !== null &&
@@ -425,8 +425,8 @@ export default function SimulatorView({
                     </span>
                   </div>
                   <div>
-                    <span className="text-taupe block text-[10px] uppercase">Units Sold</span>
-                    <span className="font-semibold text-shadow font-mono">
+                    <span className="text-text-secondary block text-[10px] uppercase">Units Sold</span>
+                    <span className="font-semibold text-text-primary font-mono">
                       {currentScenario.baseline_snapshot.baseline.unitsSold !== null &&
                       currentScenario.baseline_snapshot.baseline.unitsSold !== undefined
                         ? currentScenario.baseline_snapshot.baseline.unitsSold.toLocaleString("en-US")
@@ -434,16 +434,16 @@ export default function SimulatorView({
                     </span>
                   </div>
                   <div>
-                    <span className="text-taupe block text-[10px] uppercase">Est. COGS</span>
-                    <span className="font-semibold text-shadow font-mono">
+                    <span className="text-text-secondary block text-[10px] uppercase">Est. COGS</span>
+                    <span className="font-semibold text-text-primary font-mono">
                       {liveCalculation?.baseline.estimatedCOGS.status === "available"
                         ? `${currentScenario.baseline_snapshot.currencyCode} ${liveCalculation.baseline.estimatedCOGS.value.toLocaleString("en-US")}`
                         : "—"}
                     </span>
                   </div>
                   <div>
-                    <span className="text-taupe block text-[10px] uppercase">OpEx</span>
-                    <span className="font-semibold text-shadow font-mono">
+                    <span className="text-text-secondary block text-[10px] uppercase">OpEx</span>
+                    <span className="font-semibold text-text-primary font-mono">
                       {currentScenario.baseline_snapshot.baseline.operatingExpenses !== null &&
                       currentScenario.baseline_snapshot.baseline.operatingExpenses !== undefined
                         ? `${currentScenario.baseline_snapshot.currencyCode} ${currentScenario.baseline_snapshot.baseline.operatingExpenses.toLocaleString("en-US")}`

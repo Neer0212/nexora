@@ -16,15 +16,15 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 
 const variantStyles: Record<ButtonVariant, string> = {
   primary:
-    "bg-shadow text-parchment hover:bg-gunmetal active:scale-[0.99] border border-transparent shadow-xs",
+    "bg-brand-action text-brand-action-ink hover:bg-brand-action-hover active:scale-[0.99] border border-transparent shadow-xs",
   secondary:
-    "bg-parchment text-shadow border border-bone hover:border-gunmetal/60 hover:bg-bone/30 active:scale-[0.99]",
+    "bg-surface-subtle text-text-primary border border-border-default hover:border-border-strong/60 hover:bg-surface-subtle/30 active:scale-[0.99]",
   outline:
-    "bg-surface text-shadow border border-bone hover:border-shadow hover:bg-parchment/40 active:scale-[0.99]",
+    "bg-surface text-text-primary border border-border-default hover:border-border-strong hover:bg-surface-subtle/40 active:scale-[0.99]",
   ghost:
-    "bg-transparent text-shadow hover:bg-parchment/70 hover:text-shadow active:scale-[0.99]",
+    "bg-transparent text-text-primary hover:bg-surface-subtle/70 hover:text-text-primary active:scale-[0.99]",
   destructive:
-    "bg-status-danger-bg text-status-danger-text border border-status-danger-border hover:bg-rose-100 hover:border-rose-300 active:scale-[0.99]",
+    "bg-status-danger-bg text-status-danger-text border border-status-danger-border hover:bg-status-danger-bg hover:border-status-danger-border active:scale-[0.99]",
 }
 
 const sizeStyles: Record<ButtonSize, string> = {
@@ -60,7 +60,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         aria-busy={isLoading || undefined}
         className={[
           "inline-flex items-center justify-center font-sans tracking-tight transition-all duration-150 cursor-pointer select-none",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shadow focus-visible:ring-offset-2 focus-visible:ring-offset-parchment",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-canvas",
           "disabled:opacity-45 disabled:pointer-events-none disabled:cursor-not-allowed",
           variantStyles[variant],
           sizeStyles[size],

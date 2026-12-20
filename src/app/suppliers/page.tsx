@@ -46,17 +46,17 @@ export default async function SuppliersPage() {
         <div className="mt-4 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
             <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-indigo-600 animate-pulse" />
-              <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600">
+              <span className="h-2 w-2 rounded-full bg-status-info-bg animate-pulse" />
+              <p className="text-xs font-semibold uppercase tracking-wider text-status-info-text">
                 Supply Chain &amp; Procurement
               </p>
             </div>
-            <h1 className="mt-2 text-3xl font-extrabold text-zinc-950 tracking-tight sm:text-4xl">
+            <h1 className="mt-2 text-3xl font-extrabold text-text-primary tracking-tight sm:text-4xl">
               Suppliers &amp; Vendors
             </h1>
-            <p className="text-zinc-500 mt-1.5 text-sm">
+            <p className="text-text-muted mt-1.5 text-sm">
               Audit supplier lead times, procurement volume, delivery reliability, and risk across{" "}
-              <span className="font-semibold text-zinc-800">{result.context.businessName}</span>.
+              <span className="font-semibold text-text-primary">{result.context.businessName}</span>.
             </p>
           </div>
         </div>

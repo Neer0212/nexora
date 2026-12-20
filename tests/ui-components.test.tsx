@@ -15,21 +15,21 @@ describe("UI Foundational Components — Phase 1 Design Tokens & Primitives", ()
   // Button
   // ---------------------------------------------------------------------------
   describe("Button Component", () => {
-    it("renders with default primary variant and warm neutral shadow style", () => {
+    it("renders with the primary action and inverse label tokens", () => {
       const html = renderToStaticMarkup(<Button>Execute Action</Button>)
-      expect(html).toContain("bg-shadow")
-      expect(html).toContain("text-parchment")
+      expect(html).toContain("bg-brand-action")
+      expect(html).toContain("text-brand-action-ink")
       expect(html).toContain("Execute Action")
       expect(html).toContain("type=\"button\"")
     })
 
-    it("renders secondary and outline variants with bone border", () => {
+    it("renders secondary and outline variants with semantic surface and border tokens", () => {
       const secHtml = renderToStaticMarkup(<Button variant="secondary">Cancel</Button>)
-      expect(secHtml).toContain("border-bone")
-      expect(secHtml).toContain("bg-parchment")
+      expect(secHtml).toContain("border-border-default")
+      expect(secHtml).toContain("bg-surface-subtle")
 
       const outHtml = renderToStaticMarkup(<Button variant="outline">Inspect</Button>)
-      expect(outHtml).toContain("border-bone")
+      expect(outHtml).toContain("border-border-default")
       expect(outHtml).toContain("bg-surface")
     })
 

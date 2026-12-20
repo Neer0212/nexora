@@ -76,24 +76,24 @@ export default function WhatChangedView({
   return (
     <div className="space-y-8">
       {/* Page Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-stone-200 dark:border-stone-800">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-border-default dark:border-border-strong">
         <div>
           <div className="flex items-center gap-2 mb-1.5">
-            <span className="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+            <span className="text-xs font-semibold uppercase tracking-wider text-text-muted dark:text-text-primary">
               {businessName ? `${businessName} · Operational Intelligence` : "Operational Intelligence"}
             </span>
-            <span className="text-xs text-stone-300 dark:text-stone-700">•</span>
-            <span className="inline-flex items-center gap-1 text-xs text-emerald-700 dark:text-emerald-400 font-mono bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-full border border-emerald-200/60 dark:border-emerald-800/50">
+            <span className="text-xs text-text-muted dark:text-text-secondary">•</span>
+            <span className="inline-flex items-center gap-1 text-xs text-status-success-text dark:text-status-success-text font-mono bg-status-success-bg dark:bg-status-success-bg/40 px-2 py-0.5 rounded-full border border-status-success-border/60 dark:border-status-success-border/50">
               <ShieldCheck className="w-3 h-3" />
               Verified Calculations
             </span>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-stone-900 dark:text-stone-100">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-text-primary dark:text-text-primary">
             What Changed
           </h1>
 
-          <p className="text-sm text-stone-600 dark:text-stone-400 mt-1 max-w-2xl">
+          <p className="text-sm text-text-secondary dark:text-text-primary mt-1 max-w-2xl">
             Evidence-first variance analysis tracking business performance across revenue, inventory,
             suppliers, expenditures, and customer accounts.
           </p>
@@ -101,13 +101,13 @@ export default function WhatChangedView({
 
         {/* Comparison Period Indicator */}
         <div className="flex items-center gap-2 self-start md:self-center">
-          <div className="px-3.5 py-2 rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 shadow-xs flex items-center gap-2 text-xs">
-            <Calendar className="w-4 h-4 text-stone-400" />
+          <div className="px-3.5 py-2 rounded-xl border border-border-default dark:border-border-strong bg-surface dark:bg-surface shadow-xs flex items-center gap-2 text-xs">
+            <Calendar className="w-4 h-4 text-text-muted" />
             <div>
-              <div className="text-[10px] text-stone-400 font-semibold uppercase tracking-wider">
+              <div className="text-[10px] text-text-muted font-semibold uppercase tracking-wider">
                 Current Comparison Period
               </div>
-              <div className="font-mono font-medium text-stone-800 dark:text-stone-200">
+              <div className="font-mono font-medium text-text-primary dark:text-text-primary">
                 {overview.currentWindow.start} to {overview.currentWindow.end}
               </div>
             </div>
@@ -118,57 +118,57 @@ export default function WhatChangedView({
       {/* Summary KPI Metric Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Total Findings */}
-        <div className="p-4 sm:p-5 rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 shadow-xs">
-          <div className="flex items-center justify-between text-xs font-medium text-stone-500 mb-1">
+        <div className="p-4 sm:p-5 rounded-2xl border border-border-default dark:border-border-strong bg-surface dark:bg-surface shadow-xs">
+          <div className="flex items-center justify-between text-xs font-medium text-text-muted mb-1">
             <span>Verified Findings</span>
-            <Activity className="w-4 h-4 text-stone-400" />
+            <Activity className="w-4 h-4 text-text-muted" />
           </div>
-          <div className="text-2xl sm:text-3xl font-bold font-mono text-stone-900 dark:text-stone-100">
+          <div className="text-2xl sm:text-3xl font-bold font-mono text-text-primary dark:text-text-primary">
             {overview.totalChanges}
           </div>
-          <div className="text-[11px] text-stone-400 mt-1">
+          <div className="text-[11px] text-text-muted mt-1">
             Deterministic operational changes
           </div>
         </div>
 
         {/* High Significance */}
-        <div className="p-4 sm:p-5 rounded-2xl border border-rose-100 dark:border-rose-950/60 bg-rose-50/30 dark:bg-rose-950/20 shadow-xs">
-          <div className="flex items-center justify-between text-xs font-medium text-rose-800 dark:text-rose-300 mb-1">
+        <div className="p-4 sm:p-5 rounded-2xl border border-status-danger-border dark:border-status-danger-border/60 bg-status-danger-bg/30 dark:bg-status-danger-bg/20 shadow-xs">
+          <div className="flex items-center justify-between text-xs font-medium text-status-danger-text dark:text-status-danger-text mb-1">
             <span>High Significance</span>
-            <AlertCircle className="w-4 h-4 text-rose-500" />
+            <AlertCircle className="w-4 h-4 text-status-danger-text" />
           </div>
-          <div className="text-2xl sm:text-3xl font-bold font-mono text-rose-900 dark:text-rose-100">
+          <div className="text-2xl sm:text-3xl font-bold font-mono text-status-danger-text dark:text-status-danger-text">
             {overview.highSignificanceCount}
           </div>
-          <div className="text-[11px] text-rose-600/80 dark:text-rose-400 mt-1">
+          <div className="text-[11px] text-status-danger-text/80 dark:text-status-danger-text mt-1">
             Material shifts requiring review
           </div>
         </div>
 
         {/* Increases */}
-        <div className="p-4 sm:p-5 rounded-2xl border border-emerald-100 dark:border-emerald-950/60 bg-emerald-50/30 dark:bg-emerald-950/20 shadow-xs">
-          <div className="flex items-center justify-between text-xs font-medium text-emerald-800 dark:text-emerald-300 mb-1">
+        <div className="p-4 sm:p-5 rounded-2xl border border-status-success-border dark:border-status-success-border/60 bg-status-success-bg/30 dark:bg-status-success-bg/20 shadow-xs">
+          <div className="flex items-center justify-between text-xs font-medium text-status-success-text dark:text-status-success-text mb-1">
             <span>Increases / New</span>
-            <TrendingUp className="w-4 h-4 text-emerald-600" />
+            <TrendingUp className="w-4 h-4 text-status-success-text" />
           </div>
-          <div className="text-2xl sm:text-3xl font-bold font-mono text-emerald-900 dark:text-emerald-100">
+          <div className="text-2xl sm:text-3xl font-bold font-mono text-status-success-text dark:text-status-success-text">
             {overview.increasesCount}
           </div>
-          <div className="text-[11px] text-emerald-600/80 dark:text-emerald-400 mt-1">
+          <div className="text-[11px] text-status-success-text/80 dark:text-status-success-text mt-1">
             Positive period expansions
           </div>
         </div>
 
         {/* Decreases */}
-        <div className="p-4 sm:p-5 rounded-2xl border border-amber-100 dark:border-amber-950/60 bg-amber-50/30 dark:bg-amber-950/20 shadow-xs">
-          <div className="flex items-center justify-between text-xs font-medium text-amber-800 dark:text-amber-300 mb-1">
+        <div className="p-4 sm:p-5 rounded-2xl border border-status-warning-border dark:border-status-warning-border/60 bg-status-warning-bg/30 dark:bg-status-warning-bg/20 shadow-xs">
+          <div className="flex items-center justify-between text-xs font-medium text-status-warning-text dark:text-status-warning-text mb-1">
             <span>Decreases</span>
-            <TrendingDown className="w-4 h-4 text-amber-600" />
+            <TrendingDown className="w-4 h-4 text-status-warning-text" />
           </div>
-          <div className="text-2xl sm:text-3xl font-bold font-mono text-amber-900 dark:text-amber-100">
+          <div className="text-2xl sm:text-3xl font-bold font-mono text-status-warning-text dark:text-status-warning-text">
             {overview.decreasesCount}
           </div>
-          <div className="text-[11px] text-amber-600/80 dark:text-amber-400 mt-1">
+          <div className="text-[11px] text-status-warning-text/80 dark:text-status-warning-text mt-1">
             Contractions & zero balances
           </div>
         </div>
@@ -202,7 +202,7 @@ export default function WhatChangedView({
               ? "Connect operational order, inventory, and expense data to detect verified period variances."
               : "Try adjusting your filters or search terms to see operational findings."
           }
-          icon={<Activity className="h-6 w-6 text-stone-500" />}
+          icon={<Activity className="h-6 w-6 text-text-muted" />}
           ctaLabel={initialChanges.length === 0 ? "Connect Data" : undefined}
           ctaHref={initialChanges.length === 0 ? "/data-hub" : undefined}
         />

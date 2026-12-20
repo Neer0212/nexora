@@ -60,26 +60,26 @@ function SliderRow({
   }
 
   return (
-    <div className="rounded-xl border border-bone bg-surface p-4 shadow-xs">
+    <div className="rounded-xl border border-border-default bg-surface p-4 shadow-xs">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-2">
         <div>
-          <label htmlFor={inputId} className="text-sm font-semibold text-shadow">
+          <label htmlFor={inputId} className="text-sm font-semibold text-text-primary">
             {label}
           </label>
-          <p className="text-xs text-taupe leading-relaxed">{description}</p>
+          <p className="text-xs text-text-secondary leading-relaxed">{description}</p>
         </div>
         <div className="flex items-center gap-2 self-start sm:self-auto">
           <button
             type="button"
             onClick={() => handleQuickStep(-0.05)}
             disabled={disabled || value <= ASSUMPTION_BOUNDS.MIN_DELTA}
-            className="flex h-7 w-7 items-center justify-center rounded-md border border-bone bg-parchment text-xs font-medium text-shadow hover:bg-bone/40 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            className="flex h-7 w-7 items-center justify-center rounded-md border border-border-default bg-surface-subtle text-xs font-medium text-text-primary hover:bg-surface-subtle/40 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             title="Decrease 5%"
             aria-label={`Decrease ${label} by 5%`}
           >
             -5%
           </button>
-          <div className="flex items-center rounded-md border border-bone bg-parchment/60 px-2.5 py-1">
+          <div className="flex items-center rounded-md border border-border-default bg-surface-subtle/60 px-2.5 py-1">
             <input
               type="number"
               min="-50"
@@ -88,16 +88,16 @@ function SliderRow({
               value={percentValue}
               onChange={handleDirectInput}
               disabled={disabled}
-              className="w-12 bg-transparent text-right text-sm font-semibold text-shadow outline-none focus:ring-1 focus:ring-shadow rounded"
+              className="w-12 bg-transparent text-right text-sm font-semibold text-text-primary outline-none focus:ring-1 focus:ring-focus-ring rounded"
               aria-label={`${label} percentage`}
             />
-            <span className="text-sm font-medium text-taupe ml-0.5" aria-hidden="true">%</span>
+            <span className="text-sm font-medium text-text-secondary ml-0.5" aria-hidden="true">%</span>
           </div>
           <button
             type="button"
             onClick={() => handleQuickStep(0.05)}
             disabled={disabled || value >= ASSUMPTION_BOUNDS.MAX_DELTA}
-            className="flex h-7 w-7 items-center justify-center rounded-md border border-bone bg-parchment text-xs font-medium text-shadow hover:bg-bone/40 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            className="flex h-7 w-7 items-center justify-center rounded-md border border-border-default bg-surface-subtle text-xs font-medium text-text-primary hover:bg-surface-subtle/40 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             title="Increase 5%"
             aria-label={`Increase ${label} by 5%`}
           >
@@ -107,7 +107,7 @@ function SliderRow({
       </div>
 
       <div className="mt-3 flex items-center gap-4">
-        <span className="text-[11px] font-medium text-taupe w-8 text-left" aria-hidden="true">-50%</span>
+        <span className="text-[11px] font-medium text-text-secondary w-8 text-left" aria-hidden="true">-50%</span>
         <input
           id={inputId}
           type="range"
@@ -117,13 +117,13 @@ function SliderRow({
           value={percentValue}
           onChange={handleSliderChange}
           disabled={disabled}
-          className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-bone/70 accent-shadow outline-none focus-visible:ring-2 focus-visible:ring-shadow disabled:cursor-not-allowed disabled:opacity-50"
+          className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-surface-subtle/70 accent-shadow outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-50"
           aria-valuemin={-50}
           aria-valuemax={50}
           aria-valuenow={percentValue}
           aria-label={`${label} slider`}
         />
-        <span className="text-[11px] font-medium text-taupe w-8 text-right" aria-hidden="true">+50%</span>
+        <span className="text-[11px] font-medium text-text-secondary w-8 text-right" aria-hidden="true">+50%</span>
       </div>
     </div>
   )
@@ -155,10 +155,10 @@ export function AssumptionControls({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-bone">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-border-default">
         <div>
-          <h2 className="text-base font-semibold text-shadow">Assumption Controls</h2>
-          <p className="text-xs text-taupe">
+          <h2 className="text-base font-semibold text-text-primary">Assumption Controls</h2>
+          <p className="text-xs text-text-secondary">
             Simulate independent operational levers from -50% to +50% against the frozen baseline.
           </p>
         </div>
@@ -195,9 +195,9 @@ export function AssumptionControls({
       {errorMsg && (
         <div
           role="alert"
-          className="flex items-center gap-2 rounded-lg border border-rose-300 bg-rose-50 p-3 text-xs text-rose-800"
+          className="flex items-center gap-2 rounded-lg border border-status-danger-border bg-status-danger-bg p-3 text-xs text-status-danger-text"
         >
-          <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
+          <AlertCircle className="h-4 w-4 shrink-0 text-status-danger-text" />
           <span>{errorMsg}</span>
         </div>
       )}

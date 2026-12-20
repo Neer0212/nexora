@@ -227,7 +227,7 @@ export default function DashboardOverview({
   ]
 
   return (
-    <div className="space-y-6 text-shadow">
+    <div className="space-y-6 text-text-primary">
       {/* 1. STANDARDIZED SECTION HEADER */}
       <SectionHeader
         eyebrow="EXECUTIVE PERFORMANCE OVERVIEW"
@@ -244,15 +244,15 @@ export default function DashboardOverview({
           <div className="flex flex-wrap items-center gap-3">
             <Link
               href="/data-hub"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-bone bg-surface px-3.5 py-2 text-xs font-semibold text-shadow shadow-xs transition-all hover:bg-parchment/60 hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shadow"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-border-default bg-surface px-3.5 py-2 text-xs font-semibold text-text-primary shadow-xs transition-all hover:bg-surface-subtle/60 hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
-              <Database className="h-3.5 w-3.5 text-taupe" />
+              <Database className="h-3.5 w-3.5 text-text-secondary" />
               <span>Connect Data</span>
             </Link>
 
             <Link
               href="/autopsy"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-bone bg-shadow text-parchment px-3.5 py-2 text-xs font-semibold shadow-xs transition-all hover:bg-gunmetal hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shadow"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-border-default bg-surface-inverse text-text-inverse px-3.5 py-2 text-xs font-semibold shadow-xs transition-all hover:bg-brand-action-hover hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
               <Compass className="h-3.5 w-3.5" />
               <span>Investigate in Autopsy</span>
@@ -338,14 +338,14 @@ export default function DashboardOverview({
       {/* 3. REVENUE MOVEMENT TREND & EXECUTIVE INSIGHT (Split Layout) */}
       <div className="grid gap-6 xl:grid-cols-[1.4fr_0.8fr]">
         {/* Left: 30-Day Daily Revenue Trend Chart */}
-        <section className="rounded-2xl border border-bone bg-surface p-6 sm:p-7 shadow-xs flex flex-col justify-between">
+        <section className="rounded-2xl border border-border-default bg-surface p-6 sm:p-7 shadow-xs flex flex-col justify-between">
           <div>
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-bone pb-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border-default pb-4">
               <div>
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-taupe">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-text-secondary">
                   REVENUE MOVEMENT · TRAILING 30 DAYS
                 </span>
-                <h3 className="text-base font-semibold text-shadow mt-0.5">
+                <h3 className="text-base font-semibold text-text-primary mt-0.5">
                   Daily Sales Velocity
                 </h3>
               </div>
@@ -371,8 +371,8 @@ export default function DashboardOverview({
                           <div
                             className={`w-full rounded-t-sm transition-colors ${
                               isZero
-                                ? "h-0.5 bg-bone group-hover:bg-taupe/50"
-                                : "bg-shadow/70 group-hover:bg-shadow"
+                                ? "h-0.5 bg-surface-subtle group-hover:bg-surface-subtle/50"
+                                : "bg-surface-inverse/70 group-hover:bg-brand-action-hover"
                             }`}
                             style={
                               isZero
@@ -387,9 +387,9 @@ export default function DashboardOverview({
                     })}
                   </div>
 
-                  <div className="mt-3.5 flex items-center justify-between border-t border-bone/60 pt-2 text-xs font-mono text-taupe">
+                  <div className="mt-3.5 flex items-center justify-between border-t border-border-default/60 pt-2 text-xs font-mono text-text-secondary">
                     <span>{data.trend[0]?.label}</span>
-                    <span className="text-[11px] uppercase tracking-wider text-taupe">
+                    <span className="text-[11px] uppercase tracking-wider text-text-secondary">
                       30-Day UTC Range
                     </span>
                     <span>{data.trend.at(-1)?.label}</span>
@@ -406,43 +406,43 @@ export default function DashboardOverview({
         </section>
 
         {/* Right: Nexora's Operational Read */}
-        <section className="rounded-2xl border border-bone bg-surface p-6 sm:p-7 shadow-xs flex flex-col justify-between">
+        <section className="rounded-2xl border border-border-default bg-surface p-6 sm:p-7 shadow-xs flex flex-col justify-between">
           <div>
-            <div className="border-b border-bone pb-4 mb-4">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-taupe">
+            <div className="border-b border-border-default pb-4 mb-4">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-text-secondary">
                 NEXORA&apos;S OPERATIONAL READ
               </span>
-              <h3 className="text-base font-semibold text-shadow mt-0.5">
+              <h3 className="text-base font-semibold text-text-primary mt-0.5">
                 Executive Takeaway
               </h3>
             </div>
 
-            <div className="rounded-xl border border-bone bg-parchment/40 p-5 space-y-3.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-bone bg-parchment text-shadow shadow-2xs">
+            <div className="rounded-xl border border-border-default bg-surface-subtle/40 p-5 space-y-3.5">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-border-default bg-surface-subtle text-text-primary shadow-2xs">
                 <Brain className="h-4.5 w-4.5" />
               </div>
 
               <div>
-                <h4 className="text-sm font-semibold text-shadow">
+                <h4 className="text-sm font-semibold text-text-primary">
                   {data.insight.title}
                 </h4>
-                <p className="mt-1.5 text-xs text-gunmetal leading-relaxed">
+                <p className="mt-1.5 text-xs text-text-primary leading-relaxed">
                   {data.insight.description}
                 </p>
               </div>
 
-              <div className="border-t border-bone/60 pt-2.5 flex items-center gap-1.5 text-[11px] font-medium text-status-success-text">
+              <div className="border-t border-border-default/60 pt-2.5 flex items-center gap-1.5 text-[11px] font-medium text-status-success-text">
                 <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
                 <span className="truncate">{data.insight.evidence}</span>
               </div>
             </div>
           </div>
 
-          <div className="mt-4 pt-3 border-t border-bone/60 flex items-center justify-between text-xs">
-            <span className="text-taupe">Root-cause investigation</span>
+          <div className="mt-4 pt-3 border-t border-border-default/60 flex items-center justify-between text-xs">
+            <span className="text-text-secondary">Root-cause investigation</span>
             <Link
               href="/autopsy"
-              className="inline-flex items-center gap-1 font-semibold text-shadow hover:underline underline-offset-2"
+              className="inline-flex items-center gap-1 font-semibold text-text-primary hover:underline underline-offset-2"
             >
               <span>Inspect in Autopsy</span>
               <ArrowRight className="h-3 w-3" />
@@ -456,18 +456,18 @@ export default function DashboardOverview({
         {/* Inventory Signal Card */}
         <Link
           href="/inventory"
-          className="group rounded-xl border border-bone bg-surface p-5 shadow-xs transition-all hover:bg-parchment/40 hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shadow"
+          className="group rounded-xl border border-border-default bg-surface p-5 shadow-xs transition-all hover:bg-surface-subtle/40 hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         >
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-taupe">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-text-secondary">
               Inventory
             </span>
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-bone bg-parchment text-shadow">
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-border-default bg-surface-subtle text-text-primary">
               <Boxes className="h-3.5 w-3.5" />
             </div>
           </div>
 
-          <p className="mt-2 text-xl font-semibold text-shadow font-mono tabular-nums">
+          <p className="mt-2 text-xl font-semibold text-text-primary font-mono tabular-nums">
             {data.inventoryValue > 0
               ? formatCompactCurrency(data.inventoryValue, data.currencyCode)
               : data.inventoryCount > 0
@@ -477,7 +477,7 @@ export default function DashboardOverview({
               : "—"}
           </p>
 
-          <p className="mt-1 text-xs text-gunmetal leading-relaxed">
+          <p className="mt-1 text-xs text-text-primary leading-relaxed">
             {data.ops?.outOfStockCount
               ? `${data.ops.outOfStockCount} item${data.ops.outOfStockCount === 1 ? "" : "s"} out of stock`
               : data.lowStockCount
@@ -489,27 +489,27 @@ export default function DashboardOverview({
               : "No inventory added yet"}
           </p>
 
-          <div className="mt-3 flex items-center gap-1.5 text-xs font-medium text-shadow group-hover:text-gunmetal">
+          <div className="mt-3 flex items-center gap-1.5 text-xs font-medium text-text-primary group-hover:text-text-primary">
             <span>Inspect inventory</span>
-            <ArrowRight className="h-3 w-3 text-taupe group-hover:translate-x-0.5 transition-transform" />
+            <ArrowRight className="h-3 w-3 text-text-secondary group-hover:translate-x-0.5 transition-transform" />
           </div>
         </Link>
 
         {/* Suppliers Signal Card */}
         <Link
           href="/suppliers"
-          className="group rounded-xl border border-bone bg-surface p-5 shadow-xs transition-all hover:bg-parchment/40 hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shadow"
+          className="group rounded-xl border border-border-default bg-surface p-5 shadow-xs transition-all hover:bg-surface-subtle/40 hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         >
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-taupe">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-text-secondary">
               Suppliers
             </span>
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-bone bg-parchment text-shadow">
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-border-default bg-surface-subtle text-text-primary">
               <Truck className="h-3.5 w-3.5" />
             </div>
           </div>
 
-          <p className="mt-2 text-xl font-semibold text-shadow font-mono tabular-nums">
+          <p className="mt-2 text-xl font-semibold text-text-primary font-mono tabular-nums">
             {data.connected.suppliers || data.suppliersCount > 0
               ? String(data.suppliersCount)
               : data.ops?.pendingPurchases
@@ -517,7 +517,7 @@ export default function DashboardOverview({
               : "—"}
           </p>
 
-          <p className="mt-1 text-xs text-gunmetal leading-relaxed">
+          <p className="mt-1 text-xs text-text-primary leading-relaxed">
             {data.ops?.partiallyReceived
               ? `${data.ops.partiallyReceived} purchase${data.ops.partiallyReceived === 1 ? "" : "s"} in transit · ${data.ops.pendingPurchases} pending`
               : data.ops?.pendingPurchases
@@ -531,27 +531,27 @@ export default function DashboardOverview({
               : "Connect supplier data"}
           </p>
 
-          <div className="mt-3 flex items-center gap-1.5 text-xs font-medium text-shadow group-hover:text-gunmetal">
+          <div className="mt-3 flex items-center gap-1.5 text-xs font-medium text-text-primary group-hover:text-text-primary">
             <span>Manage suppliers</span>
-            <ArrowRight className="h-3 w-3 text-taupe group-hover:translate-x-0.5 transition-transform" />
+            <ArrowRight className="h-3 w-3 text-text-secondary group-hover:translate-x-0.5 transition-transform" />
           </div>
         </Link>
 
         {/* Finance Signal Card */}
         <Link
           href="/finance"
-          className="group rounded-xl border border-bone bg-surface p-5 shadow-xs transition-all hover:bg-parchment/40 hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shadow"
+          className="group rounded-xl border border-border-default bg-surface p-5 shadow-xs transition-all hover:bg-surface-subtle/40 hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         >
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-taupe">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-text-secondary">
               Finance
             </span>
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-bone bg-parchment text-shadow">
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-border-default bg-surface-subtle text-text-primary">
               <Receipt className="h-3.5 w-3.5" />
             </div>
           </div>
 
-          <p className="mt-2 text-xl font-semibold text-shadow font-mono tabular-nums">
+          <p className="mt-2 text-xl font-semibold text-text-primary font-mono tabular-nums">
             {data.ops?.netSales !== undefined
               ? formatCompactCurrency(data.ops.netSales, data.currencyCode)
               : data.grossProfit !== null
@@ -563,7 +563,7 @@ export default function DashboardOverview({
               : "—"}
           </p>
 
-          <p className="mt-1 text-xs text-gunmetal leading-relaxed">
+          <p className="mt-1 text-xs text-text-primary leading-relaxed">
             {data.ops
               ? data.ops.netSales !== 0 || data.ops.refundsIssued || data.ops.expenses
                 ? `Net sales${data.ops.refundsIssued ? ` · ${formatCompactCurrency(data.ops.refundsIssued, data.currencyCode)} refunded` : ""}${data.ops.expenses ? ` · ${formatCompactCurrency(data.ops.expenses, data.currencyCode)} expenses` : ""}`
@@ -575,25 +575,25 @@ export default function DashboardOverview({
               : "Connect finance data"}
           </p>
 
-          <div className="mt-3 flex items-center gap-1.5 text-xs font-medium text-shadow group-hover:text-gunmetal">
+          <div className="mt-3 flex items-center gap-1.5 text-xs font-medium text-text-primary group-hover:text-text-primary">
             <span>Open finance ledger</span>
-            <ArrowRight className="h-3 w-3 text-taupe group-hover:translate-x-0.5 transition-transform" />
+            <ArrowRight className="h-3 w-3 text-text-secondary group-hover:translate-x-0.5 transition-transform" />
           </div>
         </Link>
       </div>
 
       {/* 5. BUSINESS COVERAGE (DATA READINESS) */}
-      <section className="rounded-2xl border border-bone bg-surface p-6 shadow-xs space-y-4">
-        <div className="flex items-center justify-between border-b border-bone pb-3">
+      <section className="rounded-2xl border border-border-default bg-surface p-6 shadow-xs space-y-4">
+        <div className="flex items-center justify-between border-b border-border-default pb-3">
           <div>
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-taupe">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-text-secondary">
               DATA READINESS & COVERAGE
             </span>
-            <h3 className="text-sm font-semibold text-shadow mt-0.5">
+            <h3 className="text-sm font-semibold text-text-primary mt-0.5">
               Connected Operational Domains
             </h3>
           </div>
-          <Database className="h-4 w-4 text-taupe" />
+          <Database className="h-4 w-4 text-text-secondary" />
         </div>
 
         <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
@@ -608,16 +608,16 @@ export default function DashboardOverview({
       {/* 6. CATALOG PERFORMANCE & RECENT ORDER ACTIVITY (2-COLUMN GRID) */}
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Top Revenue Drivers */}
-        <section className="rounded-2xl border border-bone bg-surface p-6 shadow-xs flex flex-col justify-between">
+        <section className="rounded-2xl border border-border-default bg-surface p-6 shadow-xs flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between border-b border-bone pb-3 mb-4">
+            <div className="flex items-center justify-between border-b border-border-default pb-3 mb-4">
               <div className="flex items-center gap-2">
-                <Package className="h-4 w-4 text-taupe" />
-                <h3 className="text-sm font-semibold text-shadow">
+                <Package className="h-4 w-4 text-text-secondary" />
+                <h3 className="text-sm font-semibold text-text-primary">
                   Top Revenue Drivers
                 </h3>
               </div>
-              <span className="text-[11px] font-medium text-taupe font-mono">
+              <span className="text-[11px] font-medium text-text-secondary font-mono">
                 Trailing 30 Days
               </span>
             </div>
@@ -627,17 +627,17 @@ export default function DashboardOverview({
                 {data.topProducts.map((product, index) => (
                   <div key={product.name} className="space-y-1.5">
                     <div className="flex items-center justify-between gap-3 text-xs">
-                      <span className="min-w-0 truncate font-semibold text-shadow">
+                      <span className="min-w-0 truncate font-semibold text-text-primary">
                         {index + 1}. {product.name}
                       </span>
-                      <span className="shrink-0 font-mono font-medium text-shadow tabular-nums">
+                      <span className="shrink-0 font-mono font-medium text-text-primary tabular-nums">
                         {formatCompactCurrency(product.value, data.currencyCode)}
                       </span>
                     </div>
 
-                    <div className="h-1.5 overflow-hidden rounded-full bg-bone">
+                    <div className="h-1.5 overflow-hidden rounded-full bg-surface-subtle">
                       <div
-                        className="h-full rounded-full bg-shadow transition-all duration-500"
+                        className="h-full rounded-full bg-surface-inverse transition-all duration-500"
                         style={{ width: `${(product.value / maxProduct) * 100}%` }}
                       />
                     </div>
@@ -652,11 +652,11 @@ export default function DashboardOverview({
             )}
           </div>
 
-          <div className="mt-4 pt-3 border-t border-bone/60 flex items-center justify-between text-xs">
-            <span className="text-taupe">Catalog concentration</span>
+          <div className="mt-4 pt-3 border-t border-border-default/60 flex items-center justify-between text-xs">
+            <span className="text-text-secondary">Catalog concentration</span>
             <Link
               href="/products"
-              className="inline-flex items-center gap-1 font-semibold text-shadow hover:underline underline-offset-2"
+              className="inline-flex items-center gap-1 font-semibold text-text-primary hover:underline underline-offset-2"
             >
               <span>View catalog items</span>
               <ArrowRight className="h-3 w-3" />
@@ -665,24 +665,24 @@ export default function DashboardOverview({
         </section>
 
         {/* Recent Connected Orders */}
-        <section className="rounded-2xl border border-bone bg-surface p-6 shadow-xs flex flex-col justify-between">
+        <section className="rounded-2xl border border-border-default bg-surface p-6 shadow-xs flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between border-b border-bone pb-3 mb-4">
+            <div className="flex items-center justify-between border-b border-border-default pb-3 mb-4">
               <div className="flex items-center gap-2">
-                <ShoppingCart className="h-4 w-4 text-taupe" />
-                <h3 className="text-sm font-semibold text-shadow">
+                <ShoppingCart className="h-4 w-4 text-text-secondary" />
+                <h3 className="text-sm font-semibold text-text-primary">
                   Recent Connected Orders
                 </h3>
               </div>
-              <span className="text-[11px] font-medium text-taupe font-mono">
+              <span className="text-[11px] font-medium text-text-secondary font-mono">
                 Latest Transactions
               </span>
             </div>
 
             {data.recentOrders.length ? (
-              <div className="overflow-x-auto rounded-lg border border-bone bg-surface">
+              <div className="overflow-x-auto rounded-lg border border-border-default bg-surface">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-bone bg-parchment/80 text-taupe uppercase text-[10px] tracking-wider font-semibold">
+                  <thead className="border-b border-border-default bg-surface-subtle/80 text-text-secondary uppercase text-[10px] tracking-wider font-semibold">
                     <tr>
                       <th scope="col" className="px-3.5 py-2">Order</th>
                       <th scope="col" className="px-3.5 py-2">Customer</th>
@@ -690,19 +690,19 @@ export default function DashboardOverview({
                       <th scope="col" className="px-3.5 py-2 text-right">Amount</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-bone/50 text-gunmetal">
+                  <tbody className="divide-y divide-border-default/50 text-text-primary">
                     {data.recentOrders.map((order) => (
-                      <tr key={order.orderNumber} className="hover:bg-parchment/20 transition-colors">
-                        <td className="px-3.5 py-2.5 font-medium text-shadow whitespace-nowrap">
+                      <tr key={order.orderNumber} className="hover:bg-surface-subtle/20 transition-colors">
+                        <td className="px-3.5 py-2.5 font-medium text-text-primary whitespace-nowrap">
                           {order.orderNumber}
                         </td>
-                        <td className="px-3.5 py-2.5 text-taupe whitespace-nowrap truncate max-w-[120px]">
+                        <td className="px-3.5 py-2.5 text-text-secondary whitespace-nowrap truncate max-w-[120px]">
                           {order.customer}
                         </td>
-                        <td className="px-3.5 py-2.5 text-taupe whitespace-nowrap font-mono">
+                        <td className="px-3.5 py-2.5 text-text-secondary whitespace-nowrap font-mono">
                           {formatDate(order.date)}
                         </td>
-                        <td className="px-3.5 py-2.5 text-right font-mono font-semibold text-shadow whitespace-nowrap tabular-nums">
+                        <td className="px-3.5 py-2.5 text-right font-mono font-semibold text-text-primary whitespace-nowrap tabular-nums">
                           {formatCurrency(order.amount, data.currencyCode)}
                         </td>
                       </tr>
@@ -718,11 +718,11 @@ export default function DashboardOverview({
             )}
           </div>
 
-          <div className="mt-4 pt-3 border-t border-bone/60 flex items-center justify-between text-xs">
-            <span className="text-taupe">Orders ledger</span>
+          <div className="mt-4 pt-3 border-t border-border-default/60 flex items-center justify-between text-xs">
+            <span className="text-text-secondary">Orders ledger</span>
             <Link
               href="/pos/orders"
-              className="inline-flex items-center gap-1 font-semibold text-shadow hover:underline underline-offset-2"
+              className="inline-flex items-center gap-1 font-semibold text-text-primary hover:underline underline-offset-2"
             >
               <span>Review all orders</span>
               <ArrowRight className="h-3 w-3" />
@@ -741,33 +741,33 @@ export default function DashboardOverview({
       </div>
 
       {/* 8. DATA SIGNALS & SYSTEM LINKS (3-COLUMN GRID) */}
-      <section className="rounded-2xl border border-bone bg-parchment/30 p-5 sm:p-6 shadow-xs space-y-3">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-taupe">
+      <section className="rounded-2xl border border-border-default bg-surface-subtle/30 p-5 sm:p-6 shadow-xs space-y-3">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-text-secondary">
           CONNECTED INTELLIGENCE MODULES
         </span>
 
         <div className="grid gap-3 sm:grid-cols-3">
-          <div className="rounded-xl border border-bone bg-surface p-4 flex items-start gap-3 shadow-2xs">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-bone bg-parchment text-shadow">
+          <div className="rounded-xl border border-border-default bg-surface p-4 flex items-start gap-3 shadow-2xs">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border-default bg-surface-subtle text-text-primary">
               <Database className="h-4 w-4" />
             </div>
             <div>
-              <p className="text-xs font-semibold text-shadow">Connected Datasets</p>
-              <p className="text-sm font-mono font-bold text-shadow mt-0.5">{data.datasetCount}</p>
-              <p className="text-[11px] text-taupe mt-0.5">Ready datasets in workspace</p>
+              <p className="text-xs font-semibold text-text-primary">Connected Datasets</p>
+              <p className="text-sm font-mono font-bold text-text-primary mt-0.5">{data.datasetCount}</p>
+              <p className="text-[11px] text-text-secondary mt-0.5">Ready datasets in workspace</p>
             </div>
           </div>
 
-          <div className="rounded-xl border border-bone bg-surface p-4 flex items-start gap-3 shadow-2xs">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-bone bg-parchment text-shadow">
+          <div className="rounded-xl border border-border-default bg-surface p-4 flex items-start gap-3 shadow-2xs">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border-default bg-surface-subtle text-text-primary">
               <RotateCcw className="h-4 w-4" />
             </div>
             <div>
-              <p className="text-xs font-semibold text-shadow">Returns & Deductions</p>
-              <p className="text-sm font-mono font-bold text-shadow mt-0.5">
+              <p className="text-xs font-semibold text-text-primary">Returns & Deductions</p>
+              <p className="text-sm font-mono font-bold text-text-primary mt-0.5">
                 {data.hasData || data.ordersCount > 0 ? data.returnsCount : "—"}
               </p>
-              <p className="text-[11px] text-taupe mt-0.5">
+              <p className="text-[11px] text-text-secondary mt-0.5">
                 {data.hasData || data.ordersCount > 0
                   ? "Processed return records"
                   : "Awaiting order records"}
@@ -777,19 +777,19 @@ export default function DashboardOverview({
 
           <Link
             href="/brain"
-            className="group rounded-xl border border-bone bg-surface p-4 flex items-start justify-between shadow-2xs transition-all hover:bg-parchment/50 hover:border-border-strong"
+            className="group rounded-xl border border-border-default bg-surface p-4 flex items-start justify-between shadow-2xs transition-all hover:bg-surface-subtle/50 hover:border-border-strong"
           >
             <div className="flex items-start gap-3">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-bone bg-parchment text-shadow group-hover:bg-shadow group-hover:text-parchment transition-colors">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border-default bg-surface-subtle text-text-primary group-hover:bg-brand-action-hover group-hover:text-text-inverse transition-colors">
                 <Brain className="h-4 w-4" />
               </div>
               <div>
-                <p className="text-xs font-semibold text-shadow">Business Brain</p>
-                <p className="text-sm font-mono font-bold text-shadow mt-0.5">Active</p>
-                <p className="text-[11px] text-taupe mt-0.5">Cross-module reasoning engine</p>
+                <p className="text-xs font-semibold text-text-primary">Business Brain</p>
+                <p className="text-sm font-mono font-bold text-text-primary mt-0.5">Active</p>
+                <p className="text-[11px] text-text-secondary mt-0.5">Cross-module reasoning engine</p>
               </div>
             </div>
-            <ArrowRight className="h-4 w-4 text-taupe group-hover:text-shadow group-hover:translate-x-0.5 transition-transform mt-1" />
+            <ArrowRight className="h-4 w-4 text-text-secondary group-hover:text-text-primary group-hover:translate-x-0.5 transition-transform mt-1" />
           </Link>
         </div>
       </section>
@@ -808,8 +808,8 @@ function CoverageItem({
     <div
       className={`rounded-xl border p-3 flex items-center justify-between transition-colors ${
         connected
-          ? "border-bone bg-surface text-shadow shadow-2xs"
-          : "border-bone/50 bg-parchment/20 text-taupe/60"
+          ? "border-border-default bg-surface text-text-primary shadow-2xs"
+          : "border-border-default/50 bg-surface-subtle/20 text-text-secondary/60"
       }`}
     >
       <span className="text-xs font-semibold">{label}</span>

@@ -196,7 +196,7 @@ export default function RecommendationsView({
   return (
     <div className="space-y-6">
       {/* ── Page Header ──────────────────────────────────────────────────── */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between pb-6 border-b border-bone">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between pb-6 border-b border-border-default">
         <SectionHeader
           eyebrow="Decide & Assist"
           title="Operational Recommendations"
@@ -230,9 +230,9 @@ export default function RecommendationsView({
           role="alert"
           aria-live="assertive"
           aria-atomic="true"
-          className="flex items-center gap-2.5 rounded-xl border border-rose-300 bg-rose-50 p-4 text-xs font-medium text-rose-800 shadow-xs"
+          className="flex items-center gap-2.5 rounded-xl border border-status-danger-border bg-status-danger-bg p-4 text-xs font-medium text-status-danger-text shadow-xs"
         >
-          <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
+          <AlertCircle className="h-4 w-4 shrink-0 text-status-danger-text" />
           <span>{errorMessage}</span>
         </div>
       )}
@@ -242,9 +242,9 @@ export default function RecommendationsView({
           role="status"
           aria-live="polite"
           aria-atomic="true"
-          className="flex items-center gap-2.5 rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-xs font-medium text-emerald-800 shadow-xs"
+          className="flex items-center gap-2.5 rounded-xl border border-status-success-border bg-status-success-bg p-4 text-xs font-medium text-status-success-text shadow-xs"
         >
-          <Info className="h-4 w-4 shrink-0 text-emerald-600" />
+          <Info className="h-4 w-4 shrink-0 text-status-success-text" />
           <span>{successMessage}</span>
         </div>
       )}
@@ -295,7 +295,7 @@ export default function RecommendationsView({
         <div className="lg:col-span-7 space-y-3">
           {filteredRecommendations.length === 0 ? (
             <EmptyState
-              icon={<Sparkles className="h-7 w-7 text-taupe" />}
+              icon={<Sparkles className="h-7 w-7 text-text-secondary" />}
               title="No Recommendations Found"
               description={
                 recommendations.length === 0

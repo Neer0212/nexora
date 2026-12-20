@@ -40,7 +40,7 @@ export function MetricCard({
     if (React.isValidElement(IconOrNode)) return IconOrNode
     if (typeof IconOrNode === "function" || typeof IconOrNode === "object") {
       const IconComponent = IconOrNode as React.ElementType
-      return <IconComponent className="h-4 w-4 text-taupe" />
+      return <IconComponent className="h-4 w-4 text-text-secondary" />
     }
     return null
   }
@@ -50,8 +50,8 @@ export function MetricCard({
     if (!hasBaseline || changePercent === null || changePercent === undefined) {
       if (changeLabel) {
         return (
-          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-text-muted bg-parchment px-2 py-0.5 rounded-full border border-bone">
-            <Minus className="h-3 w-3 text-taupe" />
+          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-text-muted bg-surface-subtle px-2 py-0.5 rounded-full border border-border-default">
+            <Minus className="h-3 w-3 text-text-secondary" />
             {changeLabel}
           </span>
         )
@@ -89,7 +89,7 @@ export function MetricCard({
     return (
       <div
         className={[
-          "rounded-xl border border-bone bg-surface p-3.5 transition-all duration-150 hover:border-bone/90",
+          "rounded-xl border border-border-default bg-surface p-3.5 transition-all duration-150 hover:border-border-default/90",
           className,
         ].join(" ")}
         {...props}
@@ -97,12 +97,12 @@ export function MetricCard({
         <div className="flex items-center justify-between gap-2">
           <p className="text-xs font-medium text-text-muted truncate">{label}</p>
           {IconOrNode && (
-            <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-parchment text-taupe">
+            <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-surface-subtle text-text-secondary">
               {renderIcon()}
             </div>
           )}
         </div>
-        <p className="mt-1 text-lg font-semibold tracking-tight text-shadow font-mono tabular-nums">
+        <p className="mt-1 text-lg font-semibold tracking-tight text-text-primary font-mono tabular-nums">
           {value}
         </p>
         {(detail || description) && (
@@ -115,7 +115,7 @@ export function MetricCard({
   return (
     <div
       className={[
-        "rounded-xl border border-bone bg-surface p-5 transition-all duration-150 hover:border-bone/80 shadow-xs",
+        "rounded-xl border border-border-default bg-surface p-5 transition-all duration-150 hover:border-border-default/80 shadow-xs",
         className,
       ].join(" ")}
       {...props}
@@ -128,7 +128,7 @@ export function MetricCard({
         <div className="flex items-center gap-1.5 shrink-0">
           {badge}
           {IconOrNode && (
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-parchment text-taupe border border-bone/60">
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-surface-subtle text-text-secondary border border-border-default/60">
               {renderIcon()}
             </div>
           )}
@@ -137,7 +137,7 @@ export function MetricCard({
 
       {/* Main Metric Value */}
       <div className="mt-3.5 flex items-baseline gap-2.5">
-        <span className="text-2xl sm:text-3xl font-semibold tracking-tight text-shadow font-mono tabular-nums">
+        <span className="text-2xl sm:text-3xl font-semibold tracking-tight text-text-primary font-mono tabular-nums">
           {value}
         </span>
       </div>

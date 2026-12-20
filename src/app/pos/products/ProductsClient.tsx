@@ -90,109 +90,109 @@ export default function ProductsClient({ businessId, initialProducts }: { busine
 
   return (
     <div className="space-y-6">
-      {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{error}</p>}
+      {error && <p role="alert" className="rounded-xl border border-status-danger-border bg-status-danger-bg p-4 text-sm text-status-danger-text">{error}</p>}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-medium text-blue-600">Operations</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-zinc-950 sm:text-4xl">Product Catalogue</h1>
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-zinc-500">Manage your POS products, barcodes, and inventory levels.</p>
+          <p className="text-xs font-medium text-brand-link">Operations</p>
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-text-primary sm:text-4xl">Product Catalogue</h1>
+          <p className="mt-3 max-w-2xl text-sm leading-6 text-text-muted">Manage your POS products, barcodes, and inventory levels.</p>
         </div>
         <button
           onClick={handleAdd}
-          className="inline-flex items-center gap-2 rounded-xl bg-zinc-950 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-800 transition-colors shadow-sm"
+          className="inline-flex items-center gap-2 rounded-xl bg-surface-inverse px-4 py-2.5 text-sm font-medium text-text-inverse hover:bg-brand-action-hover transition-colors shadow-sm"
         >
           <Plus className="w-4 h-4" /> Add Product
         </button>
       </div>
 
-      <div className="flex flex-col sm:flex-row gap-4 items-center justify-between bg-white p-2 rounded-2xl border border-zinc-200 shadow-sm">
+      <div className="flex flex-col sm:flex-row gap-4 items-center justify-between bg-surface p-2 rounded-2xl border border-border-default shadow-sm">
         <div className="relative w-full sm:max-w-md">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-text-muted" />
           <input
             type="text"
             placeholder="Search by name, SKU, or barcode..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 bg-transparent border-none focus:ring-0 text-sm text-zinc-950 placeholder-zinc-400 outline-none"
+            className="w-full pl-9 pr-4 py-2 bg-transparent border-none focus:ring-0 text-sm text-text-primary placeholder-zinc-400 outline-none"
           />
         </div>
-        <label className="flex items-center gap-2 pr-4 text-sm font-medium text-zinc-500 cursor-pointer shrink-0">
+        <label className="flex items-center gap-2 pr-4 text-sm font-medium text-text-muted cursor-pointer shrink-0">
           <input
             type="checkbox"
             checked={showInactive}
             onChange={(e) => setShowInactive(e.target.checked)}
-            className="rounded border-zinc-300 text-blue-600 focus:ring-blue-600"
+            className="rounded border-border-strong text-brand-link focus:ring-focus-ring"
           />
           Show archived
         </label>
       </div>
 
-      <div className="bg-white rounded-xl border border-zinc-200 shadow-sm overflow-hidden">
+      <div className="bg-surface rounded-xl border border-border-default shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-zinc-50 border-b border-zinc-200">
+            <thead className="bg-canvas border-b border-border-default">
               <tr>
-                <th className="px-6 py-4 font-semibold text-zinc-500">Product Name</th>
-                <th className="px-6 py-4 font-semibold text-zinc-500">SKU / Barcode</th>
-                <th className="px-6 py-4 font-semibold text-zinc-500">Category</th>
-                <th className="px-6 py-4 font-semibold text-zinc-500 text-right">Price</th>
-                <th className="px-6 py-4 font-semibold text-zinc-500 text-right">Stock</th>
-                <th className="px-6 py-4 font-semibold text-zinc-500"></th>
+                <th className="px-6 py-4 font-semibold text-text-muted">Product Name</th>
+                <th className="px-6 py-4 font-semibold text-text-muted">SKU / Barcode</th>
+                <th className="px-6 py-4 font-semibold text-text-muted">Category</th>
+                <th className="px-6 py-4 font-semibold text-text-muted text-right">Price</th>
+                <th className="px-6 py-4 font-semibold text-text-muted text-right">Stock</th>
+                <th className="px-6 py-4 font-semibold text-text-muted"></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-200">
               {filteredProducts.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-6 py-12 text-center text-zinc-500">
-                    <Package className="mx-auto h-8 w-8 text-zinc-300 mb-3" />
-                    <p className="font-medium text-zinc-950">No products found</p>
+                  <td colSpan={6} className="px-6 py-12 text-center text-text-muted">
+                    <Package className="mx-auto h-8 w-8 text-text-muted mb-3" />
+                    <p className="font-medium text-text-primary">No products found</p>
                     <p className="text-xs mt-1">Try adjusting your search or add a new product.</p>
                   </td>
                 </tr>
               ) : (
                 filteredProducts.map(p => (
-                  <tr key={p.id} className={`hover:bg-zinc-50/50 transition-colors ${!p.active ? 'opacity-60' : ''}`}>
+                  <tr key={p.id} className={`hover:bg-canvas/50 transition-colors ${!p.active ? 'opacity-60' : ''}`}>
                     <td className="px-6 py-4">
-                      <p className="font-medium text-zinc-950">{p.name}</p>
-                      {p.brand && <p className="text-xs text-zinc-400">{p.brand}</p>}
+                      <p className="font-medium text-text-primary">{p.name}</p>
+                      {p.brand && <p className="text-xs text-text-muted">{p.brand}</p>}
                     </td>
                     <td className="px-6 py-4">
                       <div className="text-xs">
-                        {p.sku && <p className="text-zinc-500">SKU: {p.sku}</p>}
-                        {p.barcode && <p className="text-zinc-400 font-mono">{p.barcode}</p>}
-                        {!p.sku && !p.barcode && <span className="text-zinc-400">—</span>}
+                        {p.sku && <p className="text-text-muted">SKU: {p.sku}</p>}
+                        {p.barcode && <p className="text-text-muted font-mono">{p.barcode}</p>}
+                        {!p.sku && !p.barcode && <span className="text-text-muted">—</span>}
                       </div>
                     </td>
-                    <td className="px-6 py-4 text-zinc-500">
+                    <td className="px-6 py-4 text-text-muted">
                       {p.category
-                        ? <span className="inline-flex rounded-md bg-zinc-100 border border-zinc-200 px-2 py-0.5 text-[11px] font-medium text-zinc-600">{p.category}</span>
+                        ? <span className="inline-flex rounded-md bg-surface-subtle border border-border-default px-2 py-0.5 text-[11px] font-medium text-text-secondary">{p.category}</span>
                         : "—"}
                     </td>
                     <td className="px-6 py-4 text-right">
-                      <p className="font-medium text-zinc-950">₹{Number(p.selling_price).toLocaleString()}</p>
-                      {p.unit_cost && <p className="text-xs text-zinc-400">Cost: ₹{Number(p.unit_cost).toLocaleString()}</p>}
+                      <p className="font-medium text-text-primary">₹{Number(p.selling_price).toLocaleString()}</p>
+                      {p.unit_cost && <p className="text-xs text-text-muted">Cost: ₹{Number(p.unit_cost).toLocaleString()}</p>}
                     </td>
                     <td className="px-6 py-4 text-right">
                       <div className="flex items-center justify-end gap-1.5">
                         {p.stock_quantity !== null && p.low_stock_threshold !== null && p.stock_quantity <= p.low_stock_threshold && (
-                          <span title="Low stock"><AlertCircle className="w-3.5 h-3.5 text-amber-500" /></span>
+                          <span title="Low stock"><AlertCircle className="w-3.5 h-3.5 text-status-warning-text" /></span>
                         )}
-                        <span className={`font-medium ${p.stock_quantity !== null && p.stock_quantity <= 0 ? 'text-rose-600' : 'text-zinc-950'}`}>
+                        <span className={`font-medium ${p.stock_quantity !== null && p.stock_quantity <= 0 ? 'text-status-danger-text' : 'text-text-primary'}`}>
                           {p.stock_quantity ?? "—"}
                         </span>
                       </div>
                     </td>
                     <td className="px-6 py-4 text-right">
                       <div className="flex justify-end gap-2">
-                        <button onClick={() => handleEdit(p)} className="p-1.5 text-zinc-400 hover:text-blue-600 hover:bg-zinc-100 rounded-md transition-colors" title="Edit">
+                        <button onClick={() => handleEdit(p)} className="p-1.5 text-text-muted hover:text-brand-link hover:bg-surface-subtle rounded-md transition-colors" title="Edit">
                           <Edit2 className="w-4 h-4" />
                         </button>
                         {p.active ? (
-                          <button onClick={() => handleToggleActive(p.id, false)} className="p-1.5 text-zinc-400 hover:text-rose-600 hover:bg-rose-50 rounded-md transition-colors" title="Archive">
+                          <button onClick={() => handleToggleActive(p.id, false)} className="p-1.5 text-text-muted hover:text-status-danger-text hover:bg-status-danger-bg rounded-md transition-colors" title="Archive">
                             <Archive className="w-4 h-4" />
                           </button>
                         ) : (
-                          <button onClick={() => handleToggleActive(p.id, true)} className="p-1.5 text-zinc-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-md transition-colors" title="Restore">
+                          <button onClick={() => handleToggleActive(p.id, true)} className="p-1.5 text-text-muted hover:text-status-success-text hover:bg-status-success-bg rounded-md transition-colors" title="Restore">
                             <ArchiveRestore className="w-4 h-4" />
                           </button>
                         )}

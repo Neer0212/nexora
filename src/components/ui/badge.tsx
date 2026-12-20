@@ -22,15 +22,15 @@ const variantStyles: Record<BadgeVariant, string> = {
   neutral:
     "bg-status-neutral-bg text-status-neutral-text border-status-neutral-border",
   accent:
-    "bg-parchment text-shadow border-bone",
+    "bg-surface-subtle text-text-primary border-border-default",
 }
 
 const dotColors: Record<BadgeVariant, string> = {
-  success: "bg-[#204A27]",
-  warning: "bg-[#8A5612]",
-  danger: "bg-[#8B2626]",
-  neutral: "bg-[#474448]",
-  accent: "bg-[#2D232E]",
+  success: "bg-status-success-text",
+  warning: "bg-status-warning-text",
+  danger: "bg-status-danger-text",
+  neutral: "bg-surface-inverse",
+  accent: "bg-surface-inverse",
 }
 
 /**

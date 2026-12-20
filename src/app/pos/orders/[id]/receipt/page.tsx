@@ -74,12 +74,12 @@ export default async function ReceiptPage({ params }: Props) {
   }
 
   return (
-    <div className="min-h-screen bg-zinc-100 p-4 md:p-8">
+    <div className="min-h-screen bg-surface-subtle p-4 md:p-8">
       {/* Navigation and actions bar - hidden when printing */}
       <div className="max-w-md mx-auto mb-6 flex items-center justify-between print:hidden">
         <Link
           href="/pos/orders"
-          className="inline-flex items-center gap-2 text-sm text-zinc-600 hover:text-zinc-900 transition-colors bg-white px-3 py-1.5 rounded-lg border border-zinc-200 shadow-sm"
+          className="inline-flex items-center gap-2 text-sm text-text-secondary hover:text-text-primary transition-colors bg-surface px-3 py-1.5 rounded-lg border border-border-default shadow-sm"
         >
           <ArrowLeft className="w-4 h-4" /> Back to Orders
         </Link>
@@ -87,7 +87,7 @@ export default async function ReceiptPage({ params }: Props) {
       </div>
 
       {/* Main receipt container */}
-      <div className="max-w-md mx-auto bg-white p-6 rounded-2xl shadow-sm border border-zinc-200">
+      <div className="max-w-md mx-auto bg-surface p-6 rounded-2xl shadow-sm border border-border-default">
         <ReceiptTemplate receipt={receiptData} />
       </div>
     </div>

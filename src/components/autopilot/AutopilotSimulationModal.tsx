@@ -68,24 +68,24 @@ export default function AutopilotSimulationModal({
       aria-modal="true"
       aria-labelledby="simulation-modal-title"
     >
-      <div className="w-full max-w-xl rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-        <div className="flex items-center justify-between p-5 border-b border-stone-100 dark:border-stone-800">
+      <div className="w-full max-w-xl rounded-2xl border border-border-default dark:border-border-strong bg-surface dark:bg-surface shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+        <div className="flex items-center justify-between p-5 border-b border-border-subtle dark:border-border-strong">
           <div className="flex items-center gap-2">
-            <div className="p-2 rounded-xl bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-400">
+            <div className="p-2 rounded-xl bg-status-info-bg dark:bg-status-info-bg/50 text-status-info-text dark:text-status-info-text">
               <PlayCircle className="w-5 h-5" />
             </div>
             <div>
-              <h3 id="simulation-modal-title" className="text-base font-bold text-stone-900 dark:text-stone-100">
+              <h3 id="simulation-modal-title" className="text-base font-bold text-text-primary dark:text-text-primary">
                 Run Simulated Execution
               </h3>
-              <p className="text-xs text-stone-500">
+              <p className="text-xs text-text-muted">
                 Sandboxed Operational Projection
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition cursor-pointer"
+            className="p-1.5 rounded-lg text-text-muted hover:text-text-secondary dark:hover:text-text-primary hover:bg-surface-subtle dark:hover:bg-surface transition cursor-pointer"
             aria-label="Close"
           >
             <X className="w-4 h-4" />
@@ -93,49 +93,49 @@ export default function AutopilotSimulationModal({
         </div>
 
         <form onSubmit={handleSubmit} className="p-5 space-y-4">
-          {errorMessage && <p role="alert" className="text-sm text-rose-700">{errorMessage}</p>}
+          {errorMessage && <p role="alert" className="text-sm text-status-danger-text">{errorMessage}</p>}
           {/* Strict Safety Disclaimer Banner */}
-          <div className="rounded-xl border border-emerald-300 dark:border-emerald-800/80 bg-emerald-50/70 dark:bg-emerald-950/30 p-3.5 text-xs text-emerald-900 dark:text-emerald-300 flex items-start gap-2.5">
-            <ShieldAlert className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5" />
+          <div className="rounded-xl border border-status-success-border dark:border-status-success-border/80 bg-status-success-bg/70 dark:bg-status-success-bg/30 p-3.5 text-xs text-status-success-text dark:text-status-success-text flex items-start gap-2.5">
+            <ShieldAlert className="w-4 h-4 text-status-success-text dark:text-status-success-text shrink-0 mt-0.5" />
             <div>
-              <div className="font-bold uppercase tracking-wider text-[11px] text-emerald-800 dark:text-emerald-300">
+              <div className="font-bold uppercase tracking-wider text-[11px] text-status-success-text dark:text-status-success-text">
                 Safe Sandboxed Simulation
               </div>
-              <div className="mt-0.5 text-emerald-800/90 dark:text-emerald-300">
+              <div className="mt-0.5 text-status-success-text/90 dark:text-status-success-text">
                 No actual business data will be modified. Real-world purchase orders, prices, supplier records, and accounting balances remain 100% unaltered.
               </div>
             </div>
           </div>
 
           {/* Action Overview */}
-          <div className="rounded-xl border border-stone-200 dark:border-stone-800 bg-stone-50/60 dark:bg-stone-950/40 p-3.5 text-xs">
-            <span className="text-[10px] uppercase font-semibold text-stone-400 tracking-wider">
+          <div className="rounded-xl border border-border-default dark:border-border-strong bg-canvas/60 dark:bg-surface/40 p-3.5 text-xs">
+            <span className="text-[10px] uppercase font-semibold text-text-muted tracking-wider">
               Approved Action
             </span>
-            <div className="font-semibold text-stone-900 dark:text-stone-100 mt-1">
+            <div className="font-semibold text-text-primary dark:text-text-primary mt-1">
               {action.title}
             </div>
-            <div className="text-stone-500 mt-0.5">{action.expectedImpact}</div>
+            <div className="text-text-muted mt-0.5">{action.expectedImpact}</div>
           </div>
 
           <div className="space-y-3 pt-1">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-stone-800 dark:text-stone-200">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-text-primary dark:text-text-primary">
               <Sliders className="w-3.5 h-3.5" />
               <span>Simulation assumptions</span>
             </div>
-            <p className="text-xs text-stone-500">
+            <p className="text-xs text-text-muted">
               Enter observed baselines and your proposed targets. These inputs are assumptions for this simulation, not verified business measurements.
               {" "}Monetary assumptions use {currencyCode}.
               {fields.length === 0 && " This action supports a qualitative review only; no financial projection will be generated."}
             </p>
-            {validationError && <p role="alert" className="text-sm text-rose-700">{validationError}</p>}
+            {validationError && <p role="alert" className="text-sm text-status-danger-text">{validationError}</p>}
             <div className="grid grid-cols-2 gap-3 text-xs">
-              {fields.map((field) => <label key={field.key} className="block text-stone-500">
+              {fields.map((field) => <label key={field.key} className="block text-text-muted">
                 {field.label}
                 <input required type="number" min={field.min} max={field.max} step={field.integer ? 1 : "any"}
                   value={values[field.key] ?? ""}
                   onChange={(event) => setValues((current) => ({ ...current, [field.key]: event.target.value }))}
-                  className="mt-1 w-full rounded-lg border border-stone-200 bg-stone-50 p-2 text-xs text-stone-900 dark:border-stone-800 dark:bg-stone-950 dark:text-stone-100" />
+                  className="mt-1 w-full rounded-lg border border-border-default bg-canvas p-2 text-xs text-text-primary dark:border-border-strong dark:bg-surface dark:text-text-primary" />
               </label>)}
             </div>
           </div>
@@ -145,14 +145,14 @@ export default function AutopilotSimulationModal({
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="px-4 py-2 text-xs font-medium rounded-xl border border-stone-200 dark:border-stone-800 hover:bg-stone-50 dark:hover:bg-stone-800 text-stone-700 dark:text-stone-300 cursor-pointer"
+              className="px-4 py-2 text-xs font-medium rounded-xl border border-border-default dark:border-border-strong hover:bg-canvas dark:hover:bg-surface text-text-secondary dark:text-text-primary cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-4 py-2 text-xs font-semibold rounded-xl bg-sky-700 hover:bg-sky-800 text-white cursor-pointer transition shadow-xs flex items-center gap-1.5 disabled:opacity-50"
+              className="min-h-10 rounded-lg bg-brand-action px-4 py-2 text-xs font-semibold text-brand-action-ink hover:bg-brand-action-hover cursor-pointer transition flex items-center gap-1.5 disabled:opacity-50"
             >
               <Sparkles className="w-3.5 h-3.5" />
               {isSubmitting ? "Executing Simulation..." : "Confirm Simulated Execution"}

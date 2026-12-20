@@ -40,7 +40,7 @@ export default function SampleScenarioView() {
         title="Sample scenario"
         description="Try price, volume, cost, and expense changes against a fictional store. This does not use your workspace data. Nothing is saved."
         actions={
-          <Link href="/simulator" prefetch={false} className="rounded text-sm font-semibold text-shadow underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4">
+          <Link href="/simulator" prefetch={false} className="rounded text-sm font-semibold text-text-primary underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4">
             Back to your scenarios
           </Link>
         }

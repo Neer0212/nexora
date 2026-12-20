@@ -87,7 +87,7 @@ describe("Phase 3C — Analytics & Performance Overview UI Redesign", () => {
     },
   }
 
-  it("renders standardized SectionHeader with Warm Neutral typography and ProvenancePill", () => {
+  it("renders standardized SectionHeader with semantic theme tokens and ProvenancePill", () => {
     const html = renderToStaticMarkup(
       <DashboardOverview data={baseMockData} businessName="Acme Retail Co" />
     )
@@ -97,8 +97,8 @@ describe("Phase 3C — Analytics & Performance Overview UI Redesign", () => {
     expect(html).toContain("Operational Ledger")
     expect(html).toContain("Connect Data")
     expect(html).toContain("Investigate in Autopsy")
-    expect(html).toContain("border-bone")
-    expect(html).toContain("text-shadow")
+    expect(html).toContain("border-border-default")
+    expect(html).toContain("text-text-primary")
   })
 
   it("renders 4-column primary performance MetricGrid using MetricCard", () => {

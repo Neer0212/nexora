@@ -59,12 +59,12 @@ export default function PurchasesClient({ businessId, purchases, products, suppl
 
   const getStatusBadge = (status: string) => {
     switch (status) {
-      case 'draft': return <span className="inline-flex items-center rounded-full bg-purple-100 px-2.5 py-0.5 text-xs font-medium text-purple-800">Draft</span>
-      case 'ordered': return <span className="inline-flex items-center rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-800">Ordered</span>
-      case 'partial': return <span className="inline-flex items-center rounded-full bg-orange-100 px-2.5 py-0.5 text-xs font-medium text-orange-800">Partial</span>
-      case 'received': return <span className="inline-flex items-center rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800">Received</span>
-      case 'cancelled': return <span className="inline-flex items-center rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-medium text-red-800">Cancelled</span>
-      default: return <span className="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-800">{status}</span>
+      case 'draft': return <span className="inline-flex items-center rounded-full bg-status-info-bg px-2.5 py-0.5 text-xs font-medium text-status-info-text">Draft</span>
+      case 'ordered': return <span className="inline-flex items-center rounded-full bg-brand-wash px-2.5 py-0.5 text-xs font-medium text-brand-link">Ordered</span>
+      case 'partial': return <span className="inline-flex items-center rounded-full bg-status-warning-bg px-2.5 py-0.5 text-xs font-medium text-status-warning-text">Partial</span>
+      case 'received': return <span className="inline-flex items-center rounded-full bg-status-success-bg px-2.5 py-0.5 text-xs font-medium text-status-success-text">Received</span>
+      case 'cancelled': return <span className="inline-flex items-center rounded-full bg-status-danger-bg px-2.5 py-0.5 text-xs font-medium text-status-danger-text">Cancelled</span>
+      default: return <span className="inline-flex items-center rounded-full bg-surface-subtle px-2.5 py-0.5 text-xs font-medium text-text-primary">{status}</span>
     }
   }
 
@@ -163,25 +163,25 @@ export default function PurchasesClient({ businessId, purchases, products, suppl
 
   return (
     <div className="space-y-6">
-      {error && !isCreateModalOpen && !receiving && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{error}</p>}
+      {error && !isCreateModalOpen && !receiving && <p role="alert" className="rounded-xl border border-status-danger-border bg-status-danger-bg p-4 text-sm text-status-danger-text">{error}</p>}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h2 className="text-xs font-medium text-blue-600">Stock-In</h2>
-          <h1 className="text-3xl font-semibold tracking-tight text-zinc-950 sm:text-4xl mt-1">Purchase Orders</h1>
+          <h2 className="text-xs font-medium text-brand-link">Stock-In</h2>
+          <h1 className="text-3xl font-semibold tracking-tight text-text-primary sm:text-4xl mt-1">Purchase Orders</h1>
         </div>
         <button
           onClick={() => setIsCreateModalOpen(true)}
-          className="inline-flex items-center gap-2 bg-zinc-950 text-white px-4 py-2.5 rounded-xl hover:bg-blue-800 transition-colors active:scale-[0.98]"
+          className="inline-flex items-center gap-2 bg-surface-inverse text-text-inverse px-4 py-2.5 rounded-xl hover:bg-brand-action-hover transition-colors active:scale-[0.98]"
         >
           <span title="Create PO"><Plus className="h-4 w-4" /></span>
           New Purchase Order
         </button>
       </div>
 
-      <div className="bg-white rounded-xl border border-zinc-200 shadow-sm overflow-hidden">
-        <div className="p-6 border-b border-zinc-200 flex flex-col sm:flex-row gap-4">
+      <div className="bg-surface rounded-xl border border-border-default shadow-sm overflow-hidden">
+        <div className="p-6 border-b border-border-default flex flex-col sm:flex-row gap-4">
           <div className="relative flex-1">
-            <span title="Search" className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400">
+            <span title="Search" className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted">
               <Search className="h-5 w-5" />
             </span>
             <input
@@ -189,17 +189,17 @@ export default function PurchasesClient({ businessId, purchases, products, suppl
               placeholder="Search by PO number or supplier..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-zinc-300 rounded-xl focus:border-blue-600 focus:ring-1 focus:ring-blue-600 outline-none"
+              className="w-full pl-10 pr-4 py-2 border border-border-strong rounded-xl focus:border-brand-terracotta focus:ring-1 focus:ring-focus-ring outline-none"
             />
           </div>
           <div className="relative min-w-[200px]">
-            <span title="Filter" className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400">
+            <span title="Filter" className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted">
               <Filter className="h-5 w-5" />
             </span>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-zinc-300 rounded-xl focus:border-blue-600 focus:ring-1 focus:ring-blue-600 outline-none appearance-none bg-white"
+              className="w-full pl-10 pr-4 py-2 border border-border-strong rounded-xl focus:border-brand-terracotta focus:ring-1 focus:ring-focus-ring outline-none appearance-none bg-surface"
             >
               <option value="all">All Statuses</option>
               <option value="draft">Draft</option>
@@ -213,7 +213,7 @@ export default function PurchasesClient({ businessId, purchases, products, suppl
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-zinc-50 border-b border-zinc-200 text-zinc-500">
+            <thead className="bg-canvas border-b border-border-default text-text-muted">
               <tr>
                 <th className="px-6 py-4 font-semibold">PO Number</th>
                 <th className="px-6 py-4 font-semibold">Supplier</th>
@@ -225,20 +225,20 @@ export default function PurchasesClient({ businessId, purchases, products, suppl
             </thead>
             <tbody className="divide-y divide-zinc-200">
               {filteredPurchases.map((purchase) => (
-                <tr key={purchase.id} className="hover:bg-gray-50/50">
-                  <td className="px-6 py-4 font-medium text-zinc-950">
+                <tr key={purchase.id} className="hover:bg-canvas/50">
+                  <td className="px-6 py-4 font-medium text-text-primary">
                     {purchase.purchase_number}
                   </td>
-                  <td className="px-6 py-4 text-zinc-500">
+                  <td className="px-6 py-4 text-text-muted">
                     {purchase.supplier?.name || "Unknown"}
                   </td>
-                  <td className="px-6 py-4 text-zinc-500">
+                  <td className="px-6 py-4 text-text-muted">
                     {new Date(purchase.order_date).toLocaleDateString()}
                   </td>
                   <td className="px-6 py-4">
                     {getStatusBadge(purchase.status)}
                   </td>
-                  <td className="px-6 py-4 font-medium text-zinc-950">
+                  <td className="px-6 py-4 font-medium text-text-primary">
                     ₹{purchase.total_amount.toFixed(2)}
                   </td>
                   <td className="px-6 py-4 text-right space-x-2">
@@ -247,7 +247,7 @@ export default function PurchasesClient({ businessId, purchases, products, suppl
                         title="Receive Items"
                         disabled={loading}
                         onClick={() => openReceiving(purchase)}
-                        className="p-2 text-emerald-600 hover:bg-emerald-600/10 rounded-lg transition-colors inline-flex active:scale-[0.98]"
+                        className="p-2 text-status-success-text hover:bg-status-success-bg/10 rounded-lg transition-colors inline-flex active:scale-[0.98]"
                       >
                         <span title="Receive"><Package className="h-4 w-4" /></span>
                       </button>
@@ -257,7 +257,7 @@ export default function PurchasesClient({ businessId, purchases, products, suppl
                         title="Cancel Purchase"
                         disabled={loading}
                         onClick={() => handleCancelPurchase(purchase.id)}
-                        className="p-2 text-rose-600 hover:bg-rose-600/10 rounded-lg transition-colors inline-flex active:scale-[0.98]"
+                        className="p-2 text-status-danger-text hover:bg-status-danger-bg/10 rounded-lg transition-colors inline-flex active:scale-[0.98]"
                       >
                         <span title="Cancel"><Ban className="h-4 w-4" /></span>
                       </button>
@@ -267,10 +267,10 @@ export default function PurchasesClient({ businessId, purchases, products, suppl
               ))}
               {filteredPurchases.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-6 py-12 text-center text-zinc-500">
+                  <td colSpan={6} className="px-6 py-12 text-center text-text-muted">
                     <div className="flex flex-col items-center justify-center">
-                      <span title="Empty"><FileText className="h-10 w-10 text-zinc-300 mb-3" /></span>
-                      <p className="font-medium text-zinc-950">No purchase orders found</p>
+                      <span title="Empty"><FileText className="h-10 w-10 text-text-muted mb-3" /></span>
+                      <p className="font-medium text-text-primary">No purchase orders found</p>
                       <p className="text-sm mt-1">Try adjusting your filters or create a new one.</p>
                     </div>
                   </td>
@@ -283,28 +283,28 @@ export default function PurchasesClient({ businessId, purchases, products, suppl
 
       {isCreateModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col shadow-2xl">
-            <div className="p-6 border-b border-zinc-200 flex justify-between items-center bg-zinc-50">
-              <h3 className="text-xl font-semibold text-zinc-950">Create Purchase Order</h3>
+          <div className="bg-surface rounded-xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col shadow-2xl">
+            <div className="p-6 border-b border-border-default flex justify-between items-center bg-canvas">
+              <h3 className="text-xl font-semibold text-text-primary">Create Purchase Order</h3>
               <button 
                 onClick={() => setIsCreateModalOpen(false)}
-                className="text-zinc-400 hover:text-zinc-950 transition-colors p-1"
+                className="text-text-muted hover:text-text-primary transition-colors p-1"
               >
                 <span title="Close"><X className="h-5 w-5" /></span>
               </button>
             </div>
             
             <div className="p-6 overflow-y-auto flex-1">
-              {error && <p role="alert" className="mb-4 text-sm text-rose-700">{error}</p>}
+              {error && <p role="alert" className="mb-4 text-sm text-status-danger-text">{error}</p>}
               <form id="create-po-form" onSubmit={handleCreateSubmit} className="space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
-                    <label className="block text-sm font-medium text-zinc-950 mb-2">Supplier *</label>
+                    <label className="block text-sm font-medium text-text-primary mb-2">Supplier *</label>
                     <select
                       required
                       value={supplierId}
                       onChange={(e) => setSupplierId(e.target.value)}
-                      className="w-full px-4 py-2 border border-zinc-300 rounded-xl focus:border-blue-600 focus:ring-1 focus:ring-blue-600 outline-none bg-white"
+                      className="w-full px-4 py-2 border border-border-strong rounded-xl focus:border-brand-terracotta focus:ring-1 focus:ring-focus-ring outline-none bg-surface"
                     >
                       <option value="">Select a supplier</option>
                       {suppliers.map(s => (
@@ -313,34 +313,34 @@ export default function PurchasesClient({ businessId, purchases, products, suppl
                     </select>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-zinc-950 mb-2">Expected Date</label>
+                    <label className="block text-sm font-medium text-text-primary mb-2">Expected Date</label>
                     <input
                       type="date"
                       value={expectedDate}
                       onChange={(e) => setExpectedDate(e.target.value)}
-                      className="w-full px-4 py-2 border border-zinc-300 rounded-xl focus:border-blue-600 focus:ring-1 focus:ring-blue-600 outline-none"
+                      className="w-full px-4 py-2 border border-border-strong rounded-xl focus:border-brand-terracotta focus:ring-1 focus:ring-focus-ring outline-none"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-zinc-950 mb-2">Notes</label>
+                  <label className="block text-sm font-medium text-text-primary mb-2">Notes</label>
                   <textarea
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     rows={2}
-                    className="w-full px-4 py-2 border border-zinc-300 rounded-xl focus:border-blue-600 focus:ring-1 focus:ring-blue-600 outline-none resize-none"
+                    className="w-full px-4 py-2 border border-border-strong rounded-xl focus:border-brand-terracotta focus:ring-1 focus:ring-focus-ring outline-none resize-none"
                     placeholder="Optional notes for this purchase..."
                   />
                 </div>
 
                 <div className="mt-8">
                   <div className="flex justify-between items-center mb-4">
-                    <h4 className="text-lg font-semibold text-zinc-950">Order Items</h4>
+                    <h4 className="text-lg font-semibold text-text-primary">Order Items</h4>
                     <button
                       type="button"
                       onClick={handleAddItem}
-                      className="inline-flex items-center gap-1.5 text-sm font-medium text-blue-600 hover:text-blue-800"
+                      className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-link hover:text-brand-link"
                     >
                       <span title="Add"><Plus className="h-4 w-4" /></span>
                       Add Item
@@ -349,14 +349,14 @@ export default function PurchasesClient({ businessId, purchases, products, suppl
                   
                   <div className="space-y-3">
                     {items.map((item, index) => (
-                      <div key={index} className="flex gap-3 items-end p-4 bg-zinc-50 rounded-xl border border-zinc-200">
+                      <div key={index} className="flex gap-3 items-end p-4 bg-canvas rounded-xl border border-border-default">
                         <div className="flex-1">
-                          <label className="block text-xs font-medium text-zinc-500 mb-1">Product *</label>
+                          <label className="block text-xs font-medium text-text-muted mb-1">Product *</label>
                           <select
                             required
                             value={item.product_id}
                             onChange={(e) => handleItemChange(index, "product_id", e.target.value)}
-                            className="w-full px-3 py-2 border border-zinc-300 rounded-lg focus:border-blue-600 focus:ring-1 focus:ring-blue-600 outline-none bg-white text-sm"
+                            className="w-full px-3 py-2 border border-border-strong rounded-lg focus:border-brand-terracotta focus:ring-1 focus:ring-focus-ring outline-none bg-surface text-sm"
                           >
                             <option value="">Select product</option>
                             {products.map(p => (
@@ -365,7 +365,7 @@ export default function PurchasesClient({ businessId, purchases, products, suppl
                           </select>
                         </div>
                         <div className="w-24">
-                          <label className="block text-xs font-medium text-zinc-500 mb-1">Quantity *</label>
+                          <label className="block text-xs font-medium text-text-muted mb-1">Quantity *</label>
                           <input
                             type="number"
                             required
@@ -373,11 +373,11 @@ export default function PurchasesClient({ businessId, purchases, products, suppl
                             step="0.001"
                             value={item.quantity}
                             onChange={(e) => handleItemChange(index, "quantity", Number(e.target.value))}
-                            className="w-full px-3 py-2 border border-zinc-300 rounded-lg focus:border-blue-600 focus:ring-1 focus:ring-blue-600 outline-none text-sm"
+                            className="w-full px-3 py-2 border border-border-strong rounded-lg focus:border-brand-terracotta focus:ring-1 focus:ring-focus-ring outline-none text-sm"
                           />
                         </div>
                         <div className="w-32">
-                          <label className="block text-xs font-medium text-zinc-500 mb-1">Unit Cost (₹) *</label>
+                          <label className="block text-xs font-medium text-text-muted mb-1">Unit Cost (₹) *</label>
                           <input
                             type="number"
                             required
@@ -385,17 +385,17 @@ export default function PurchasesClient({ businessId, purchases, products, suppl
                             step="0.01"
                             value={item.unit_cost}
                             onChange={(e) => handleItemChange(index, "unit_cost", parseFloat(e.target.value) || 0)}
-                            className="w-full px-3 py-2 border border-zinc-300 rounded-lg focus:border-blue-600 focus:ring-1 focus:ring-blue-600 outline-none text-sm"
+                            className="w-full px-3 py-2 border border-border-strong rounded-lg focus:border-brand-terracotta focus:ring-1 focus:ring-focus-ring outline-none text-sm"
                           />
                         </div>
-                        <div className="w-28 bg-white px-3 py-2 border border-zinc-200 rounded-lg text-sm font-medium text-zinc-950 flex items-center h-[38px]">
+                        <div className="w-28 bg-surface px-3 py-2 border border-border-default rounded-lg text-sm font-medium text-text-primary flex items-center h-[38px]">
                           ₹{(item.quantity * item.unit_cost).toFixed(2)}
                         </div>
                         <button
                           type="button"
                           onClick={() => handleRemoveItem(index)}
                           disabled={items.length === 1}
-                          className="p-2 text-zinc-400 hover:text-rose-600 disabled:opacity-30 transition-colors h-[38px] flex items-center justify-center"
+                          className="p-2 text-text-muted hover:text-status-danger-text disabled:opacity-30 transition-colors h-[38px] flex items-center justify-center"
                         >
                           <span title="Remove"><Trash2 className="h-5 w-5" /></span>
                         </button>
@@ -404,9 +404,9 @@ export default function PurchasesClient({ businessId, purchases, products, suppl
                   </div>
 
                   <div className="mt-6 flex justify-end">
-                    <div className="bg-zinc-50 px-6 py-4 rounded-xl border border-zinc-200 flex items-center gap-4">
-                      <span className="text-zinc-500 font-medium">Total Amount:</span>
-                      <span className="text-2xl font-semibold text-zinc-950">
+                    <div className="bg-canvas px-6 py-4 rounded-xl border border-border-default flex items-center gap-4">
+                      <span className="text-text-muted font-medium">Total Amount:</span>
+                      <span className="text-2xl font-semibold text-text-primary">
                         ₹{items.reduce((sum, item) => sum + (item.quantity * item.unit_cost), 0).toFixed(2)}
                       </span>
                     </div>
@@ -415,11 +415,11 @@ export default function PurchasesClient({ businessId, purchases, products, suppl
               </form>
             </div>
             
-            <div className="p-6 border-t border-zinc-200 bg-gray-50 flex justify-end gap-3">
+            <div className="p-6 border-t border-border-default bg-canvas flex justify-end gap-3">
               <button
                 type="button"
                 onClick={() => setIsCreateModalOpen(false)}
-                className="px-5 py-2.5 text-zinc-500 font-medium hover:text-zinc-950 transition-colors"
+                className="px-5 py-2.5 text-text-muted font-medium hover:text-text-primary transition-colors"
               >
                 Cancel
               </button>
@@ -427,7 +427,7 @@ export default function PurchasesClient({ businessId, purchases, products, suppl
                 type="submit"
                 form="create-po-form"
                 disabled={loading}
-                className="bg-zinc-950 text-white px-6 py-2.5 rounded-xl font-medium hover:bg-blue-800 transition-colors disabled:opacity-70 flex items-center gap-2 active:scale-[0.98]"
+                className="bg-surface-inverse text-text-inverse px-6 py-2.5 rounded-xl font-medium hover:bg-brand-action-hover transition-colors disabled:opacity-70 flex items-center gap-2 active:scale-[0.98]"
               >
                 {loading ? "Creating..." : "Create Purchase Order"}
               </button>
@@ -437,21 +437,21 @@ export default function PurchasesClient({ businessId, purchases, products, suppl
       )}
       {receiving && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-          <form onSubmit={handleReceive} className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl bg-white p-6 shadow-2xl space-y-4">
+          <form onSubmit={handleReceive} className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl bg-surface p-6 shadow-2xl space-y-4">
             <h3 className="text-xl font-semibold">Receive {receiving.purchase_number}</h3>
-            <p className="text-sm text-zinc-500">Enter the quantities received now. Leave zero for items still outstanding.</p>
-            {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}
+            <p className="text-sm text-text-muted">Enter the quantities received now. Leave zero for items still outstanding.</p>
+            {error && <p role="alert" className="text-sm text-status-danger-text">{error}</p>}
             {receiving.items.map(item => {
               const remaining = Math.max(0, Number(item.quantity_ordered) - Number(item.quantity_received))
               const name = products.find(product => product.id === item.product_id)?.name || item.product_id
               return <label key={item.id} className="flex items-center justify-between gap-3 text-sm">
-                <span>{name}<span className="block text-xs text-zinc-500">{remaining} outstanding · ₹{Number(item.unit_cost).toFixed(2)} per unit</span></span>
-                <input aria-label={`Receive quantity for ${name}`} type="number" min="0" max={remaining} step="0.001" disabled={loading || remaining === 0} value={receiveQuantities[item.product_id] ?? 0} onChange={e => setReceiveQuantities(prev => ({ ...prev, [item.product_id]: Number(e.target.value) }))} className="w-24 rounded-lg border border-zinc-300 p-2" />
+                <span>{name}<span className="block text-xs text-text-muted">{remaining} outstanding · ₹{Number(item.unit_cost).toFixed(2)} per unit</span></span>
+                <input aria-label={`Receive quantity for ${name}`} type="number" min="0" max={remaining} step="0.001" disabled={loading || remaining === 0} value={receiveQuantities[item.product_id] ?? 0} onChange={e => setReceiveQuantities(prev => ({ ...prev, [item.product_id]: Number(e.target.value) }))} className="w-24 rounded-lg border border-border-strong p-2" />
               </label>
             })}
             <div className="flex justify-end gap-3">
-              <button type="button" disabled={loading} onClick={() => setReceiving(null)} className="rounded-xl border border-zinc-300 px-4 py-2">Cancel</button>
-              <button type="submit" disabled={loading} className="rounded-xl bg-zinc-950 px-4 py-2 text-white disabled:opacity-50">{loading ? "Receiving..." : "Confirm Receiving"}</button>
+              <button type="button" disabled={loading} onClick={() => setReceiving(null)} className="rounded-xl border border-border-strong px-4 py-2">Cancel</button>
+              <button type="submit" disabled={loading} className="rounded-xl bg-surface-inverse px-4 py-2 text-text-inverse disabled:opacity-50">{loading ? "Receiving..." : "Confirm Receiving"}</button>
             </div>
           </form>
         </div>

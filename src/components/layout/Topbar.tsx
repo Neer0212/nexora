@@ -9,6 +9,8 @@ import { createClient } from "@/lib/supabase/client"
 import type { IndustryConfig } from "@/lib/industries"
 import { getIndustryConfig } from "@/lib/industries"
 import { SidebarNavContent, NavItem } from "./Sidebar"
+import ThemeSwitcher from "./ThemeSwitcher"
+import CommandSearch from "./CommandSearch"
 
 const emptySubscribe = () => () => {}
 function useIsHydrated() {
@@ -238,7 +240,7 @@ export default function Topbar({ industryConfig }: TopbarProps) {
     <div className="lg:hidden" aria-live="polite">
       {/* Backdrop overlay */}
       <div
-        className="fixed inset-0 z-40 bg-shadow/40 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 z-40 bg-surface-inverse/40 backdrop-blur-xs transition-opacity"
         onClick={() => handleCloseMobileNav("user")}
         aria-hidden="true"
       />
@@ -247,23 +249,23 @@ export default function Topbar({ industryConfig }: TopbarProps) {
       <div
         ref={drawerRef}
         id="mobile-navigation-drawer"
-        className="fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col border-r border-bone bg-surface shadow-lg focus:outline-none"
+        className="fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col border-r border-border-default bg-surface shadow-lg focus:outline-none"
         role="dialog"
         aria-modal="true"
         aria-label="Navigation Menu"
         tabIndex={-1}
       >
         {/* Drawer header */}
-        <div className="flex h-16 items-center justify-between border-b border-bone px-5">
+        <div className="flex h-16 items-center justify-between border-b border-border-default px-5">
           <Link
             href="/dashboard"
             onClick={() => handleCloseMobileNav("user")}
-            className="flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shadow rounded-lg p-1"
+            className="flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded-lg p-1"
           >
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-shadow shadow-xs">
-              <Sparkles className="h-4 w-4 text-parchment" />
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface-inverse shadow-xs">
+              <Sparkles className="h-4 w-4 text-brand-ivory" />
             </div>
-            <span className="text-[15px] font-semibold tracking-tight text-shadow">
+            <span className="text-[15px] font-semibold tracking-tight text-text-primary">
               nexora
             </span>
           </Link>
@@ -271,7 +273,7 @@ export default function Topbar({ industryConfig }: TopbarProps) {
             ref={closeButtonRef}
             type="button"
             onClick={() => handleCloseMobileNav("user")}
-            className="rounded-lg p-1.5 text-taupe hover:bg-parchment hover:text-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shadow"
+            className="rounded-lg p-1.5 text-text-secondary hover:bg-surface-subtle hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             aria-label="Close navigation"
           >
             <X className="h-5 w-5" />
@@ -279,7 +281,7 @@ export default function Topbar({ industryConfig }: TopbarProps) {
         </div>
 
         {/* Scrollable nav items */}
-        <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4 [scrollbar-gutter:stable] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-bone hover:[&::-webkit-scrollbar-thumb]:bg-taupe/50">
+        <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4 [scrollbar-gutter:stable] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-surface-subtle hover:[&::-webkit-scrollbar-thumb]:bg-surface-subtle/50">
           <SidebarNavContent
             industryConfig={resolvedIndustry}
             onNavigate={() => handleCloseMobileNav("user")}
@@ -287,7 +289,7 @@ export default function Topbar({ industryConfig }: TopbarProps) {
         </div>
 
         {/* Drawer footer */}
-        <div className="border-t border-bone p-3">
+        <div className="border-t border-border-default p-3">
           <NavItem
             href="/profile"
             label="Profile"
@@ -302,12 +304,12 @@ export default function Topbar({ industryConfig }: TopbarProps) {
 
   return (
     <>
-      <header className="flex h-16 items-center justify-between border-b border-bone bg-surface px-4 sm:px-6">
+      <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border-default bg-surface/95 px-3 backdrop-blur-sm sm:px-6">
         <button
           ref={triggerRef}
           type="button"
           onClick={handleOpenMobileNav}
-          className="rounded-lg p-2 text-taupe hover:bg-parchment hover:text-shadow transition-colors lg:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shadow"
+          className="rounded-lg p-2 text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition-colors lg:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           aria-label="Open navigation"
           aria-expanded={mobileNavOpen}
           aria-controls="mobile-navigation-drawer"
@@ -315,23 +317,25 @@ export default function Topbar({ industryConfig }: TopbarProps) {
           <Menu className="h-5 w-5" />
         </button>
 
-        <div className="hidden lg:block" />
+        <div className="hidden min-w-0 flex-1 lg:block" />
 
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            className="rounded-lg p-2 text-taupe transition-colors hover:bg-parchment hover:text-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shadow"
-            aria-label="Notifications"
+          <CommandSearch />
+          <Link
+            href="/alerts"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-transparent text-text-secondary transition-colors hover:border-border-default hover:bg-surface-subtle hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            aria-label="Open alerts"
           >
-            <Bell className="h-[18px] w-[18px]" />
-          </button>
+            <Bell aria-hidden="true" className="h-[18px] w-[18px]" />
+          </Link>
+          <ThemeSwitcher />
 
           {/* Profile menu */}
           <div className="relative" ref={menuRef}>
             <button
               type="button"
               onClick={() => setMenuOpen(!menuOpen)}
-              className="ml-1 flex h-8 w-8 items-center justify-center rounded-full bg-shadow text-xs font-medium text-parchment transition-opacity hover:opacity-90 shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shadow"
+              className="ml-1 flex h-9 w-9 items-center justify-center rounded-full bg-brand-action text-xs font-semibold text-brand-action-ink transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               aria-label="Profile menu"
               aria-expanded={menuOpen}
             >
@@ -339,24 +343,24 @@ export default function Topbar({ industryConfig }: TopbarProps) {
             </button>
 
             {menuOpen && (
-              <div className="absolute right-0 top-full z-50 mt-2 w-52 rounded-xl border border-bone bg-surface py-1.5 shadow-sm">
+              <div className="absolute right-0 top-full z-50 mt-2 w-52 rounded-xl border border-border-default bg-surface py-1.5 shadow-[var(--elevation-2)]">
                 <Link
                   href="/profile"
-                  className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-shadow transition-colors hover:bg-parchment/70 focus-visible:outline-none focus-visible:bg-parchment"
+                  className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-text-primary transition-colors hover:bg-surface-subtle/70 focus-visible:outline-none focus-visible:bg-surface-subtle"
                   onClick={() => setMenuOpen(false)}
                 >
-                  <User className="h-4 w-4 text-taupe" />
+                  <User className="h-4 w-4 text-text-secondary" />
                   Profile
                 </Link>
                 <Link
                   href="/dashboard"
-                  className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-shadow transition-colors hover:bg-parchment/70 focus-visible:outline-none focus-visible:bg-parchment"
+                  className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-text-primary transition-colors hover:bg-surface-subtle/70 focus-visible:outline-none focus-visible:bg-surface-subtle"
                   onClick={() => setMenuOpen(false)}
                 >
-                  <Building2 className="h-4 w-4 text-taupe" />
+                  <Building2 className="h-4 w-4 text-text-secondary" />
                   Workspace
                 </Link>
-                <div className="my-1 border-t border-bone" />
+                <div className="my-1 border-t border-border-default" />
                 <button
                   type="button"
                   onClick={handleLogout}

@@ -88,18 +88,18 @@ export function NavItem({
       onClick={onNavigate}
       data-active={isActive ? "true" : undefined}
       className={[
-        "group flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
+        "group flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
         isActive
-          ? "bg-parchment font-medium text-shadow border border-bone/60 shadow-xs"
-          : "text-taupe hover:bg-parchment/60 hover:text-shadow",
+          ? "border border-brand-action/20 bg-brand-wash font-semibold text-brand-link"
+          : "text-text-secondary hover:bg-surface-subtle hover:text-text-primary",
       ].join(" ")}
     >
       <Icon
         className={[
           "h-[17px] w-[17px] shrink-0 transition-colors",
           isActive
-            ? "text-shadow"
-            : "text-taupe/80 group-hover:text-shadow",
+            ? "text-brand-link"
+            : "text-text-muted group-hover:text-text-primary",
         ].join(" ")}
         strokeWidth={1.8}
       />
@@ -122,7 +122,7 @@ export function NavSection({
   return (
     <div className="mt-6">
       {label && (
-        <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-wider text-taupe">
+        <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.12em] text-text-muted">
           {label}
         </p>
       )}
@@ -160,22 +160,22 @@ export function SidebarNavContent({
       <Link
         href="/dashboard"
         onClick={onNavigate}
-        className="mb-4 flex items-center justify-between rounded-lg border border-bone/60 bg-surface/60 px-3 py-2 transition-colors hover:bg-parchment/60 hover:border-bone"
+        className="mb-4 flex items-center justify-between rounded-lg border border-border-default bg-surface px-3 py-2 transition-colors hover:bg-surface-subtle"
       >
         <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-bone bg-surface shadow-xs">
-            <Building2 className="h-4 w-4 text-gunmetal" />
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border-default bg-surface-subtle">
+            <Building2 className="h-4 w-4 text-brand-link" />
           </div>
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-shadow">
+            <p className="truncate text-sm font-semibold text-text-primary">
               Your Business
             </p>
-            <p className="text-xs text-taupe">
+            <p className="text-xs text-text-muted">
               {industryConfig.shortName}
             </p>
           </div>
         </div>
-        <ChevronDown className="h-4 w-4 text-taupe" />
+        <ChevronDown className="h-4 w-4 text-text-muted" />
       </Link>
 
       {/* Industry-aware operations */}
@@ -241,14 +241,14 @@ export default function Sidebar({ industryConfig }: { industryConfig: IndustryCo
   }
 
   return (
-    <aside className="sticky top-0 hidden h-screen w-64 shrink-0 self-start border-r border-bone bg-surface lg:flex lg:flex-col">
+    <aside aria-label="Primary navigation" className="sticky top-0 hidden h-dvh w-64 shrink-0 self-start border-r border-border-default bg-surface lg:flex lg:flex-col">
       {/* Logo */}
-      <div className="flex h-16 items-center border-b border-bone px-5">
+      <div className="flex h-16 items-center border-b border-border-default px-5">
         <Link href="/dashboard" className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-shadow shadow-xs">
-            <Sparkles className="h-4 w-4 text-parchment" />
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-action">
+            <Sparkles className="h-4 w-4 text-brand-action-ink" />
           </div>
-          <span className="text-[15px] font-semibold tracking-tight text-shadow">
+          <span className="text-[15px] font-semibold tracking-tight text-text-primary">
             nexora
           </span>
         </Link>
@@ -258,13 +258,13 @@ export default function Sidebar({ industryConfig }: { industryConfig: IndustryCo
       <div
         ref={navContainerRef}
         onScroll={handleScroll}
-        className="min-h-0 flex-1 overflow-y-auto px-3 py-4 [scrollbar-gutter:stable] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-bone hover:[&::-webkit-scrollbar-thumb]:bg-taupe/50"
+        className="min-h-0 flex-1 overflow-y-auto px-3 py-4 [scrollbar-gutter:stable] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border-default hover:[&::-webkit-scrollbar-thumb]:bg-border-strong"
       >
         <SidebarNavContent industryConfig={industryConfig} />
       </div>
 
       {/* Footer */}
-      <div className="border-t border-bone p-3">
+      <div className="border-t border-border-default p-3">
         <NavItem href="/profile" label="Profile" icon={User} pathname={pathname} />
       </div>
     </aside>

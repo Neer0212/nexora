@@ -54,17 +54,17 @@ export default function ChangesView({ data }: { data: ChangesData }) {
 
   if (data.datasets.length === 0 || changes.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center p-12 bg-white rounded-3xl border border-zinc-200 shadow-sm text-center">
-        <Activity className="w-16 h-16 text-blue-200 mb-6" />
-        <h2 className="text-2xl font-bold text-zinc-950 mb-2">
+      <div className="flex flex-col items-center justify-center p-12 bg-surface rounded-3xl border border-border-default shadow-sm text-center">
+        <Activity className="w-16 h-16 text-status-info-text mb-6" />
+        <h2 className="text-2xl font-bold text-text-primary mb-2">
           Connect order data to see what changed
         </h2>
-        <p className="text-zinc-500 mb-8 text-center max-w-md">
+        <p className="text-text-muted mb-8 text-center max-w-md">
           Track period-over-period variance in revenue, orders, inventory, and expenditures without fabricated baselines.
         </p>
         <Link
           href="/data-hub"
-          className="px-6 py-3 bg-zinc-950 text-white rounded-xl hover:bg-blue-800 transition-colors inline-flex items-center gap-2 font-medium"
+          className="px-6 py-3 bg-surface-inverse text-text-inverse rounded-xl hover:bg-brand-action-hover transition-colors inline-flex items-center gap-2 font-medium"
         >
           Connect Data <ArrowRight className="w-4 h-4" />
         </Link>
@@ -98,49 +98,49 @@ export default function ChangesView({ data }: { data: ChangesData }) {
       {/* Page Header */}
       <div>
         <div className="flex items-center gap-2">
-          <span className="h-2 w-2 rounded-full bg-emerald-600 animate-pulse" />
-          <p className="text-xs font-semibold uppercase tracking-wider text-emerald-600">
+          <span className="h-2 w-2 rounded-full bg-status-success-bg animate-pulse" />
+          <p className="text-xs font-semibold uppercase tracking-wider text-status-success-text">
             Variance Tracking & Analysis
           </p>
         </div>
-        <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-zinc-950 sm:text-4xl">
+        <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-text-primary sm:text-4xl">
           What Changed
         </h1>
-        <p className="mt-1.5 text-sm text-zinc-500">
+        <p className="mt-1.5 text-sm text-text-muted">
           Period-over-period variance tracking across your business with evidence-backed baselines and non-causal attribution.
         </p>
       </div>
 
       {/* Provenance & Period Context Banner */}
-      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 p-4 bg-zinc-50 rounded-2xl border border-zinc-200">
+      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 p-4 bg-canvas rounded-2xl border border-border-default">
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-blue-100 text-blue-700 rounded-xl">
+          <div className="p-2 bg-brand-wash text-brand-link rounded-xl">
             <Layers size={18} />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+              <span className="text-xs font-semibold uppercase tracking-wider text-text-muted">
                 Data Provenance:
               </span>
-              <span className="text-xs font-bold text-zinc-900 bg-white px-2 py-0.5 rounded-full border border-zinc-200">
+              <span className="text-xs font-bold text-text-primary bg-surface px-2 py-0.5 rounded-full border border-border-default">
                 {sourceComposition?.label || "Operational & Uploaded Records"}
               </span>
             </div>
-            <p className="text-xs text-zinc-500 mt-0.5">
+            <p className="text-xs text-text-muted mt-0.5">
               {sourceComposition?.detail || "Variance calculated from verified workspace records."}
             </p>
           </div>
         </div>
 
         {compPeriod?.currentStart && compPeriod?.currentEnd && (
-          <div className="flex items-center gap-2 text-xs bg-white px-3 py-2 rounded-xl border border-zinc-200 text-zinc-700">
-            <Calendar size={14} className="text-zinc-400 shrink-0" />
+          <div className="flex items-center gap-2 text-xs bg-surface px-3 py-2 rounded-xl border border-border-default text-text-secondary">
+            <Calendar size={14} className="text-text-muted shrink-0" />
             <div>
-              <span className="font-semibold text-zinc-900">
+              <span className="font-semibold text-text-primary">
                 {compPeriod.currentStart} to {compPeriod.currentEnd}
               </span>
-              <span className="text-zinc-400"> vs </span>
-              <span className="text-zinc-600">
+              <span className="text-text-muted"> vs </span>
+              <span className="text-text-secondary">
                 {compPeriod.hasHistoricalBaseline && compPeriod.previousStart
                   ? `${compPeriod.previousStart} to ${compPeriod.previousEnd}`
                   : "Prior baseline unavailable"}
@@ -152,8 +152,8 @@ export default function ChangesView({ data }: { data: ChangesData }) {
 
       {/* Disclosure notice when historical baseline is missing or partial */}
       {compPeriod && (!compPeriod.hasHistoricalBaseline || compPeriod.isPartialCurrentWindow) && (
-        <div className="flex items-center gap-2.5 px-4 py-3 bg-amber-50/60 rounded-xl border border-amber-200 text-xs text-amber-900">
-          <Info size={16} className="text-amber-600 shrink-0" />
+        <div className="flex items-center gap-2.5 px-4 py-3 bg-status-warning-bg/60 rounded-xl border border-status-warning-border text-xs text-status-warning-text">
+          <Info size={16} className="text-status-warning-text shrink-0" />
           <span>
             <strong>Baseline Limitation Notice:</strong>{" "}
             {!compPeriod.hasHistoricalBaseline
@@ -165,68 +165,68 @@ export default function ChangesView({ data }: { data: ChangesData }) {
 
       {/* Summary KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm">
+        <div className="bg-surface p-6 rounded-2xl border border-border-default shadow-sm">
           <div className="flex items-center gap-3 mb-3">
-            <div className="p-2 bg-blue-50 rounded-lg text-blue-600">
+            <div className="p-2 bg-brand-wash rounded-lg text-brand-link">
               <Activity className="w-5 h-5" />
             </div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-text-muted">
               Tracked Metrics
             </h3>
           </div>
-          <p className="text-3xl font-extrabold text-zinc-950">{summary.totalChanges}</p>
-          <p className="text-xs text-zinc-500 mt-2">
+          <p className="text-3xl font-extrabold text-text-primary">{summary.totalChanges}</p>
+          <p className="text-xs text-text-muted mt-2">
             Multi-dimensional operational tracking
           </p>
         </div>
 
-        <div className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm">
+        <div className="bg-surface p-6 rounded-2xl border border-border-default shadow-sm">
           <div className="flex items-center gap-3 mb-3">
-            <div className="p-2 bg-emerald-50 rounded-lg text-emerald-600">
+            <div className="p-2 bg-status-success-bg rounded-lg text-status-success-text">
               <TrendingUp className="w-5 h-5" />
             </div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-text-muted">
               Verified Increases
             </h3>
           </div>
-          <p className="text-3xl font-extrabold text-emerald-600">
+          <p className="text-3xl font-extrabold text-status-success-text">
             {summary.verifiedIncreases}
           </p>
-          <p className="text-xs text-zinc-500 mt-2">
+          <p className="text-xs text-text-muted mt-2">
             Metrics with confirmed upward trajectory
           </p>
         </div>
 
-        <div className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm">
+        <div className="bg-surface p-6 rounded-2xl border border-border-default shadow-sm">
           <div className="flex items-center gap-3 mb-3">
-            <div className="p-2 bg-rose-50 rounded-lg text-rose-600">
+            <div className="p-2 bg-status-danger-bg rounded-lg text-status-danger-text">
               <TrendingDown className="w-5 h-5" />
             </div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-text-muted">
               Verified Decreases
             </h3>
           </div>
-          <p className="text-3xl font-extrabold text-rose-600">
+          <p className="text-3xl font-extrabold text-status-danger-text">
             {summary.verifiedDecreases}
           </p>
-          <p className="text-xs text-zinc-500 mt-2">
+          <p className="text-xs text-text-muted mt-2">
             Metrics with confirmed downward trajectory
           </p>
         </div>
 
-        <div className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm">
+        <div className="bg-surface p-6 rounded-2xl border border-border-default shadow-sm">
           <div className="flex items-center gap-3 mb-3">
-            <div className="p-2 bg-zinc-100 rounded-lg text-zinc-600">
+            <div className="p-2 bg-surface-subtle rounded-lg text-text-secondary">
               <HelpCircle className="w-5 h-5" />
             </div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-text-muted">
               Baseline Unavailable
             </h3>
           </div>
-          <p className="text-3xl font-extrabold text-zinc-700">
+          <p className="text-3xl font-extrabold text-text-secondary">
             {summary.baselineUnavailable}
           </p>
-          <p className="text-xs text-zinc-500 mt-2">
+          <p className="text-xs text-text-muted mt-2">
             Prior historical evidence not connected
           </p>
         </div>
@@ -249,8 +249,8 @@ export default function ChangesView({ data }: { data: ChangesData }) {
               onClick={() => setFilter(tab.id)}
               className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
                 filter === tab.id
-                  ? "bg-zinc-900 text-white"
-                  : "bg-white text-zinc-600 hover:bg-zinc-100 border border-zinc-200"
+                  ? "bg-surface-inverse text-text-inverse"
+                  : "bg-surface text-text-secondary hover:bg-surface-subtle border border-border-default"
               }`}
             >
               {tab.label}
@@ -259,11 +259,11 @@ export default function ChangesView({ data }: { data: ChangesData }) {
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-xs text-zinc-500">Domain:</span>
+          <span className="text-xs text-text-muted">Domain:</span>
           <select
             value={domainFilter}
             onChange={(e) => setDomainFilter(e.target.value)}
-            className="text-xs bg-white border border-zinc-200 rounded-lg px-2.5 py-1.5 text-zinc-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+            className="text-xs bg-surface border border-border-default rounded-lg px-2.5 py-1.5 text-text-secondary focus:outline-none focus:ring-2 focus:ring-focus-ring/20"
           >
             <option value="all">All Domains</option>
             <option value="sales">Sales</option>
@@ -304,15 +304,15 @@ export default function ChangesView({ data }: { data: ChangesData }) {
           return (
             <div
               key={idx}
-              className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm flex flex-col justify-between hover:border-zinc-300 transition-colors"
+              className="bg-surface p-6 rounded-2xl border border-border-default shadow-sm flex flex-col justify-between hover:border-border-strong transition-colors"
             >
               <div>
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-semibold text-zinc-900">
+                    <span className="text-xs font-semibold text-text-primary">
                       {change.metric}
                     </span>
-                    <span className="text-[10px] uppercase font-mono px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-600">
+                    <span className="text-[10px] uppercase font-mono px-1.5 py-0.5 rounded bg-surface-subtle text-text-secondary">
                       {change.domain}
                     </span>
                   </div>
@@ -320,12 +320,12 @@ export default function ChangesView({ data }: { data: ChangesData }) {
                     <span
                       className={`text-[11px] font-medium px-2 py-0.5 rounded-full ${
                         change.statusClassification === "Verified Increase"
-                          ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                          ? "bg-status-success-bg text-status-success-text border border-status-success-border"
                           : change.statusClassification === "Verified Decrease"
-                          ? "bg-rose-50 text-rose-700 border border-rose-200"
+                          ? "bg-status-danger-bg text-status-danger-text border border-status-danger-border"
                           : change.statusClassification === "No Material Change"
-                          ? "bg-zinc-100 text-zinc-700 border border-zinc-200"
-                          : "bg-zinc-100 text-zinc-500 border border-zinc-200"
+                          ? "bg-surface-subtle text-text-secondary border border-border-default"
+                          : "bg-surface-subtle text-text-muted border border-border-default"
                       }`}
                     >
                       {change.statusClassification}
@@ -333,7 +333,7 @@ export default function ChangesView({ data }: { data: ChangesData }) {
                   )}
                 </div>
 
-                <div className="text-3xl font-extrabold text-zinc-950 mb-2">
+                <div className="text-3xl font-extrabold text-text-primary mb-2">
                   {currentValStr}
                 </div>
 
@@ -341,10 +341,10 @@ export default function ChangesView({ data }: { data: ChangesData }) {
                   <div
                     className={`flex items-center gap-1.5 text-sm font-semibold mb-2 ${
                       isPositive
-                        ? "text-emerald-600"
+                        ? "text-status-success-text"
                         : isNegative
-                        ? "text-rose-600"
-                        : "text-zinc-500"
+                        ? "text-status-danger-text"
+                        : "text-text-muted"
                     }`}
                   >
                     {isPositive ? (
@@ -352,7 +352,7 @@ export default function ChangesView({ data }: { data: ChangesData }) {
                     ) : isNegative ? (
                       <ArrowDownRight className="w-4 h-4" />
                     ) : (
-                      <Minus className="w-4 h-4 text-zinc-400" />
+                      <Minus className="w-4 h-4 text-text-muted" />
                     )}
                     <span>
                       {isZeroBaselineNew
@@ -361,35 +361,35 @@ export default function ChangesView({ data }: { data: ChangesData }) {
                         ? "0.0% (Unchanged)"
                         : formatChange(change.changePercent)}
                     </span>
-                    <span className="text-xs text-zinc-400 font-normal">
+                    <span className="text-xs text-text-muted font-normal">
                       (vs {prevValStr} prior)
                     </span>
                   </div>
                 ) : (
-                  <div className="flex items-center gap-1.5 text-xs font-medium text-zinc-400 mb-2">
-                    <span className="h-1.5 w-1.5 rounded-full bg-zinc-300" />
+                  <div className="flex items-center gap-1.5 text-xs font-medium text-text-muted mb-2">
+                    <span className="h-1.5 w-1.5 rounded-full bg-surface-subtle" />
                     <span>Prior baseline unavailable</span>
                   </div>
                 )}
 
                 {/* Explanation and non-causal attribution */}
-                <p className="text-xs text-zinc-600 mt-3 leading-relaxed">
+                <p className="text-xs text-text-secondary mt-3 leading-relaxed">
                   {change.explanation || change.evidence}
                 </p>
 
                 {/* Evidence Note */}
-                <p className="text-[11px] text-zinc-400 mt-2 font-mono">
+                <p className="text-[11px] text-text-muted mt-2 font-mono">
                   {change.evidence}
                 </p>
               </div>
 
-              <div className="mt-5 pt-3 border-t border-zinc-100 flex items-center justify-between">
-                <span className="text-[11px] text-zinc-400">
+              <div className="mt-5 pt-3 border-t border-border-subtle flex items-center justify-between">
+                <span className="text-[11px] text-text-muted">
                   {change.sourceProvenance || "Verified Data"}
                 </span>
                 <Link
                   href={change.investigateUrl || "/autopsy"}
-                  className="text-xs font-semibold text-blue-600 hover:text-blue-800 inline-flex items-center gap-1 transition-colors"
+                  className="text-xs font-semibold text-brand-link hover:text-brand-link inline-flex items-center gap-1 transition-colors"
                 >
                   Investigate <ArrowRight className="w-3 h-3" />
                 </Link>
@@ -399,7 +399,7 @@ export default function ChangesView({ data }: { data: ChangesData }) {
         })}
 
         {filteredChanges.length === 0 && (
-          <div className="col-span-full py-12 text-center text-zinc-500 text-sm bg-white rounded-2xl border border-zinc-200">
+          <div className="col-span-full py-12 text-center text-text-muted text-sm bg-surface rounded-2xl border border-border-default">
             No changes match the selected filter criteria.
           </div>
         )}
@@ -410,10 +410,10 @@ export default function ChangesView({ data }: { data: ChangesData }) {
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-bold text-zinc-950">
+              <h2 className="text-lg font-bold text-text-primary">
                 Product Performance Shifts
               </h2>
-              <p className="text-xs text-zinc-500 mt-0.5">
+              <p className="text-xs text-text-muted mt-0.5">
                 {productShifts.hasProductHistory
                   ? "Products with the largest revenue shift between equivalent 30-day windows."
                   : "Product trend comparisons require contiguous records across both comparison periods."}
@@ -424,13 +424,13 @@ export default function ChangesView({ data }: { data: ChangesData }) {
           {productShifts.hasProductHistory && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Top Rising */}
-              <div className="bg-white rounded-2xl border border-zinc-200 shadow-sm p-6">
+              <div className="bg-surface rounded-2xl border border-border-default shadow-sm p-6">
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-sm font-semibold text-zinc-950 flex items-center gap-2">
-                    <ArrowUpRight className="w-4 h-4 text-emerald-600" />
+                  <h3 className="text-sm font-semibold text-text-primary flex items-center gap-2">
+                    <ArrowUpRight className="w-4 h-4 text-status-success-text" />
                     Top Rising Products
                   </h3>
-                  <span className="text-xs text-emerald-600 font-medium">
+                  <span className="text-xs text-status-success-text font-medium">
                     Expansion
                   </span>
                 </div>
@@ -442,19 +442,19 @@ export default function ChangesView({ data }: { data: ChangesData }) {
                         className="py-3 flex items-center justify-between text-xs"
                       >
                         <div>
-                          <div className="font-semibold text-zinc-900">
+                          <div className="font-semibold text-text-primary">
                             {p.name}
                           </div>
-                          <div className="text-zinc-400 mt-0.5">
+                          <div className="text-text-muted mt-0.5">
                             {formatCurrency(p.currentRevenue, currencyCode)} vs{" "}
                             {formatCurrency(p.previousRevenue, currencyCode)} prior
                           </div>
                         </div>
                         <div className="text-right">
-                          <span className="text-emerald-600 font-semibold">
+                          <span className="text-status-success-text font-semibold">
                             +{formatCurrency(p.diff, currencyCode)}
                           </span>
-                          <span className="text-zinc-400 ml-1">
+                          <span className="text-text-muted ml-1">
                             {p.pctChange !== null
                               ? `(+${p.pctChange.toFixed(1)}%)`
                               : "(new)"}
@@ -464,20 +464,20 @@ export default function ChangesView({ data }: { data: ChangesData }) {
                     ))}
                   </div>
                 ) : (
-                  <p className="text-xs text-zinc-400 py-4 text-center">
+                  <p className="text-xs text-text-muted py-4 text-center">
                     No products exhibited revenue growth between periods.
                   </p>
                 )}
               </div>
 
               {/* Top Declining */}
-              <div className="bg-white rounded-2xl border border-zinc-200 shadow-sm p-6">
+              <div className="bg-surface rounded-2xl border border-border-default shadow-sm p-6">
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-sm font-semibold text-zinc-950 flex items-center gap-2">
-                    <ArrowDownRight className="w-4 h-4 text-rose-600" />
+                  <h3 className="text-sm font-semibold text-text-primary flex items-center gap-2">
+                    <ArrowDownRight className="w-4 h-4 text-status-danger-text" />
                     Top Declining Products
                   </h3>
-                  <span className="text-xs text-rose-600 font-medium">
+                  <span className="text-xs text-status-danger-text font-medium">
                     Contraction
                   </span>
                 </div>
@@ -489,19 +489,19 @@ export default function ChangesView({ data }: { data: ChangesData }) {
                         className="py-3 flex items-center justify-between text-xs"
                       >
                         <div>
-                          <div className="font-semibold text-zinc-900">
+                          <div className="font-semibold text-text-primary">
                             {p.name}
                           </div>
-                          <div className="text-zinc-400 mt-0.5">
+                          <div className="text-text-muted mt-0.5">
                             {formatCurrency(p.currentRevenue, currencyCode)} vs{" "}
                             {formatCurrency(p.previousRevenue, currencyCode)} prior
                           </div>
                         </div>
                         <div className="text-right">
-                          <span className="text-rose-600 font-semibold">
+                          <span className="text-status-danger-text font-semibold">
                             {formatCurrency(p.diff, currencyCode)}
                           </span>
-                          <span className="text-zinc-400 ml-1">
+                          <span className="text-text-muted ml-1">
                             {p.pctChange !== null
                               ? `(${p.pctChange.toFixed(1)}%)`
                               : ""}
@@ -511,7 +511,7 @@ export default function ChangesView({ data }: { data: ChangesData }) {
                     ))}
                   </div>
                 ) : (
-                  <p className="text-xs text-zinc-400 py-4 text-center">
+                  <p className="text-xs text-text-muted py-4 text-center">
                     No products exhibited revenue contraction between periods.
                   </p>
                 )}
@@ -524,24 +524,24 @@ export default function ChangesView({ data }: { data: ChangesData }) {
       {/* Top Revenue Contributors Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {/* Largest Product Revenue Contributors */}
-        <div className="bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-hidden">
-          <div className="p-6 border-b border-zinc-200 flex items-center justify-between">
-            <h3 className="text-base font-semibold text-zinc-950">
+        <div className="bg-surface rounded-2xl border border-border-default shadow-sm overflow-hidden">
+          <div className="p-6 border-b border-border-default flex items-center justify-between">
+            <h3 className="text-base font-semibold text-text-primary">
               Top Products by Volume
             </h3>
-            <TrendingUp className="w-5 h-5 text-zinc-500" />
+            <TrendingUp className="w-5 h-5 text-text-muted" />
           </div>
           <div className="overflow-x-auto">
             <table className="w-full">
-              <thead className="bg-zinc-50 border-b border-zinc-200">
+              <thead className="bg-canvas border-b border-border-default">
                 <tr>
-                  <th className="px-6 py-4 text-left text-xs font-semibold text-zinc-500 uppercase tracking-wider">
+                  <th className="px-6 py-4 text-left text-xs font-semibold text-text-muted uppercase tracking-wider">
                     Product
                   </th>
-                  <th className="px-6 py-4 text-right text-xs font-semibold text-zinc-500 uppercase tracking-wider">
+                  <th className="px-6 py-4 text-right text-xs font-semibold text-text-muted uppercase tracking-wider">
                     Revenue
                   </th>
-                  <th className="px-6 py-4 text-right text-xs font-semibold text-zinc-500 uppercase tracking-wider">
+                  <th className="px-6 py-4 text-right text-xs font-semibold text-text-muted uppercase tracking-wider">
                     Share
                   </th>
                 </tr>
@@ -549,14 +549,14 @@ export default function ChangesView({ data }: { data: ChangesData }) {
               <tbody className="divide-y divide-zinc-200">
                 {topProductChanges.length > 0 ? (
                   topProductChanges.map((prod, idx) => (
-                    <tr key={idx} className="hover:bg-zinc-50/50 transition-colors">
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-zinc-950">
+                    <tr key={idx} className="hover:bg-canvas/50 transition-colors">
+                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-text-primary">
                         {prod.name}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-right font-medium text-zinc-950">
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-right font-medium text-text-primary">
                         {formatCurrency(prod.revenue, currencyCode)}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-right text-zinc-500">
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-right text-text-muted">
                         {prod.share.toFixed(1)}%
                       </td>
                     </tr>
@@ -565,7 +565,7 @@ export default function ChangesView({ data }: { data: ChangesData }) {
                   <tr>
                     <td
                       colSpan={3}
-                      className="px-6 py-8 text-center text-zinc-500 text-sm"
+                      className="px-6 py-8 text-center text-text-muted text-sm"
                     >
                       No product data available in connected datasets.
                     </td>
@@ -577,24 +577,24 @@ export default function ChangesView({ data }: { data: ChangesData }) {
         </div>
 
         {/* Largest Customer Revenue Contributors */}
-        <div className="bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-hidden">
-          <div className="p-6 border-b border-zinc-200 flex items-center justify-between">
-            <h3 className="text-base font-semibold text-zinc-950">
+        <div className="bg-surface rounded-2xl border border-border-default shadow-sm overflow-hidden">
+          <div className="p-6 border-b border-border-default flex items-center justify-between">
+            <h3 className="text-base font-semibold text-text-primary">
               Top Customer Accounts
             </h3>
-            <AlertCircle className="w-5 h-5 text-zinc-500" />
+            <AlertCircle className="w-5 h-5 text-text-muted" />
           </div>
           <div className="overflow-x-auto">
             <table className="w-full">
-              <thead className="bg-zinc-50 border-b border-zinc-200">
+              <thead className="bg-canvas border-b border-border-default">
                 <tr>
-                  <th className="px-6 py-4 text-left text-xs font-semibold text-zinc-500 uppercase tracking-wider">
+                  <th className="px-6 py-4 text-left text-xs font-semibold text-text-muted uppercase tracking-wider">
                     Customer
                   </th>
-                  <th className="px-6 py-4 text-right text-xs font-semibold text-zinc-500 uppercase tracking-wider">
+                  <th className="px-6 py-4 text-right text-xs font-semibold text-text-muted uppercase tracking-wider">
                     Revenue
                   </th>
-                  <th className="px-6 py-4 text-right text-xs font-semibold text-zinc-500 uppercase tracking-wider">
+                  <th className="px-6 py-4 text-right text-xs font-semibold text-text-muted uppercase tracking-wider">
                     Share
                   </th>
                 </tr>
@@ -602,14 +602,14 @@ export default function ChangesView({ data }: { data: ChangesData }) {
               <tbody className="divide-y divide-zinc-200">
                 {topCustomerChanges.length > 0 ? (
                   topCustomerChanges.map((cust, idx) => (
-                    <tr key={idx} className="hover:bg-zinc-50/50 transition-colors">
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-zinc-950">
+                    <tr key={idx} className="hover:bg-canvas/50 transition-colors">
+                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-text-primary">
                         {cust.name}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-right font-medium text-zinc-950">
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-right font-medium text-text-primary">
                         {formatCurrency(cust.revenue, currencyCode)}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-right text-zinc-500">
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-right text-text-muted">
                         {cust.share.toFixed(1)}%
                       </td>
                     </tr>
@@ -618,7 +618,7 @@ export default function ChangesView({ data }: { data: ChangesData }) {
                   <tr>
                     <td
                       colSpan={3}
-                      className="px-6 py-8 text-center text-zinc-500 text-sm"
+                      className="px-6 py-8 text-center text-text-muted text-sm"
                     >
                       No customer account data available in connected datasets.
                     </td>

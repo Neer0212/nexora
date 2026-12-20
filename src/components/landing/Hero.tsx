@@ -2,242 +2,132 @@
 
 import Link from "next/link"
 import { motion, useReducedMotion } from "motion/react"
-import {
-  ArrowRight,
-  TrendingUp,
-  AlertTriangle,
-  Layers,
-  Clock,
-  ShieldCheck,
-  CheckCircle2,
-  FileText,
-} from "lucide-react"
+import { ArrowRight, Brain, Database, FileSearch, SlidersHorizontal, ShieldCheck } from "lucide-react"
+
+const stages = [
+  { label: "Understand", icon: Brain },
+  { label: "Investigate", icon: FileSearch },
+  { label: "Evaluate", icon: SlidersHorizontal },
+  { label: "Act", icon: ShieldCheck },
+]
+
+const workspaceLinks = [
+  { label: "Business Brain", detail: "Business context", icon: Brain },
+  { label: "Business Autopsy", detail: "Investigate evidence", icon: FileSearch },
+  { label: "Decision Simulator", detail: "Evaluate assumptions", icon: SlidersHorizontal },
+  { label: "Autopilot", detail: "Govern proposed actions", icon: ShieldCheck },
+]
 
 export default function Hero() {
-  const shouldReduceMotion = useReducedMotion()
+  const reduceMotion = useReducedMotion()
 
   return (
-    <section className="relative overflow-hidden pt-28 pb-16 sm:pt-36 sm:pb-24">
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Top Header & Copy */}
-        <div className="mx-auto max-w-4xl text-center">
-          {/* Eyebrow */}
-          <motion.div
-            initial={shouldReduceMotion ? false : { opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, ease: "easeOut" }}
-            className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#E0DDCF] bg-[#FFFFFF] px-3.5 py-1 text-[11px] font-mono tracking-[0.2em] text-[#534B52] shadow-xs"
-          >
-            <span>BUSINESS INTELLIGENCE, MADE CLEAR.</span>
-          </motion.div>
+    <section className="relative overflow-hidden bg-canvas pb-16 pt-28 sm:pb-24 sm:pt-36 lg:pb-28">
+      <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-[0.92fr_1.08fr] lg:gap-14 lg:px-8">
+        <motion.div
+          initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55, ease: [0.2, 0.75, 0.25, 1] }}
+          className="max-w-2xl"
+        >
+          <p className="mb-5 text-sm font-semibold tracking-wide text-brand-link">Business intelligence for local businesses</p>
+          <h1 className="max-w-[12ch] text-4xl font-semibold leading-[1.04] tracking-[-0.035em] text-text-primary sm:text-6xl lg:text-[4.35rem]">
+            See the business behind the numbers.
+          </h1>
+          <p className="mt-6 max-w-[58ch] text-base leading-7 text-text-secondary sm:text-lg sm:leading-8">
+            Nexora brings business information into context, helps you investigate what changed, and gives you a clearer way to evaluate what to do next.
+          </p>
 
-          {/* Headline */}
-          <motion.h1
-            initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.08, ease: "easeOut" }}
-            className="text-4xl font-semibold tracking-tight text-[#2D232E] sm:text-6xl lg:text-[4.25rem] leading-[1.08]"
-          >
-            Know your business.{" "}
-            <span className="block sm:inline text-[#474448]">
-              Understand what needs to change.
-            </span>
-          </motion.h1>
-
-          {/* Supporting text */}
-          <motion.p
-            initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.16, ease: "easeOut" }}
-            className="mx-auto mt-6 max-w-2xl text-base sm:text-lg leading-relaxed text-[#534B52]"
-          >
-            Nexora brings your sales, inventory, suppliers, and financial data together to explain business performance, uncover operational problems, and help you make better-informed decisions.
-          </motion.p>
-
-          {/* CTA Buttons */}
-          <motion.div
-            initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.24, ease: "easeOut" }}
-            className="mt-8 flex flex-col items-center justify-center gap-3.5 sm:flex-row"
-          >
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Link
               href="/signup"
-              className="group inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-[#2D232E] px-6 py-3.5 text-sm font-semibold text-[#F1F0EA] shadow-sm transition-all hover:bg-[#474448] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D232E] focus-visible:ring-offset-2"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-brand-action px-5 py-3 text-sm font-semibold text-brand-action-ink transition-colors hover:bg-brand-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2"
             >
-              <span>Explore Nexora</span>
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              Create your account <ArrowRight aria-hidden="true" className="h-4 w-4" />
             </Link>
-
             <a
-              href="#product-story"
-              className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-[#E0DDCF] bg-[#FFFFFF] px-6 py-3.5 text-sm font-semibold text-[#2D232E] shadow-2xs transition-all hover:bg-[#F1F0EA] hover:border-[#C4BFB0] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D232E] focus-visible:ring-offset-2"
+              href="#how-it-works"
+              className="inline-flex min-h-12 items-center justify-center rounded-lg border border-border-default bg-surface px-5 py-3 text-sm font-semibold text-text-primary transition-colors hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2"
             >
-              <span>View live demo</span>
+              See how Nexora works
             </a>
-          </motion.div>
-        </div>
+          </div>
 
-        {/* Hero Product Visual Showcase */}
+          <div className="mt-9 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs font-medium text-text-muted" aria-label="Nexora workflow">
+            {stages.map(({ label }, index) => (
+              <span key={label} className="inline-flex items-center gap-3">
+                <span className={index === 0 ? "text-brand-link" : "text-text-secondary"}>{label}</span>
+                {index < stages.length - 1 && <span aria-hidden="true" className="text-border-strong">/</span>}
+              </span>
+            ))}
+          </div>
+        </motion.div>
+
         <motion.div
-          initial={shouldReduceMotion ? false : { opacity: 0, y: 32 }}
+          initial={reduceMotion ? false : { opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.32, ease: [0.16, 1, 0.3, 1] }}
-          className="relative mt-12 sm:mt-16 mx-auto max-w-5xl"
+          transition={{ duration: 0.65, delay: 0.08, ease: [0.2, 0.75, 0.25, 1] }}
+          className="min-w-0"
         >
-          {/* Outer Application Frame */}
-          <div className="overflow-hidden rounded-2xl border border-[#E0DDCF] bg-[#FFFFFF] shadow-xl shadow-[#2D232E]/5">
-            {/* Application Window Bar */}
-            <div className="flex h-11 items-center justify-between border-b border-[#E0DDCF] bg-[#F1F0EA]/70 px-4 sm:px-6">
-              <div className="flex items-center gap-3">
-                <div className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#E0DDCF] border border-[#C4BFB0]" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#E0DDCF] border border-[#C4BFB0]" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#E0DDCF] border border-[#C4BFB0]" />
+          <div className="overflow-hidden rounded-xl border border-border-default bg-surface shadow-[var(--elevation-2)]">
+            <div className="flex min-h-12 items-center justify-between gap-4 border-b border-border-default bg-surface-subtle px-4 sm:px-5">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-7 w-7 items-center justify-center rounded-md bg-brand-action text-brand-action-ink">
+                  <Database aria-hidden="true" className="h-4 w-4" />
                 </div>
-                <span className="text-xs font-mono text-[#534B52] border-l border-[#E0DDCF] pl-3 hidden sm:inline">
-                  demo-workspace / apex-retail-group (illustrative fixture)
-                </span>
+                <span className="text-sm font-semibold tracking-tight text-text-primary">Nexora workspace</span>
               </div>
-              <div className="flex items-center gap-2 text-xs font-medium text-[#204A27] bg-[#EDF4ED] px-2.5 py-0.5 rounded-md border border-[#C8DEC9]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#204A27]" />
-                <span>Demo Telemetry: 4 streams active</span>
-              </div>
+              <span className="rounded-md border border-status-neutral-border bg-status-neutral-bg px-2 py-1 text-[10px] font-medium text-status-neutral-text">
+                Interface preview
+              </span>
             </div>
 
-            {/* Application Interior */}
-            <div className="p-5 sm:p-7 space-y-6 bg-[#F7F6F2]/30">
-              {/* Executive Summary Metrics */}
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <div className="rounded-xl border border-[#E0DDCF] bg-[#FFFFFF] p-4">
-                  <div className="flex items-center justify-between text-xs text-[#534B52]">
-                    <span>30-Day Net Revenue</span>
-                    <TrendingUp className="h-3.5 w-3.5 text-[#204A27]" />
+            <div className="grid min-h-[23rem] sm:grid-cols-[11.5rem_1fr]">
+              <nav aria-label="Preview workspaces" className="hidden border-r border-border-subtle bg-surface-subtle/60 p-3 sm:block">
+                <p className="mb-2 px-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-text-muted">Understand</p>
+                {workspaceLinks.map(({ label, icon: Icon }, index) => (
+                  <div key={label} className={`mb-1 flex min-h-9 items-center gap-2 rounded-md px-2 text-[11px] font-medium ${index === 0 ? "bg-brand-wash text-brand-link" : "text-text-secondary"}`}>
+                    <Icon aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                    <span className="truncate">{label}</span>
                   </div>
-                  <div className="mt-2 text-2xl font-semibold tracking-tight text-[#2D232E] tabular-nums font-mono">
-                    ₹44,03,545
+                ))}
+              </nav>
+
+              <div className="flex min-w-0 flex-col p-4 sm:p-6">
+                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border-subtle pb-4">
+                  <div>
+                    <p className="text-xs font-medium text-text-muted">Business Brain</p>
+                    <h2 className="mt-1 text-lg font-semibold tracking-tight text-text-primary sm:text-xl">Start with your business context</h2>
                   </div>
-                  <div className="mt-1 flex items-center gap-1.5 text-xs text-[#204A27] font-medium">
-                    <span>+14.2%</span>
-                    <span className="text-[#756D74]">vs prior period</span>
-                  </div>
+                  <span className="rounded-md border border-status-info-border bg-status-info-bg px-2 py-1 text-[10px] font-medium text-status-info-text">No live business data</span>
                 </div>
 
-                <div className="rounded-xl border border-[#E0DDCF] bg-[#FFFFFF] p-4">
-                  <div className="flex items-center justify-between text-xs text-[#534B52]">
-                    <span>Operational Orders</span>
-                    <Layers className="h-3.5 w-3.5 text-[#474448]" />
-                  </div>
-                  <div className="mt-2 text-2xl font-semibold tracking-tight text-[#2D232E] tabular-nums font-mono">
-                    1,842 Orders
-                  </div>
-                  <div className="mt-1 flex items-center gap-1.5 text-xs text-[#534B52] font-medium">
-                    <span>99.2% fulfilled</span>
-                    <span className="text-[#756D74]">· 0 backlog</span>
-                  </div>
-                </div>
-
-                <div className="rounded-xl border border-[#E0DDCF] bg-[#FFFFFF] p-4">
-                  <div className="flex items-center justify-between text-xs text-[#534B52]">
-                    <span>Diagnostic Triage</span>
-                    <AlertTriangle className="h-3.5 w-3.5 text-[#6B4310]" />
-                  </div>
-                  <div className="mt-2 text-2xl font-semibold tracking-tight text-[#2D232E] tabular-nums font-mono">
-                    1 Active Issue
-                  </div>
-                  <div className="mt-1 flex items-center gap-1.5 text-xs text-[#6B4310] font-medium">
-                    <span>Stockout detected</span>
-                    <span className="text-[#756D74]">· SKU #005</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Dual Diagnostic & Governed Action Preview */}
-              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                {/* Autopsy Investigation Card */}
-                <div className="rounded-xl border border-[#E0DDCF] bg-[#FFFFFF] p-5">
-                  <div className="flex items-center justify-between border-b border-[#ECE9DF] pb-3">
-                    <div className="flex items-center gap-2">
-                      <FileText className="h-4 w-4 text-[#2D232E]" />
-                      <span className="text-xs font-semibold text-[#2D232E]">
-                        Business Autopsy Diagnostic
-                      </span>
-                    </div>
-                    <span className="text-[11px] font-mono text-[#756D74]">
-                      ID: AUTOPSY-2026-081
-                    </span>
-                  </div>
-
-                  <div className="mt-3.5 space-y-2.5">
-                    <div className="rounded-lg bg-[#FAF3E8] p-3 border border-[#E8D4B4]/70">
-                      <div className="flex items-center justify-between text-xs font-medium text-[#6B4310]">
-                        <span>Variance Detected</span>
-                        <span className="font-mono tabular-nums">-₹4,80,000 (-11.2%)</span>
+                <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                  {workspaceLinks.slice(1).map(({ label, detail, icon: Icon }) => (
+                    <div key={label} className="flex min-h-[4.5rem] items-start gap-3 rounded-lg border border-border-subtle bg-canvas p-3">
+                      <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-surface text-brand-link">
+                        <Icon aria-hidden="true" className="h-4 w-4" />
                       </div>
-                      <p className="mt-1 text-xs text-[#474448]">
-                        Revenue dropped despite stable store traffic and healthy gross transaction volume.
-                      </p>
-                    </div>
-
-                    <div className="rounded-lg bg-[#F7F6F2] p-3 border border-[#E0DDCF]">
-                      <div className="flex items-center gap-2 text-xs font-medium text-[#2D232E]">
-                        <Clock className="h-3.5 w-3.5 text-[#534B52]" />
-                        <span>Root Cause Pinpointed</span>
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold text-text-primary">{label}</p>
+                        <p className="mt-1 text-[11px] leading-4 text-text-muted">{detail}</p>
                       </div>
-                      <p className="mt-1 text-xs text-[#534B52]">
-                        Top SKU #005 was out of stock for 14 days due to supplier shipment latency (+3.8 days).
-                      </p>
                     </div>
-                  </div>
+                  ))}
                 </div>
 
-                {/* Governed Action Card (Autopilot) */}
-                <div className="rounded-xl border border-[#E0DDCF] bg-[#FFFFFF] p-5">
-                  <div className="flex items-center justify-between border-b border-[#ECE9DF] pb-3">
-                    <div className="flex items-center gap-2">
-                      <ShieldCheck className="h-4 w-4 text-[#204A27]" />
-                      <span className="text-xs font-semibold text-[#2D232E]">
-                        Autopilot Action Governance
-                      </span>
-                    </div>
-                    <span className="rounded-full bg-[#FAF3E8] px-2 py-0.5 text-[10px] font-semibold text-[#6B4310] border border-[#E8D4B4]">
-                      Pending Approval
-                    </span>
-                  </div>
-
-                  <div className="mt-3.5 space-y-2.5">
-                    <div>
-                      <h4 className="text-xs font-semibold text-[#2D232E]">
-                        Adjust Safety Stock Buffer & Split Supplier Allocation
-                      </h4>
-                      <p className="mt-1 text-xs text-[#534B52]">
-                        Deterministic simulation projects +₹3,20,000 monthly recovered sales at ₹45,000 inventory carrying cost.
-                      </p>
-                    </div>
-
-                    <div className="flex items-center justify-between pt-2 border-t border-[#ECE9DF] text-xs">
-                      <span className="text-[#756D74]">Simulated Net Recovery</span>
-                      <span className="font-mono font-semibold text-[#204A27] tabular-nums">
-                        +₹2,75,000 / mo
-                      </span>
-                    </div>
-
-                    <div className="flex items-center gap-2 pt-1">
-                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#204A27]">
-                        <CheckCircle2 className="h-3.5 w-3.5" />
-                        Governance Gate Active
-                      </span>
-                      <span className="text-[11px] text-[#756D74]">
-                        · Requires owner sign-off
-                      </span>
+                <div className="mt-auto pt-5">
+                  <div className="rounded-lg border border-dashed border-border-strong bg-surface-subtle/60 p-4">
+                    <p className="text-sm font-semibold text-text-primary">A useful picture starts with your data.</p>
+                    <p className="mt-1 text-xs leading-5 text-text-secondary">Connect and authorize a workspace to see its available business records here.</p>
+                    <div className="mt-4 flex flex-wrap gap-2" aria-label="Example business data areas">
+                      {["Orders", "Inventory", "Suppliers", "Finance"].map((label) => (
+                        <span key={label} className="rounded-md border border-border-default bg-surface px-2.5 py-1 text-[10px] font-medium text-text-secondary">{label}</span>
+                      ))}
                     </div>
                   </div>
+                  <p className="mt-3 text-center text-[10px] text-text-muted">Illustrative interface preview · no sample business figures</p>
                 </div>
-              </div>
-
-              {/* Explicit Illustrative Data Label */}
-              <div className="pt-2 text-center border-t border-[#ECE9DF] text-[11px] font-mono text-[#756D74]">
-                Illustrative demo fixture · Sample scenario demonstrating Business Autopsy &amp; Autopilot governance
               </div>
             </div>
           </div>

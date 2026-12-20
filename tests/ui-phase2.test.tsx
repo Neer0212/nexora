@@ -43,11 +43,11 @@ describe("UI Phase 2 Components — Shared Toolkit & Application Shell", () => {
   // SectionHeader
   // ---------------------------------------------------------------------------
   describe("SectionHeader Component", () => {
-    it("renders basic title with Warm Neutral typography", () => {
+    it("renders basic title with semantic theme tokens", () => {
       const html = renderToStaticMarkup(<SectionHeader title="Business Autopsy" />)
       expect(html).toContain("Business Autopsy")
-      expect(html).toContain("text-shadow")
-      expect(html).toContain("border-bone")
+      expect(html).toContain("text-text-primary")
+      expect(html).toContain("border-border-default")
     })
 
     it("renders eyebrow, description, badge and actions", () => {
@@ -62,10 +62,10 @@ describe("UI Phase 2 Components — Shared Toolkit & Application Shell", () => {
       )
 
       expect(html).toContain("Operations / Audit")
-      expect(html).toContain("text-taupe")
+      expect(html).toContain("text-text-secondary")
       expect(html).toContain("Procurement Integrity")
       expect(html).toContain("Verification of supplier delivery performance")
-      expect(html).toContain("text-gunmetal")
+      expect(html).toContain("text-text-primary")
       expect(html).toContain("id=\"test-badge\"")
       expect(html).toContain("id=\"test-action\"")
     })
@@ -75,7 +75,7 @@ describe("UI Phase 2 Components — Shared Toolkit & Application Shell", () => {
   // DataTable Primitives
   // ---------------------------------------------------------------------------
   describe("DataTable Primitives", () => {
-    it("renders complete table structure with warm neutral tokens", () => {
+    it("renders complete table structure with semantic theme tokens", () => {
       const html = renderToStaticMarkup(
         <TableScrollWrapper>
           <Table>
@@ -99,16 +99,16 @@ describe("UI Phase 2 Components — Shared Toolkit & Application Shell", () => {
         </TableScrollWrapper>
       )
 
-      expect(html).toContain("border-bone")
+      expect(html).toContain("border-border-default")
       expect(html).toContain("bg-surface")
-      expect(html).toContain("bg-parchment/80")
-      expect(html).toContain("text-taupe")
+      expect(html).toContain("bg-surface-subtle/80")
+      expect(html).toContain("text-text-secondary")
       expect(html).toContain("Acme Corp")
       expect(html).toContain("$42,500.00")
       expect(html).toContain("font-mono")
       expect(html).toContain("tabular-nums")
       expect(html).toContain("text-right")
-      expect(html).toContain("bg-parchment/70 font-medium") // selected row
+      expect(html).toContain("bg-surface-subtle/70 font-medium") // selected row
     })
 
     it("renders TablePagination controls correctly", () => {
@@ -127,7 +127,7 @@ describe("UI Phase 2 Components — Shared Toolkit & Application Shell", () => {
       expect(html).toContain("2 / 5")
       expect(html).toContain("Previous")
       expect(html).toContain("Next")
-      expect(html).toContain("border-bone")
+      expect(html).toContain("border-border-default")
     })
 
     it("returns null for TablePagination when totalPages <= 1", () => {
@@ -204,9 +204,9 @@ describe("UI Phase 2 Components — Shared Toolkit & Application Shell", () => {
       expect(html).toContain("Connect your POS catalog")
       expect(html).toContain("Upload Catalog")
       expect(html).toContain("href=\"/data-hub\"")
-      expect(html).toContain("border-bone")
-      expect(html).toContain("bg-shadow")
-      expect(html).toContain("text-parchment")
+      expect(html).toContain("border-border-default")
+      expect(html).toContain("bg-surface-inverse")
+      expect(html).toContain("text-text-inverse")
     })
   })
 
@@ -266,7 +266,7 @@ describe("UI Phase 2 Components — Shared Toolkit & Application Shell", () => {
   // NexoraError
   // ---------------------------------------------------------------------------
   describe("NexoraError Component", () => {
-    it("renders default UNKNOWN_ERROR with Warm Neutral tokens", () => {
+    it("renders default UNKNOWN_ERROR with semantic theme tokens", () => {
       const onReset = vi.fn()
       const html = renderToStaticMarkup(
         <NexoraError
@@ -280,8 +280,8 @@ describe("UI Phase 2 Components — Shared Toolkit & Application Shell", () => {
       expect(html).toContain("Failed to compute financial ledger totals.")
       expect(html).toContain("Try Again")
       expect(html).toContain("bg-surface")
-      expect(html).toContain("border-bone")
-      expect(html).toContain("text-shadow")
+      expect(html).toContain("border-border-default")
+      expect(html).toContain("text-text-primary")
       expect(html).toContain("bg-status-danger-bg")
     })
 
@@ -330,8 +330,8 @@ describe("UI Phase 2 Components — Shared Toolkit & Application Shell", () => {
       expect(html).toContain("Operations")
       expect(html).toContain("aria-current=\"page\"")
       expect(html).toContain("Procurement Risk")
-      expect(html).toContain("text-taupe")
-      expect(html).toContain("text-shadow")
+      expect(html).toContain("text-text-secondary")
+      expect(html).toContain("text-text-primary")
     })
   })
 

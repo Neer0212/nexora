@@ -61,7 +61,7 @@ describe("Landing Page — Visual Redesign & Product Communication", () => {
     expect(text).toContain("Product")
     expect(text).toContain("Walkthrough")
     expect(text).toContain("Sign in")
-    expect(text).toContain("Get started")
+    expect(text).toContain("Create account")
 
     // Mobile menu trigger toggle
     const menuBtn = container?.querySelector("button[aria-label='Open menu']") as HTMLButtonElement
@@ -73,35 +73,30 @@ describe("Landing Page — Visual Redesign & Product Communication", () => {
     expect(closeBtn).not.toBeNull()
   })
 
-  it("renders Hero with preferred headline, eyebrow, supporting copy, and CTAs", async () => {
+  it("renders Hero with the product purpose, authentic preview, and account CTA", async () => {
     await act(async () => {
       root!.render(<Hero />)
     })
 
     const text = container?.textContent || ""
 
-    // Preferred eyebrow
-    expect(text).toContain("BUSINESS INTELLIGENCE, MADE CLEAR.")
-
-    // Preferred headline
     const h1 = container?.querySelector("h1")
     expect(h1).not.toBeNull()
-    expect(h1?.textContent).toContain("Know your business.")
-    expect(h1?.textContent).toContain("Understand what needs to change.")
+    expect(h1?.textContent).toContain("See the business behind the numbers.")
 
     // Preferred supporting copy
-    expect(text).toContain(
-      "Nexora brings your sales, inventory, suppliers, and financial data together to explain business performance, uncover operational problems, and help you make better-informed decisions."
-    )
+    expect(text).toContain("Nexora brings business information into context")
 
     // Preferred CTAs
-    expect(text).toContain("Explore Nexora")
-    expect(text).toContain("View live demo")
+    expect(text).toContain("Create your account")
+    expect(text).toContain("See how Nexora works")
 
     // Demonstrates actual product interfaces: Autopsy and Autopilot
-    expect(text).toContain("Business Autopsy Diagnostic")
-    expect(text).toContain("Autopilot Action Governance")
-    expect(text).toContain("₹44,03,545")
+    expect(text).toContain("Business Autopsy")
+    expect(text).toContain("No live business data")
+    expect(text).toContain("no sample business figures")
+    expect(text).not.toContain("₹")
+    expect(text).not.toContain("Stockout detected")
 
     // Prohibited slogans must NOT appear
     expect(text).not.toContain("Autonomous Intelligence for Modern Commerce")
@@ -117,14 +112,16 @@ describe("Landing Page — Visual Redesign & Product Communication", () => {
     })
 
     const text = container?.textContent || ""
-    expect(text).toContain("Numbers show what happened.")
-    expect(text).toContain("They don't explain why.")
-    expect(text).toContain("Sales & POS")
-    expect(text).toContain("Warehouse & Inventory")
-    expect(text).toContain("Suppliers & Lead Time")
-    expect(text).toContain("Operating Expenses")
-    expect(text).toContain("The Nexora Model")
-    expect(text).toContain("Unified Causal Graph")
+    expect(text).toContain("Your business has more than one story.")
+    expect(text).toContain("Orders")
+    expect(text).toContain("Inventory")
+    expect(text).toContain("Suppliers")
+    expect(text).toContain("Finance")
+    expect(text).toContain("Understand")
+    expect(text).toContain("Investigate")
+    expect(text).toContain("Evaluate")
+    expect(text).toContain("Act")
+    expect(text).not.toContain("causal graph")
   })
 
   it("renders WorkflowSection with Connect, Understand, Decide, and Act", async () => {
@@ -133,20 +130,19 @@ describe("Landing Page — Visual Redesign & Product Communication", () => {
     })
 
     const text = container?.textContent || ""
-    expect(text).toContain("THE OPERATIONAL WORKFLOW")
-    expect(text).toContain("Connect")
     expect(text).toContain("Understand")
-    expect(text).toContain("Decide")
+    expect(text).toContain("Investigate")
+    expect(text).toContain("Evaluate")
     expect(text).toContain("Act")
 
-    // Clicking step switches preview
     const buttons = Array.from(container?.querySelectorAll("button") || [])
-    const understandBtn = buttons.find((b) => b.textContent?.includes("Understand"))
-    expect(understandBtn).toBeDefined()
+    const investigateBtn = buttons.find((b) => b.textContent?.includes("Investigate"))
+    expect(investigateBtn).toBeDefined()
     await act(async () => {
-      understandBtn?.click()
+      investigateBtn?.click()
     })
-    expect(container?.textContent).toContain("Diagnostic Investigation Summary")
+    expect(container?.textContent).toContain("Examine changes over time")
+    expect(container?.textContent).not.toContain("1,842")
   })
 
   it("renders ModulesSection showcasing all 7 core modules", async () => {
@@ -176,29 +172,31 @@ describe("Landing Page — Visual Redesign & Product Communication", () => {
     await act(async () => {
       simBtn?.click()
     })
-    expect(container?.textContent).toContain("Explore Decision Simulator in demo")
-    expect(container?.textContent).toContain("Scenario: 4-Day Safety Stock Increase")
+    expect(container?.textContent).toContain("Decision Simulator")
+    expect(container?.textContent).toContain("assumptions")
+    expect(container?.textContent).toContain("no sample business figures")
   })
 
-  it("renders InteractiveStorySection with multi-step scenario walkthrough", async () => {
+  it("renders InteractiveStorySection with a truthful multi-step product walkthrough", async () => {
     await act(async () => {
       root!.render(<InteractiveStorySection />)
     })
 
     const text = container?.textContent || ""
-    expect(text).toContain("See it in practice:")
-    expect(text).toContain("How an issue gets solved.")
-    expect(text).toContain("Net Sales dropped 11.2% over 30 days")
+    expect(text).toContain("A clearer path from question to review.")
+    expect(text).toContain("This is a product walkthrough, not a live business report.")
+    expect(text).toContain("What information is available to this business?")
+    expect(text).not.toContain("₹")
 
     // Next step navigation
     const buttons = Array.from(container?.querySelectorAll("button") || [])
-    const nextBtn = buttons.find((b) => b.textContent?.includes("Next step"))
+    const nextBtn = buttons.find((b) => b.getAttribute("aria-label") === "Next walkthrough stage")
     expect(nextBtn).toBeDefined()
     await act(async () => {
       nextBtn?.click()
     })
 
-    expect(container?.textContent).toContain("Volume vs. price reveals top SKU stockout")
+    expect(container?.textContent).toContain("What changed, and what evidence is related?")
   })
 
   it("renders FinalCTA with clear, confident messaging", async () => {
@@ -208,8 +206,8 @@ describe("Landing Page — Visual Redesign & Product Communication", () => {
 
     const text = container?.textContent || ""
     expect(text).toContain("Make better decisions with a clearer view of your business.")
-    expect(text).toContain("Explore Nexora")
-    expect(text).toContain("View live demo")
+    expect(text).toContain("Create your account")
+    expect(text).toContain("See how it works")
   })
 
   it("renders Footer with platform modules, workflow, and legal links", async () => {

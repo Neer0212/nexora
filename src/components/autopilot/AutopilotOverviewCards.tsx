@@ -17,57 +17,57 @@ export default function AutopilotOverviewCards({ overview }: AutopilotOverviewCa
   return (
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
       {/* Pending Approval */}
-      <div className="p-4 sm:p-5 rounded-2xl border border-amber-200/70 dark:border-amber-900/50 bg-amber-50/40 dark:bg-amber-950/20 shadow-xs">
-        <div className="flex items-center justify-between text-xs font-semibold text-amber-900 dark:text-amber-200 mb-1">
+      <div className="p-4 sm:p-5 rounded-2xl border border-status-warning-border/70 dark:border-status-warning-border/50 bg-status-warning-bg/40 dark:bg-status-warning-bg/20 shadow-xs">
+        <div className="flex items-center justify-between text-xs font-semibold text-status-warning-text dark:text-status-warning-text mb-1">
           <span>Pending Approval</span>
-          <Clock className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+          <Clock className="w-4 h-4 text-status-warning-text dark:text-status-warning-text" />
         </div>
-        <div className="text-2xl sm:text-3xl font-bold font-mono text-amber-950 dark:text-amber-100">
+        <div className="text-2xl sm:text-3xl font-bold font-mono text-status-warning-text dark:text-status-warning-text">
           {overview.pendingApprovalCount}
         </div>
-        <div className="text-[11px] text-amber-700/90 dark:text-amber-400 mt-1">
+        <div className="text-[11px] text-status-warning-text/90 dark:text-status-warning-text mt-1">
           Awaiting authorized decision
         </div>
       </div>
 
       {/* Approved (Ready to Simulate) */}
-      <div className="p-4 sm:p-5 rounded-2xl border border-sky-200/70 dark:border-sky-900/50 bg-sky-50/40 dark:bg-sky-950/20 shadow-xs">
-        <div className="flex items-center justify-between text-xs font-semibold text-sky-900 dark:text-sky-200 mb-1">
+      <div className="p-4 sm:p-5 rounded-2xl border border-status-info-border/70 dark:border-status-info-border/50 bg-status-info-bg/40 dark:bg-status-info-bg/20 shadow-xs">
+        <div className="flex items-center justify-between text-xs font-semibold text-status-info-text dark:text-status-info-text mb-1">
           <span>Approved</span>
-          <CheckCircle2 className="w-4 h-4 text-sky-600 dark:text-sky-400" />
+          <CheckCircle2 className="w-4 h-4 text-status-info-text dark:text-status-info-text" />
         </div>
-        <div className="text-2xl sm:text-3xl font-bold font-mono text-sky-950 dark:text-sky-100">
+        <div className="text-2xl sm:text-3xl font-bold font-mono text-status-info-text dark:text-status-info-text">
           {overview.approvedCount}
         </div>
-        <div className="text-[11px] text-sky-700/90 dark:text-sky-400 mt-1">
+        <div className="text-[11px] text-status-info-text/90 dark:text-status-info-text mt-1">
           Ready for safe simulation
         </div>
       </div>
 
       {/* Simulated (Executed safely) */}
-      <div className="p-4 sm:p-5 rounded-2xl border border-emerald-200/70 dark:border-emerald-900/50 bg-emerald-50/40 dark:bg-emerald-950/20 shadow-xs">
-        <div className="flex items-center justify-between text-xs font-semibold text-emerald-900 dark:text-emerald-200 mb-1">
+      <div className="p-4 sm:p-5 rounded-2xl border border-status-success-border/70 dark:border-status-success-border/50 bg-status-success-bg/40 dark:bg-status-success-bg/20 shadow-xs">
+        <div className="flex items-center justify-between text-xs font-semibold text-status-success-text dark:text-status-success-text mb-1">
           <span>Simulated</span>
-          <PlayCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+          <PlayCircle className="w-4 h-4 text-status-success-text dark:text-status-success-text" />
         </div>
-        <div className="text-2xl sm:text-3xl font-bold font-mono text-emerald-950 dark:text-emerald-100">
+        <div className="text-2xl sm:text-3xl font-bold font-mono text-status-success-text dark:text-status-success-text">
           {overview.simulatedCount}
         </div>
-        <div className="text-[11px] text-emerald-700/90 dark:text-emerald-400 mt-1">
+        <div className="text-[11px] text-status-success-text/90 dark:text-status-success-text mt-1">
           Executed in sandbox
         </div>
       </div>
 
       {/* Rejected / Cancelled */}
-      <div className="p-4 sm:p-5 rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 shadow-xs">
-        <div className="flex items-center justify-between text-xs font-semibold text-stone-600 dark:text-stone-300 mb-1">
+      <div className="p-4 sm:p-5 rounded-2xl border border-border-default dark:border-border-strong bg-surface dark:bg-surface shadow-xs">
+        <div className="flex items-center justify-between text-xs font-semibold text-text-secondary dark:text-text-primary mb-1">
           <span>Rejected / Closed</span>
-          <XCircle className="w-4 h-4 text-stone-400" />
+          <XCircle className="w-4 h-4 text-text-muted" />
         </div>
-        <div className="text-2xl sm:text-3xl font-bold font-mono text-stone-900 dark:text-stone-100">
+        <div className="text-2xl sm:text-3xl font-bold font-mono text-text-primary dark:text-text-primary">
           {overview.rejectedCount}
         </div>
-        <div className="text-[11px] text-stone-400 mt-1">
+        <div className="text-[11px] text-text-muted mt-1">
           Dismissed with audit reason
         </div>
       </div>

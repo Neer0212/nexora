@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation"
 import { Eye, EyeOff, Loader2, AlertCircle, CheckCircle2, ArrowRight } from "lucide-react"
 
 import { createClient } from "@/lib/supabase/client"
+import ThemeSwitcher from "@/components/layout/ThemeSwitcher"
 
 export default function SignupPage() {
   const router = useRouter()
@@ -61,10 +62,8 @@ export default function SignupPage() {
   }
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center bg-[#FAFAFC] px-4 py-12 sm:px-6">
-      {/* Ambient background glows */}
-      <div className="pointer-events-none absolute top-10 right-1/4 h-80 w-80 rounded-full bg-blue-500/10 blur-3xl" />
-      <div className="pointer-events-none absolute bottom-10 left-1/4 h-80 w-80 rounded-full bg-indigo-500/10 blur-3xl" />
+    <main className="relative flex min-h-dvh items-center justify-center bg-canvas px-4 py-12 pb-[max(3rem,env(safe-area-inset-bottom))] sm:px-6">
+      <div className="absolute right-4 top-4 sm:right-6 sm:top-6"><ThemeSwitcher /></div>
 
       <div className="relative w-full max-w-md">
         {/* Brand header */}
@@ -83,25 +82,25 @@ export default function SignupPage() {
                 className="h-11 w-11 object-contain"
               />
             </div>
-            <span className="text-xl font-bold tracking-tight text-zinc-950">
+            <span className="text-xl font-bold tracking-tight text-text-primary">
               nexora
             </span>
           </Link>
-          <h1 className="mt-6 text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-950">
+          <h1 className="mt-6 text-2xl sm:text-3xl font-extrabold tracking-tight text-text-primary">
             Create your account
           </h1>
-          <p className="mt-2 text-sm text-zinc-500">
-            Set up your intelligent store and business workspace.
+          <p className="mt-2 text-sm text-text-muted">
+            Create your Nexora account and continue to workspace setup.
           </p>
         </div>
 
         {/* Card */}
-        <div className="rounded-3xl border border-zinc-200/80 bg-white p-7 sm:p-9 shadow-xl shadow-zinc-950/5 backdrop-blur-xl">
+        <div className="rounded-xl border border-border-default bg-surface p-6 shadow-[var(--elevation-1)] sm:p-8">
           <form onSubmit={handleSignup} className="space-y-4">
             <div>
               <label
                 htmlFor="email"
-                className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-zinc-600"
+                className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-text-secondary"
               >
                 Business Email
               </label>
@@ -113,7 +112,7 @@ export default function SignupPage() {
                 autoComplete="email"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
-                className="w-full rounded-xl border border-zinc-200 bg-zinc-50/50 px-4 py-3 text-sm text-zinc-950 outline-none transition focus:border-blue-600 focus:bg-white focus:ring-4 focus:ring-blue-500/10 placeholder:text-zinc-400"
+                className="min-h-12 w-full rounded-lg border border-border-default bg-canvas px-4 py-3 text-base text-text-primary outline-none transition focus:border-brand-terracotta focus:bg-surface focus:ring-2 focus:ring-focus-ring placeholder:text-text-muted sm:text-sm"
                 placeholder="you@company.com"
               />
             </div>
@@ -121,7 +120,7 @@ export default function SignupPage() {
             <div>
               <label
                 htmlFor="password"
-                className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-zinc-600"
+                className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-text-secondary"
               >
                 Password
               </label>
@@ -134,13 +133,14 @@ export default function SignupPage() {
                   autoComplete="new-password"
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
-                  className="w-full rounded-xl border border-zinc-200 bg-zinc-50/50 pl-4 pr-11 py-3 text-sm text-zinc-950 outline-none transition focus:border-blue-600 focus:bg-white focus:ring-4 focus:ring-blue-500/10 placeholder:text-zinc-400"
+                  className="min-h-12 w-full rounded-lg border border-border-default bg-canvas py-3 pl-4 pr-12 text-base text-text-primary outline-none transition focus:border-brand-terracotta focus:bg-surface focus:ring-2 focus:ring-focus-ring placeholder:text-text-muted sm:text-sm"
                   placeholder="At least 8 characters"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-zinc-400 hover:text-zinc-700 transition-colors"
+                  className="absolute right-1 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-md text-text-muted hover:bg-surface-subtle hover:text-text-secondary transition-colors"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
                 >
                   {showPassword ? (
                     <EyeOff className="h-4 w-4" />
@@ -153,12 +153,12 @@ export default function SignupPage() {
               <div className="mt-2 flex items-center gap-1.5 text-xs">
                 <CheckCircle2
                   className={`h-3.5 w-3.5 ${
-                    passwordMeetsLength ? "text-emerald-600" : "text-zinc-400"
+                    passwordMeetsLength ? "text-status-success-text" : "text-text-muted"
                   }`}
                 />
                 <span
                   className={
-                    passwordMeetsLength ? "text-emerald-700 font-medium" : "text-zinc-500"
+                    passwordMeetsLength ? "text-status-success-text font-medium" : "text-text-muted"
                   }
                 >
                   Minimum 8 characters
@@ -169,7 +169,7 @@ export default function SignupPage() {
             <div>
               <label
                 htmlFor="confirm-password"
-                className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-zinc-600"
+                className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-text-secondary"
               >
                 Confirm Password
               </label>
@@ -182,13 +182,14 @@ export default function SignupPage() {
                   autoComplete="new-password"
                   value={confirmPassword}
                   onChange={(event) => setConfirmPassword(event.target.value)}
-                  className="w-full rounded-xl border border-zinc-200 bg-zinc-50/50 pl-4 pr-11 py-3 text-sm text-zinc-950 outline-none transition focus:border-blue-600 focus:bg-white focus:ring-4 focus:ring-blue-500/10 placeholder:text-zinc-400"
+                className="min-h-12 w-full rounded-lg border border-border-default bg-canvas py-3 pl-4 pr-12 text-base text-text-primary outline-none transition focus:border-brand-terracotta focus:bg-surface focus:ring-2 focus:ring-focus-ring placeholder:text-text-muted sm:text-sm"
                   placeholder="Re-enter your password"
                 />
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-zinc-400 hover:text-zinc-700 transition-colors"
+                  className="absolute right-1 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-md text-text-muted hover:bg-surface-subtle hover:text-text-secondary transition-colors"
+                  aria-label={showConfirmPassword ? "Hide password confirmation" : "Show password confirmation"}
                 >
                   {showConfirmPassword ? (
                     <EyeOff className="h-4 w-4" />
@@ -200,8 +201,8 @@ export default function SignupPage() {
             </div>
 
             {error && (
-              <div className="flex items-center gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-medium text-rose-700">
-                <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
+              <div role="alert" className="flex items-center gap-2.5 rounded-lg border border-status-danger-border bg-status-danger-bg p-3 text-sm font-medium text-status-danger-text">
+                <AlertCircle className="h-4 w-4 shrink-0 text-status-danger-text" />
                 <p>{error}</p>
               </div>
             )}
@@ -209,28 +210,28 @@ export default function SignupPage() {
             <button
               type="submit"
               disabled={loading}
-              className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-950 px-5 py-3.5 text-sm font-semibold text-white shadow-md transition-all hover:bg-blue-600 hover:shadow-blue-600/25 disabled:opacity-60 active:scale-[0.99]"
+              className="mt-2 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-brand-action px-5 py-3.5 text-sm font-semibold text-brand-action-ink transition-colors hover:bg-brand-action-hover disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  Creating workspace...
+                  Creating account...
                 </>
               ) : (
                 <>
-                  Create Workspace
+                  Create account
                   <ArrowRight className="h-4 w-4" />
                 </>
               )}
             </button>
           </form>
 
-          <div className="mt-7 text-center border-t border-zinc-100 pt-6">
-            <p className="text-xs text-zinc-500">
+          <div className="mt-7 text-center border-t border-border-subtle pt-6">
+            <p className="text-xs text-text-muted">
               Already have an account?{" "}
               <Link
                 href="/login"
-                className="font-semibold text-blue-600 hover:underline"
+                className="font-semibold text-brand-link hover:underline"
               >
                 Sign in
               </Link>

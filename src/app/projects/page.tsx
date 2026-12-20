@@ -49,15 +49,15 @@ export default async function ProjectsPage() {
         <div className="mt-4 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
             <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-blue-600 animate-pulse" />
-              <p className="text-xs font-semibold uppercase tracking-wider text-blue-600">
+              <span className="h-2 w-2 rounded-full bg-brand-action animate-pulse" />
+              <p className="text-xs font-semibold uppercase tracking-wider text-brand-link">
                 Initiatives & Delivery
               </p>
             </div>
-            <h1 className="mt-2 text-3xl font-extrabold text-zinc-950 tracking-tight sm:text-4xl">
+            <h1 className="mt-2 text-3xl font-extrabold text-text-primary tracking-tight sm:text-4xl">
               Project Intelligence
             </h1>
-            <p className="text-zinc-500 mt-1.5 text-sm">
+            <p className="text-text-muted mt-1.5 text-sm">
               Evidence-backed portfolio analysis, budget vs. actual spend, and timeline risk across all operational initiatives.
             </p>
           </div>

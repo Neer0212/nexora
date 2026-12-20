@@ -25,35 +25,35 @@ export default function ChangeFeedCard({
   const getDomainBadge = (domain: string) => {
     switch (domain) {
       case "revenue":
-        return "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/50"
+        return "bg-status-success-bg text-status-success-text border-status-success-border dark:bg-status-success-bg/40 dark:text-status-success-text dark:border-status-success-border/50"
       case "inventory":
-        return "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800/50"
+        return "bg-status-warning-bg text-status-warning-text border-status-warning-border dark:bg-status-warning-bg/40 dark:text-status-warning-text dark:border-status-warning-border/50"
       case "supplier":
-        return "bg-blue-50 text-blue-800 border-blue-200 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-800/50"
+        return "bg-brand-wash text-brand-link border-status-info-border dark:bg-brand-action-hover/40 dark:text-status-info-text dark:border-brand-terracotta/50"
       case "expense":
-        return "bg-purple-50 text-purple-800 border-purple-200 dark:bg-purple-950/40 dark:text-purple-300 dark:border-purple-800/50"
+        return "bg-status-info-bg text-status-info-text border-status-info-border dark:bg-status-info-bg/40 dark:text-status-info-text dark:border-status-info-border/50"
       case "customer":
-        return "bg-indigo-50 text-indigo-800 border-indigo-200 dark:bg-indigo-950/40 dark:text-indigo-300 dark:border-indigo-800/50"
+        return "bg-status-info-bg text-status-info-text border-status-info-border dark:bg-status-info-bg/40 dark:text-status-info-text dark:border-status-info-border/50"
       default:
-        return "bg-stone-50 text-stone-800 border-stone-200 dark:bg-stone-900 dark:text-stone-300 dark:border-stone-800"
+        return "bg-canvas text-text-primary border-border-default dark:bg-surface dark:text-text-primary dark:border-border-strong"
     }
   }
 
   const getSignificanceBadge = (sig: string) => {
     switch (sig) {
       case "high":
-        return "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-900/50"
+        return "bg-status-danger-bg text-status-danger-text border-status-danger-border dark:bg-status-danger-bg/40 dark:text-status-danger-text dark:border-status-danger-border/50"
       case "medium":
-        return "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-900/50"
+        return "bg-status-warning-bg text-status-warning-text border-status-warning-border dark:bg-status-warning-bg/40 dark:text-status-warning-text dark:border-status-warning-border/50"
       default:
-        return "bg-stone-50 text-stone-600 border-stone-200 dark:bg-stone-900 dark:text-stone-400 dark:border-stone-800"
+        return "bg-canvas text-text-secondary border-border-default dark:bg-surface dark:text-text-primary dark:border-border-strong"
     }
   }
 
   const getDirectionPill = () => {
     if (change.direction === "increased" || change.direction === "new") {
       return (
-        <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-100/70 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300">
+        <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-status-success-bg/70 text-status-success-text dark:bg-status-success-bg/50 dark:text-status-success-text">
           <TrendingUp className="w-3.5 h-3.5" />
           {change.percentageDelta !== null ? `+${change.percentageDelta.toFixed(1)}%` : "New Activity"}
         </span>
@@ -61,7 +61,7 @@ export default function ChangeFeedCard({
     }
     if (change.direction === "decreased" || change.direction === "resolved") {
       return (
-        <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-100/70 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300">
+        <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-status-warning-bg/70 text-status-warning-text dark:bg-status-warning-bg/50 dark:text-status-warning-text">
           <TrendingDown className="w-3.5 h-3.5" />
           {change.percentageDelta !== null ? `${change.percentageDelta.toFixed(1)}%` : change.direction === "resolved" ? "0 in Window" : "Decreased"}
         </span>
@@ -69,14 +69,14 @@ export default function ChangeFeedCard({
     }
     if (change.direction === "unchanged") {
       return (
-        <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-300">
+        <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full bg-surface-subtle text-text-secondary dark:bg-surface dark:text-text-primary">
           <Minus className="w-3 h-3" />
           Unchanged
         </span>
       )
     }
     return (
-      <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full bg-stone-100 text-stone-500 dark:bg-stone-800 dark:text-stone-400">
+      <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full bg-surface-subtle text-text-muted dark:bg-surface dark:text-text-primary">
         Unavailable
       </span>
     )
@@ -104,7 +104,7 @@ export default function ChangeFeedCard({
           onSelect(change)
         }
       }}
-      className="group relative flex flex-col md:flex-row md:items-center justify-between p-4 sm:p-5 rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900/90 shadow-sm hover:shadow-md hover:border-stone-300 dark:hover:border-stone-700 transition-all cursor-pointer gap-4 text-left focus:outline-none focus:ring-2 focus:ring-stone-400 dark:focus:ring-stone-600"
+      className="group relative flex flex-col md:flex-row md:items-center justify-between p-4 sm:p-5 rounded-2xl border border-border-default dark:border-border-strong bg-surface dark:bg-surface/90 shadow-sm hover:shadow-md hover:border-border-strong dark:hover:border-border-strong transition-all cursor-pointer gap-4 text-left focus:outline-none focus:ring-2 focus:rinring-focus-ring dark:focus:rinring-focus-ring"
     >
       <div className="flex-1 min-w-0 pr-0 md:pr-4">
         {/* Badges & Meta Header */}
@@ -124,26 +124,26 @@ export default function ChangeFeedCard({
             {change.significance} significance
           </span>
           {change.entityName && (
-            <span className="text-xs text-stone-500 dark:text-stone-400 font-mono truncate max-w-[200px]">
+            <span className="text-xs text-text-muted dark:text-text-primary font-mono truncate max-w-[200px]">
               {change.entityName}
             </span>
           )}
         </div>
 
         {/* Change Title */}
-        <h3 className="text-base font-semibold text-stone-900 dark:text-stone-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+        <h3 className="text-base font-semibold text-text-primary dark:text-text-primary group-hover:text-brand-link dark:group-hover:text-status-info-text transition-colors">
           {change.title}
         </h3>
 
         {/* Summary Description */}
-        <p className="text-sm text-stone-600 dark:text-stone-400 mt-1 line-clamp-2">
+        <p className="text-sm text-text-secondary dark:text-text-primary mt-1 line-clamp-2">
           {change.summary}
         </p>
 
         {/* Provenance & Evidence Hint */}
-        <div className="flex items-center gap-3 mt-3 text-xs text-stone-500 dark:text-stone-400">
+        <div className="flex items-center gap-3 mt-3 text-xs text-text-muted dark:text-text-primary">
           <span className="inline-flex items-center gap-1 font-mono text-[11px]">
-            <Database className="w-3 h-3 text-stone-400" />
+            <Database className="w-3 h-3 text-text-muted" />
             {change.sourceProvenance}
           </span>
           <span>•</span>
@@ -151,7 +151,7 @@ export default function ChangeFeedCard({
           {change.relatedChangeIds && change.relatedChangeIds.length > 0 && (
             <>
               <span>•</span>
-              <span className="text-blue-600 dark:text-blue-400 font-medium">
+              <span className="text-brand-link dark:text-status-info-text font-medium">
                 {change.relatedChangeIds.length} related observation{change.relatedChangeIds.length > 1 ? "s" : ""}
               </span>
             </>
@@ -160,24 +160,24 @@ export default function ChangeFeedCard({
       </div>
 
       {/* Comparison Metrics Panel */}
-      <div className="flex items-center justify-between md:justify-end gap-5 pt-3 md:pt-0 border-t md:border-t-0 border-stone-100 dark:border-stone-800">
+      <div className="flex items-center justify-between md:justify-end gap-5 pt-3 md:pt-0 border-t md:border-t-0 border-border-subtle dark:border-border-strong">
         <div className="flex items-baseline gap-3 text-right">
           <div>
-            <div className="text-[10px] uppercase font-semibold text-stone-400 dark:text-stone-500">
+            <div className="text-[10px] uppercase font-semibold text-text-muted dark:text-text-primary">
               Prior Window
             </div>
-            <div className="text-xs font-mono text-stone-500 dark:text-stone-400">
+            <div className="text-xs font-mono text-text-muted dark:text-text-primary">
               {formatMetricValue(change.previousValue)}
             </div>
           </div>
 
-          <ArrowRight className="w-3.5 h-3.5 text-stone-300 dark:text-stone-600 self-center" />
+          <ArrowRight className="w-3.5 h-3.5 text-text-muted dark:text-text-secondary self-center" />
 
           <div>
-            <div className="text-[10px] uppercase font-semibold text-stone-400 dark:text-stone-500">
+            <div className="text-[10px] uppercase font-semibold text-text-muted dark:text-text-primary">
               Current Window
             </div>
-            <div className="text-sm font-semibold font-mono text-stone-900 dark:text-stone-100">
+            <div className="text-sm font-semibold font-mono text-text-primary dark:text-text-primary">
               {formatMetricValue(change.currentValue)}
             </div>
           </div>
@@ -187,7 +187,7 @@ export default function ChangeFeedCard({
           {getDirectionPill()}
 
           <div
-            className="p-1.5 rounded-lg text-stone-400 group-hover:text-stone-700 dark:group-hover:text-stone-200 transition-colors"
+            className="p-1.5 rounded-lg text-text-muted group-hover:text-text-secondary dark:group-hover:text-text-primary transition-colors"
             title="Inspect change details"
           >
             <ArrowRight className="w-4 h-4" />

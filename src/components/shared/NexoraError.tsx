@@ -56,12 +56,12 @@ export function NexoraError({
   }
 
   return (
-    <div className="flex flex-col items-center justify-center p-8 sm:p-10 bg-surface rounded-2xl shadow-xs border border-bone text-center max-w-md mx-auto my-8">
+    <div className="flex flex-col items-center justify-center p-8 sm:p-10 bg-surface rounded-2xl shadow-xs border border-border-default text-center max-w-md mx-auto my-8">
       {getIcon()}
-      <h3 className="text-lg sm:text-xl font-semibold text-shadow tracking-tight mb-2">
+      <h3 className="text-lg sm:text-xl font-semibold text-text-primary tracking-tight mb-2">
         {title}
       </h3>
-      <p className="text-sm text-gunmetal leading-relaxed mb-6 max-w-sm">
+      <p className="text-sm text-text-primary leading-relaxed mb-6 max-w-sm">
         {message}
       </p>
 
@@ -69,7 +69,7 @@ export function NexoraError({
         <button
           type="button"
           onClick={reset}
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-shadow text-parchment text-xs font-semibold rounded-lg shadow-xs hover:bg-gunmetal transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shadow focus-visible:ring-offset-2"
+          className="inline-flex items-center gap-2 px-5 py-2.5 bg-surface-inverse text-text-inverse text-xs font-semibold rounded-lg shadow-xs hover:bg-brand-action-hover transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2"
         >
           <RotateCcw className="h-3.5 w-3.5" />
           Try Again

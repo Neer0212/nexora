@@ -9,15 +9,15 @@ import FinalCTA from "@/components/landing/FinalCTA"
 import Footer from "@/components/landing/Footer"
 
 export const metadata: Metadata = {
-  title: "Nexora — Know your business. Understand what needs to change.",
+  title: "Nexora — Business intelligence for local businesses",
   description:
-    "Nexora brings your sales, inventory, suppliers, and financial data together to explain business performance, uncover operational problems, and help you make better-informed decisions.",
+    "Understand business performance, investigate what is changing, evaluate decisions, and keep proposed actions governed with Nexora.",
   alternates: { canonical: "/" },
 }
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-[#F7F6F2] text-[#2D232E] antialiased">
+    <main className="min-h-dvh bg-canvas text-text-primary antialiased">
       <Navbar />
       <Hero />
       <ProblemSection />

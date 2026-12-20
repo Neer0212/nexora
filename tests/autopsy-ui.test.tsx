@@ -121,7 +121,7 @@ describe("Phase 3A — Business Autopsy UI Redesign", () => {
     ],
   }
 
-  it("renders investigation header with Warm Neutral typography and provenance badge", () => {
+  it("renders investigation header with semantic theme tokens and provenance badge", () => {
     const html = renderToStaticMarkup(<AutopsyView {...baseMockProps} />)
 
     expect(html).toContain("OPERATIONAL INVESTIGATION")
@@ -129,8 +129,8 @@ describe("Phase 3A — Business Autopsy UI Redesign", () => {
     expect(html).toContain("Acme Enterprises")
     expect(html).toContain("Operational Ledger")
     expect(html).toContain("Through 2026-10-30")
-    expect(html).toContain("border-bone")
-    expect(html).toContain("text-shadow")
+    expect(html).toContain("border-border-default")
+    expect(html).toContain("text-text-primary")
   })
 
   it("renders domain selector with revenue decline badge and inventory risk count", () => {

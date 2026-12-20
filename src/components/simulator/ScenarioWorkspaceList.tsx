@@ -65,11 +65,11 @@ export function ScenarioWorkspaceList({
   }
 
   return (
-    <div className="rounded-xl border border-bone bg-surface p-4 shadow-xs flex flex-col h-full">
-      <div className="flex items-center justify-between pb-3 border-b border-bone mb-3">
+    <div className="rounded-xl border border-border-default bg-surface p-4 shadow-xs flex flex-col h-full">
+      <div className="flex items-center justify-between pb-3 border-b border-border-default mb-3">
         <div>
-          <h2 className="text-sm font-semibold text-shadow">Saved Scenarios</h2>
-          <p className="text-[11px] text-taupe">{scenarios.length} available</p>
+          <h2 className="text-sm font-semibold text-text-primary">Saved Scenarios</h2>
+          <p className="text-[11px] text-text-secondary">{scenarios.length} available</p>
         </div>
         {!isCreating && (
           <Button
@@ -89,9 +89,9 @@ export function ScenarioWorkspaceList({
 
       {/* Inline Create Form */}
       {isCreating && (
-        <form onSubmit={handleCreateSubmit} className="mb-3 rounded-lg border border-bone/80 bg-parchment/60 p-3 space-y-2">
+        <form onSubmit={handleCreateSubmit} className="mb-3 rounded-lg border border-border-default/80 bg-surface-subtle/60 p-3 space-y-2">
           <div>
-            <label className="text-[11px] font-semibold text-shadow block mb-1">Scenario Name</label>
+            <label className="text-[11px] font-semibold text-text-primary block mb-1">Scenario Name</label>
             <input
               type="text"
               required
@@ -99,19 +99,19 @@ export function ScenarioWorkspaceList({
               placeholder="e.g. Q4 Price Increase"
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
-              className="w-full rounded border border-bone bg-surface px-2.5 py-1.5 text-xs text-shadow outline-none focus:ring-1 focus:ring-shadow"
+              className="w-full rounded border border-border-default bg-surface px-2.5 py-1.5 text-xs text-text-primary outline-none focus:ring-1 focus:ring-focus-ring"
               autoFocus
             />
           </div>
           <div>
-            <label className="text-[11px] font-semibold text-taupe block mb-1">Description (optional)</label>
+            <label className="text-[11px] font-semibold text-text-secondary block mb-1">Description (optional)</label>
             <input
               type="text"
               maxLength={500}
               placeholder="e.g. Test +10% price across inventory"
               value={newDesc}
               onChange={(e) => setNewDesc(e.target.value)}
-              className="w-full rounded border border-bone bg-surface px-2.5 py-1.5 text-xs text-shadow outline-none focus:ring-1 focus:ring-shadow"
+              className="w-full rounded border border-border-default bg-surface px-2.5 py-1.5 text-xs text-text-primary outline-none focus:ring-1 focus:ring-focus-ring"
             />
           </div>
           <div className="flex items-center justify-end gap-2 pt-1">
@@ -145,7 +145,7 @@ export function ScenarioWorkspaceList({
       {/* Scenario List */}
       <div className="space-y-1.5 overflow-y-auto flex-1 max-h-[500px]">
         {scenarios.length === 0 ? (
-          <div className="py-8 text-center text-xs text-taupe">
+          <div className="py-8 text-center text-xs text-text-secondary">
             No scenarios saved. Create one to capture a 30-day baseline.
           </div>
         ) : (
@@ -159,8 +159,8 @@ export function ScenarioWorkspaceList({
                 key={sc.id}
                 className={`group rounded-lg border p-2.5 transition-all text-xs ${
                   isSelected
-                    ? "border-bone bg-parchment/80 font-medium text-shadow shadow-xs"
-                    : "border-transparent bg-surface hover:bg-parchment/40 text-gunmetal"
+                    ? "border-border-default bg-surface-subtle/80 font-medium text-text-primary shadow-xs"
+                    : "border-transparent bg-surface hover:bg-surface-subtle/40 text-text-primary"
                 }`}
               >
                 {isEditing ? (
@@ -169,14 +169,14 @@ export function ScenarioWorkspaceList({
                       type="text"
                       value={editName}
                       onChange={(e) => setEditName(e.target.value)}
-                      className="flex-1 rounded border border-bone bg-surface px-2 py-1 text-xs text-shadow outline-none focus:ring-1 focus:ring-shadow"
+                      className="flex-1 rounded border border-border-default bg-surface px-2 py-1 text-xs text-text-primary outline-none focus:ring-1 focus:ring-focus-ring"
                       autoFocus
                     />
                     <button
                       type="button"
                       onClick={() => handleRenameSubmit(sc.id)}
                       disabled={isBusy || !editName.trim()}
-                      className="p-1 hover:text-emerald-700 text-gunmetal"
+                      className="p-1 hover:text-status-success-text text-text-primary"
                       title="Save name"
                       aria-label="Save name"
                     >
@@ -185,7 +185,7 @@ export function ScenarioWorkspaceList({
                     <button
                       type="button"
                       onClick={() => setEditingId(null)}
-                      className="p-1 hover:text-rose-700 text-taupe"
+                      className="p-1 hover:text-status-danger-text text-text-secondary"
                       title="Cancel rename"
                       aria-label="Cancel rename"
                     >
@@ -197,9 +197,9 @@ export function ScenarioWorkspaceList({
                     role="alertdialog"
                     aria-label="Confirm deleting scenario"
                     aria-describedby={`delete-confirm-${sc.id}`}
-                    className="flex items-center justify-between p-1 bg-rose-50 border border-rose-200 rounded"
+                    className="flex items-center justify-between p-1 bg-status-danger-bg border border-status-danger-border rounded"
                   >
-                    <span id={`delete-confirm-${sc.id}`} className="text-[11px] text-rose-800 font-medium">
+                    <span id={`delete-confirm-${sc.id}`} className="text-[11px] text-status-danger-text font-medium">
                       Delete scenario?
                     </span>
                     <div className="flex items-center gap-1">
@@ -207,7 +207,7 @@ export function ScenarioWorkspaceList({
                         type="button"
                         onClick={() => handleDeleteConfirm(sc.id)}
                         disabled={isBusy}
-                        className="px-2 py-0.5 bg-rose-600 text-white text-[10px] rounded hover:bg-rose-700"
+                        className="rounded border border-status-danger-border bg-status-danger-bg px-2 py-0.5 text-[10px] text-status-danger-text hover:border-status-danger-text"
                         aria-label={`Confirm deleting ${sc.name}`}
                       >
                         Delete
@@ -215,7 +215,7 @@ export function ScenarioWorkspaceList({
                       <button
                         type="button"
                         onClick={() => setConfirmDeleteId(null)}
-                        className="px-1.5 py-0.5 text-[10px] text-taupe hover:text-shadow"
+                        className="px-1.5 py-0.5 text-[10px] text-text-secondary hover:text-text-primary"
                         aria-label="Cancel deletion"
                       >
                         Cancel
@@ -231,17 +231,17 @@ export function ScenarioWorkspaceList({
                       aria-label={`Select scenario ${sc.name}`}
                     >
                       <div className="flex items-center gap-1.5">
-                        <span className="truncate font-semibold text-shadow">{sc.name}</span>
+                        <span className="truncate font-semibold text-text-primary">{sc.name}</span>
                         {isSelected && (
-                          <Badge variant="accent" className="text-[10px] py-0 px-1.5 border-bone bg-surface">
+                          <Badge variant="accent" className="text-[10px] py-0 px-1.5 border-border-default bg-surface">
                             Active
                           </Badge>
                         )}
                       </div>
                       {sc.description && (
-                        <p className="truncate text-[11px] text-taupe mt-0.5">{sc.description}</p>
+                        <p className="truncate text-[11px] text-text-secondary mt-0.5">{sc.description}</p>
                       )}
-                      <p className="text-[10px] text-taupe/70 mt-1">
+                      <p className="text-[10px] text-text-secondary/70 mt-1">
                         Snapshot: {sc.baseline_snapshot.windowStart} to {sc.baseline_snapshot.windowEnd}
                       </p>
                     </button>
@@ -254,7 +254,7 @@ export function ScenarioWorkspaceList({
                           setEditName(sc.name)
                         }}
                         disabled={isBusy}
-                        className="p-1 text-taupe hover:text-shadow rounded"
+                        className="p-1 text-text-secondary hover:text-text-primary rounded"
                         title="Rename"
                         aria-label={`Rename ${sc.name}`}
                       >
@@ -264,7 +264,7 @@ export function ScenarioWorkspaceList({
                         type="button"
                         onClick={() => onDuplicate(sc.id)}
                         disabled={isBusy}
-                        className="p-1 text-taupe hover:text-shadow rounded"
+                        className="p-1 text-text-secondary hover:text-text-primary rounded"
                         title="Duplicate scenario"
                         aria-label={`Duplicate ${sc.name}`}
                       >
@@ -274,7 +274,7 @@ export function ScenarioWorkspaceList({
                         type="button"
                         onClick={() => setConfirmDeleteId(sc.id)}
                         disabled={isBusy}
-                        className="p-1 text-taupe hover:text-rose-600 rounded"
+                        className="p-1 text-text-secondary hover:text-status-danger-text rounded"
                         title="Delete scenario"
                         aria-label={`Delete ${sc.name}`}
                       >

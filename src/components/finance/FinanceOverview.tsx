@@ -99,21 +99,21 @@ function Metric({
   icon: ElementType
 }) {
   return (
-    <div className="bg-white p-5">
+    <div className="bg-surface p-5">
       <div className="flex items-center justify-between">
-        <p className="text-xs font-medium text-zinc-500">
+        <p className="text-xs font-medium text-text-muted">
           {label}
         </p>
-        <div className="flex h-8 w-8 items-center justify-center rounded-md bg-zinc-50 text-blue-600">
+        <div className="flex h-8 w-8 items-center justify-center rounded-md bg-canvas text-brand-link">
           <Icon className="h-4 w-4" />
         </div>
       </div>
 
-      <p className="mt-4 text-2xl font-semibold tracking-tight text-zinc-950">
+      <p className="mt-4 text-2xl font-semibold tracking-tight text-text-primary">
         {value}
       </p>
 
-      <p className="mt-1 text-xs text-zinc-500">{detail}</p>
+      <p className="mt-1 text-xs text-text-muted">{detail}</p>
     </div>
   )
 }
@@ -137,22 +137,22 @@ export default function FinanceOverview({
     <div className="w-full">
       <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p className="text-xs font-medium text-blue-600">
+          <p className="text-xs font-medium text-brand-link">
             Finance intelligence
           </p>
 
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-zinc-950 sm:text-4xl">
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-text-primary sm:text-4xl">
             Know where the money goes.
           </h1>
 
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-500">
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-text-muted">
             Revenue, costs, margins, and profitability calculated from the data connected to Nexora.
           </p>
         </div>
 
         <Link
           href="/data-hub"
-          className="group inline-flex w-fit items-center gap-2 rounded-xl bg-zinc-950 px-4 py-2.5 text-xs font-medium text-white transition hover:bg-blue-800"
+          className="group inline-flex w-fit items-center gap-2 rounded-xl bg-surface-inverse px-4 py-2.5 text-xs font-medium text-text-inverse transition hover:bg-brand-action-hover"
         >
           Connect finance data
           <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
@@ -160,18 +160,18 @@ export default function FinanceOverview({
       </div>
 
       {!data.hasRevenue && (
-        <section className="mt-7 rounded-2xl border border-blue-200/40 bg-white p-6">
+        <section className="mt-7 rounded-2xl border border-status-info-border/40 bg-surface p-6">
           <div className="flex gap-4">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-200/25 text-blue-600">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-status-info-bg/25/25 text-brand-link">
               <DollarSign className="h-5 w-5" />
             </div>
 
             <div>
-              <p className="text-sm font-semibold text-zinc-950">
+              <p className="text-sm font-semibold text-text-primary">
                 Finance is waiting for connected numbers.
               </p>
 
-              <p className="mt-1 max-w-2xl text-xs leading-5 text-zinc-500">
+              <p className="mt-1 max-w-2xl text-xs leading-5 text-text-muted">
                 Connect an orders or finance dataset with revenue, COGS, or expense fields.
                 Nexora will calculate the rest without inventing values.
               </p>
@@ -180,7 +180,7 @@ export default function FinanceOverview({
         </section>
       )}
 
-      <section className="mt-7 grid grid-cols-1 overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-zinc-200">
+      <section className="mt-7 grid grid-cols-1 overflow-hidden rounded-xl border border-border-default bg-surface shadow-sm sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-zinc-200">
         <Metric
           label="Revenue"
           value={data.hasRevenue ? compactMoney(data.revenue, data.currencyCode) : "—"}
@@ -227,12 +227,12 @@ export default function FinanceOverview({
       </section>
 
       <div className="mt-5 grid gap-5 xl:grid-cols-[1.4fr_0.8fr]">
-        <section className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm">
-          <div className="border-b border-zinc-200 px-5 py-5 sm:px-6">
-            <p className="text-xs font-medium text-zinc-500">
+        <section className="overflow-hidden rounded-2xl border border-border-default bg-surface shadow-sm">
+          <div className="border-b border-border-default px-5 py-5 sm:px-6">
+            <p className="text-xs font-medium text-text-muted">
               Financial movement
             </p>
-            <h2 className="mt-1 text-sm font-semibold text-zinc-950">
+            <h2 className="mt-1 text-sm font-semibold text-text-primary">
               Latest 30 days
             </h2>
           </div>
@@ -251,7 +251,7 @@ export default function FinanceOverview({
                         title={`${point.label}: ${money(point.revenue, data.currencyCode)}`}
                       >
                         <div
-                          className="w-full rounded-t-md bg-blue-600/55 transition group-hover:bg-blue-800"
+                          className="w-full rounded-t-md bg-brand-action/55 transition group-hover:bg-brand-action-hover"
                           style={{ height: `${Math.max(revenueHeight, 3)}%` }}
                         />
                       </div>
@@ -259,7 +259,7 @@ export default function FinanceOverview({
                   })}
                 </div>
 
-                <div className="mt-3 flex justify-between text-xs font-medium text-zinc-500">
+                <div className="mt-3 flex justify-between text-xs font-medium text-text-muted">
                   <span>{data.trend[0]?.label}</span>
                   <span>{data.trend.at(-1)?.label}</span>
                 </div>
@@ -270,19 +270,19 @@ export default function FinanceOverview({
           </div>
         </section>
 
-        <section className="rounded-2xl border border-zinc-200 bg-white shadow-sm">
-          <div className="border-b border-zinc-200 px-5 py-5">
-            <p className="text-xs font-medium text-zinc-500">
+        <section className="rounded-2xl border border-border-default bg-surface shadow-sm">
+          <div className="border-b border-border-default px-5 py-5">
+            <p className="text-xs font-medium text-text-muted">
               Nexora&apos;s read
             </p>
-            <h2 className="mt-1 text-sm font-semibold text-zinc-950">
+            <h2 className="mt-1 text-sm font-semibold text-text-primary">
               Financial signal
             </h2>
           </div>
 
           <div className="p-5">
-            <div className="rounded-xl bg-zinc-950 p-5 text-white">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-200/20 text-blue-200">
+            <div className="rounded-xl bg-surface-inverse p-5 text-text-inverse">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-status-info-bg/20/20 text-status-info-text">
                 <Brain className="h-4 w-4" />
               </div>
 
@@ -290,11 +290,11 @@ export default function FinanceOverview({
                 {data.insight.title}
               </h3>
 
-              <p className="mt-2 text-[10px] leading-5 text-white/65">
+              <p className="mt-2 text-[10px] leading-5 text-text-inverse/65">
                 {data.insight.description}
               </p>
 
-              <div className="mt-4 border-t border-white/10 pt-3 text-[9px] text-blue-200">
+              <div className="mt-4 border-t border-white/10 pt-3 text-[9px] text-status-info-text">
                 {data.insight.evidence}
               </div>
             </div>
@@ -303,17 +303,17 @@ export default function FinanceOverview({
       </div>
 
       <div className="mt-5 grid gap-5 xl:grid-cols-2">
-        <section className="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm sm:p-6">
+        <section className="rounded-xl border border-border-default bg-surface p-5 shadow-sm sm:p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-medium text-zinc-500">
+              <p className="text-xs font-medium text-text-muted">
                 Expenses
               </p>
-              <h2 className="mt-1 text-sm font-semibold text-zinc-950">
+              <h2 className="mt-1 text-sm font-semibold text-text-primary">
                 Where operating costs sit
               </h2>
             </div>
-            <ReceiptText className="h-4 w-4 text-blue-600" />
+            <ReceiptText className="h-4 w-4 text-brand-link" />
           </div>
 
           {data.expenseBreakdown.length ? (
@@ -321,17 +321,17 @@ export default function FinanceOverview({
               {data.expenseBreakdown.map((item) => (
                 <div key={item.name}>
                   <div className="flex items-center justify-between gap-3 text-xs">
-                    <span className="min-w-0 truncate font-medium text-zinc-950">
+                    <span className="min-w-0 truncate font-medium text-text-primary">
                       {item.name}
                     </span>
-                    <span className="shrink-0 text-zinc-500">
+                    <span className="shrink-0 text-text-muted">
                       {compactMoney(item.value, data.currencyCode)}
                     </span>
                   </div>
 
-                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-zinc-50">
+                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-canvas">
                     <div
-                      className="h-full rounded-full bg-blue-600"
+                      className="h-full rounded-full bg-brand-action"
                       style={{ width: `${(item.value / maxExpense) * 100}%` }}
                     />
                   </div>
@@ -343,63 +343,63 @@ export default function FinanceOverview({
           )}
         </section>
 
-        <section className="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm sm:p-6">
+        <section className="rounded-xl border border-border-default bg-surface p-5 shadow-sm sm:p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-medium text-zinc-500">
+              <p className="text-xs font-medium text-text-muted">
                 Period comparison
               </p>
-              <h2 className="mt-1 text-sm font-semibold text-zinc-950">
+              <h2 className="mt-1 text-sm font-semibold text-text-primary">
                 Latest 30 days vs previous 30
               </h2>
             </div>
 
             {data.revenueChange !== null ? (
               data.revenueChange >= 0 ? (
-                <TrendingUp className="h-4 w-4 text-blue-600" />
+                <TrendingUp className="h-4 w-4 text-brand-link" />
               ) : (
-                <TrendingDown className="h-4 w-4 text-zinc-500" />
+                <TrendingDown className="h-4 w-4 text-text-muted" />
               )
             ) : (
-              <BarChart3 className="h-4 w-4 text-blue-600" />
+              <BarChart3 className="h-4 w-4 text-brand-link" />
             )}
           </div>
 
           <div className="mt-5 grid grid-cols-2 gap-3">
-            <div className="rounded-xl bg-zinc-50 p-4">
-              <p className="text-xs font-medium text-zinc-500">
+            <div className="rounded-xl bg-canvas p-4">
+              <p className="text-xs font-medium text-text-muted">
                 Current revenue
               </p>
-              <p className="mt-2 text-lg font-semibold text-zinc-950">
+              <p className="mt-2 text-lg font-semibold text-text-primary">
                 {compactMoney(data.currentRevenue, data.currencyCode)}
               </p>
             </div>
 
-            <div className="rounded-xl bg-zinc-50 p-4">
-              <p className="text-xs font-medium text-zinc-500">
+            <div className="rounded-xl bg-canvas p-4">
+              <p className="text-xs font-medium text-text-muted">
                 Previous revenue
               </p>
-              <p className="mt-2 text-lg font-semibold text-zinc-950">
+              <p className="mt-2 text-lg font-semibold text-text-primary">
                 {compactMoney(data.previousRevenue, data.currencyCode)}
               </p>
             </div>
           </div>
 
-          <div className="mt-3 flex items-center gap-2 rounded-xl border border-zinc-200 p-4">
+          <div className="mt-3 flex items-center gap-2 rounded-xl border border-border-default p-4">
             {data.revenueChange !== null ? (
               <>
                 {data.revenueChange >= 0 ? (
-                  <TrendingUp className="h-4 w-4 text-blue-600" />
+                  <TrendingUp className="h-4 w-4 text-brand-link" />
                 ) : (
-                  <TrendingDown className="h-4 w-4 text-zinc-500" />
+                  <TrendingDown className="h-4 w-4 text-text-muted" />
                 )}
-                <p className="text-xs font-medium text-zinc-950">
+                <p className="text-xs font-medium text-text-primary">
                   {data.revenueChange >= 0 ? "+" : ""}
                   {data.revenueChange.toFixed(1)}% revenue change
                 </p>
               </>
             ) : (
-              <p className="text-xs text-zinc-500">
+              <p className="text-xs text-text-muted">
                 Not enough dated data for a period comparison.
               </p>
             )}
@@ -407,10 +407,10 @@ export default function FinanceOverview({
         </section>
       </div>
 
-      <section className="mt-5 rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm sm:p-6">
+      <section className="mt-5 rounded-2xl border border-border-default bg-surface p-5 shadow-sm sm:p-6">
         <div className="flex items-center gap-2">
-          <CircleAlert className="h-4 w-4 text-blue-600" />
-          <p className="text-xs font-medium text-zinc-500">
+          <CircleAlert className="h-4 w-4 text-brand-link" />
+          <p className="text-xs font-medium text-text-muted">
             Finance coverage
           </p>
         </div>
@@ -447,20 +447,20 @@ function Coverage({
   detail: string
 }) {
   return (
-    <div className="rounded-xl border border-zinc-200 bg-zinc-50/60 p-4">
-      <p className="text-xs font-medium text-zinc-500">
+    <div className="rounded-xl border border-border-default bg-canvas/60 p-4">
+      <p className="text-xs font-medium text-text-muted">
         {label}
       </p>
-      <p className="mt-3 text-lg font-semibold text-zinc-950">{value}</p>
-      <p className="mt-1 text-[10px] leading-5 text-zinc-500">{detail}</p>
+      <p className="mt-3 text-lg font-semibold text-text-primary">{value}</p>
+      <p className="mt-1 text-[10px] leading-5 text-text-muted">{detail}</p>
     </div>
   )
 }
 
 function Empty({ text }: { text: string }) {
   return (
-    <div className="flex min-h-28 items-center justify-center rounded-xl border border-dashed border-zinc-200 bg-zinc-50/55 px-5 text-center">
-      <p className="text-[10px] leading-5 text-zinc-500">{text}</p>
+    <div className="flex min-h-28 items-center justify-center rounded-xl border border-dashed border-border-default bg-canvas/55 px-5 text-center">
+      <p className="text-[10px] leading-5 text-text-muted">{text}</p>
     </div>
   )
 }

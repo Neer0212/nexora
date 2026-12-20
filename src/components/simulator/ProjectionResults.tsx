@@ -85,10 +85,10 @@ export function ProjectionResults({
     <div className="space-y-8">
       {/* ── Topline Projections ────────────────────────────────────────────── */}
       <div>
-        <div className="flex items-center justify-between pb-3 mb-4 border-b border-bone">
+        <div className="flex items-center justify-between pb-3 mb-4 border-b border-border-default">
           <div>
-            <h2 className="text-base font-semibold text-shadow">Projected Financial Performance</h2>
-            <p className="text-xs text-taupe">
+            <h2 className="text-base font-semibold text-text-primary">Projected Financial Performance</h2>
+            <p className="text-xs text-text-secondary">
               Deterministic outcome calculated from frozen baseline and current assumptions.
             </p>
           </div>
@@ -147,9 +147,9 @@ export function ProjectionResults({
 
       {/* ── Profitability & Operating Margins ──────────────────────────────── */}
       <div>
-        <div className="pb-3 mb-4 border-b border-bone">
-          <h2 className="text-base font-semibold text-shadow">Cost Structure & Margins</h2>
-          <p className="text-xs text-taupe">
+        <div className="pb-3 mb-4 border-b border-border-default">
+          <h2 className="text-base font-semibold text-text-primary">Cost Structure & Margins</h2>
+          <p className="text-xs text-text-secondary">
             COGS is estimated using unit cost records; OpEx scales strictly with the expense lever.
           </p>
         </div>
@@ -205,21 +205,21 @@ export function ProjectionResults({
         </MetricGrid>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
-          <div className="rounded-xl border border-bone bg-surface p-4 shadow-xs flex items-center justify-between">
+          <div className="rounded-xl border border-border-default bg-surface p-4 shadow-xs flex items-center justify-between">
             <div>
-              <span className="text-xs font-semibold text-taupe uppercase tracking-wider">
+              <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider">
                 Gross Margin
               </span>
-              <p className="text-xl font-semibold text-shadow mt-1">
+              <p className="text-xl font-semibold text-text-primary mt-1">
                 {projGrossMargin.value}
               </p>
               {projGrossMargin.detail && (
-                <p className="text-xs text-taupe mt-0.5">{projGrossMargin.detail}</p>
+                <p className="text-xs text-text-secondary mt-0.5">{projGrossMargin.detail}</p>
               )}
             </div>
             <div className="text-right">
-              <span className="text-xs text-taupe">Baseline:</span>
-              <p className="text-sm font-medium text-gunmetal">
+              <span className="text-xs text-text-secondary">Baseline:</span>
+              <p className="text-sm font-medium text-text-primary">
                 {formatPercentValue(
                   baseline.grossMarginPercent.status === "available"
                     ? baseline.grossMarginPercent.value
@@ -229,21 +229,21 @@ export function ProjectionResults({
             </div>
           </div>
 
-          <div className="rounded-xl border border-bone bg-surface p-4 shadow-xs flex items-center justify-between">
+          <div className="rounded-xl border border-border-default bg-surface p-4 shadow-xs flex items-center justify-between">
             <div>
-              <span className="text-xs font-semibold text-taupe uppercase tracking-wider">
+              <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider">
                 Operating Margin
               </span>
-              <p className="text-xl font-semibold text-shadow mt-1">
+              <p className="text-xl font-semibold text-text-primary mt-1">
                 {projOpMargin.value}
               </p>
               {projOpMargin.detail && (
-                <p className="text-xs text-taupe mt-0.5">{projOpMargin.detail}</p>
+                <p className="text-xs text-text-secondary mt-0.5">{projOpMargin.detail}</p>
               )}
             </div>
             <div className="text-right">
-              <span className="text-xs text-taupe">Baseline:</span>
-              <p className="text-sm font-medium text-gunmetal">
+              <span className="text-xs text-text-secondary">Baseline:</span>
+              <p className="text-sm font-medium text-text-primary">
                 {formatPercentValue(
                   baseline.operatingMarginPercent.status === "available"
                     ? baseline.operatingMarginPercent.value
@@ -257,45 +257,45 @@ export function ProjectionResults({
 
       {/* ── Inventory Feasibility Evaluation ───────────────────────────────── */}
       <div>
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 mb-4 border-b border-bone">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 mb-4 border-b border-border-default">
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-base font-semibold text-shadow">Inventory Feasibility Context</h2>
+              <h2 className="text-base font-semibold text-text-primary">Inventory Feasibility Context</h2>
               {inventoryFeasibility.coverage === "complete" && (
-                <Badge variant="success" className="bg-emerald-50 text-emerald-800 border-emerald-200">
-                  <CheckCircle2 className="h-3 w-3 mr-1 text-emerald-600" />
+                <Badge variant="success" className="bg-status-success-bg text-status-success-text border-status-success-border">
+                  <CheckCircle2 className="h-3 w-3 mr-1 text-status-success-text" />
                   Complete Coverage
                 </Badge>
               )}
               {inventoryFeasibility.coverage === "partial" && (
-                <Badge variant="warning" className="bg-amber-50 text-amber-800 border-amber-200">
-                  <AlertTriangle className="h-3 w-3 mr-1 text-amber-600" />
+                <Badge variant="warning" className="bg-status-warning-bg text-status-warning-text border-status-warning-border">
+                  <AlertTriangle className="h-3 w-3 mr-1 text-status-warning-text" />
                   Partial Tracking ({inventoryFeasibility.untrackedProductCount} untracked)
                 </Badge>
               )}
               {inventoryFeasibility.coverage === "none" && (
-                <Badge variant="neutral" className="bg-zinc-50 text-zinc-600 border-zinc-200">
-                  <HelpCircle className="h-3 w-3 mr-1 text-zinc-500" />
+                <Badge variant="neutral" className="bg-canvas text-text-secondary border-border-default">
+                  <HelpCircle className="h-3 w-3 mr-1 text-text-muted" />
                   No Catalog Connected
                 </Badge>
               )}
             </div>
-            <p className="text-xs text-taupe mt-1">
+            <p className="text-xs text-text-secondary mt-1">
               Compares projected product sales demand over the 30-day horizon against current on-hand stock.
             </p>
           </div>
 
           {inventoryFeasibility.status === "available" && (
             <div className="flex items-center gap-4 text-xs">
-              <span className="text-taupe">
+              <span className="text-text-secondary">
                 Products at Risk:{" "}
-                <strong className="text-shadow font-semibold">
+                <strong className="text-text-primary font-semibold">
                   {inventoryFeasibility.productsAtRiskCount}
                 </strong>
               </span>
-              <span className="text-taupe">
+              <span className="text-text-secondary">
                 Total Shortfall:{" "}
-                <strong className="text-shadow font-semibold">
+                <strong className="text-text-primary font-semibold">
                   {formatUnitsValue(inventoryFeasibility.totalPotentialShortfallUnits)} units
                 </strong>
               </span>
@@ -304,11 +304,11 @@ export function ProjectionResults({
 
           {inventoryFeasibility.coverage === "partial" && (
             <div className="flex items-center gap-4 text-xs">
-              <span className="text-amber-800 font-medium">
+              <span className="text-status-warning-text font-medium">
                 Tracked Shortfall:{" "}
                 <strong>{formatUnitsValue(inventoryFeasibility.trackedShortfallUnits)} units</strong>
               </span>
-              <span className="text-taupe">
+              <span className="text-text-secondary">
                 Untracked Products: <strong>{inventoryFeasibility.untrackedProductCount}</strong>
               </span>
             </div>
@@ -316,7 +316,7 @@ export function ProjectionResults({
         </div>
 
         {inventoryFeasibility.coverage === "none" ? (
-          <div className="rounded-xl border border-dashed border-bone bg-surface/50 p-6 text-center text-xs text-taupe">
+          <div className="rounded-xl border border-dashed border-border-default bg-surface/50 p-6 text-center text-xs text-text-secondary">
             {inventoryFeasibility.reason || "Product catalog and inventory records are not connected."}
           </div>
         ) : (
@@ -349,39 +349,39 @@ export function ProjectionResults({
 
                   return (
                     <TableRow key={p.productId}>
-                      <TableCell className="font-medium text-shadow">
+                      <TableCell className="font-medium text-text-primary">
                         {p.productName}
                       </TableCell>
-                      <TableCell className="text-right text-gunmetal">
+                      <TableCell className="text-right text-text-primary">
                         {formatUnitsValue(p.baselineUnitsSold)}
                       </TableCell>
-                      <TableCell className="text-right font-medium text-shadow">
+                      <TableCell className="text-right font-medium text-text-primary">
                         {formatUnitsValue(p.projectedDemand)}
                       </TableCell>
-                      <TableCell className="text-right text-gunmetal">
+                      <TableCell className="text-right text-text-primary">
                         {p.currentStock !== null ? formatUnitsValue(p.currentStock) : "—"}
                       </TableCell>
                       <TableCell
                         className={`text-right font-semibold ${
-                          p.hasStockoutRisk ? "text-rose-600" : "text-emerald-700"
+                          p.hasStockoutRisk ? "text-status-danger-text" : "text-status-success-text"
                         }`}
                       >
                         {shortfallText}
                       </TableCell>
-                      <TableCell className="text-right text-gunmetal">
+                      <TableCell className="text-right text-text-primary">
                         {cogsText}
                       </TableCell>
                       <TableCell className="text-center">
                         {p.hasStockoutRisk ? (
-                          <Badge variant="danger" className="bg-rose-50 text-rose-700 border-rose-200 text-[11px]">
+                          <Badge variant="danger" className="bg-status-danger-bg text-status-danger-text border-status-danger-border text-[11px]">
                             Stockout Risk
                           </Badge>
                         ) : p.currentStock === null ? (
-                          <Badge variant="neutral" className="bg-zinc-50 text-zinc-600 border-zinc-200 text-[11px]">
+                          <Badge variant="neutral" className="bg-canvas text-text-secondary border-border-default text-[11px]">
                             Untracked Stock
                           </Badge>
                         ) : (
-                          <Badge variant="success" className="bg-emerald-50 text-emerald-700 border-emerald-200 text-[11px]">
+                          <Badge variant="success" className="bg-status-success-bg text-status-success-text border-status-success-border text-[11px]">
                             Feasible
                           </Badge>
                         )}

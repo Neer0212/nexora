@@ -53,19 +53,19 @@ function Metric({
   detail: string
 }) {
   return (
-    <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
+    <div className="rounded-2xl border border-border-default bg-surface p-5 shadow-sm">
       <div className="flex items-center justify-between">
-        <p className="text-xs font-medium text-zinc-500">
+        <p className="text-xs font-medium text-text-muted">
           {label}
         </p>
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-50 text-blue-600">
+        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-canvas text-brand-link">
           <Icon className="h-4 w-4" />
         </div>
       </div>
-      <p className="mt-5 text-2xl font-semibold tracking-tight text-zinc-950">
+      <p className="mt-5 text-2xl font-semibold tracking-tight text-text-primary">
         {value}
       </p>
-      <p className="mt-1 text-[10px] text-zinc-500">{detail}</p>
+      <p className="mt-1 text-[10px] text-text-muted">{detail}</p>
     </div>
   )
 }
@@ -85,22 +85,22 @@ export default function OperationsOverview({
     <div>
       <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p className="text-xs font-medium text-blue-600">
+          <p className="text-xs font-medium text-brand-link">
             Operations intelligence
           </p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-zinc-950 sm:text-4xl">
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-text-primary sm:text-4xl">
             Keep the business moving.
           </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-500">
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-text-muted">
             Nexora connects demand, inventory and suppliers to surface operational pressure before it becomes a problem.
           </p>
-          <p className="mt-2 text-[10px] text-zinc-400">
+          <p className="mt-2 text-[10px] text-text-muted">
             {businessName}{data.latestDate ? ` · Data through ${data.latestDate}` : ""}
           </p>
         </div>
         <Link
           href="/data-hub"
-          className="group inline-flex w-fit items-center gap-2 rounded-xl bg-zinc-950 px-4 py-2.5 text-xs font-medium text-white transition hover:bg-blue-800"
+          className="group inline-flex w-fit items-center gap-2 rounded-xl bg-surface-inverse px-4 py-2.5 text-xs font-medium text-text-inverse transition hover:bg-brand-action-hover"
         >
           Connect more data
           <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
@@ -108,7 +108,7 @@ export default function OperationsOverview({
       </div>
 
       {!hasOperations && (
-        <div className="mt-7 rounded-2xl border border-dashed border-blue-200 bg-white p-6 text-sm text-zinc-500">
+        <div className="mt-7 rounded-2xl border border-dashed border-status-info-border bg-surface p-6 text-sm text-text-muted">
           Connect Orders, Inventory or Suppliers in Data Hub to activate Operations Intelligence.
         </div>
       )}
@@ -141,17 +141,17 @@ export default function OperationsOverview({
       </section>
 
       <div className="mt-5 grid gap-5 xl:grid-cols-[1.2fr_0.8fr]">
-        <section className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm sm:p-6">
+        <section className="rounded-2xl border border-border-default bg-surface p-5 shadow-sm sm:p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-medium text-zinc-500">
+              <p className="text-xs font-medium text-text-muted">
                 Fulfilment health
               </p>
-              <h2 className="mt-1 text-sm font-semibold text-zinc-950">
+              <h2 className="mt-1 text-sm font-semibold text-text-primary">
                 Where attention is needed
               </h2>
             </div>
-            <PackageSearch className="h-4 w-4 text-blue-600" />
+            <PackageSearch className="h-4 w-4 text-brand-link" />
           </div>
 
           <div className="mt-5 grid gap-3 sm:grid-cols-3">
@@ -160,12 +160,12 @@ export default function OperationsOverview({
             <Health icon={RotateCcw} label="Returned / cancelled" value={data.cancelled} />
           </div>
 
-          <div className="mt-5 rounded-xl bg-zinc-50 p-4">
+          <div className="mt-5 rounded-xl bg-canvas p-4">
             <div className="flex items-start gap-3">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-blue-600" />
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-brand-link" />
               <div>
-                <p className="text-xs font-semibold text-zinc-950">Operational exposure</p>
-                <p className="mt-1 text-[10px] leading-5 text-zinc-500">
+                <p className="text-xs font-semibold text-text-primary">Operational exposure</p>
+                <p className="mt-1 text-[10px] leading-5 text-text-muted">
                   {data.lowStock
                     ? `${data.lowStock} inventory records are at or below the low-stock threshold.`
                     : data.pending
@@ -177,28 +177,28 @@ export default function OperationsOverview({
           </div>
         </section>
 
-        <section className="rounded-2xl border border-zinc-200 bg-zinc-950 p-5 text-white shadow-sm sm:p-6">
-          <p className="text-xs font-medium text-blue-200">
+        <section className="rounded-2xl border border-border-default bg-surface-inverse p-5 text-text-inverse shadow-sm sm:p-6">
+          <p className="text-xs font-medium text-status-info-text">
             Nexora&apos;s read
           </p>
           <h2 className="mt-4 text-base font-semibold leading-6">{data.insight.title}</h2>
-          <p className="mt-2 text-[10px] leading-5 text-white/65">{data.insight.description}</p>
-          <div className="mt-5 border-t border-white/10 pt-4 text-[9px] text-blue-200">
+          <p className="mt-2 text-[10px] leading-5 text-text-inverse/65">{data.insight.description}</p>
+          <div className="mt-5 border-t border-white/10 pt-4 text-[9px] text-status-info-text">
             {data.insight.evidence}
           </div>
         </section>
       </div>
 
       <div className="mt-5 grid gap-5 xl:grid-cols-2">
-        <section className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm sm:p-6">
+        <section className="rounded-2xl border border-border-default bg-surface p-5 shadow-sm sm:p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-medium text-zinc-500">
+              <p className="text-xs font-medium text-text-muted">
                 Inventory
               </p>
-              <h2 className="mt-1 text-sm font-semibold text-zinc-950">Stock exposure</h2>
+              <h2 className="mt-1 text-sm font-semibold text-text-primary">Stock exposure</h2>
             </div>
-            <Boxes className="h-4 w-4 text-blue-600" />
+            <Boxes className="h-4 w-4 text-brand-link" />
           </div>
           <div className="mt-5 grid grid-cols-2 gap-3">
             <Mini label="Inventory records" value={data.inventoryCount.toLocaleString("en-IN")} />
@@ -207,15 +207,15 @@ export default function OperationsOverview({
             <Mini label="Out of stock" value={data.outOfStock.toLocaleString("en-IN")} />
           </div>
           {data.productPressure.length > 0 && (
-            <div className="mt-5 border-t border-zinc-200 pt-4">
-              <p className="text-xs font-medium text-zinc-500">
+            <div className="mt-5 border-t border-border-default pt-4">
+              <p className="text-xs font-medium text-text-muted">
                 Demand + stock pressure
               </p>
               <div className="mt-3 space-y-3">
                 {data.productPressure.map((product) => (
                   <div key={product.name} className="flex items-center justify-between gap-3">
-                    <span className="min-w-0 truncate text-xs font-medium text-zinc-950">{product.name}</span>
-                    <span className="shrink-0 text-[10px] text-zinc-500">
+                    <span className="min-w-0 truncate text-xs font-medium text-text-primary">{product.name}</span>
+                    <span className="shrink-0 text-[10px] text-text-muted">
                       {product.stock} left · {compact(product.revenue, currencyCode)}
                     </span>
                   </div>
@@ -225,15 +225,15 @@ export default function OperationsOverview({
           )}
         </section>
 
-        <section className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm sm:p-6">
+        <section className="rounded-2xl border border-border-default bg-surface p-5 shadow-sm sm:p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-medium text-zinc-500">
+              <p className="text-xs font-medium text-text-muted">
                 Sales flow
               </p>
-              <h2 className="mt-1 text-sm font-semibold text-zinc-950">Revenue by channel</h2>
+              <h2 className="mt-1 text-sm font-semibold text-text-primary">Revenue by channel</h2>
             </div>
-            <ShoppingCart className="h-4 w-4 text-blue-600" />
+            <ShoppingCart className="h-4 w-4 text-brand-link" />
           </div>
           {data.topChannels.length ? (
             <div className="mt-5 space-y-4">
@@ -242,12 +242,12 @@ export default function OperationsOverview({
                 return (
                   <div key={channel.name}>
                     <div className="flex justify-between text-xs">
-                      <span className="font-medium text-zinc-950">{channel.name}</span>
-                      <span className="text-zinc-500">{compact(channel.value, currencyCode)}</span>
+                      <span className="font-medium text-text-primary">{channel.name}</span>
+                      <span className="text-text-muted">{compact(channel.value, currencyCode)}</span>
                     </div>
-                    <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-zinc-50">
+                    <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-canvas">
                       <div
-                        className="h-full rounded-full bg-blue-600"
+                        className="h-full rounded-full bg-brand-action"
                         style={{ width: `${(channel.value / max) * 100}%` }}
                       />
                     </div>
@@ -256,19 +256,19 @@ export default function OperationsOverview({
               })}
             </div>
           ) : (
-            <div className="mt-5 flex min-h-28 items-center justify-center rounded-xl border border-dashed border-zinc-200 bg-zinc-50/60 px-5 text-center">
-              <p className="text-[10px] text-zinc-500">Connect an orders dataset with a sales channel field.</p>
+            <div className="mt-5 flex min-h-28 items-center justify-center rounded-xl border border-dashed border-border-default bg-canvas/60 px-5 text-center">
+              <p className="text-[10px] text-text-muted">Connect an orders dataset with a sales channel field.</p>
             </div>
           )}
         </section>
       </div>
 
-      <section className="mt-5 rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm sm:p-6">
+      <section className="mt-5 rounded-2xl border border-border-default bg-surface p-5 shadow-sm sm:p-6">
         <div className="flex items-center gap-3">
-          <Truck className="h-4 w-4 text-blue-600" />
+          <Truck className="h-4 w-4 text-brand-link" />
           <div>
-            <p className="text-xs font-medium text-zinc-500">Suppliers</p>
-            <h2 className="mt-1 text-sm font-semibold text-zinc-950">Supply-side exposure</h2>
+            <p className="text-xs font-medium text-text-muted">Suppliers</p>
+            <h2 className="mt-1 text-sm font-semibold text-text-primary">Supply-side exposure</h2>
           </div>
         </div>
         <div className="mt-5 grid gap-3 sm:grid-cols-3">
@@ -291,19 +291,19 @@ function Health({
   value: number
 }) {
   return (
-    <div className="rounded-xl border border-zinc-200 bg-zinc-50/60 p-4">
-      <Icon className="h-4 w-4 text-blue-600" />
-      <p className="mt-3 text-lg font-semibold text-zinc-950">{value.toLocaleString("en-IN")}</p>
-      <p className="mt-1 text-[10px] text-zinc-500">{label}</p>
+    <div className="rounded-xl border border-border-default bg-canvas/60 p-4">
+      <Icon className="h-4 w-4 text-brand-link" />
+      <p className="mt-3 text-lg font-semibold text-text-primary">{value.toLocaleString("en-IN")}</p>
+      <p className="mt-1 text-[10px] text-text-muted">{label}</p>
     </div>
   )
 }
 
 function Mini({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-zinc-200 bg-zinc-50/60 p-4">
-      <p className="text-xs font-medium text-zinc-500">{label}</p>
-      <p className="mt-2 text-lg font-semibold text-zinc-950">{value}</p>
+    <div className="rounded-xl border border-border-default bg-canvas/60 p-4">
+      <p className="text-xs font-medium text-text-muted">{label}</p>
+      <p className="mt-2 text-lg font-semibold text-text-primary">{value}</p>
     </div>
   )
 }

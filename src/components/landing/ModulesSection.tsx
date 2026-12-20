@@ -2,359 +2,134 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import {
-  FileText,
-  Brain,
-  BarChart3,
-  Sliders,
-  CheckCircle2,
-  GitCompare,
-  ShieldCheck,
-  ArrowRight,
-} from "lucide-react"
+import { ArrowRight, BarChart3, Brain, FileSearch, GitCompare, ShieldCheck, SlidersHorizontal, Sparkles } from "lucide-react"
 
-interface ModuleInfo {
+type ModuleInfo = {
   id: string
   name: string
   route: string
   category: string
-  icon: typeof FileText
+  icon: typeof Brain
   summary: string
-  capabilities: string[]
-  previewCard: {
-    title: string
-    status: string
-    statusColor: string
-    detail: string
-    stats: { label: string; value: string }[]
-  }
+  focus: string[]
 }
 
 const modules: ModuleInfo[] = [
   {
-    id: "autopsy",
-    name: "Business Autopsy",
-    route: "/autopsy",
-    category: "Root-Cause Triage",
-    icon: FileText,
-    summary:
-      "Identify operational problems and investigate their possible causes using available business evidence.",
-    capabilities: [
-      "Decomposes revenue changes into volume vs. price variance",
-      "Correlates sales dips with inventory stockouts",
-      "Traces supply chain purchase order latency",
-      "Verifiable diagnostic audit without narrative hallucinations",
-    ],
-    previewCard: {
-      title: "Active Autopsy: SKU #005 Stockout",
-      status: "Root Cause Verified",
-      statusColor: "bg-[#FAEEEE] text-[#6E1E1E] border-[#E8C1C1]",
-      detail:
-        "14 out-of-stock days accounted for ₹4,80,000 lost revenue. Root cause traced to vendor delivery latency (+3.8 days).",
-      stats: [
-        { label: "Lost Revenue", value: "₹4,80,000" },
-        { label: "Out of Stock", value: "14 Days" },
-        { label: "Vendor Latency", value: "+3.8 Days" },
-        { label: "Volume Drift", value: "+1.1% (Flat)" },
-      ],
-    },
+    id: "brain", name: "Business Brain", route: "/brain", category: "Understand", icon: Brain,
+    summary: "Review business context and the operational information available to your workspace.",
+    focus: ["Business profile", "Available measures", "Data quality and context"],
   },
   {
-    id: "brain",
-    name: "Business Brain",
-    route: "/brain",
-    category: "Operational Telemetry",
-    icon: Brain,
-    summary:
-      "Understand business performance and the availability of supporting operational data.",
-    capabilities: [
-      "Real-time health monitoring of connected data streams",
-      "Evaluates schema completeness across sales, inventory, and finance",
-      "Computes deterministic confidence ratings for business metrics",
-      "Flags data ingestion gaps before analysis is executed",
-    ],
-    previewCard: {
-      title: "Data Stream Telemetry & Readiness",
-      status: "Telemetry Healthy",
-      statusColor: "bg-[#EDF4ED] text-[#204A27] border-[#C8DEC9]",
-      detail:
-        "4 connected streams operating with 98.6% completeness score. Zero orphaned transactions across sales and inventory.",
-      stats: [
-        { label: "Data Quality", value: "98.6%" },
-        { label: "Active Streams", value: "4 of 4" },
-        { label: "Orphaned Rows", value: "0" },
-        { label: "Sync Latency", value: "Real-time" },
-      ],
-    },
+    id: "autopsy", name: "Business Autopsy", route: "/autopsy", category: "Investigate", icon: FileSearch,
+    summary: "Examine business changes and review the evidence associated with an investigation.",
+    focus: ["Period comparisons", "Operational drivers", "Supporting evidence"],
   },
   {
-    id: "dashboard",
-    name: "Analytics",
-    route: "/dashboard",
-    category: "Performance Overview",
-    icon: BarChart3,
-    summary:
-      "Monitor business metrics, trends, and performance across sales, margin, and order volumes.",
-    capabilities: [
-      "Executive overview with net sales and period-over-period comparisons",
-      "Gross margin analysis by category and SKU performance",
-      "Customer order frequency and average transaction value",
-      "Tabular financial numbers with exact reconciliation",
-    ],
-    previewCard: {
-      title: "Executive Revenue & Margin Overview",
-      status: "Net Sales Positive",
-      statusColor: "bg-[#EDF4ED] text-[#204A27] border-[#C8DEC9]",
-      detail:
-        "30-day net sales of ₹44,03,545 up 14.2% against prior period. Gross margin expanded 1.6 percentage points to 41.8%.",
-      stats: [
-        { label: "Net Revenue", value: "₹44,03,545" },
-        { label: "Period Growth", value: "+14.2%" },
-        { label: "Gross Margin", value: "41.8%" },
-        { label: "Total Orders", value: "1,842" },
-      ],
-    },
+    id: "dashboard", name: "Analytics", route: "/dashboard", category: "Understand", icon: BarChart3,
+    summary: "Review available business metrics and trends across the dashboard and finance workspaces.",
+    focus: ["Performance overview", "Financial context", "Operational activity"],
   },
   {
-    id: "simulator",
-    name: "Decision Simulator",
-    route: "/simulator",
-    category: "Scenario Modeling",
-    icon: Sliders,
-    summary:
-      "Explore the potential impact of changing business assumptions before committing resources.",
-    capabilities: [
-      "Interactive sliders for pricing, discounts, demand, and costs",
-      "Calculates revenue, margin, and cashflow outcomes mathematically",
-      "Identifies trade-offs between inventory holding costs and stockout prevention",
-      "Isolates scenarios so business data remains untouched",
-    ],
-    previewCard: {
-      title: "Scenario: 4-Day Safety Stock Increase",
-      status: "Simulation Complete",
-      statusColor: "bg-[#FAF3E8] text-[#6B4310] border-[#E8D4B4]",
-      detail:
-        "Simulating a 4-day inventory buffer across top 5 SKUs recovers ₹3,20,000 monthly sales at ₹45,000 additional inventory holding cost.",
-      stats: [
-        { label: "Gross Recovery", value: "+₹3,20,000" },
-        { label: "Holding Cost", value: "-₹45,000" },
-        { label: "Net Benefit", value: "+₹2,75,000" },
-        { label: "Breakeven", value: "12 Days" },
-      ],
-    },
+    id: "simulator", name: "Decision Simulator", route: "/simulator", category: "Evaluate", icon: SlidersHorizontal,
+    summary: "Adjust supported assumptions and compare modeled outcomes before making a decision.",
+    focus: ["Scenario baseline", "Editable assumptions", "Projected outcomes"],
   },
   {
-    id: "recommendations",
-    name: "Recommendations",
-    route: "/recommendations",
-    category: "Evidence-Based Guidance",
-    icon: CheckCircle2,
-    summary:
-      "Prioritize operational opportunities and risks using deterministic evidence-based scoring.",
-    capabilities: [
-      "Calculates objective impact score (0-100) from operational data",
-      "Classifies recommendations by effort, category, and urgency",
-      "Governed status transitions: Pending → In Review → Implemented",
-      "Complete provenance trail linking back to supporting ledger rows",
-    ],
-    previewCard: {
-      title: "Recommendation: Restock Buffer Adjustment",
-      status: "Score 91 / 100",
-      statusColor: "bg-[#EDF4ED] text-[#204A27] border-[#C8DEC9]",
-      detail:
-        "Raise minimum reorder threshold for SKU #005 by 25 units. Prevents forecasted stockout during supplier lead-time fluctuations.",
-      stats: [
-        { label: "Impact Score", value: "91 / 100" },
-        { label: "Effort", value: "Low" },
-        { label: "Confidence", value: "High (94%)" },
-        { label: "Target Area", value: "Inventory" },
-      ],
-    },
+    id: "recommendations", name: "Recommendations", route: "/recommendations", category: "Evaluate", icon: Sparkles,
+    summary: "Review available recommendations, their supporting context, and their current state.",
+    focus: ["Recommendation details", "Evidence references", "Review status"],
   },
   {
-    id: "what-changed",
-    name: "What Changed",
-    route: "/what-changed",
-    category: "Variance Intelligence",
-    icon: GitCompare,
-    summary:
-      "Compare business performance across two adjacent time periods and understand what changed.",
-    capabilities: [
-      "Answers the four operational questions: What, How significant, What evidence, What next",
-      "Waterfall factor breakdown across price, volume, discounts, and mix",
-      "Side-by-side time window comparison with statistical significance",
-      "Zero AI storytelling or hallucinated historical causes",
-    ],
-    previewCard: {
-      title: "Period-over-Period Variance Analysis",
-      status: "Significant Shift",
-      statusColor: "bg-[#FAF3E8] text-[#6B4310] border-[#E8D4B4]",
-      detail:
-        "Net sales increased by ₹5,45,000 (+14.2%). Primary driver: Average Order Value rose 12.8% due to category bundling in electronics.",
-      stats: [
-        { label: "Total Shift", value: "+₹5,45,000" },
-        { label: "AOV Delta", value: "+12.8%" },
-        { label: "Unit Sales", value: "+1.2%" },
-        { label: "Return Rate", value: "-0.4 pp" },
-      ],
-    },
+    id: "what-changed", name: "What Changed", route: "/what-changed", category: "Investigate", icon: GitCompare,
+    summary: "Inspect changes between periods and open the related detail for further review.",
+    focus: ["Period movement", "Change categories", "Related records"],
   },
   {
-    id: "autopilot",
-    name: "Autopilot",
-    route: "/autopilot",
-    category: "Action Governance",
-    icon: ShieldCheck,
-    summary:
-      "Review, approve, reject, and simulate proposed operational actions with an authoritative audit trail.",
-    capabilities: [
-      "Strict governance gate: human-in-the-loop review before any action moves forward",
-      "Simulated execution sandbox without real-world side-effects",
-      "Authoritative PostgreSQL state machine with strict transition security",
-      "Comprehensive, immutable audit history capturing actor, timestamp, and rationale",
-    ],
-    previewCard: {
-      title: "Governed Action: Supplier Reallocation",
-      status: "Pending Executive Review",
-      statusColor: "bg-[#FAF3E8] text-[#6B4310] border-[#E8D4B4]",
-      detail:
-        "Proposed reallocation of 30% order volume from Primary Vendor to Secondary Vendor to prevent delivery lead-time stockouts.",
-      stats: [
-        { label: "Action Status", value: "Pending" },
-        { label: "Audit Logged", value: "Yes" },
-        { label: "Simulated Run", value: "Passed" },
-        { label: "Owner Gate", value: "Required" },
-      ],
-    },
+    id: "autopilot", name: "Autopilot", route: "/autopilot", category: "Act", icon: ShieldCheck,
+    summary: "Review proposed actions, approval information, and associated activity.",
+    focus: ["Proposed actions", "Approval states", "Activity history"],
   },
 ]
 
 export default function ModulesSection() {
-  const [selectedModuleId, setSelectedModuleId] = useState("autopsy")
-  const activeModule = modules.find((m) => m.id === selectedModuleId) || modules[0]
+  const [selectedId, setSelectedId] = useState(modules[0].id)
+  const active = modules.find((item) => item.id === selectedId) ?? modules[0]
+  const Icon = active.icon
 
   return (
-    <section id="modules" className="relative border-t border-[#E0DDCF] bg-[#FFFFFF] py-20 sm:py-28">
+    <section id="modules" className="border-t border-border-default bg-surface py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <div className="mx-auto max-w-3xl text-center">
-          <h2 className="text-3xl font-semibold tracking-tight text-[#2D232E] sm:text-4xl lg:text-5xl">
-            Seven specialized modules.
-            <span className="block text-[#534B52]">One integrated platform.</span>
+        <div className="max-w-2xl">
+          <p className="text-sm font-semibold text-brand-link">The Nexora workspace</p>
+          <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-0.025em] text-text-primary sm:text-4xl lg:text-5xl">
+            One platform for the work around a decision.
           </h2>
-
-          <p className="mt-4 text-base sm:text-lg leading-relaxed text-[#534B52]">
-            Each module serves a distinct role in understanding operations, identifying problems, and governing business decisions.
+          <p className="mt-4 text-base leading-7 text-text-secondary">
+            Explore the product areas. The information shown in each workspace depends on account access and the business data available there.
           </p>
         </div>
 
-        {/* Module Selector Pill Strip */}
-        <div className="mt-12 flex flex-wrap items-center justify-center gap-2">
-          {modules.map((m) => {
-            const Icon = m.icon
-            const isSelected = m.id === selectedModuleId
+        <div role="group" aria-label="Choose a Nexora workspace" className="mt-9 flex gap-2 overflow-x-auto pb-2">
+          {modules.map((item) => {
+            const selected = item.id === selectedId
+            const ModuleIcon = item.icon
             return (
               <button
-                key={m.id}
+                key={item.id}
                 type="button"
-                onClick={() => setSelectedModuleId(m.id)}
-                className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D232E] ${
-                  isSelected
-                    ? "bg-[#2D232E] text-[#F1F0EA] shadow-xs"
-                    : "border border-[#E0DDCF] bg-[#F7F6F2] text-[#534B52] hover:bg-[#FFFFFF] hover:text-[#2D232E] hover:border-[#C4BFB0]"
-                }`}
+                aria-pressed={selected}
+                onClick={() => setSelectedId(item.id)}
+                className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg border px-3.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${selected ? "border-brand-action/30 bg-brand-wash text-brand-link" : "border-border-default bg-canvas text-text-secondary hover:bg-surface-subtle"}`}
               >
-                <Icon className="h-3.5 w-3.5" />
-                <span>{m.name}</span>
+                <ModuleIcon aria-hidden="true" className="h-3.5 w-3.5" />
+                {item.name}
               </button>
             )
           })}
         </div>
 
-        {/* Selected Module Showcase Card */}
-        <div className="mt-8 rounded-2xl border border-[#E0DDCF] bg-[#F7F6F2] p-6 sm:p-10 shadow-xs">
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
-            {/* Left Content (7 cols) */}
-            <div className="lg:col-span-7 space-y-6">
-              <div className="flex items-center gap-2">
-                <span className="rounded-md bg-[#FFFFFF] px-2.5 py-1 text-xs font-mono text-[#534B52] border border-[#E0DDCF]">
-                  {activeModule.category}
-                </span>
-                <span className="text-xs text-[#756D74]">Route: {activeModule.route}</span>
-              </div>
+        <article className="mt-5 grid overflow-hidden rounded-xl border border-border-default bg-canvas lg:grid-cols-[1fr_0.82fr]">
+          <div className="p-5 sm:p-8">
+            <span className="inline-flex rounded-md border border-border-default bg-surface px-2.5 py-1 text-[11px] font-medium text-text-muted">{active.category}</span>
+            <h3 className="mt-4 text-2xl font-semibold tracking-tight text-text-primary sm:text-3xl">{active.name}</h3>
+            <p className="mt-3 max-w-[60ch] text-sm leading-6 text-text-secondary">{active.summary}</p>
 
-              <div>
-                <h3 className="text-2xl font-semibold tracking-tight text-[#2D232E] sm:text-3xl">
-                  {activeModule.name}
-                </h3>
-                <p className="mt-3 text-sm sm:text-base leading-relaxed text-[#534B52]">
-                  {activeModule.summary}
-                </p>
-              </div>
-
-              <div className="space-y-2.5 pt-2">
-                <span className="text-xs font-mono uppercase tracking-wider text-[#756D74] block">
-                  Core Capabilities
-                </span>
-                <ul className="space-y-2 text-xs sm:text-sm text-[#474448]">
-                  {activeModule.capabilities.map((cap, i) => (
-                    <li key={i} className="flex items-start gap-2.5">
-                      <span className="mt-1 flex h-1.5 w-1.5 shrink-0 rounded-full bg-[#2D232E]" />
-                      <span>{cap}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="pt-4 border-t border-[#E0DDCF]">
-                <Link
-                  href={activeModule.route}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#2D232E] px-5 py-2.5 text-xs font-semibold text-[#F1F0EA] shadow-2xs hover:bg-[#474448] transition-all"
-                >
-                  <span>Explore {activeModule.name} in demo</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-                <span className="text-[11px] text-[#756D74] block mt-1.5">
-                  Direct module route · Requires workspace authentication
-                </span>
-              </div>
+            <div className="mt-7 border-t border-border-default pt-5">
+              <h4 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-text-muted">What you can review</h4>
+              <ul className="mt-3 divide-y divide-border-subtle">
+                {active.focus.map((focus) => (
+                  <li key={focus} className="py-3 text-sm text-text-primary">{focus}</li>
+                ))}
+              </ul>
             </div>
 
-            {/* Right Card Preview (5 cols) */}
-            <div className="lg:col-span-5 rounded-2xl border border-[#E0DDCF] bg-[#FFFFFF] p-5 sm:p-6 shadow-sm">
-              <div className="flex items-center justify-between border-b border-[#ECE9DF] pb-3">
-                <span className="text-xs font-semibold text-[#2D232E]">
-                  {activeModule.previewCard.title}
-                </span>
-                <span
-                  className={`rounded-md px-2 py-0.5 text-[10px] font-medium border ${activeModule.previewCard.statusColor}`}
-                >
-                  {activeModule.previewCard.status}
-                </span>
-              </div>
-
-              <p className="mt-4 text-xs text-[#534B52] leading-relaxed">
-                {activeModule.previewCard.detail}
-              </p>
-
-              <div className="mt-5 grid grid-cols-2 gap-3 border-t border-[#ECE9DF] pt-4">
-                {activeModule.previewCard.stats.map((stat, i) => (
-                  <div key={i} className="rounded-lg bg-[#F7F6F2] p-3 border border-[#E0DDCF]">
-                    <span className="text-[11px] text-[#756D74] block">{stat.label}</span>
-                    <span className="mt-0.5 block text-base font-semibold text-[#2D232E] font-mono tabular-nums">
-                      {stat.value}
-                    </span>
-                  </div>
-                ))}
-              </div>
-
-              <div className="mt-4 pt-3 border-t border-[#ECE9DF] flex items-center justify-between text-[11px] font-mono text-[#756D74]">
-                <span>Illustrative demo fixture</span>
-                <span>Deterministic logic</span>
-              </div>
+            <div className="mt-6 flex flex-wrap items-center gap-4">
+              <Link href={active.route} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand-action px-4 py-2.5 text-sm font-semibold text-brand-action-ink transition-colors hover:bg-brand-action-hover">
+                Open workspace <ArrowRight aria-hidden="true" className="h-4 w-4" />
+              </Link>
+              <span className="text-xs text-text-muted">Sign-in required for workspace access</span>
             </div>
           </div>
-        </div>
+
+          <div className="flex min-h-64 flex-col border-t border-border-default bg-surface p-5 sm:p-8 lg:border-l lg:border-t-0">
+            <div className="flex items-center justify-between gap-3 border-b border-border-subtle pb-4">
+              <div className="flex items-center gap-3">
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-wash text-brand-link"><Icon aria-hidden="true" className="h-4 w-4" /></span>
+                <div>
+                  <p className="text-xs font-semibold text-text-primary">{active.name}</p>
+                  <p className="mt-0.5 text-[10px] text-text-muted">Product area preview</p>
+                </div>
+              </div>
+              <span className="rounded-md border border-status-neutral-border bg-status-neutral-bg px-2 py-1 text-[10px] text-status-neutral-text">Illustrative</span>
+            </div>
+            <div className="mt-5 flex flex-1 flex-col justify-center rounded-lg border border-dashed border-border-strong bg-canvas p-5">
+              <p className="text-sm font-semibold text-text-primary">A focused place for {active.category.toLowerCase()}.</p>
+              <p className="mt-2 max-w-[46ch] text-xs leading-5 text-text-secondary">Open the workspace to see information available to your signed-in business. This preview contains no sample business figures.</p>
+            </div>
+            <p className="mt-3 text-[10px] text-text-muted">Illustrative interface · live records are not displayed here</p>
+          </div>
+        </article>
       </div>
     </section>
   )

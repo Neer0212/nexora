@@ -43,22 +43,22 @@ export default async function ProfilePage() {
         : "Member"
 
   return (
-    <main className="min-h-screen bg-zinc-50">
+    <main className="min-h-screen bg-canvas">
       <div className="mx-auto max-w-[1500px] px-4 py-6 sm:px-6 lg:px-8">
         <Breadcrumbs items={[{ label: "Profile" }]} />
 
         <div className="mt-4 space-y-6">
           {/* Profile Header */}
-          <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
+          <div className="rounded-2xl border border-border-default bg-surface p-6 shadow-sm">
             <div className="flex items-start gap-5">
-              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-blue-600 text-xl font-bold text-white">
+              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-brand-action text-xl font-bold text-text-inverse">
                 {initial}
               </div>
               <div className="min-w-0 flex-1">
-                <h1 className="text-lg font-semibold text-zinc-950">
+                <h1 className="text-lg font-semibold text-text-primary">
                   {user.user_metadata?.full_name ?? user.email ?? "Nexora User"}
                 </h1>
-                <div className="mt-1 flex flex-wrap items-center gap-3 text-sm text-zinc-500">
+                <div className="mt-1 flex flex-wrap items-center gap-3 text-sm text-text-muted">
                   <span className="flex items-center gap-1.5">
                     <Mail className="h-3.5 w-3.5" />
                     {user.email}
@@ -73,36 +73,36 @@ export default async function ProfilePage() {
           </div>
 
           {/* Account Details */}
-          <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
-            <p className="text-xs font-medium text-blue-600">
+          <div className="rounded-2xl border border-border-default bg-surface p-6 shadow-sm">
+            <p className="text-xs font-medium text-brand-link">
               Account
             </p>
             <div className="mt-4 space-y-4">
               <div className="flex items-center gap-3">
-                <User className="h-4 w-4 text-zinc-500" />
+                <User className="h-4 w-4 text-text-muted" />
                 <div>
-                  <p className="text-[10px] font-medium uppercase tracking-widest text-zinc-400">
+                  <p className="text-[10px] font-medium uppercase tracking-widest text-text-muted">
                     Email
                   </p>
-                  <p className="text-sm text-zinc-950">{user.email}</p>
+                  <p className="text-sm text-text-primary">{user.email}</p>
                 </div>
               </div>
               <div className="flex items-center gap-3">
-                <Calendar className="h-4 w-4 text-zinc-500" />
+                <Calendar className="h-4 w-4 text-text-muted" />
                 <div>
-                  <p className="text-[10px] font-medium uppercase tracking-widest text-zinc-400">
+                  <p className="text-[10px] font-medium uppercase tracking-widest text-text-muted">
                     Joined
                   </p>
-                  <p className="text-sm text-zinc-950">{joinDate}</p>
+                  <p className="text-sm text-text-primary">{joinDate}</p>
                 </div>
               </div>
               <div className="flex items-center gap-3">
-                <Shield className="h-4 w-4 text-zinc-500" />
+                <Shield className="h-4 w-4 text-text-muted" />
                 <div>
-                  <p className="text-[10px] font-medium uppercase tracking-widest text-zinc-400">
+                  <p className="text-[10px] font-medium uppercase tracking-widest text-text-muted">
                     Role
                   </p>
-                  <p className="text-sm text-zinc-950">{roleLabel}</p>
+                  <p className="text-sm text-text-primary">{roleLabel}</p>
                 </div>
               </div>
             </div>
@@ -110,18 +110,18 @@ export default async function ProfilePage() {
 
           {/* Workspace Details */}
           {business && (
-            <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
-              <p className="text-xs font-medium text-blue-600">
+            <div className="rounded-2xl border border-border-default bg-surface p-6 shadow-sm">
+              <p className="text-xs font-medium text-brand-link">
                 Workspace
               </p>
               <div className="mt-4 space-y-4">
                 <div className="flex items-center gap-3">
-                  <Building2 className="h-4 w-4 text-zinc-500" />
+                  <Building2 className="h-4 w-4 text-text-muted" />
                   <div>
-                    <p className="text-[10px] font-medium uppercase tracking-widest text-zinc-400">
+                    <p className="text-[10px] font-medium uppercase tracking-widest text-text-muted">
                       Business
                     </p>
-                    <p className="text-sm text-zinc-950">{business.name}</p>
+                    <p className="text-sm text-text-primary">{business.name}</p>
                   </div>
                 </div>
                 <ProfileIndustrySection 
@@ -129,10 +129,10 @@ export default async function ProfilePage() {
                   currentIndustry={business.industry || "general"}
                 />
                 <div className="pl-7">
-                  <p className="text-[10px] font-medium uppercase tracking-widest text-zinc-400">
+                  <p className="text-[10px] font-medium uppercase tracking-widest text-text-muted">
                     Currency
                   </p>
-                  <p className="text-sm text-zinc-950">{business.currency_code}</p>
+                  <p className="text-sm text-text-primary">{business.currency_code}</p>
                 </div>
               </div>
             </div>

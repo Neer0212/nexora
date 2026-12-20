@@ -308,7 +308,7 @@ export default async function DashboardPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-[1500px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8 space-y-6 text-shadow">
+    <div className="mx-auto w-full max-w-[1500px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8 space-y-6 text-text-primary">
       <Breadcrumbs items={[{ label: "Business overview" }]} />
       <DashboardOverview data={data} businessName={business.name} />
     </div>

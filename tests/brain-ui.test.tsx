@@ -93,7 +93,7 @@ describe("Phase 3B — Business Brain UI Redesign", () => {
     ],
   }
 
-  it("renders standardized SectionHeader with Warm Neutral typography and ProvenancePill", () => {
+  it("renders standardized SectionHeader with semantic theme tokens and ProvenancePill", () => {
     const html = renderToStaticMarkup(<BusinessBrain data={baseMockData} />)
 
     expect(html).toContain("BUSINESS CONTEXT LAYER")
@@ -101,8 +101,8 @@ describe("Phase 3B — Business Brain UI Redesign", () => {
     expect(html).toContain("Apex Retail Co")
     expect(html).toContain("Operational Ledger")
     expect(html).toContain("Investigate in Autopsy")
-    expect(html).toContain("border-bone")
-    expect(html).toContain("text-shadow")
+    expect(html).toContain("border-border-default")
+    expect(html).toContain("text-text-primary")
   })
 
   it("renders editorial context status hero with connected context gauge", () => {

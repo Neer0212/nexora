@@ -218,29 +218,29 @@ export default function AutopilotView({
   return (
     <div className="space-y-8">
       {/* Page Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-stone-200 dark:border-stone-800">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-border-default dark:border-border-strong">
         <div>
           <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-            <span className="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+            <span className="text-xs font-semibold uppercase tracking-wider text-text-muted dark:text-text-primary">
               {businessName ? `${businessName} · Action Governance` : "Action Governance"}
             </span>
-            <span className="text-xs text-stone-300 dark:text-stone-700">•</span>
-            <span className="inline-flex items-center gap-1 text-xs text-sky-700 dark:text-sky-400 font-mono bg-sky-50 dark:bg-sky-950/40 px-2 py-0.5 rounded-full border border-sky-200/60 dark:border-sky-800/50">
+            <span className="text-xs text-text-muted dark:text-text-secondary">•</span>
+            <span className="inline-flex items-center gap-1 text-xs text-status-info-text dark:text-status-info-text font-mono bg-status-info-bg dark:bg-status-info-bg/40 px-2 py-0.5 rounded-full border border-status-info-border/60 dark:border-status-info-border/50">
               <Bot className="w-3 h-3" />
               Autopilot Command Center
             </span>
-            <span className="text-xs text-stone-300 dark:text-stone-700">•</span>
-            <span className="inline-flex items-center gap-1 text-xs text-emerald-700 dark:text-emerald-400 font-mono bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-full border border-emerald-200/60 dark:border-emerald-800/50">
+            <span className="text-xs text-text-muted dark:text-text-secondary">•</span>
+            <span className="inline-flex items-center gap-1 text-xs text-status-success-text dark:text-status-success-text font-mono bg-status-success-bg dark:bg-status-success-bg/40 px-2 py-0.5 rounded-full border border-status-success-border/60 dark:border-status-success-border/50">
               <ShieldCheck className="w-3 h-3" />
               Safe Simulation Mode
             </span>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-stone-900 dark:text-stone-100">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-text-primary dark:text-text-primary">
             Autopilot
           </h1>
 
-          <p className="text-sm text-stone-600 dark:text-stone-400 mt-1 max-w-3xl">
+          <p className="text-sm text-text-secondary dark:text-text-primary mt-1 max-w-3xl">
             Governed decision orchestration linking recommendations, decision simulations, and operational evidence.
             Review proposed actions, grant explicit approval, and test outcomes in sandboxed simulations.
           </p>
@@ -248,13 +248,13 @@ export default function AutopilotView({
 
         {/* Safe Sandbox Banner Pill */}
         <div className="flex items-center gap-2 self-start md:self-center shrink-0">
-          <div className="px-3.5 py-2 rounded-xl border border-emerald-200 dark:border-emerald-800/80 bg-emerald-50/50 dark:bg-emerald-950/30 flex items-center gap-2 text-xs text-emerald-900 dark:text-emerald-300">
-            <PlayCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+          <div className="px-3.5 py-2 rounded-xl border border-status-success-border dark:border-status-success-border/80 bg-status-success-bg/50 dark:bg-status-success-bg/30 flex items-center gap-2 text-xs text-status-success-text dark:text-status-success-text">
+            <PlayCircle className="w-4 h-4 text-status-success-text dark:text-status-success-text" />
             <div>
-              <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-status-success-text dark:text-status-success-text">
                 Non-Mutating Execution
               </div>
-              <div className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
+              <div className="text-xs font-medium text-status-success-text dark:text-status-success-text">
                 Live databases & balances are strictly protected
               </div>
             </div>
@@ -263,15 +263,15 @@ export default function AutopilotView({
       </div>
 
       <div className="flex flex-wrap gap-2">
-        <button onClick={() => handleLoad(false)} disabled={isLoading || isSubmitting} className="rounded-xl border border-stone-300 px-4 py-2 text-sm disabled:opacity-50">
+        <button onClick={() => handleLoad(false)} disabled={isLoading || isSubmitting} className="rounded-xl border border-border-strong px-4 py-2 text-sm disabled:opacity-50">
           {isLoading ? "Loading..." : loadFailed ? "Retry loading" : "Reload actions"}
         </button>
-        <button onClick={() => handleLoad(true)} disabled={isLoading || isSubmitting} className="rounded-xl bg-sky-700 px-4 py-2 text-sm text-white disabled:opacity-50">
+        <button onClick={() => handleLoad(true)} disabled={isLoading || isSubmitting} className="min-h-10 rounded-lg bg-brand-action px-4 py-2 text-sm font-semibold text-brand-action-ink hover:bg-brand-action-hover disabled:opacity-50">
           Generate proposals
         </button>
       </div>
-      {errorMessage && <p role="alert" className="rounded-xl border border-rose-300 bg-rose-50 p-3 text-sm text-rose-800">{errorMessage}</p>}
-      {successMessage && <p role="status" className="text-sm text-emerald-700">{successMessage}</p>}
+      {errorMessage && <p role="alert" className="rounded-xl border border-status-danger-border bg-status-danger-bg p-3 text-sm text-status-danger-text">{errorMessage}</p>}
+      {successMessage && <p role="status" className="text-sm text-status-success-text">{successMessage}</p>}
       {!loadFailed && <>
       {/* Overview KPI Cards */}
       <AutopilotOverviewCards overview={overview} />
@@ -308,7 +308,7 @@ export default function AutopilotView({
               ? "No proposals have been saved. Generate proposals from current recommendations to begin governance review."
               : "Try adjusting your status, domain, or search filters to see matching actions."
           }
-          icon={<Bot className="h-6 w-6 text-stone-500" />}
+          icon={<Bot className="h-6 w-6 text-text-muted" />}
           ctaLabel={actions.length === 0 ? "Inspect Recommendations" : undefined}
           ctaHref={actions.length === 0 ? "/recommendations" : undefined}
         />

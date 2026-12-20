@@ -1,20 +1,32 @@
-/* Human touch helpers and card component for cohesive UI */
 .nx-card {
-  background: var(--nexora-surface);
-  border: 1px solid var(--nexora-border);
-  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border-default);
+  border-radius: 12px;
   padding: 1rem;
-  box-shadow: 0 8px 20px rgba(0,0,0,.08);
-  transition: transform 180ms ease, box-shadow 180ms ease;
+  box-shadow: var(--elevation-1);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
 }
+
 .nx-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 28px rgba(0,0,0,.12);
+  border-color: var(--border-strong);
+  box-shadow: var(--elevation-2);
 }
+
 .nexora-container {
-  max-width: 1200px;
-  margin-left: auto;
-  margin-right: auto;
-  padding-left: 1rem;
-  padding-right: 1rem;
+  width: min(100% - 2rem, 1200px);
+  margin-inline: auto;
+}
+
+.page-shell {
+  width: min(100% - 2rem, 1280px);
+  margin-inline: auto;
+  padding-block: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+@media (min-width: 768px) {
+  .page-shell { width: min(100% - 3rem, 1280px); }
+}
+
+@media (hover: none) {
+  .nx-card:hover { box-shadow: var(--elevation-1); }
 }

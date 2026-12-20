@@ -78,33 +78,33 @@ export default function ChangeDetailDrawer({
       {/* Backdrop */}
       <div
         onClick={onClose}
-        className="absolute inset-0 bg-stone-950/40 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
+        className="absolute inset-0 bg-surface-inverse/40 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
       />
 
       <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
         <div
           ref={drawerRef}
-          className="w-screen max-w-xl bg-white dark:bg-stone-900 border-l border-stone-200 dark:border-stone-800 shadow-2xl flex flex-col h-full animate-in slide-in-from-right duration-300"
+          className="w-screen max-w-xl bg-surface dark:bg-surface border-l border-border-default dark:border-border-strong shadow-2xl flex flex-col h-full animate-in slide-in-from-right duration-300"
         >
           {/* Header */}
-          <div className="p-6 border-b border-stone-200 dark:border-stone-800 flex items-start justify-between gap-4">
+          <div className="p-6 border-b border-border-default dark:border-border-strong flex items-start justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 mb-2">
-                <span className="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md border bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-300 dark:border-stone-700">
+                <span className="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md border bg-surface-subtle text-text-secondary dark:bg-surface dark:text-text-primary dark:border-border-strong">
                   {change.domain}
                 </span>
-                <span className="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md border bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-900/50">
+                <span className="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md border bg-status-danger-bg text-status-danger-text border-status-danger-border dark:bg-status-danger-bg/40 dark:text-status-danger-text dark:border-status-danger-border/50">
                   {change.significance} significance
                 </span>
                 {change.entityName && (
-                  <span className="text-xs text-stone-500 font-mono">
+                  <span className="text-xs text-text-muted font-mono">
                     {change.entityName}
                   </span>
                 )}
               </div>
               <h2
                 id="drawer-title"
-                className="text-lg font-bold text-stone-900 dark:text-stone-100"
+                className="text-lg font-bold text-text-primary dark:text-text-primary"
               >
                 {change.title}
               </h2>
@@ -113,7 +113,7 @@ export default function ChangeDetailDrawer({
             <button
               onClick={onClose}
               aria-label="Close detail panel"
-              className="p-2 rounded-xl text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
+              className="p-2 rounded-xl text-text-muted hover:text-text-secondary dark:hover:text-text-primary hover:bg-surface-subtle dark:hover:bg-surface transition-colors"
             >
               <X className="w-5 h-5" />
             </button>
@@ -122,72 +122,72 @@ export default function ChangeDetailDrawer({
           {/* Drawer Body */}
           <div className="flex-1 overflow-y-auto p-6 space-y-6">
             {/* Factual Summary */}
-            <div className="p-4 rounded-xl bg-stone-50 dark:bg-stone-800/50 border border-stone-200 dark:border-stone-800">
-              <div className="text-xs font-semibold text-stone-400 uppercase tracking-wider mb-1">
+            <div className="p-4 rounded-xl bg-canvas dark:bg-surface/50 border border-border-default dark:border-border-strong">
+              <div className="text-xs font-semibold text-text-muted uppercase tracking-wider mb-1">
                 Factual Finding
               </div>
-              <p className="text-sm text-stone-800 dark:text-stone-200 leading-relaxed">
+              <p className="text-sm text-text-primary dark:text-text-primary leading-relaxed">
                 {change.summary}
               </p>
             </div>
 
             {/* Comparison Windows Card */}
             <div>
-              <h3 className="text-xs font-bold uppercase tracking-wider text-stone-400 dark:text-stone-500 mb-3 flex items-center gap-1.5">
-                <Calendar className="w-4 h-4 text-stone-400" />
+              <h3 className="text-xs font-bold uppercase tracking-wider text-text-muted dark:text-text-primary mb-3 flex items-center gap-1.5">
+                <Calendar className="w-4 h-4 text-text-muted" />
                 Comparison Window Baseline
               </h3>
               <div className="grid grid-cols-2 gap-3 text-xs">
-                <div className="p-3.5 rounded-xl border border-stone-200 dark:border-stone-800 bg-stone-50/50 dark:bg-stone-900">
-                  <div className="text-stone-400 font-medium">Prior 30-Day Window</div>
-                  <div className="font-mono font-semibold text-stone-900 dark:text-stone-100 mt-1">
+                <div className="p-3.5 rounded-xl border border-border-default dark:border-border-strong bg-canvas/50 dark:bg-surface">
+                  <div className="text-text-muted font-medium">Prior 30-Day Window</div>
+                  <div className="font-mono font-semibold text-text-primary dark:text-text-primary mt-1">
                     {change.previousWindow.start} to {change.previousWindow.end}
                   </div>
-                  <div className="text-[11px] text-stone-500 mt-0.5">30 complete calendar days</div>
+                  <div className="text-[11px] text-text-muted mt-0.5">30 complete calendar days</div>
                 </div>
 
-                <div className="p-3.5 rounded-xl border border-stone-200 dark:border-stone-800 bg-stone-50/50 dark:bg-stone-900">
-                  <div className="text-stone-400 font-medium">Current 30-Day Window</div>
-                  <div className="font-mono font-semibold text-stone-900 dark:text-stone-100 mt-1">
+                <div className="p-3.5 rounded-xl border border-border-default dark:border-border-strong bg-canvas/50 dark:bg-surface">
+                  <div className="text-text-muted font-medium">Current 30-Day Window</div>
+                  <div className="font-mono font-semibold text-text-primary dark:text-text-primary mt-1">
                     {change.currentWindow.start} to {change.currentWindow.end}
                   </div>
-                  <div className="text-[11px] text-stone-500 mt-0.5">Adjacent trailing window</div>
+                  <div className="text-[11px] text-text-muted mt-0.5">Adjacent trailing window</div>
                 </div>
               </div>
             </div>
 
             {/* Quantitative Variance Grid */}
             <div>
-              <h3 className="text-xs font-bold uppercase tracking-wider text-stone-400 dark:text-stone-500 mb-3">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-text-muted dark:text-text-primary mb-3">
                 Quantitative Comparison
               </h3>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                <div className="p-3 rounded-xl border border-stone-200 dark:border-stone-800">
-                  <div className="text-[10px] text-stone-400 uppercase font-semibold">Prior Value</div>
-                  <div className="text-sm font-mono font-semibold text-stone-700 dark:text-stone-300 mt-0.5">
+                <div className="p-3 rounded-xl border border-border-default dark:border-border-strong">
+                  <div className="text-[10px] text-text-muted uppercase font-semibold">Prior Value</div>
+                  <div className="text-sm font-mono font-semibold text-text-secondary dark:text-text-primary mt-0.5">
                     {formatVal(change.previousValue)}
                   </div>
                 </div>
 
-                <div className="p-3 rounded-xl border border-stone-200 dark:border-stone-800 bg-stone-50/50 dark:bg-stone-800/30">
-                  <div className="text-[10px] text-stone-400 uppercase font-semibold">Current Value</div>
-                  <div className="text-sm font-mono font-bold text-stone-900 dark:text-stone-100 mt-0.5">
+                <div className="p-3 rounded-xl border border-border-default dark:border-border-strong bg-canvas/50 dark:bg-surface/30">
+                  <div className="text-[10px] text-text-muted uppercase font-semibold">Current Value</div>
+                  <div className="text-sm font-mono font-bold text-text-primary dark:text-text-primary mt-0.5">
                     {formatVal(change.currentValue)}
                   </div>
                 </div>
 
-                <div className="p-3 rounded-xl border border-stone-200 dark:border-stone-800">
-                  <div className="text-[10px] text-stone-400 uppercase font-semibold">Absolute Delta</div>
-                  <div className="text-sm font-mono font-semibold text-stone-900 dark:text-stone-100 mt-0.5">
+                <div className="p-3 rounded-xl border border-border-default dark:border-border-strong">
+                  <div className="text-[10px] text-text-muted uppercase font-semibold">Absolute Delta</div>
+                  <div className="text-sm font-mono font-semibold text-text-primary dark:text-text-primary mt-0.5">
                     {change.absoluteDelta !== null
                       ? `${change.absoluteDelta >= 0 ? "+" : ""}${formatVal(change.absoluteDelta)}`
                       : "—"}
                   </div>
                 </div>
 
-                <div className="p-3 rounded-xl border border-stone-200 dark:border-stone-800">
-                  <div className="text-[10px] text-stone-400 uppercase font-semibold">Variance %</div>
-                  <div className="text-sm font-mono font-bold text-stone-900 dark:text-stone-100 mt-0.5">
+                <div className="p-3 rounded-xl border border-border-default dark:border-border-strong">
+                  <div className="text-[10px] text-text-muted uppercase font-semibold">Variance %</div>
+                  <div className="text-sm font-mono font-bold text-text-primary dark:text-text-primary mt-0.5">
                     {change.percentageDelta !== null
                       ? `${change.percentageDelta >= 0 ? "+" : ""}${change.percentageDelta.toFixed(1)}%`
                       : change.direction === "new"
@@ -202,30 +202,30 @@ export default function ChangeDetailDrawer({
 
             {/* Evidence & Provenance Trail */}
             <div>
-              <h3 className="text-xs font-bold uppercase tracking-wider text-stone-400 dark:text-stone-500 mb-3 flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+              <h3 className="text-xs font-bold uppercase tracking-wider text-text-muted dark:text-text-primary mb-3 flex items-center gap-1.5">
+                <ShieldCheck className="w-4 h-4 text-status-success-text dark:text-status-success-text" />
                 Verified Evidence & Traceability
               </h3>
               <div className="space-y-2.5">
                 {change.evidence.map((ev) => (
                   <div
                     key={ev.id}
-                    className="p-3.5 rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900/50 space-y-1.5 text-xs"
+                    className="p-3.5 rounded-xl border border-border-default dark:border-border-strong bg-surface dark:bg-surface/50 space-y-1.5 text-xs"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold text-stone-900 dark:text-stone-100">
+                      <span className="font-semibold text-text-primary dark:text-text-primary">
                         {ev.label}
                       </span>
-                      <span className="text-[10px] px-2 py-0.5 rounded-full font-mono bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-400">
+                      <span className="text-[10px] px-2 py-0.5 rounded-full font-mono bg-surface-subtle dark:bg-surface text-text-secondary dark:text-text-primary">
                         {ev.classification.replace("_", " ")}
                       </span>
                     </div>
-                    <p className="text-stone-600 dark:text-stone-400 leading-relaxed">
+                    <p className="text-text-secondary dark:text-text-primary leading-relaxed">
                       {ev.detail}
                     </p>
                     {ev.sourceTable && (
-                      <div className="text-[11px] text-stone-400 font-mono pt-1">
-                        Source table: <span className="text-stone-600 dark:text-stone-300">{ev.sourceTable}</span>
+                      <div className="text-[11px] text-text-muted font-mono pt-1">
+                        Source table: <span className="text-text-secondary dark:text-text-primary">{ev.sourceTable}</span>
                         {ev.recordCount ? ` (${ev.recordCount} rows analyzed)` : ""}
                       </div>
                     )}
@@ -237,23 +237,23 @@ export default function ChangeDetailDrawer({
             {/* Related Cross-Domain Observations (Strictly Non-Causal) */}
             {myObservations.length > 0 && (
               <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-stone-400 dark:text-stone-500 mb-3 flex items-center gap-1.5">
-                  <Info className="w-4 h-4 text-blue-500" />
+                <h3 className="text-xs font-bold uppercase tracking-wider text-text-muted dark:text-text-primary mb-3 flex items-center gap-1.5">
+                  <Info className="w-4 h-4 text-status-info-text" />
                   Related Cross-Domain Observations
                 </h3>
                 <div className="space-y-3">
                   {myObservations.map((obs, idx) => (
                     <div
                       key={idx}
-                      className="p-3.5 rounded-xl border border-blue-200/70 dark:border-blue-900/40 bg-blue-50/40 dark:bg-blue-950/20 text-xs space-y-1.5"
+                      className="p-3.5 rounded-xl border border-status-info-border/70 dark:border-brand-terracotta/40 bg-brand-wash/40 dark:bg-brand-action-hover/20 text-xs space-y-1.5"
                     >
-                      <div className="font-semibold text-blue-900 dark:text-blue-300">
+                      <div className="font-semibold text-brand-link dark:text-status-info-text">
                         Observed Together: {obs.domainPair}
                       </div>
-                      <p className="text-stone-700 dark:text-stone-300 leading-relaxed">
+                      <p className="text-text-secondary dark:text-text-primary leading-relaxed">
                         {obs.observationStatement}
                       </p>
-                      <div className="text-[11px] text-stone-500 dark:text-stone-400 italic">
+                      <div className="text-[11px] text-text-muted dark:text-text-primary italic">
                         {obs.safetyDisclaimer}
                       </div>
                     </div>
@@ -264,10 +264,10 @@ export default function ChangeDetailDrawer({
           </div>
 
           {/* Footer Action */}
-          <div className="p-4 border-t border-stone-200 dark:border-stone-800 bg-stone-50/50 dark:bg-stone-900/50 flex items-center justify-between gap-2">
+          <div className="p-4 border-t border-border-default dark:border-border-strong bg-canvas/50 dark:bg-surface/50 flex items-center justify-between gap-2">
             <Link
               href="/autopilot"
-              className="px-3.5 py-2 rounded-xl border border-sky-300 dark:border-sky-800 bg-sky-50 dark:bg-sky-950/40 hover:bg-sky-100 dark:hover:bg-sky-900/50 text-xs font-semibold text-sky-800 dark:text-sky-300 inline-flex items-center gap-1.5 transition-colors"
+              className="px-3.5 py-2 rounded-xl border border-status-info-border dark:border-status-info-border bg-status-info-bg dark:bg-status-info-bg/40 hover:bg-status-info-bg dark:hover:bg-status-info-bg/50 text-xs font-semibold text-status-info-text dark:text-status-info-text inline-flex items-center gap-1.5 transition-colors"
             >
               <Bot className="w-3.5 h-3.5" />
               <span>Govern in Autopilot</span>
@@ -276,7 +276,7 @@ export default function ChangeDetailDrawer({
             {change.destinationRoute && (
               <Link
                 href={change.destinationRoute}
-                className="px-4 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-white text-xs font-semibold inline-flex items-center gap-2 transition-colors shadow-sm"
+                className="px-4 py-2.5 rounded-xl bg-surface-inverse hover:bg-brand-action-hover text-text-inverse dark:bg-surface dark:text-text-primary dark:hover:bg-surface text-xs font-semibold inline-flex items-center gap-2 transition-colors shadow-sm"
               >
                 {change.destinationLabel || "Investigate Operational Records"}
                 <ExternalLink className="w-3.5 h-3.5" />

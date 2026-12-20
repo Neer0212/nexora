@@ -414,7 +414,7 @@ export default function BusinessBrain({ data }: { data: BrainData }) {
   ]
 
   return (
-    <div className="mx-auto w-full max-w-[1500px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8 space-y-6 text-shadow">
+    <div className="mx-auto w-full max-w-[1500px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8 space-y-6 text-text-primary">
       {/* 1. TOP BREADCRUMB */}
       <Breadcrumbs
         items={[
@@ -438,41 +438,41 @@ export default function BusinessBrain({ data }: { data: BrainData }) {
         }
         actions={
           <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-2 rounded-full border border-bone bg-surface px-3.5 py-1.5 shadow-xs text-xs">
-              <span className="font-medium text-shadow">
+            <div className="flex items-center gap-2 rounded-full border border-border-default bg-surface px-3.5 py-1.5 shadow-xs text-xs">
+              <span className="font-medium text-text-primary">
                 {data.industryConfig?.name ?? "General Enterprise"}
               </span>
-              <span className="text-bone">|</span>
-              <span className="text-taupe font-mono">
+              <span className="text-text-inverse">|</span>
+              <span className="text-text-secondary font-mono">
                 {data.currencyCode}
               </span>
             </div>
 
             <Link
               href="/autopsy"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-bone bg-surface px-3.5 py-2 text-xs font-semibold text-shadow shadow-xs transition-all hover:bg-parchment/60 hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shadow"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-border-default bg-surface px-3.5 py-2 text-xs font-semibold text-text-primary shadow-xs transition-all hover:bg-surface-subtle/60 hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
-              <Compass className="h-3.5 w-3.5 text-taupe" />
+              <Compass className="h-3.5 w-3.5 text-text-secondary" />
               <span>Investigate in Autopsy</span>
-              <ArrowRight className="h-3.5 w-3.5 text-taupe" />
+              <ArrowRight className="h-3.5 w-3.5 text-text-secondary" />
             </Link>
           </div>
         }
       />
 
       {/* 3. CONTEXT STATUS HERO (WARM NEUTRAL EDITORIAL SURFACE) */}
-      <section className="rounded-2xl border border-bone bg-surface p-6 sm:p-8 shadow-xs">
+      <section className="rounded-2xl border border-border-default bg-surface p-6 sm:p-8 shadow-xs">
         <div className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-center">
           <div className="space-y-4">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-bone bg-parchment text-shadow shadow-2xs">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-border-default bg-surface-subtle text-text-primary shadow-2xs">
                 <Brain className="h-4.5 w-4.5" />
               </div>
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-taupe">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-text-secondary">
                   Nexora&apos;s Operational Read
                 </p>
-                <p className="text-xs text-gunmetal">
+                <p className="text-xs text-text-primary">
                   {hasBusinessContext
                     ? "Connected business signals are being interpreted in unified operational context."
                     : "Connect business ledgers to establish operational signal interpretation."}
@@ -481,10 +481,10 @@ export default function BusinessBrain({ data }: { data: BrainData }) {
             </div>
 
             <div className="max-w-3xl">
-              <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-shadow">
+              <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-text-primary">
                 {insights[0]?.title ?? "Business context established."}
               </h2>
-              <p className="mt-2 text-sm text-gunmetal leading-relaxed">
+              <p className="mt-2 text-sm text-text-primary leading-relaxed">
                 {insights[0]?.summary ??
                   "Nexora connects isolated operational ledgers into verified business intelligence."}
               </p>
@@ -492,26 +492,26 @@ export default function BusinessBrain({ data }: { data: BrainData }) {
           </div>
 
           {/* Right: Connected Context Gauge */}
-          <div className="rounded-xl border border-bone bg-parchment/30 p-5 lg:w-80 space-y-3">
+          <div className="rounded-xl border border-border-default bg-surface-subtle/30 p-5 lg:w-80 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-taupe">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-text-secondary">
                 Connected Context
               </span>
-              <span className="font-mono text-xs font-bold text-shadow">
+              <span className="font-mono text-xs font-bold text-text-primary">
                 {Math.round((data.connectedSignals / 5) * 100)}%
               </span>
             </div>
 
             <div className="flex items-baseline gap-2">
-              <span className="font-mono text-3xl font-semibold tracking-tight text-shadow">
+              <span className="font-mono text-3xl font-semibold tracking-tight text-text-primary">
                 {data.connectedSignals}
               </span>
-              <span className="text-sm font-medium text-taupe">/ 5 core domains</span>
+              <span className="text-sm font-medium text-text-secondary">/ 5 core domains</span>
             </div>
 
-            <div className="h-2 w-full overflow-hidden rounded-full bg-bone">
+            <div className="h-2 w-full overflow-hidden rounded-full bg-surface-subtle">
               <div
-                className="h-full rounded-full bg-shadow transition-all duration-500"
+                className="h-full rounded-full bg-surface-inverse transition-all duration-500"
                 style={{ width: `${(data.connectedSignals / 5) * 100}%` }}
               />
             </div>
@@ -520,8 +520,8 @@ export default function BusinessBrain({ data }: { data: BrainData }) {
               <span
                 className={`rounded px-1.5 py-0.5 font-medium border ${
                   hasOrders
-                    ? "bg-surface text-shadow border-bone font-mono"
-                    : "bg-transparent text-taupe/60 border-bone/40"
+                    ? "bg-surface text-text-primary border-border-default font-mono"
+                    : "bg-transparent text-text-secondary/60 border-border-default/40"
                 }`}
               >
                 Orders
@@ -529,8 +529,8 @@ export default function BusinessBrain({ data }: { data: BrainData }) {
               <span
                 className={`rounded px-1.5 py-0.5 font-medium border ${
                   hasProducts
-                    ? "bg-surface text-shadow border-bone font-mono"
-                    : "bg-transparent text-taupe/60 border-bone/40"
+                    ? "bg-surface text-text-primary border-border-default font-mono"
+                    : "bg-transparent text-text-secondary/60 border-border-default/40"
                 }`}
               >
                 Products
@@ -538,8 +538,8 @@ export default function BusinessBrain({ data }: { data: BrainData }) {
               <span
                 className={`rounded px-1.5 py-0.5 font-medium border ${
                   hasInventory
-                    ? "bg-surface text-shadow border-bone font-mono"
-                    : "bg-transparent text-taupe/60 border-bone/40"
+                    ? "bg-surface text-text-primary border-border-default font-mono"
+                    : "bg-transparent text-text-secondary/60 border-border-default/40"
                 }`}
               >
                 Inventory
@@ -547,8 +547,8 @@ export default function BusinessBrain({ data }: { data: BrainData }) {
               <span
                 className={`rounded px-1.5 py-0.5 font-medium border ${
                   hasSuppliers
-                    ? "bg-surface text-shadow border-bone font-mono"
-                    : "bg-transparent text-taupe/60 border-bone/40"
+                    ? "bg-surface text-text-primary border-border-default font-mono"
+                    : "bg-transparent text-text-secondary/60 border-border-default/40"
                 }`}
               >
                 Suppliers
@@ -556,8 +556,8 @@ export default function BusinessBrain({ data }: { data: BrainData }) {
               <span
                 className={`rounded px-1.5 py-0.5 font-medium border ${
                   hasCustomers
-                    ? "bg-surface text-shadow border-bone font-mono"
-                    : "bg-transparent text-taupe/60 border-bone/40"
+                    ? "bg-surface text-text-primary border-border-default font-mono"
+                    : "bg-transparent text-text-secondary/60 border-border-default/40"
                 }`}
               >
                 Customers
@@ -612,13 +612,13 @@ export default function BusinessBrain({ data }: { data: BrainData }) {
       </MetricGrid>
 
       {/* 5. SIGNALS & EVIDENCE WORKSPACE (MASTER-DETAIL) */}
-      <section className="rounded-2xl border border-bone bg-surface p-6 sm:p-8 shadow-xs">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-bone pb-4">
+      <section className="rounded-2xl border border-border-default bg-surface p-6 sm:p-8 shadow-xs">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-border-default pb-4">
           <div>
-            <h3 className="text-lg font-semibold tracking-tight text-shadow">
+            <h3 className="text-lg font-semibold tracking-tight text-text-primary">
               Signals Worth Understanding
             </h3>
-            <p className="text-xs text-taupe mt-0.5">
+            <p className="text-xs text-text-secondary mt-0.5">
               Empirical observations surfaced from connected business records.
             </p>
           </div>
@@ -627,7 +627,7 @@ export default function BusinessBrain({ data }: { data: BrainData }) {
           <div
             role="group"
             aria-label="Filter signals by category"
-            className="flex flex-wrap items-center gap-1.5 rounded-lg border border-bone bg-parchment/60 p-1"
+            className="flex flex-wrap items-center gap-1.5 rounded-lg border border-border-default bg-surface-subtle/60 p-1"
           >
             {tabs.map((tab) => (
               <button
@@ -635,10 +635,10 @@ export default function BusinessBrain({ data }: { data: BrainData }) {
                 type="button"
                 aria-pressed={activeTab === tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shadow ${
+                className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
                   activeTab === tab.id
-                    ? "bg-shadow text-parchment shadow-xs"
-                    : "text-gunmetal hover:text-shadow hover:bg-parchment"
+                    ? "bg-surface-inverse text-text-inverse shadow-xs"
+                    : "text-text-primary hover:text-text-primary hover:bg-surface-subtle"
                 }`}
               >
                 {tab.label}
@@ -650,7 +650,7 @@ export default function BusinessBrain({ data }: { data: BrainData }) {
         {/* Master-Detail Split Grid */}
         <div className="mt-6 grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
           {/* Left: Signal List */}
-          <div className="divide-y divide-bone rounded-xl border border-bone bg-canvas/30 overflow-hidden">
+          <div className="divide-y divide-border-default rounded-xl border border-border-default bg-canvas/30 overflow-hidden">
             {filteredInsights.length > 0 ? (
               filteredInsights.map((insight) => {
                 const Icon = insight.icon
@@ -668,32 +668,32 @@ export default function BusinessBrain({ data }: { data: BrainData }) {
                     type="button"
                     aria-pressed={selected}
                     onClick={() => setSelectedInsightId(insight.id)}
-                    className={`group flex w-full items-start gap-4 p-4 sm:p-5 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shadow ${
+                    className={`group flex w-full items-start gap-4 p-4 sm:p-5 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
                       selected
                         ? "bg-surface shadow-xs border-l-4 border-l-shadow"
-                        : "hover:bg-parchment/40"
+                        : "hover:bg-surface-subtle/40"
                     }`}
                   >
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-bone bg-parchment text-shadow shadow-2xs">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border-default bg-surface-subtle text-text-primary shadow-2xs">
                       <Icon className="h-4 w-4" />
                     </div>
 
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className="text-xs sm:text-sm font-semibold text-shadow">
+                        <p className="text-xs sm:text-sm font-semibold text-text-primary">
                           {insight.title}
                         </p>
                         <Badge variant={badgeVariant} dot status={insight.priority} />
                       </div>
 
-                      <p className="mt-1 text-xs text-gunmetal leading-relaxed">
+                      <p className="mt-1 text-xs text-text-primary leading-relaxed">
                         {insight.summary}
                       </p>
                     </div>
 
                     <ChevronRight
-                      className={`mt-1 h-4 w-4 shrink-0 text-taupe transition-transform ${
-                        selected ? "translate-x-1 text-shadow" : "group-hover:translate-x-0.5"
+                      className={`mt-1 h-4 w-4 shrink-0 text-text-secondary transition-transform ${
+                        selected ? "translate-x-1 text-text-primary" : "group-hover:translate-x-0.5"
                       }`}
                     />
                   </button>
@@ -710,34 +710,34 @@ export default function BusinessBrain({ data }: { data: BrainData }) {
           </div>
 
           {/* Right: Explanation & Evidence Detail Panel */}
-          <div className="rounded-xl border border-bone bg-surface p-5 sm:p-6 shadow-xs flex flex-col justify-between">
+          <div className="rounded-xl border border-border-default bg-surface p-5 sm:p-6 shadow-xs flex flex-col justify-between">
             {selectedInsight ? (
               <div className="space-y-5">
                 <div className="flex items-center gap-2">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-taupe">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-text-secondary">
                     Operational Rationale · Why This Matters
                   </span>
                 </div>
 
                 <div>
-                  <h4 className="text-lg font-semibold text-shadow">
+                  <h4 className="text-lg font-semibold text-text-primary">
                     {selectedInsight.title}
                   </h4>
-                  <p className="mt-2 text-xs sm:text-sm text-gunmetal leading-relaxed">
+                  <p className="mt-2 text-xs sm:text-sm text-text-primary leading-relaxed">
                     {selectedInsight.detail}
                   </p>
                 </div>
 
                 {/* Evidence Checklist Container */}
-                <div className="rounded-xl border border-bone bg-parchment/40 p-4 space-y-2.5">
-                  <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-taupe">
+                <div className="rounded-xl border border-border-default bg-surface-subtle/40 p-4 space-y-2.5">
+                  <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-text-secondary">
                     <ShieldCheck className="h-3.5 w-3.5 text-status-success-text" />
                     <span>Verified Operational Evidence</span>
                   </div>
 
                   <div className="space-y-2 pt-1">
                     {selectedInsight.evidence.map((item, idx) => (
-                      <div key={idx} className="flex items-start gap-2.5 text-xs text-gunmetal">
+                      <div key={idx} className="flex items-start gap-2.5 text-xs text-text-primary">
                         <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-status-success-text" />
                         <span className="leading-relaxed">{item}</span>
                       </div>
@@ -750,7 +750,7 @@ export default function BusinessBrain({ data }: { data: BrainData }) {
                   <div className="pt-2">
                     <Link
                       href={selectedInsight.href}
-                      className="group inline-flex items-center gap-2 rounded-lg border border-bone bg-parchment/60 px-4 py-2 text-xs font-semibold text-shadow transition-all hover:bg-shadow hover:text-parchment hover:border-shadow shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shadow"
+                      className="group inline-flex items-center gap-2 rounded-lg border border-border-default bg-surface-subtle/60 px-4 py-2 text-xs font-semibold text-text-primary transition-all hover:bg-brand-action-hover hover:text-text-inverse hover:border-border-strong shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                     >
                       <span>{selectedInsight.linkText ?? "Investigate the underlying data"}</span>
                       <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
@@ -771,16 +771,16 @@ export default function BusinessBrain({ data }: { data: BrainData }) {
       {/* 6. BUSINESS ENTITIES & RELATIONSHIPS (2-COLUMN GRID) */}
       <section className="grid gap-6 lg:grid-cols-2">
         {/* Entity 1: Product Sales Concentration */}
-        <div className="rounded-2xl border border-bone bg-surface p-6 shadow-xs flex flex-col justify-between">
+        <div className="rounded-2xl border border-border-default bg-surface p-6 shadow-xs flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between border-b border-bone pb-3 mb-4">
+            <div className="flex items-center justify-between border-b border-border-default pb-3 mb-4">
               <div className="flex items-center gap-2">
-                <Package className="h-4 w-4 text-taupe" />
-                <h3 className="text-sm font-semibold text-shadow">
+                <Package className="h-4 w-4 text-text-secondary" />
+                <h3 className="text-sm font-semibold text-text-primary">
                   Catalog Sales Concentration
                 </h3>
               </div>
-              <span className="text-[11px] font-medium text-taupe font-mono">
+              <span className="text-[11px] font-medium text-text-secondary font-mono">
                 Trailing 30 Days
               </span>
             </div>
@@ -790,23 +790,23 @@ export default function BusinessBrain({ data }: { data: BrainData }) {
                 {data.topProducts.map((product, idx) => (
                   <div
                     key={product.id}
-                    className="flex items-center gap-3 rounded-xl border border-bone bg-canvas/30 p-3 hover:bg-parchment/30 transition-colors"
+                    className="flex items-center gap-3 rounded-xl border border-border-default bg-canvas/30 p-3 hover:bg-surface-subtle/30 transition-colors"
                   >
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-bone bg-parchment text-[10px] font-mono font-semibold text-shadow">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-border-default bg-surface-subtle text-[10px] font-mono font-semibold text-text-primary">
                       {String(idx + 1).padStart(2, "0")}
                     </span>
 
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs font-semibold text-shadow">
+                      <p className="truncate text-xs font-semibold text-text-primary">
                         {product.name}
                       </p>
-                      <p className="mt-0.5 text-[11px] text-taupe">
+                      <p className="mt-0.5 text-[11px] text-text-secondary">
                         {product.category || "General SKU"} · {product.quantity.toLocaleString()} units sold
                       </p>
                     </div>
 
                     <div className="text-right shrink-0">
-                      <p className="font-mono text-xs font-semibold text-shadow tabular-nums">
+                      <p className="font-mono text-xs font-semibold text-text-primary tabular-nums">
                         {formatCurrency(product.revenue, data.currencyCode)}
                       </p>
                       {product.lowStock && (
@@ -826,11 +826,11 @@ export default function BusinessBrain({ data }: { data: BrainData }) {
             )}
           </div>
 
-          <div className="mt-4 pt-3 border-t border-bone/60 flex items-center justify-between text-xs">
-            <span className="text-taupe">Top 5 SKU contribution</span>
+          <div className="mt-4 pt-3 border-t border-border-default/60 flex items-center justify-between text-xs">
+            <span className="text-text-secondary">Top 5 SKU contribution</span>
             <Link
               href="/products"
-              className="inline-flex items-center gap-1 font-medium text-shadow hover:underline underline-offset-2"
+              className="inline-flex items-center gap-1 font-medium text-text-primary hover:underline underline-offset-2"
             >
               <span>View catalog items</span>
               <ArrowRight className="h-3 w-3" />
@@ -839,16 +839,16 @@ export default function BusinessBrain({ data }: { data: BrainData }) {
         </div>
 
         {/* Entity 2: Supply Chain & Vendor Signals */}
-        <div className="rounded-2xl border border-bone bg-surface p-6 shadow-xs flex flex-col justify-between">
+        <div className="rounded-2xl border border-border-default bg-surface p-6 shadow-xs flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between border-b border-bone pb-3 mb-4">
+            <div className="flex items-center justify-between border-b border-border-default pb-3 mb-4">
               <div className="flex items-center gap-2">
-                <Truck className="h-4 w-4 text-taupe" />
-                <h3 className="text-sm font-semibold text-shadow">
+                <Truck className="h-4 w-4 text-text-secondary" />
+                <h3 className="text-sm font-semibold text-text-primary">
                   Supplier Turnaround & Signals
                 </h3>
               </div>
-              <span className="text-[11px] font-medium text-taupe font-mono">
+              <span className="text-[11px] font-medium text-text-secondary font-mono">
                 {data.suppliersCount} Active Suppliers
               </span>
             </div>
@@ -859,17 +859,17 @@ export default function BusinessBrain({ data }: { data: BrainData }) {
                   <Link
                     key={supplier.id}
                     href="/suppliers"
-                    className="group flex items-center gap-3 rounded-xl border border-bone bg-canvas/30 p-3 hover:bg-parchment/40 transition-all"
+                    className="group flex items-center gap-3 rounded-xl border border-border-default bg-canvas/30 p-3 hover:bg-surface-subtle/40 transition-all"
                   >
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-bone bg-parchment text-shadow">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border-default bg-surface-subtle text-text-primary">
                       <Truck className="h-3.5 w-3.5" />
                     </div>
 
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs font-semibold text-shadow group-hover:text-gunmetal">
+                      <p className="truncate text-xs font-semibold text-text-primary group-hover:text-text-primary">
                         {supplier.name}
                       </p>
-                      <p className="mt-0.5 text-[11px] text-taupe">
+                      <p className="mt-0.5 text-[11px] text-text-secondary">
                         {supplier.leadTime === null
                           ? "Lead time unrecorded"
                           : `${supplier.leadTime} days lead time`}
@@ -885,20 +885,20 @@ export default function BusinessBrain({ data }: { data: BrainData }) {
                         dot
                         status={supplier.riskScore >= 2 ? "High Risk" : "Elevated"}
                       />
-                      <ArrowRight className="h-3.5 w-3.5 text-taupe transition-transform group-hover:translate-x-0.5" />
+                      <ArrowRight className="h-3.5 w-3.5 text-text-secondary transition-transform group-hover:translate-x-0.5" />
                     </div>
                   </Link>
                 ))}
               </div>
             ) : (
-              <div className="rounded-xl border border-bone bg-parchment/20 p-5 text-center">
+              <div className="rounded-xl border border-border-default bg-surface-subtle/20 p-5 text-center">
                 <ShieldCheck className="mx-auto h-6 w-6 text-status-success-text mb-2" />
-                <p className="text-xs font-semibold text-shadow">
+                <p className="text-xs font-semibold text-text-primary">
                   {data.suppliersCount > 0
                     ? "Normal Fulfillment Tolerances"
                     : "No Suppliers Connected"}
                 </p>
-                <p className="mt-1 text-xs text-gunmetal max-w-sm mx-auto leading-relaxed">
+                <p className="mt-1 text-xs text-text-primary max-w-sm mx-auto leading-relaxed">
                   {data.suppliersCount > 0
                     ? "Active supplier turnaround intervals remain within normal 10-day operational safety thresholds."
                     : "Connect suppliers to integrate vendor lead-time monitoring into Business Brain."}
@@ -907,11 +907,11 @@ export default function BusinessBrain({ data }: { data: BrainData }) {
             )}
           </div>
 
-          <div className="mt-4 pt-3 border-t border-bone/60 flex items-center justify-between text-xs">
-            <span className="text-taupe">Vendor ledger</span>
+          <div className="mt-4 pt-3 border-t border-border-default/60 flex items-center justify-between text-xs">
+            <span className="text-text-secondary">Vendor ledger</span>
             <Link
               href="/suppliers"
-              className="inline-flex items-center gap-1 font-medium text-shadow hover:underline underline-offset-2"
+              className="inline-flex items-center gap-1 font-medium text-text-primary hover:underline underline-offset-2"
             >
               <span>Manage suppliers</span>
               <ArrowRight className="h-3 w-3" />
@@ -923,16 +923,16 @@ export default function BusinessBrain({ data }: { data: BrainData }) {
       {/* 7. DECISIONS & EVENTS CONTEXT (2-COLUMN GRID) */}
       <section className="grid gap-6 lg:grid-cols-2">
         {/* Events Ledger */}
-        <div className="rounded-2xl border border-bone bg-surface p-6 shadow-xs flex flex-col justify-between">
+        <div className="rounded-2xl border border-border-default bg-surface p-6 shadow-xs flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between border-b border-bone pb-3 mb-4">
+            <div className="flex items-center justify-between border-b border-border-default pb-3 mb-4">
               <div className="flex items-center gap-2">
-                <CircleAlert className="h-4 w-4 text-taupe" />
-                <h3 className="text-sm font-semibold text-shadow">
+                <CircleAlert className="h-4 w-4 text-text-secondary" />
+                <h3 className="text-sm font-semibold text-text-primary">
                   Recent Business Events
                 </h3>
               </div>
-              <span className="text-[11px] font-medium text-taupe font-mono">
+              <span className="text-[11px] font-medium text-text-secondary font-mono">
                 {data.events.length} Recorded
               </span>
             </div>
@@ -942,14 +942,14 @@ export default function BusinessBrain({ data }: { data: BrainData }) {
                 {data.events.map((event) => (
                   <div
                     key={event.id}
-                    className="flex gap-3 rounded-xl border border-bone bg-canvas/30 p-3"
+                    className="flex gap-3 rounded-xl border border-border-default bg-canvas/30 p-3"
                   >
-                    <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-bone bg-parchment text-shadow">
+                    <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-border-default bg-surface-subtle text-text-primary">
                       <Clock className="h-3.5 w-3.5" />
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className="text-xs font-semibold text-shadow">
+                        <p className="text-xs font-semibold text-text-primary">
                           {event.title}
                         </p>
                         {event.severity && (
@@ -957,11 +957,11 @@ export default function BusinessBrain({ data }: { data: BrainData }) {
                         )}
                       </div>
                       {event.description && (
-                        <p className="mt-1 text-xs text-gunmetal leading-relaxed">
+                        <p className="mt-1 text-xs text-text-primary leading-relaxed">
                           {event.description}
                         </p>
                       )}
-                      <p className="mt-1 text-[10px] text-taupe font-mono">
+                      <p className="mt-1 text-[10px] text-text-secondary font-mono">
                         {formatDate(event.occurredAt)}
                       </p>
                     </div>
@@ -978,16 +978,16 @@ export default function BusinessBrain({ data }: { data: BrainData }) {
         </div>
 
         {/* Decisions Waiting for Review (Recommendations) */}
-        <div className="rounded-2xl border border-bone bg-surface p-6 shadow-xs flex flex-col justify-between">
+        <div className="rounded-2xl border border-border-default bg-surface p-6 shadow-xs flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between border-b border-bone pb-3 mb-4">
+            <div className="flex items-center justify-between border-b border-border-default pb-3 mb-4">
               <div className="flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-taupe" />
-                <h3 className="text-sm font-semibold text-shadow">
+                <Sparkles className="h-4 w-4 text-text-secondary" />
+                <h3 className="text-sm font-semibold text-text-primary">
                   Decisions Waiting for Review
                 </h3>
               </div>
-              <span className="text-[11px] font-medium text-taupe font-mono">
+              <span className="text-[11px] font-medium text-text-secondary font-mono">
                 {data.recommendations.length} Pending
               </span>
             </div>
@@ -998,15 +998,15 @@ export default function BusinessBrain({ data }: { data: BrainData }) {
                   <Link
                     key={recommendation.id}
                     href="/recommendations"
-                    className="group block rounded-xl border border-bone bg-canvas/30 p-4 transition-all hover:bg-parchment/40 hover:border-border-strong shadow-xs"
+                    className="group block rounded-xl border border-border-default bg-canvas/30 p-4 transition-all hover:bg-surface-subtle/40 hover:border-border-strong shadow-xs"
                   >
                     <div className="flex items-start gap-3">
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-bone bg-shadow text-parchment shadow-2xs">
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border-default bg-surface-inverse text-text-inverse shadow-2xs">
                         <Sparkles className="h-3.5 w-3.5" />
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-2">
-                          <p className="text-xs font-semibold text-shadow">
+                          <p className="text-xs font-semibold text-text-primary">
                             {recommendation.title}
                           </p>
                           {recommendation.confidence !== null && recommendation.confidence !== undefined && recommendation.confidence > 0 && (
@@ -1017,11 +1017,11 @@ export default function BusinessBrain({ data }: { data: BrainData }) {
                             />
                           )}
                         </div>
-                        <p className="mt-1 text-xs text-gunmetal leading-relaxed">
+                        <p className="mt-1 text-xs text-text-primary leading-relaxed">
                           {recommendation.reason || "Operational review ready."}
                         </p>
                       </div>
-                      <ArrowRight className="mt-1 h-3.5 w-3.5 shrink-0 text-taupe transition-transform group-hover:translate-x-1" />
+                      <ArrowRight className="mt-1 h-3.5 w-3.5 shrink-0 text-text-secondary transition-transform group-hover:translate-x-1" />
                     </div>
                   </Link>
                 ))}
@@ -1034,11 +1034,11 @@ export default function BusinessBrain({ data }: { data: BrainData }) {
             )}
           </div>
 
-          <div className="mt-4 pt-3 border-t border-bone/60 flex items-center justify-between text-xs">
-            <span className="text-taupe">Decision support engine</span>
+          <div className="mt-4 pt-3 border-t border-border-default/60 flex items-center justify-between text-xs">
+            <span className="text-text-secondary">Decision support engine</span>
             <Link
               href="/recommendations"
-              className="inline-flex items-center gap-1 font-medium text-shadow hover:underline underline-offset-2"
+              className="inline-flex items-center gap-1 font-medium text-text-primary hover:underline underline-offset-2"
             >
               <span>Review all decisions</span>
               <ArrowRight className="h-3 w-3" />
@@ -1057,89 +1057,89 @@ export default function BusinessBrain({ data }: { data: BrainData }) {
 
       {/* 9. CONTEXTUAL NAVIGATION (QUICK ACTION GRID) */}
       <section className="space-y-3">
-        <h3 className="text-[11px] font-semibold uppercase tracking-wider text-taupe">
+        <h3 className="text-[11px] font-semibold uppercase tracking-wider text-text-secondary">
           Contextual Investigation Modules
         </h3>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           <Link
             href="/autopsy"
-            className="group flex items-center justify-between rounded-xl border border-bone bg-surface p-4 transition-all hover:bg-parchment/50 hover:border-border-strong hover:shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shadow"
+            className="group flex items-center justify-between rounded-xl border border-border-default bg-surface p-4 transition-all hover:bg-surface-subtle/50 hover:border-border-strong hover:shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
             <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-bone bg-parchment text-shadow group-hover:bg-shadow group-hover:text-parchment transition-colors shadow-2xs">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-border-default bg-surface-subtle text-text-primary group-hover:bg-brand-action-hover group-hover:text-text-inverse transition-colors shadow-2xs">
                 <Compass className="h-4 w-4" />
               </div>
               <div>
-                <p className="text-xs font-semibold text-shadow">Business Autopsy</p>
-                <p className="text-[11px] text-taupe">Root-cause investigation</p>
+                <p className="text-xs font-semibold text-text-primary">Business Autopsy</p>
+                <p className="text-[11px] text-text-secondary">Root-cause investigation</p>
               </div>
             </div>
-            <ArrowRight className="h-4 w-4 text-taupe group-hover:text-shadow group-hover:translate-x-0.5 transition-transform" />
+            <ArrowRight className="h-4 w-4 text-text-secondary group-hover:text-text-primary group-hover:translate-x-0.5 transition-transform" />
           </Link>
 
           <Link
             href="/inventory"
-            className="group flex items-center justify-between rounded-xl border border-bone bg-surface p-4 transition-all hover:bg-parchment/50 hover:border-border-strong hover:shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shadow"
+            className="group flex items-center justify-between rounded-xl border border-border-default bg-surface p-4 transition-all hover:bg-surface-subtle/50 hover:border-border-strong hover:shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
             <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-bone bg-parchment text-shadow group-hover:bg-shadow group-hover:text-parchment transition-colors shadow-2xs">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-border-default bg-surface-subtle text-text-primary group-hover:bg-brand-action-hover group-hover:text-text-inverse transition-colors shadow-2xs">
                 <Boxes className="h-4 w-4" />
               </div>
               <div>
-                <p className="text-xs font-semibold text-shadow">Warehouse Inventory</p>
-                <p className="text-[11px] text-taupe">Reorders & stockouts</p>
+                <p className="text-xs font-semibold text-text-primary">Warehouse Inventory</p>
+                <p className="text-[11px] text-text-secondary">Reorders & stockouts</p>
               </div>
             </div>
-            <ArrowRight className="h-4 w-4 text-taupe group-hover:text-shadow group-hover:translate-x-0.5 transition-transform" />
+            <ArrowRight className="h-4 w-4 text-text-secondary group-hover:text-text-primary group-hover:translate-x-0.5 transition-transform" />
           </Link>
 
           <Link
             href="/suppliers"
-            className="group flex items-center justify-between rounded-xl border border-bone bg-surface p-4 transition-all hover:bg-parchment/50 hover:border-border-strong hover:shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shadow"
+            className="group flex items-center justify-between rounded-xl border border-border-default bg-surface p-4 transition-all hover:bg-surface-subtle/50 hover:border-border-strong hover:shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
             <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-bone bg-parchment text-shadow group-hover:bg-shadow group-hover:text-parchment transition-colors shadow-2xs">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-border-default bg-surface-subtle text-text-primary group-hover:bg-brand-action-hover group-hover:text-text-inverse transition-colors shadow-2xs">
                 <Truck className="h-4 w-4" />
               </div>
               <div>
-                <p className="text-xs font-semibold text-shadow">Supplier Ledger</p>
-                <p className="text-[11px] text-taupe">Lead times & orders</p>
+                <p className="text-xs font-semibold text-text-primary">Supplier Ledger</p>
+                <p className="text-[11px] text-text-secondary">Lead times & orders</p>
               </div>
             </div>
-            <ArrowRight className="h-4 w-4 text-taupe group-hover:text-shadow group-hover:translate-x-0.5 transition-transform" />
+            <ArrowRight className="h-4 w-4 text-text-secondary group-hover:text-text-primary group-hover:translate-x-0.5 transition-transform" />
           </Link>
 
           <Link
             href="/pos/orders"
-            className="group flex items-center justify-between rounded-xl border border-bone bg-surface p-4 transition-all hover:bg-parchment/50 hover:border-border-strong hover:shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shadow"
+            className="group flex items-center justify-between rounded-xl border border-border-default bg-surface p-4 transition-all hover:bg-surface-subtle/50 hover:border-border-strong hover:shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
             <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-bone bg-parchment text-shadow group-hover:bg-shadow group-hover:text-parchment transition-colors shadow-2xs">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-border-default bg-surface-subtle text-text-primary group-hover:bg-brand-action-hover group-hover:text-text-inverse transition-colors shadow-2xs">
                 <Receipt className="h-4 w-4" />
               </div>
               <div>
-                <p className="text-xs font-semibold text-shadow">POS Transactions</p>
-                <p className="text-[11px] text-taupe">Granular receipts</p>
+                <p className="text-xs font-semibold text-text-primary">POS Transactions</p>
+                <p className="text-[11px] text-text-secondary">Granular receipts</p>
               </div>
             </div>
-            <ArrowRight className="h-4 w-4 text-taupe group-hover:text-shadow group-hover:translate-x-0.5 transition-transform" />
+            <ArrowRight className="h-4 w-4 text-text-secondary group-hover:text-text-primary group-hover:translate-x-0.5 transition-transform" />
           </Link>
         </div>
       </section>
 
       {/* 10. ARCHITECTURAL PRINCIPLE BANNER */}
-      <section className="rounded-2xl border border-bone bg-parchment/30 p-5 sm:p-6 shadow-xs">
+      <section className="rounded-2xl border border-border-default bg-surface-subtle/30 p-5 sm:p-6 shadow-xs">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-bone bg-parchment text-shadow">
-              <AlertTriangle className="h-4 w-4 text-taupe" />
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border-default bg-surface-subtle text-text-primary">
+              <AlertTriangle className="h-4 w-4 text-text-secondary" />
             </div>
             <div>
-              <p className="text-xs font-semibold text-shadow">
+              <p className="text-xs font-semibold text-text-primary">
                 Nexora strictly separates empirical evidence from operational interpretation.
               </p>
-              <p className="mt-1 max-w-3xl text-xs text-gunmetal leading-relaxed">
+              <p className="mt-1 max-w-3xl text-xs text-text-primary leading-relaxed">
                 A signal is an empirical observation, not a speculative cause. Business Brain presents verified business context so executives can validate findings before committing operational decisions.
               </p>
             </div>
@@ -1147,7 +1147,7 @@ export default function BusinessBrain({ data }: { data: BrainData }) {
 
           <Link
             href="/dashboard"
-            className="group inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-shadow hover:underline underline-offset-2"
+            className="group inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-text-primary hover:underline underline-offset-2"
           >
             <span>Return to Executive Dashboard</span>
             <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />

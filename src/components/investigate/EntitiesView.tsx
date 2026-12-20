@@ -55,12 +55,12 @@ type SelectedEntity =
 function RiskBadge({ level }: { level: "High" | "Medium" | "Low" | "Insufficient Evidence" }) {
   const cls =
     level === "High"
-      ? "bg-rose-50 text-rose-700 border border-rose-200"
+      ? "bg-status-danger-bg text-status-danger-text border border-status-danger-border"
       : level === "Medium"
-      ? "bg-amber-50 text-amber-700 border border-amber-200"
+      ? "bg-status-warning-bg text-status-warning-text border border-status-warning-border"
       : level === "Insufficient Evidence"
-      ? "bg-zinc-100 text-zinc-600 border border-zinc-200"
-      : "bg-emerald-50 text-emerald-700 border border-emerald-200"
+      ? "bg-surface-subtle text-text-secondary border border-border-default"
+      : "bg-status-success-bg text-status-success-text border border-status-success-border"
   return (
     <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium ${cls}`}>
       {level}
@@ -71,7 +71,7 @@ function RiskBadge({ level }: { level: "High" | "Medium" | "Low" | "Insufficient
 function PartialNotice({ showing, total, noun }: { showing: number; total: number; noun: string }) {
   if (showing >= total) return null
   return (
-    <div className="flex items-center gap-2 px-4 py-2 bg-blue-50 border border-blue-200 rounded-xl text-xs text-blue-700">
+    <div className="flex items-center gap-2 px-4 py-2 bg-brand-wash border border-status-info-border rounded-xl text-xs text-brand-link">
       <Info size={13} className="shrink-0" />
       Showing top {showing} of {total} {noun}. All records are used for calculations.
     </div>
@@ -114,14 +114,14 @@ export default function EntitiesView(props: EntitiesData) {
           ]}
         />
         <div className="mt-12 flex flex-col items-center justify-center min-h-[50vh] text-center">
-          <Users size={48} className="text-blue-200 mb-6" />
-          <h2 className="text-2xl font-light text-zinc-950 mb-2">No entity data connected yet</h2>
-          <p className="text-zinc-500 mb-8">
+          <Users size={48} className="text-status-info-text mb-6" />
+          <h2 className="text-2xl font-light text-text-primary mb-2">No entity data connected yet</h2>
+          <p className="text-text-muted mb-8">
             Connect your customer or product datasets, or add supplier records, to view entity intelligence.
           </p>
           <Link
             href="/data-hub"
-            className="bg-zinc-950 text-white px-6 py-3 rounded-xl hover:bg-blue-800 transition-colors"
+            className="bg-surface-inverse text-text-inverse px-6 py-3 rounded-xl hover:bg-brand-action-hover transition-colors"
           >
             Go to Data Hub
           </Link>
@@ -149,28 +149,28 @@ export default function EntitiesView(props: EntitiesData) {
         <div className="mt-4 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
             <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-purple-600 animate-pulse" />
-              <p className="text-xs font-semibold uppercase tracking-wider text-purple-600">
+              <span className="h-2 w-2 rounded-full bg-status-info-bg animate-pulse" />
+              <p className="text-xs font-semibold uppercase tracking-wider text-status-info-text">
                 Accounts &amp; Catalogue
               </p>
             </div>
-            <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-zinc-950 sm:text-4xl">
+            <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-text-primary sm:text-4xl">
               Entity Intelligence
             </h1>
-            <p className="mt-1.5 text-sm text-zinc-500">
+            <p className="mt-1.5 text-sm text-text-muted">
               Intelligence into customers, products, suppliers, and registered entities for{" "}
-              <span className="font-semibold text-zinc-800">{props.businessName}</span>.
+              <span className="font-semibold text-text-primary">{props.businessName}</span>.
             </p>
           </div>
           <div className="flex items-center gap-4">
             <div className="relative">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400" size={16} />
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-muted" size={16} />
               <input
                 type="text"
                 placeholder="Search entities..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="pl-10 pr-4 py-2.5 rounded-xl border border-zinc-200 bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-600 text-sm"
+                className="pl-10 pr-4 py-2.5 rounded-xl border border-border-default bg-surface shadow-sm focus:outline-none focus:ring-2 focus:ring-focus-ring text-sm"
               />
             </div>
           </div>
@@ -178,11 +178,11 @@ export default function EntitiesView(props: EntitiesData) {
       </div>
 
       {/* Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-zinc-200 pb-4">
+      <div className="flex flex-wrap gap-2 border-b border-border-default pb-4">
         <button
           onClick={() => setTab("all")}
           className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-            tab === "all" ? "bg-zinc-950 text-white" : "bg-zinc-50 text-zinc-500 hover:bg-zinc-200"
+            tab === "all" ? "bg-surface-inverse text-text-inverse" : "bg-canvas text-text-muted hover:bg-surface-subtle"
           }`}
         >
           All ({totalInView})
@@ -191,7 +191,7 @@ export default function EntitiesView(props: EntitiesData) {
           <button
             onClick={() => setTab("customers")}
             className={`px-4 py-2 rounded-full text-sm font-medium transition-colors flex items-center gap-2 ${
-              tab === "customers" ? "bg-zinc-950 text-white" : "bg-zinc-50 text-zinc-500 hover:bg-zinc-200"
+              tab === "customers" ? "bg-surface-inverse text-text-inverse" : "bg-canvas text-text-muted hover:bg-surface-subtle"
             }`}
           >
             <Users size={14} /> Customers ({props.customers.length}
@@ -202,7 +202,7 @@ export default function EntitiesView(props: EntitiesData) {
           <button
             onClick={() => setTab("products")}
             className={`px-4 py-2 rounded-full text-sm font-medium transition-colors flex items-center gap-2 ${
-              tab === "products" ? "bg-zinc-950 text-white" : "bg-zinc-50 text-zinc-500 hover:bg-zinc-200"
+              tab === "products" ? "bg-surface-inverse text-text-inverse" : "bg-canvas text-text-muted hover:bg-surface-subtle"
             }`}
           >
             <Package size={14} /> Products ({props.products.length}
@@ -213,7 +213,7 @@ export default function EntitiesView(props: EntitiesData) {
           <button
             onClick={() => setTab("suppliers")}
             className={`px-4 py-2 rounded-full text-sm font-medium transition-colors flex items-center gap-2 ${
-              tab === "suppliers" ? "bg-zinc-950 text-white" : "bg-zinc-50 text-zinc-500 hover:bg-zinc-200"
+              tab === "suppliers" ? "bg-surface-inverse text-text-inverse" : "bg-canvas text-text-muted hover:bg-surface-subtle"
             }`}
           >
             <Truck size={14} /> Suppliers ({props.suppliers.length})
@@ -223,7 +223,7 @@ export default function EntitiesView(props: EntitiesData) {
           <button
             onClick={() => setTab("directory")}
             className={`px-4 py-2 rounded-full text-sm font-medium transition-colors flex items-center gap-2 ${
-              tab === "directory" ? "bg-zinc-950 text-white" : "bg-zinc-50 text-zinc-500 hover:bg-zinc-200"
+              tab === "directory" ? "bg-surface-inverse text-text-inverse" : "bg-canvas text-text-muted hover:bg-surface-subtle"
             }`}
           >
             <BookOpen size={14} /> Directory ({props.directEntitiesTotal})
@@ -256,7 +256,7 @@ export default function EntitiesView(props: EntitiesData) {
             />
           )}
         {props.directEntitiesError && (
-          <div className="flex items-center gap-2 px-4 py-2 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700">
+          <div className="flex items-center gap-2 px-4 py-2 bg-status-danger-bg border border-status-danger-border rounded-xl text-xs text-status-danger-text">
             <AlertCircle size={13} className="shrink-0" />
             Directory records unavailable: {props.directEntitiesError}
           </div>
@@ -265,10 +265,10 @@ export default function EntitiesView(props: EntitiesData) {
 
       <div className="flex gap-8 items-start">
         {/* List Panel */}
-        <div className="flex-1 bg-white rounded-3xl border border-zinc-200 shadow-sm overflow-hidden">
+        <div className="flex-1 bg-surface rounded-3xl border border-border-default shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-left">
-              <thead className="bg-zinc-50 text-zinc-500">
+              <thead className="bg-canvas text-text-muted">
                 <tr>
                   <th className="px-6 py-4 font-medium uppercase text-[10px] tracking-[0.18em]">Name</th>
                   <th className="px-6 py-4 font-medium uppercase text-[10px] tracking-[0.18em]">Type</th>
@@ -287,18 +287,18 @@ export default function EntitiesView(props: EntitiesData) {
                     <tr
                       key={`c-${c.id}`}
                       onClick={() => setSelectedEntity({ ...c, entityKind: "Customer" })}
-                      className="border-b border-zinc-200 hover:bg-zinc-50 cursor-pointer transition-colors"
+                      className="border-b border-border-default hover:bg-canvas cursor-pointer transition-colors"
                     >
-                      <td className="px-6 py-4 text-zinc-950 font-medium">{c.name}</td>
+                      <td className="px-6 py-4 text-text-primary font-medium">{c.name}</td>
                       <td className="px-6 py-4">
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 text-[11px] font-medium border border-purple-200">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-status-info-bg text-status-info-text text-[11px] font-medium border border-status-info-border">
                           <Users size={10} /> Customer
                         </span>
                       </td>
-                      <td className="px-6 py-4 text-zinc-950 text-right">
+                      <td className="px-6 py-4 text-text-primary text-right">
                         {formatCurrency(c.revenue, props.currencyCode)}
                       </td>
-                      <td className="px-6 py-4 text-zinc-500 text-right">{c.orders}</td>
+                      <td className="px-6 py-4 text-text-muted text-right">{c.orders}</td>
                     </tr>
                   ))}
 
@@ -308,18 +308,18 @@ export default function EntitiesView(props: EntitiesData) {
                     <tr
                       key={`p-${p.id}`}
                       onClick={() => setSelectedEntity({ ...p, entityKind: "Product" })}
-                      className="border-b border-zinc-200 hover:bg-zinc-50 cursor-pointer transition-colors"
+                      className="border-b border-border-default hover:bg-canvas cursor-pointer transition-colors"
                     >
-                      <td className="px-6 py-4 text-zinc-950 font-medium">{p.name}</td>
+                      <td className="px-6 py-4 text-text-primary font-medium">{p.name}</td>
                       <td className="px-6 py-4">
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[11px] font-medium border border-blue-200">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-brand-wash text-brand-link text-[11px] font-medium border border-status-info-border">
                           <Package size={10} /> Product
                         </span>
                       </td>
-                      <td className="px-6 py-4 text-zinc-950 text-right">
+                      <td className="px-6 py-4 text-text-primary text-right">
                         {formatCurrency(p.revenue, props.currencyCode)}
                       </td>
-                      <td className="px-6 py-4 text-zinc-500 text-right">{p.orders}</td>
+                      <td className="px-6 py-4 text-text-muted text-right">{p.orders}</td>
                     </tr>
                   ))}
 
@@ -329,15 +329,15 @@ export default function EntitiesView(props: EntitiesData) {
                     <tr
                       key={`s-${i}`}
                       onClick={() => setSelectedEntity({ ...s, entityKind: "Supplier" })}
-                      className="border-b border-zinc-200 hover:bg-zinc-50 cursor-pointer transition-colors"
+                      className="border-b border-border-default hover:bg-canvas cursor-pointer transition-colors"
                     >
-                      <td className="px-6 py-4 text-zinc-950 font-medium">{s.name}</td>
+                      <td className="px-6 py-4 text-text-primary font-medium">{s.name}</td>
                       <td className="px-6 py-4">
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-medium border border-indigo-200">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-status-info-bg text-status-info-text text-[11px] font-medium border border-status-info-border">
                           <Truck size={10} /> Supplier
                         </span>
                       </td>
-                      <td className="px-6 py-4 text-zinc-500 text-right">
+                      <td className="px-6 py-4 text-text-muted text-right">
                         {s.leadTime !== null ? `${s.leadTime}d lead` : "—"}
                       </td>
                       <td className="px-6 py-4 text-right">
@@ -352,16 +352,16 @@ export default function EntitiesView(props: EntitiesData) {
                     <tr
                       key={`d-${e.id}`}
                       onClick={() => setSelectedEntity({ ...e, entityKind: "Directory" })}
-                      className="border-b border-zinc-200 hover:bg-zinc-50 cursor-pointer transition-colors"
+                      className="border-b border-border-default hover:bg-canvas cursor-pointer transition-colors"
                     >
-                      <td className="px-6 py-4 text-zinc-950 font-medium">{e.name}</td>
+                      <td className="px-6 py-4 text-text-primary font-medium">{e.name}</td>
                       <td className="px-6 py-4">
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-700 text-[11px] font-medium border border-zinc-200 capitalize">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-subtle text-text-secondary text-[11px] font-medium border border-border-default capitalize">
                           <BookOpen size={10} /> {e.type}
                         </span>
                       </td>
-                      <td className="px-6 py-4 text-zinc-500 text-right">{e.location ?? "—"}</td>
-                      <td className="px-6 py-4 text-zinc-500 text-right">{e.code ?? "—"}</td>
+                      <td className="px-6 py-4 text-text-muted text-right">{e.location ?? "—"}</td>
+                      <td className="px-6 py-4 text-text-muted text-right">{e.code ?? "—"}</td>
                     </tr>
                   ))}
 
@@ -371,7 +371,7 @@ export default function EntitiesView(props: EntitiesData) {
                   filteredSuppliers.length === 0 &&
                   filteredDirectory.length === 0 && (
                     <tr>
-                      <td colSpan={4} className="px-6 py-10 text-center text-zinc-400 text-sm">
+                      <td colSpan={4} className="px-6 py-10 text-center text-text-muted text-sm">
                         {search
                           ? `No entities matching "${search}"`
                           : "No entity records available for this view."}
@@ -385,9 +385,9 @@ export default function EntitiesView(props: EntitiesData) {
 
         {/* Detail Panel */}
         {selectedEntity && (
-          <div className="w-1/3 min-w-[300px] bg-white rounded-3xl border border-zinc-200 shadow-sm p-8 sticky top-8">
-            <p className="text-xs font-semibold text-blue-600 mb-2">{selectedEntity.entityKind}</p>
-            <h3 className="text-2xl font-light text-zinc-950 mb-6">{selectedEntity.name}</h3>
+          <div className="w-1/3 min-w-[300px] bg-surface rounded-3xl border border-border-default shadow-sm p-8 sticky top-8">
+            <p className="text-xs font-semibold text-brand-link mb-2">{selectedEntity.entityKind}</p>
+            <h3 className="text-2xl font-light text-text-primary mb-6">{selectedEntity.name}</h3>
 
             <div className="space-y-3 mb-8">
               {selectedEntity.entityKind === "Customer" && (
@@ -424,7 +424,7 @@ export default function EntitiesView(props: EntitiesData) {
                   />
                   <DetailRow label="Status" value={selectedEntity.status || "Unknown"} />
                   <DetailRow label="Risk Level" value={selectedEntity.riskLevel} />
-                  <p className="text-[11px] text-zinc-400 pt-2 border-t border-zinc-100">
+                  <p className="text-[11px] text-text-muted pt-2 border-t border-border-subtle">
                     Risk score based on lead time and reliability data available in connected datasets.
                     Threshold: lead time ≥ 10 days or reliability &lt; 80%.
                   </p>
@@ -460,10 +460,10 @@ export default function EntitiesView(props: EntitiesData) {
                   ? "/products"
                   : "/entities"
               }
-              className="w-full bg-zinc-50 text-zinc-950 py-3 rounded-xl font-medium hover:bg-zinc-200 transition-colors flex items-center justify-center gap-2 group"
+              className="w-full bg-canvas text-text-primary py-3 rounded-xl font-medium hover:bg-surface-subtle transition-colors flex items-center justify-center gap-2 group"
             >
               Investigate {selectedEntity.entityKind}s{" "}
-              <ArrowRight size={16} className="text-blue-600 group-hover:translate-x-1 transition-transform" />
+              <ArrowRight size={16} className="text-brand-link group-hover:translate-x-1 transition-transform" />
             </Link>
           </div>
         )}
@@ -474,9 +474,9 @@ export default function EntitiesView(props: EntitiesData) {
 
 function DetailRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex justify-between items-center pb-2 border-b border-zinc-100">
-      <span className="text-zinc-500 text-sm">{label}</span>
-      <span className="text-zinc-950 font-medium text-sm">{value}</span>
+    <div className="flex justify-between items-center pb-2 border-b border-border-subtle">
+      <span className="text-text-muted text-sm">{label}</span>
+      <span className="text-text-primary font-medium text-sm">{value}</span>
     </div>
   )
 }

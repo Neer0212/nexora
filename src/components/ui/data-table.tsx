@@ -2,7 +2,7 @@ import React from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 
 /**
- * Responsive scroll container for tabular data with Warm Neutral styling.
+ * Responsive scroll container for tabular data with semantic theme styling.
  */
 export function TableScrollWrapper({
   children,
@@ -13,9 +13,9 @@ export function TableScrollWrapper({
 }) {
   return (
     <div
-      className={`relative w-full overflow-hidden rounded-xl border border-bone bg-surface shadow-xs ${className}`.trim()}
+      className={`relative w-full overflow-hidden rounded-xl border border-border-default bg-surface shadow-xs ${className}`.trim()}
     >
-      <div className="w-full overflow-x-auto [scrollbar-gutter:stable] [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar-track]:bg-parchment/40 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-bone hover:[&::-webkit-scrollbar-thumb]:bg-taupe/40">
+      <div className="w-full overflow-x-auto [scrollbar-gutter:stable] [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar-track]:bg-surface-subtle/40 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-surface-subtle hover:[&::-webkit-scrollbar-thumb]:bg-surface-subtle/40">
         {children}
       </div>
     </div>
@@ -50,7 +50,7 @@ export function TableHeader({
 }: React.HTMLAttributes<HTMLTableSectionElement>) {
   return (
     <thead
-      className={`border-b border-bone bg-parchment/80 backdrop-blur-xs text-taupe ${className}`.trim()}
+      className={`border-b border-border-default bg-surface-subtle/80 backdrop-blur-xs text-text-secondary ${className}`.trim()}
       {...props}
     >
       {children}
@@ -68,7 +68,7 @@ export function TableBody({
 }: React.HTMLAttributes<HTMLTableSectionElement>) {
   return (
     <tbody
-      className={`divide-y divide-bone/50 bg-surface ${className}`.trim()}
+      className={`divide-y divide-border-default/50 bg-surface ${className}`.trim()}
       {...props}
     >
       {children}
@@ -87,8 +87,8 @@ export function TableRow({
 }: React.HTMLAttributes<HTMLTableRowElement> & { selected?: boolean }) {
   return (
     <tr
-      className={`transition-colors hover:bg-parchment/40 ${
-        selected ? "bg-parchment/70 font-medium" : ""
+      className={`transition-colors hover:bg-surface-subtle/40 ${
+        selected ? "bg-surface-subtle/70 font-medium" : ""
       } ${className}`.trim()}
       {...props}
     >
@@ -118,7 +118,7 @@ export function TableHead({
   return (
     <th
       scope="col"
-      className={`h-10 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-taupe ${alignClass} ${className}`.trim()}
+      className={`h-10 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-text-secondary ${alignClass} ${className}`.trim()}
       {...props}
     >
       {children}
@@ -148,7 +148,7 @@ export function TableCell({
 
   return (
     <td
-      className={`px-4 py-3 text-sm text-shadow align-middle ${alignClass} ${className}`.trim()}
+      className={`px-4 py-3 text-sm text-text-primary align-middle ${alignClass} ${className}`.trim()}
       {...props}
     >
       {children}
@@ -179,12 +179,12 @@ export function TablePagination({
 
   return (
     <div
-      className={`flex items-center justify-between border-t border-bone bg-parchment/30 px-4 py-3 sm:px-6 ${className}`.trim()}
+      className={`flex items-center justify-between border-t border-border-default bg-surface-subtle/30 px-4 py-3 sm:px-6 ${className}`.trim()}
     >
-      <div className="text-xs text-taupe">
+      <div className="text-xs text-text-secondary">
         {totalItems !== undefined ? (
           <span>
-            Total: <span className="font-mono font-medium text-shadow">{totalItems}</span> records
+            Total: <span className="font-mono font-medium text-text-primary">{totalItems}</span> records
           </span>
         ) : (
           <span>Page {page} of {totalPages}</span>
@@ -196,14 +196,14 @@ export function TablePagination({
           type="button"
           onClick={() => onPageChange(page - 1)}
           disabled={page <= 1}
-          className="inline-flex h-8 items-center gap-1 rounded-lg border border-bone bg-surface px-2.5 text-xs font-medium text-shadow shadow-xs transition hover:bg-parchment disabled:opacity-40 disabled:pointer-events-none"
+          className="inline-flex h-8 items-center gap-1 rounded-lg border border-border-default bg-surface px-2.5 text-xs font-medium text-text-primary shadow-xs transition hover:bg-surface-subtle disabled:opacity-40 disabled:pointer-events-none"
           aria-label="Previous page"
         >
           <ChevronLeft className="h-3.5 w-3.5" />
           <span className="hidden sm:inline">Previous</span>
         </button>
 
-        <span className="px-2 text-xs font-mono text-taupe">
+        <span className="px-2 text-xs font-mono text-text-secondary">
           {page} / {totalPages}
         </span>
 
@@ -211,7 +211,7 @@ export function TablePagination({
           type="button"
           onClick={() => onPageChange(page + 1)}
           disabled={page >= totalPages}
-          className="inline-flex h-8 items-center gap-1 rounded-lg border border-bone bg-surface px-2.5 text-xs font-medium text-shadow shadow-xs transition hover:bg-parchment disabled:opacity-40 disabled:pointer-events-none"
+          className="inline-flex h-8 items-center gap-1 rounded-lg border border-border-default bg-surface px-2.5 text-xs font-medium text-text-primary shadow-xs transition hover:bg-surface-subtle disabled:opacity-40 disabled:pointer-events-none"
           aria-label="Next page"
         >
           <span className="hidden sm:inline">Next</span>

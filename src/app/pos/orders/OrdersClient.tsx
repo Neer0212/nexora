@@ -36,10 +36,10 @@ export type Order = {
 }
 
 const STATUS_STYLES: Record<string, { bg: string; text: string; label: string }> = {
-  confirmed: { bg: "bg-emerald-50", text: "text-emerald-700", label: "Completed" },
-  completed: { bg: "bg-emerald-50", text: "text-emerald-700", label: "Completed" },
-  returned: { bg: "bg-[#F5EAEA]", text: "text-rose-800", label: "Returned" },
-  draft: { bg: "bg-zinc-100", text: "text-blue-600", label: "Draft" },
+  confirmed: { bg: "bg-status-success-bg", text: "text-status-success-text", label: "Completed" },
+  completed: { bg: "bg-status-success-bg", text: "text-status-success-text", label: "Completed" },
+  returned: { bg: "bg-status-danger-bg", text: "text-status-danger-text", label: "Returned" },
+  draft: { bg: "bg-surface-subtle", text: "text-brand-link", label: "Draft" },
 }
 
 export default function OrdersClient({ orders, businessId, businessName }: {
@@ -162,14 +162,14 @@ export default function OrdersClient({ orders, businessId, businessName }: {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-medium text-blue-600">Operations</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-zinc-950 sm:text-4xl">Order History</h1>
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-zinc-500">View past transactions, reprint receipts, and process returns.</p>
+          <p className="text-xs font-medium text-brand-link">Operations</p>
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-text-primary sm:text-4xl">Order History</h1>
+          <p className="mt-3 max-w-2xl text-sm leading-6 text-text-muted">View past transactions, reprint receipts, and process returns.</p>
         </div>
       </div>
 
       {returnResult && (
-        <div className={`flex items-center justify-between gap-3 rounded-2xl border p-4 text-sm ${returnResult.success ? "border-emerald-600/20 bg-emerald-50 text-emerald-700" : "border-rose-600/20 bg-[#F5EAEA] text-rose-800"}`}>
+        <div className={`flex items-center justify-between gap-3 rounded-2xl border p-4 text-sm ${returnResult.success ? "border-status-success-border/20 bg-status-success-bg text-status-success-text" : "border-status-danger-border/20 bg-status-danger-bg text-status-danger-text"}`}>
           <div className="flex items-center gap-2">
             {returnResult.success ? <CheckCircle className="h-4 w-4" /> : <AlertCircle className="h-4 w-4" />}
             {returnResult.message}
@@ -179,44 +179,44 @@ export default function OrdersClient({ orders, businessId, businessName }: {
       )}
 
       {/* Filters Section */}
-      <div className="flex flex-col gap-4 bg-white p-4 rounded-2xl border border-zinc-200 shadow-sm">
+      <div className="flex flex-col gap-4 bg-surface p-4 rounded-2xl border border-border-default shadow-sm">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-text-muted" />
             <input 
               type="text"
               placeholder="Search by order or customer..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-4 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl focus:ring-2 focus:ring-blue-600/20 text-sm text-zinc-950 placeholder-zinc-400 outline-none transition-all"
+              className="w-full pl-9 pr-4 py-2.5 bg-canvas border border-border-default rounded-xl focus:ring-2 focus:ring-focus-ring/20 text-sm text-text-primary placeholder-zinc-400 outline-none transition-all"
             />
           </div>
           <div className="relative">
-            <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400" />
+            <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-text-muted" />
             <input 
               type="date"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
-              className="w-full pl-9 pr-4 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl focus:ring-2 focus:ring-blue-600/20 text-sm text-zinc-950 outline-none transition-all"
+              className="w-full pl-9 pr-4 py-2.5 bg-canvas border border-border-default rounded-xl focus:ring-2 focus:ring-focus-ring/20 text-sm text-text-primary outline-none transition-all"
               title="Start Date"
             />
           </div>
           <div className="relative">
-            <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400" />
+            <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-text-muted" />
             <input 
               type="date"
               value={endDate}
               onChange={(e) => setEndDate(e.target.value)}
-              className="w-full pl-9 pr-4 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl focus:ring-2 focus:ring-blue-600/20 text-sm text-zinc-950 outline-none transition-all"
+              className="w-full pl-9 pr-4 py-2.5 bg-canvas border border-border-default rounded-xl focus:ring-2 focus:ring-focus-ring/20 text-sm text-text-primary outline-none transition-all"
               title="End Date"
             />
           </div>
           <div className="relative">
-            <CreditCard className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400" />
+            <CreditCard className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-text-muted" />
             <select
               value={paymentMethod}
               onChange={(e) => setPaymentMethod(e.target.value)}
-              className="w-full pl-9 pr-4 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl focus:ring-2 focus:ring-blue-600/20 text-sm text-zinc-950 outline-none transition-all appearance-none"
+              className="w-full pl-9 pr-4 py-2.5 bg-canvas border border-border-default rounded-xl focus:ring-2 focus:ring-focus-ring/20 text-sm text-text-primary outline-none transition-all appearance-none"
             >
               <option value="all">All Payment Methods</option>
               {uniquePaymentMethods.map(pm => (
@@ -227,56 +227,56 @@ export default function OrdersClient({ orders, businessId, businessName }: {
         </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-zinc-200 shadow-sm overflow-hidden">
+      <div className="bg-surface rounded-xl border border-border-default shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-zinc-50 border-b border-zinc-200">
+            <thead className="bg-canvas border-b border-border-default">
               <tr>
-                <th className="px-6 py-4 font-semibold text-zinc-500">Order No.</th>
-                <th className="px-6 py-4 font-semibold text-zinc-500">Date & Time</th>
-                <th className="px-6 py-4 font-semibold text-zinc-500">Customer</th>
-                <th className="px-6 py-4 font-semibold text-zinc-500 text-right">Total</th>
-                <th className="px-6 py-4 font-semibold text-zinc-500">Payment</th>
-                <th className="px-6 py-4 font-semibold text-zinc-500">Status</th>
-                <th className="px-6 py-4 font-semibold text-zinc-500"></th>
+                <th className="px-6 py-4 font-semibold text-text-muted">Order No.</th>
+                <th className="px-6 py-4 font-semibold text-text-muted">Date & Time</th>
+                <th className="px-6 py-4 font-semibold text-text-muted">Customer</th>
+                <th className="px-6 py-4 font-semibold text-text-muted text-right">Total</th>
+                <th className="px-6 py-4 font-semibold text-text-muted">Payment</th>
+                <th className="px-6 py-4 font-semibold text-text-muted">Status</th>
+                <th className="px-6 py-4 font-semibold text-text-muted"></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-200">
               {filteredOrders.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-6 py-12 text-center text-zinc-500">
-                    <ShoppingBag className="mx-auto h-8 w-8 text-blue-200 mb-3" />
-                    <p className="font-medium text-zinc-950">No orders found</p>
+                  <td colSpan={7} className="px-6 py-12 text-center text-text-muted">
+                    <ShoppingBag className="mx-auto h-8 w-8 text-status-info-text mb-3" />
+                    <p className="font-medium text-text-primary">No orders found</p>
                   </td>
                 </tr>
               ) : (
                 filteredOrders.map(o => {
                   const style = statusStyle(o.status)
                   return (
-                    <tr key={o.id} className="hover:bg-zinc-50/50 transition-colors">
-                      <td className="px-6 py-4 font-medium text-zinc-950">{o.order_number}</td>
+                    <tr key={o.id} className="hover:bg-canvas/50 transition-colors">
+                      <td className="px-6 py-4 font-medium text-text-primary">{o.order_number}</td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="flex items-center gap-2">
-                          <Calendar className="w-3.5 h-3.5 text-zinc-400" />
+                          <Calendar className="w-3.5 h-3.5 text-text-muted" />
                           <span>{new Date(o.created_at).toLocaleDateString()}</span>
-                          <span className="text-xs text-zinc-400 ml-1">{new Date(o.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                          <span className="text-xs text-text-muted ml-1">{new Date(o.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                         </div>
                       </td>
                       <td className="px-6 py-4">
                         {o.customer ? (
                           <div>
-                            <p className="font-medium text-zinc-950">{o.customer.name}</p>
-                            {o.customer.phone && <p className="text-xs text-zinc-500">{o.customer.phone}</p>}
+                            <p className="font-medium text-text-primary">{o.customer.name}</p>
+                            {o.customer.phone && <p className="text-xs text-text-muted">{o.customer.phone}</p>}
                           </div>
                         ) : (
-                          <span className="text-zinc-400 italic">Walk-in</span>
+                          <span className="text-text-muted italic">Walk-in</span>
                         )}
                       </td>
-                      <td className="px-6 py-4 text-right font-medium text-zinc-950">
+                      <td className="px-6 py-4 text-right font-medium text-text-primary">
                         ₹{Number(o.total_amount).toLocaleString()}
                       </td>
                       <td className="px-6 py-4">
-                        <span className="text-zinc-950">{o.payment_method || "—"}</span>
+                        <span className="text-text-primary">{o.payment_method || "—"}</span>
                       </td>
                       <td className="px-6 py-4">
                         <span className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-medium uppercase tracking-wider ${style.bg} ${style.text}`}>
@@ -287,7 +287,7 @@ export default function OrdersClient({ orders, businessId, businessName }: {
                         <div className="flex items-center justify-end gap-2">
                           <button 
                             onClick={() => setSelectedOrder(o)} 
-                            className="text-blue-600 hover:text-blue-800 text-xs font-medium px-3 py-1.5 rounded-lg hover:bg-zinc-100 transition-colors border border-transparent hover:border-zinc-200"
+                            className="text-brand-link hover:text-brand-link text-xs font-medium px-3 py-1.5 rounded-lg hover:bg-surface-subtle transition-colors border border-transparent hover:border-border-default"
                           >
                             View Details
                           </button>
@@ -304,48 +304,48 @@ export default function OrdersClient({ orders, businessId, businessName }: {
 
       {/* Spacious Order Details Modal */}
       {selectedOrder && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/30 backdrop-blur-sm print:hidden overflow-y-auto">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-4xl overflow-hidden border border-zinc-200 max-h-[90vh] flex flex-col my-auto">
-            <div className="px-6 py-5 border-b border-zinc-200 bg-zinc-50/50 flex items-center justify-between sticky top-0 z-10">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-surface-inverse/30 backdrop-blur-sm print:hidden overflow-y-auto">
+          <div className="bg-surface rounded-xl shadow-2xl w-full max-w-4xl overflow-hidden border border-border-default max-h-[90vh] flex flex-col my-auto">
+            <div className="px-6 py-5 border-b border-border-default bg-canvas/50 flex items-center justify-between sticky top-0 z-10">
               <div>
-                <h2 className="text-xl font-bold text-zinc-950">Order Details</h2>
-                <p className="text-sm text-zinc-500 mt-1">Order #{selectedOrder.order_number}</p>
+                <h2 className="text-xl font-bold text-text-primary">Order Details</h2>
+                <p className="text-sm text-text-muted mt-1">Order #{selectedOrder.order_number}</p>
               </div>
               <div className="flex gap-2">
                 {["confirmed", "completed"].includes(selectedOrder.status) && (
-                  <button onClick={() => handleReturn(selectedOrder)} className="px-4 py-2 text-sm font-medium text-rose-600 bg-[#F5EAEA] rounded-xl hover:bg-[#EDD9D9] flex items-center gap-2 transition-colors">
+                  <button onClick={() => handleReturn(selectedOrder)} className="px-4 py-2 text-sm font-medium text-status-danger-text bg-status-danger-bg rounded-xl hover:bg-status-danger-bg flex items-center gap-2 transition-colors">
                     <RotateCcw className="w-4 h-4" /> Process Return
                   </button>
                 )}
-                <button onClick={handlePrint} className="px-4 py-2 text-sm font-medium text-blue-600 bg-zinc-100 rounded-xl hover:bg-[#E4E0F0] flex items-center gap-2 transition-colors" title="Print Receipt">
+                <button onClick={handlePrint} className="px-4 py-2 text-sm font-medium text-brand-link bg-surface-subtle rounded-xl hover:bg-status-neutral-bg flex items-center gap-2 transition-colors" title="Print Receipt">
                   <Printer className="w-4 h-4" /> Print Receipt
                 </button>
-                <button onClick={() => setSelectedOrder(null)} className="p-2 text-zinc-400 hover:bg-zinc-200 rounded-xl transition-colors bg-white border border-zinc-200">
+                <button onClick={() => setSelectedOrder(null)} className="p-2 text-text-muted hover:bg-surface-subtle rounded-xl transition-colors bg-surface border border-border-default">
                   <X className="w-5 h-5" />
                 </button>
               </div>
             </div>
             
-            <div className="p-6 overflow-y-auto bg-white flex flex-col md:flex-row gap-8">
+            <div className="p-6 overflow-y-auto bg-surface flex flex-col md:flex-row gap-8">
               {/* Left Column: Items */}
               <div className="flex-1 space-y-6">
                 <div>
-                  <h3 className="text-lg font-semibold text-zinc-950 mb-4">Items Purchased</h3>
+                  <h3 className="text-lg font-semibold text-text-primary mb-4">Items Purchased</h3>
                   <div className="space-y-4">
                     {selectedOrder.items.map(item => (
-                      <div key={item.id} className="flex justify-between items-start p-4 rounded-xl border border-zinc-200 bg-zinc-50/50">
+                      <div key={item.id} className="flex justify-between items-start p-4 rounded-xl border border-border-default bg-canvas/50">
                         <div>
-                          <p className="font-semibold text-zinc-950 text-base">{item.product_name_snapshot}</p>
-                          {item.sku_snapshot && <p className="text-sm text-zinc-500 mt-0.5">SKU: {item.sku_snapshot}</p>}
-                          <div className="flex items-center gap-4 mt-2 text-sm text-zinc-500">
+                          <p className="font-semibold text-text-primary text-base">{item.product_name_snapshot}</p>
+                          {item.sku_snapshot && <p className="text-sm text-text-muted mt-0.5">SKU: {item.sku_snapshot}</p>}
+                          <div className="flex items-center gap-4 mt-2 text-sm text-text-muted">
                             <span>Qty: {item.quantity}</span>
                             {Number(item.returned_quantity) > 0 && <span>Returned: {item.returned_quantity}</span>}
                             <span>Rate: ₹{Number(item.unit_price).toLocaleString()}</span>
-                            {Number(item.discount) > 0 && <span className="text-emerald-600">Discount: -₹{Number(item.discount).toLocaleString()}</span>}
+                            {Number(item.discount) > 0 && <span className="text-status-success-text">Discount: -₹{Number(item.discount).toLocaleString()}</span>}
                             {Number(item.tax) > 0 && <span>Tax: ₹{Number(item.tax).toLocaleString()}</span>}
                           </div>
                         </div>
-                        <p className="font-bold text-zinc-950 text-lg">₹{Number(item.total_amount).toLocaleString()}</p>
+                        <p className="font-bold text-text-primary text-lg">₹{Number(item.total_amount).toLocaleString()}</p>
                       </div>
                     ))}
                   </div>
@@ -354,55 +354,55 @@ export default function OrdersClient({ orders, businessId, businessName }: {
 
               {/* Right Column: Order Summary */}
               <div className="w-full md:w-80 flex-shrink-0 space-y-6">
-                <div className="p-5 rounded-2xl bg-zinc-50 border border-zinc-200">
-                  <h3 className="text-sm font-semibold text-zinc-950 uppercase tracking-wider mb-4">Order Summary</h3>
+                <div className="p-5 rounded-2xl bg-canvas border border-border-default">
+                  <h3 className="text-sm font-semibold text-text-primary uppercase tracking-wider mb-4">Order Summary</h3>
                   
                   <div className="space-y-3 text-sm">
-                    <div className="flex justify-between text-zinc-500">
+                    <div className="flex justify-between text-text-muted">
                       <span>Subtotal</span>
-                      <span className="font-medium text-zinc-950">₹{Number(selectedOrder.subtotal).toLocaleString()}</span>
+                      <span className="font-medium text-text-primary">₹{Number(selectedOrder.subtotal).toLocaleString()}</span>
                     </div>
                     {Number(selectedOrder.tax_amount) > 0 && (
-                      <div className="flex justify-between text-zinc-500">
+                      <div className="flex justify-between text-text-muted">
                         <span>Tax</span>
-                        <span className="font-medium text-zinc-950">₹{Number(selectedOrder.tax_amount).toLocaleString()}</span>
+                        <span className="font-medium text-text-primary">₹{Number(selectedOrder.tax_amount).toLocaleString()}</span>
                       </div>
                     )}
                     {Number(selectedOrder.discount) > 0 && (
-                      <div className="flex justify-between text-emerald-600">
+                      <div className="flex justify-between text-status-success-text">
                         <span>Discount</span>
                         <span className="font-medium">-₹{Number(selectedOrder.discount).toLocaleString()}</span>
                       </div>
                     )}
                     
-                    <div className="pt-3 border-t border-zinc-200 flex justify-between items-center">
-                      <span className="font-semibold text-zinc-950">Total</span>
-                      <span className="font-bold text-zinc-950 text-xl">₹{Number(selectedOrder.total_amount).toLocaleString()}</span>
+                    <div className="pt-3 border-t border-border-default flex justify-between items-center">
+                      <span className="font-semibold text-text-primary">Total</span>
+                      <span className="font-bold text-text-primary text-xl">₹{Number(selectedOrder.total_amount).toLocaleString()}</span>
                     </div>
                   </div>
                 </div>
 
-                <div className="p-5 rounded-2xl border border-zinc-200 bg-white space-y-4 text-sm">
+                <div className="p-5 rounded-2xl border border-border-default bg-surface space-y-4 text-sm">
                   <div>
-                    <span className="block text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1">Customer</span>
+                    <span className="block text-xs font-semibold text-text-muted uppercase tracking-wider mb-1">Customer</span>
                     {selectedOrder.customer ? (
                       <div>
-                        <p className="font-medium text-zinc-950">{selectedOrder.customer.name}</p>
-                        {selectedOrder.customer.phone && <p className="text-zinc-500">{selectedOrder.customer.phone}</p>}
-                        {selectedOrder.customer.email && <p className="text-zinc-500">{selectedOrder.customer.email}</p>}
+                        <p className="font-medium text-text-primary">{selectedOrder.customer.name}</p>
+                        {selectedOrder.customer.phone && <p className="text-text-muted">{selectedOrder.customer.phone}</p>}
+                        {selectedOrder.customer.email && <p className="text-text-muted">{selectedOrder.customer.email}</p>}
                       </div>
                     ) : (
-                      <p className="font-medium text-zinc-950 italic">Walk-in Customer</p>
+                      <p className="font-medium text-text-primary italic">Walk-in Customer</p>
                     )}
                   </div>
                   
                   <div>
-                    <span className="block text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1">Payment Method</span>
-                    <p className="font-medium text-zinc-950">{selectedOrder.payment_method || "N/A"}</p>
+                    <span className="block text-xs font-semibold text-text-muted uppercase tracking-wider mb-1">Payment Method</span>
+                    <p className="font-medium text-text-primary">{selectedOrder.payment_method || "N/A"}</p>
                   </div>
 
                   <div>
-                    <span className="block text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1">Status</span>
+                    <span className="block text-xs font-semibold text-text-muted uppercase tracking-wider mb-1">Status</span>
                     <div className="mt-1">
                       <span className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-medium uppercase tracking-wider ${statusStyle(selectedOrder.status).bg} ${statusStyle(selectedOrder.status).text}`}>
                         {statusStyle(selectedOrder.status).label}
@@ -411,8 +411,8 @@ export default function OrdersClient({ orders, businessId, businessName }: {
                   </div>
 
                   <div>
-                    <span className="block text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1">Date & Time</span>
-                    <p className="font-medium text-zinc-950">{new Date(selectedOrder.created_at).toLocaleString()}</p>
+                    <span className="block text-xs font-semibold text-text-muted uppercase tracking-wider mb-1">Date & Time</span>
+                    <p className="font-medium text-text-primary">{new Date(selectedOrder.created_at).toLocaleString()}</p>
                   </div>
                 </div>
               </div>
@@ -428,36 +428,36 @@ export default function OrdersClient({ orders, businessId, businessName }: {
 
       {/* Return Confirmation Modal */}
       {confirmReturn && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-zinc-950/30 backdrop-blur-sm print:hidden">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto border border-zinc-200 p-6">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-surface-inverse/30 backdrop-blur-sm print:hidden">
+          <div className="bg-surface rounded-xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto border border-border-default p-6">
             <div className="flex items-center gap-3 mb-4">
-              <div className="h-10 w-10 rounded-full bg-[#F5EAEA] flex items-center justify-center">
-                <RotateCcw className="h-5 w-5 text-rose-600" />
+              <div className="h-10 w-10 rounded-full bg-status-danger-bg flex items-center justify-center">
+                <RotateCcw className="h-5 w-5 text-status-danger-text" />
               </div>
               <div>
-                <h3 className="font-semibold text-zinc-950">Process Return</h3>
-                <p className="text-xs text-zinc-500">Order {confirmReturn.order_number}</p>
+                <h3 className="font-semibold text-text-primary">Process Return</h3>
+                <p className="text-xs text-text-muted">Order {confirmReturn.order_number}</p>
               </div>
             </div>
-            <p className="text-sm text-zinc-500 mb-4">Select the quantities to refund. Stock is restored for these items; the order is marked returned when all quantities have been returned.</p>
-            {returnResult && !returnResult.success && <p role="alert" className="mb-4 text-sm text-rose-700">{returnResult.message}</p>}
+            <p className="text-sm text-text-muted mb-4">Select the quantities to refund. Stock is restored for these items; the order is marked returned when all quantities have been returned.</p>
+            {returnResult && !returnResult.success && <p role="alert" className="mb-4 text-sm text-status-danger-text">{returnResult.message}</p>}
             <div className="space-y-3 mb-4">
               {confirmReturn.items.map(item => {
                 const remaining = Math.max(0, Number(item.quantity) - Number(item.returned_quantity))
                 return <label key={item.id} className="flex items-center justify-between gap-3 text-sm">
-                  <span>{item.product_name_snapshot}<span className="block text-xs text-zinc-500">{remaining} remaining</span></span>
-                  <input aria-label={`Return quantity for ${item.product_name_snapshot}`} type="number" min="0" max={remaining} step="0.001" disabled={isPending || remaining === 0} value={returnQuantities[item.id] ?? 0} onChange={e => setReturnQuantities(prev => ({ ...prev, [item.id]: Number(e.target.value) }))} className="w-24 rounded-lg border border-zinc-300 p-2" />
+                  <span>{item.product_name_snapshot}<span className="block text-xs text-text-muted">{remaining} remaining</span></span>
+                  <input aria-label={`Return quantity for ${item.product_name_snapshot}`} type="number" min="0" max={remaining} step="0.001" disabled={isPending || remaining === 0} value={returnQuantities[item.id] ?? 0} onChange={e => setReturnQuantities(prev => ({ ...prev, [item.id]: Number(e.target.value) }))} className="w-24 rounded-lg border border-border-strong p-2" />
                 </label>
               })}
               <label className="block text-sm">Reason
-                <textarea value={returnReason} maxLength={1000} disabled={isPending} onChange={e => setReturnReason(e.target.value)} className="mt-1 w-full rounded-lg border border-zinc-300 p-2" placeholder="Customer return" />
+                <textarea value={returnReason} maxLength={1000} disabled={isPending} onChange={e => setReturnReason(e.target.value)} className="mt-1 w-full rounded-lg border border-border-strong p-2" placeholder="Customer return" />
               </label>
             </div>
             <div className="flex justify-end gap-3">
-              <button onClick={() => setConfirmReturn(null)} disabled={isPending} className="px-5 py-2.5 text-sm font-medium text-zinc-500 bg-white border border-zinc-300 rounded-xl hover:bg-zinc-100 disabled:opacity-50 transition-colors">
+              <button onClick={() => setConfirmReturn(null)} disabled={isPending} className="px-5 py-2.5 text-sm font-medium text-text-muted bg-surface border border-border-strong rounded-xl hover:bg-surface-subtle disabled:opacity-50 transition-colors">
                 Cancel
               </button>
-              <button onClick={confirmProcessReturn} disabled={isPending} className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-medium text-white bg-rose-600 rounded-xl hover:bg-rose-800 disabled:opacity-50 shadow-sm transition-colors">
+              <button onClick={confirmProcessReturn} disabled={isPending} className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-medium text-text-inverse bg-status-danger-bg rounded-xl hover:bg-status-danger-bg disabled:opacity-50 shadow-sm transition-colors">
                 {isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <RotateCcw className="w-4 h-4" />}
                 Confirm Return
               </button>

@@ -1,285 +1,119 @@
 "use client"
 
 import { useState } from "react"
-import {
-  TrendingDown,
-  FileSearch,
-  Truck,
-  CheckCircle2,
-  Sliders,
-  ShieldCheck,
-  ChevronRight,
-  ChevronLeft,
-} from "lucide-react"
+import Link from "next/link"
+import { ArrowRight, Brain, ChevronLeft, ChevronRight, FileSearch, ShieldCheck, SlidersHorizontal } from "lucide-react"
 
-interface StoryStep {
-  number: number
-  moduleName: string
-  title: string
-  stageName: string
-  icon: typeof TrendingDown
-  summary: string
-  dataObservation: string
-  evidenceBadge: string
-  metrics: { label: string; value: string }[]
-}
-
-const storySteps: StoryStep[] = [
+const stages = [
   {
-    number: 1,
-    stageName: "Variance Detected",
-    moduleName: "What Changed",
-    title: "Net Sales dropped 11.2% over 30 days",
-    icon: TrendingDown,
-    summary:
-      "The system detects an abrupt divergence between projected revenue and actual register receipts, triggering an automatic investigation.",
-    dataObservation:
-      "Net revenue fell from ₹42,83,545 in the previous cycle to ₹38,03,545. Order count remained essentially flat (+1.1%).",
-    evidenceBadge: "Period Variance: -₹4,80,000",
-    metrics: [
-      { label: "Sales Delta", value: "-11.2%" },
-      { label: "Absolute Dip", value: "-₹4,80,000" },
-      { label: "Order Volume", value: "+1.1% (Flat)" },
-      { label: "Confidence", value: "98.8%" },
-    ],
+    label: "Understand",
+    workspace: "Business Brain",
+    title: "What information is available to this business?",
+    detail: "Begin with business context and see which operational information is available before drawing conclusions.",
+    prompts: ["Business context", "Data availability", "Operational measures"],
+    href: "/brain",
+    icon: Brain,
   },
   {
-    number: 2,
-    stageName: "Evidence Examined",
-    moduleName: "Business Autopsy",
-    title: "Volume vs. price reveals top SKU stockout",
+    label: "Investigate",
+    workspace: "Business Autopsy",
+    title: "What changed, and what evidence is related?",
+    detail: "Review period comparisons and the operational records that support an investigation.",
+    prompts: ["Period comparison", "Related records", "Evidence and provenance"],
+    href: "/autopsy",
     icon: FileSearch,
-    summary:
-      "Autopsy decomposes the variance across all catalog items. Foot traffic was healthy, but the highest-grossing product went unavailable.",
-    dataObservation:
-      "SKU #005 contributed 38% of previous month's gross margin. The SKU suffered 14 out-of-stock days during prime shopping weekends.",
-    evidenceBadge: "Catalog Impact: SKU #005",
-    metrics: [
-      { label: "SKU Contribution", value: "38% of Margin" },
-      { label: "Stockout Duration", value: "14 Days" },
-      { label: "Estimated Loss", value: "₹4,80,000" },
-      { label: "Store Footprint", value: "Store #01" },
-    ],
   },
   {
-    number: 3,
-    stageName: "Root Cause Traced",
-    moduleName: "Supplier Intelligence",
-    title: "Supplier lead time delayed by 3.8 days",
-    icon: Truck,
-    summary:
-      "Purchasing logs show reorders were placed on schedule, but delivery latency depleted safety stock before replenishment arrived.",
-    dataObservation:
-      "Purchase Order PO-20260812 was scheduled for 5-day delivery but took 8.8 days. Vendor reliability score slipped from 94% to 78%.",
-    evidenceBadge: "Vendor Latency: +3.8 Days",
-    metrics: [
-      { label: "PO Number", value: "PO-20260812" },
-      { label: "Scheduled Latency", value: "5 Days" },
-      { label: "Actual Latency", value: "8.8 Days" },
-      { label: "Vendor Score", value: "78 / 100" },
-    ],
+    label: "Evaluate",
+    workspace: "Decision Simulator",
+    title: "How do different assumptions affect the model?",
+    detail: "Explore scenario inputs and inspect projected outcomes while keeping estimates distinct from actual results.",
+    prompts: ["Baseline", "Assumptions", "Projected outcomes"],
+    href: "/simulator",
+    icon: SlidersHorizontal,
   },
   {
-    number: 4,
-    stageName: "Recommendation Scored",
-    moduleName: "Recommendations",
-    title: "Adjust reorder buffer & split vendor allocation",
-    icon: CheckCircle2,
-    summary:
-      "The recommendation engine calculates deterministic priority scores based on operational risk, cost, and implementation effort.",
-    dataObservation:
-      "Recommendation #REC-082 proposes increasing the safety buffer by 4 days and assigning 30% volume to a secondary regional supplier.",
-    evidenceBadge: "Priority Score: 91 / 100",
-    metrics: [
-      { label: "Impact Score", value: "91 / 100" },
-      { label: "Effort Rating", value: "Medium" },
-      { label: "Confidence", value: "Deterministic" },
-      { label: "Target Domain", value: "Supply & Inventory" },
-    ],
-  },
-  {
-    number: 5,
-    stageName: "Decision Simulated",
-    moduleName: "Decision Simulator",
-    title: "Model 4-day safety buffer trade-offs",
-    icon: Sliders,
-    summary:
-      "Before altering supplier contracts or purchasing capital, the business simulates the net cashflow impact in an isolated sandbox.",
-    dataObservation:
-      "Adding a 4-day safety stock buffer projects ₹3,20,000 monthly recovered sales at ₹45,000 inventory carrying cost.",
-    evidenceBadge: "Net Recovery: +₹2,75,000 / mo",
-    metrics: [
-      { label: "Gross Recovered", value: "+₹3,20,000" },
-      { label: "Carrying Cost", value: "-₹45,000" },
-      { label: "Net Benefit", value: "+₹2,75,000" },
-      { label: "Breakeven", value: "12 Days" },
-    ],
-  },
-  {
-    number: 6,
-    stageName: "Action Governed",
-    moduleName: "Autopilot",
-    title: "Executive review, approval, and audit trail",
+    label: "Act",
+    workspace: "Autopilot",
+    title: "What is proposed, and what review state is it in?",
+    detail: "Keep proposed actions, approval state, and recorded activity visible for review.",
+    prompts: ["Proposed action", "Approval state", "Activity history"],
+    href: "/autopilot",
     icon: ShieldCheck,
-    summary:
-      "The proposed policy update is submitted to Autopilot governance. The authorized manager approves with simulated verification and an immutable audit log.",
-    dataObservation:
-      "Action ACT-2026-09 transitions from pending_approval to approved via secure database RPC. Full user attribution and rationale recorded.",
-    evidenceBadge: "Governed State: Approved",
-    metrics: [
-      { label: "Governance Status", value: "Approved" },
-      { label: "Execution Mode", value: "Simulated Run" },
-      { label: "Audit Logged", value: "Immutable" },
-      { label: "Production Safe", value: "100% Isolated" },
-    ],
   },
 ]
 
 export default function InteractiveStorySection() {
-  const [currentStepIndex, setCurrentStepIndex] = useState(0)
-  const step = storySteps[currentStepIndex]
-  const Icon = step.icon
+  const [activeIndex, setActiveIndex] = useState(0)
+  const active = stages[activeIndex]
+  const Icon = active.icon
 
-  const handleNext = () => {
-    if (currentStepIndex < storySteps.length - 1) {
-      setCurrentStepIndex(currentStepIndex + 1)
-    }
-  }
-
-  const handlePrev = () => {
-    if (currentStepIndex > 0) {
-      setCurrentStepIndex(currentStepIndex - 1)
-    }
+  function moveStep(direction: -1 | 1) {
+    setActiveIndex((index) => (index + direction + stages.length) % stages.length)
   }
 
   return (
-    <section id="product-story" className="relative border-t border-[#E0DDCF] bg-[#F7F6F2] py-20 sm:py-28">
+    <section id="product-story" className="border-t border-border-default bg-surface py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <div className="mx-auto max-w-3xl text-center">
-          <h2 className="text-3xl font-semibold tracking-tight text-[#2D232E] sm:text-4xl lg:text-5xl">
-            See it in practice:
-            <span className="block text-[#534B52]">How an issue gets solved.</span>
+        <div className="max-w-2xl">
+          <p className="text-sm font-semibold text-brand-link">Inside the workflow</p>
+          <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-0.025em] text-text-primary sm:text-4xl lg:text-5xl">
+            A clearer path from question to review.
           </h2>
-
-          <p className="mt-4 text-base sm:text-lg leading-relaxed text-[#534B52]">
-            Follow a real operational problem through Nexora: from detecting a revenue dip to tracing vendor delivery lag and governing the solution.
+          <p className="mt-4 text-base leading-7 text-text-secondary">
+            Explore the role each Nexora workspace plays. This is a product walkthrough, not a live business report.
           </p>
         </div>
 
-        {/* Step Progress Pills */}
-        <div className="mt-12 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
-          {storySteps.map((s, idx) => {
-            const isCurrent = idx === currentStepIndex
-            const isCompleted = idx < currentStepIndex
-            return (
+        <div className="mt-10 grid gap-8 lg:grid-cols-[0.58fr_1.42fr] lg:gap-12">
+          <div role="group" aria-label="Walk through Nexora stages" className="flex gap-2 overflow-x-auto pb-2 lg:flex-col lg:overflow-visible lg:pb-0">
+            {stages.map((stage, index) => (
               <button
-                key={s.number}
+                key={stage.label}
                 type="button"
-                onClick={() => setCurrentStepIndex(idx)}
-                className={`flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D232E] ${
-                  isCurrent
-                    ? "bg-[#2D232E] text-[#F1F0EA] shadow-xs"
-                    : isCompleted
-                    ? "border border-[#E0DDCF] bg-[#FFFFFF] text-[#2D232E] hover:border-[#C4BFB0]"
-                    : "border border-[#E0DDCF] bg-[#FFFFFF]/60 text-[#756D74] hover:bg-[#FFFFFF]"
-                }`}
+                aria-pressed={index === activeIndex}
+                onClick={() => setActiveIndex(index)}
+                className={`flex min-h-11 shrink-0 items-center gap-3 rounded-lg border px-3.5 text-left text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring lg:w-full ${index === activeIndex ? "border-brand-action/30 bg-brand-wash text-brand-link" : "border-border-default bg-surface text-text-secondary hover:bg-surface-subtle"}`}
               >
-                <span className="font-mono">{s.number}.</span>
-                <span>{s.stageName}</span>
+                <span className="font-mono text-[11px]">0{index + 1}</span>
+                {stage.label}
               </button>
-            )
-          })}
-        </div>
-
-        {/* Active Scenario Card */}
-        <div className="mt-8 mx-auto max-w-4xl rounded-2xl border border-[#E0DDCF] bg-[#FFFFFF] p-6 sm:p-10 shadow-xs">
-          {/* Top Stage Bar */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#ECE9DF] pb-5">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#2D232E] text-[#F1F0EA]">
-                <Icon className="h-5 w-5" />
-              </div>
-              <div>
-                <span className="text-xs font-mono text-[#756D74] uppercase tracking-wider">
-                  Step {step.number} of 6 · Powered by {step.moduleName} · Illustrative Scenario
-                </span>
-                <h3 className="text-xl font-semibold text-[#2D232E] sm:text-2xl mt-0.5">
-                  {step.title}
-                </h3>
-              </div>
-            </div>
-
-            <div className="inline-flex self-start sm:self-auto rounded-lg bg-[#F1F0EA] px-3 py-1 text-xs font-mono font-medium text-[#2D232E] border border-[#E0DDCF]">
-              {step.evidenceBadge}
-            </div>
+            ))}
           </div>
 
-          {/* Scenario Content Body */}
-          <div className="mt-6 space-y-6">
-            <p className="text-sm sm:text-base leading-relaxed text-[#534B52]">
-              {step.summary}
-            </p>
-
-            <div className="rounded-xl border border-[#E0DDCF] bg-[#F7F6F2] p-4 sm:p-5">
-              <span className="text-xs font-mono uppercase tracking-wider text-[#756D74] block">
-                Deterministic Operational Finding
+          <article className="min-w-0 rounded-xl border border-border-default bg-canvas p-5 sm:p-8">
+            <div className="flex items-start justify-between gap-5 border-b border-border-default pb-5">
+              <div>
+                <p className="text-xs font-medium text-text-muted">{active.workspace}</p>
+                <h3 className="mt-2 max-w-2xl text-2xl font-semibold tracking-tight text-text-primary sm:text-3xl">{active.title}</h3>
+              </div>
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-action text-brand-action-ink">
+                <Icon aria-hidden="true" className="h-5 w-5" />
               </span>
-              <p className="mt-1.5 text-xs sm:text-sm text-[#2D232E] font-medium leading-relaxed">
-                {step.dataObservation}
-              </p>
             </div>
 
-            {/* Metrics Breakdown */}
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {step.metrics.map((m, i) => (
-                <div
-                  key={i}
-                  className="rounded-xl border border-[#E0DDCF] bg-[#FFFFFF] p-3 text-center sm:text-left"
-                >
-                  <span className="text-[11px] text-[#756D74] block">{m.label}</span>
-                  <span className="mt-1 block text-base font-semibold text-[#2D232E] font-mono tabular-nums">
-                    {m.value}
-                  </span>
-                </div>
+            <p className="mt-5 max-w-[65ch] text-sm leading-6 text-text-secondary">{active.detail}</p>
+
+            <div className="mt-7 grid gap-2 sm:grid-cols-3">
+              {active.prompts.map((prompt) => (
+                <div key={prompt} className="min-h-16 rounded-lg border border-border-subtle bg-surface p-3 text-xs font-medium text-text-primary">{prompt}</div>
               ))}
             </div>
-          </div>
 
-          {/* Navigation Controls */}
-          <div className="mt-8 flex items-center justify-between border-t border-[#ECE9DF] pt-5">
-            <button
-              type="button"
-              onClick={handlePrev}
-              disabled={currentStepIndex === 0}
-              className={`inline-flex items-center gap-1.5 rounded-xl border border-[#E0DDCF] px-4 py-2 text-xs font-semibold transition-all ${
-                currentStepIndex === 0
-                  ? "opacity-40 cursor-not-allowed text-[#756D74] bg-[#F7F6F2]"
-                  : "text-[#2D232E] bg-[#FFFFFF] hover:bg-[#F1F0EA] cursor-pointer"
-              }`}
-            >
-              <ChevronLeft className="h-4 w-4" />
-              <span>Previous step</span>
-            </button>
-
-            <div className="text-xs font-mono text-[#756D74] hidden sm:block">
-              Step {currentStepIndex + 1} of {storySteps.length}
+            <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-border-default pt-5">
+              <div className="flex gap-2">
+                <button type="button" onClick={() => moveStep(-1)} className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border-default bg-surface text-text-secondary transition-colors hover:bg-surface-subtle" aria-label="Previous walkthrough stage">
+                  <ChevronLeft aria-hidden="true" className="h-4 w-4" />
+                </button>
+                <button type="button" onClick={() => moveStep(1)} className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border-default bg-surface text-text-secondary transition-colors hover:bg-surface-subtle" aria-label="Next walkthrough stage">
+                  <ChevronRight aria-hidden="true" className="h-4 w-4" />
+                </button>
+              </div>
+              <Link href={active.href} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-brand-action px-4 py-2 text-sm font-semibold text-brand-action-ink transition-colors hover:bg-brand-action-hover">
+                Explore {active.workspace} <ArrowRight aria-hidden="true" className="h-4 w-4" />
+              </Link>
             </div>
-
-            <button
-              type="button"
-              onClick={handleNext}
-              disabled={currentStepIndex === storySteps.length - 1}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition-all ${
-                currentStepIndex === storySteps.length - 1
-                  ? "opacity-40 cursor-not-allowed bg-[#E0DDCF] text-[#756D74]"
-                  : "bg-[#2D232E] text-[#F1F0EA] hover:bg-[#474448] cursor-pointer"
-              }`}
-            >
-              <span>Next step</span>
-              <ChevronRight className="h-4 w-4" />
-            </button>
-          </div>
+          </article>
         </div>
       </div>
     </section>

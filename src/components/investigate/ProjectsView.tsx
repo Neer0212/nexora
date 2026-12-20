@@ -52,7 +52,7 @@ function RiskBadge({
 }) {
   if (classification === "Verified Issue" || level === "High") {
     return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800 border border-rose-300">
+      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-status-danger-bg text-status-danger-text border border-status-danger-border">
         <AlertTriangle size={12} />
         Verified Issue
       </span>
@@ -60,7 +60,7 @@ function RiskBadge({
   }
   if (classification === "Potential Risk" || level === "Medium") {
     return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">
+      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-status-warning-bg text-status-warning-text border border-status-warning-border">
         <AlertTriangle size={12} />
         Potential Risk
       </span>
@@ -68,14 +68,14 @@ function RiskBadge({
   }
   if (classification === "Insufficient Evidence" || level === "Insufficient Evidence") {
     return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-zinc-100 text-zinc-600 border border-zinc-200">
+      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-surface-subtle text-text-secondary border border-border-default">
         <HelpCircle size={12} />
         Insufficient Evidence
       </span>
     )
   }
   return (
-    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-status-success-bg text-status-success-text border border-status-success-border">
       <ShieldCheck size={12} />
       On Track
     </span>
@@ -86,34 +86,34 @@ function StatusBadge({ status }: { status: string }) {
   const s = status.toLowerCase()
   if (s === "completed" || s === "done" || s === "finished") {
     return (
-      <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-[#F0FFF4] text-emerald-700 border border-emerald-200">
+      <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-status-success-bg text-status-success-text border border-status-success-border">
         Completed
       </span>
     )
   }
   if (s === "in_progress" || s === "in progress" || s === "active") {
     return (
-      <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">
+      <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-brand-wash text-brand-link border border-status-info-border">
         In Progress
       </span>
     )
   }
   if (s === "on_hold" || s === "on hold" || s === "paused") {
     return (
-      <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">
+      <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-status-warning-bg text-status-warning-text border border-status-warning-border">
         On Hold
       </span>
     )
   }
   if (s === "planning") {
     return (
-      <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-purple-50 text-purple-700 border border-purple-200">
+      <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-status-info-bg text-status-info-text border border-status-info-border">
         Planning
       </span>
     )
   }
   return (
-    <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-zinc-100 text-zinc-700 border border-zinc-200 capitalize">
+    <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-surface-subtle text-text-secondary border border-border-default capitalize">
       {status || "—"}
     </span>
   )
@@ -133,17 +133,17 @@ export default function ProjectsView({ data }: { data: ProjectsData }) {
 
   if (projects.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center p-12 bg-white rounded-3xl border border-zinc-200 shadow-sm text-center">
-        <FolderOpen className="w-16 h-16 text-blue-200 mb-6" />
-        <h2 className="text-2xl font-light text-zinc-950 mb-2">
+      <div className="flex flex-col items-center justify-center p-12 bg-surface rounded-3xl border border-border-default shadow-sm text-center">
+        <FolderOpen className="w-16 h-16 text-status-info-text mb-6" />
+        <h2 className="text-2xl font-light text-text-primary mb-2">
           No project data connected yet
         </h2>
-        <p className="text-zinc-500 mb-8 text-center max-w-md">
+        <p className="text-text-muted mb-8 text-center max-w-md">
           Connect your project management data, initiatives register, or operational ledger to track progress, budgets, and milestones.
         </p>
         <Link
           href="/data-hub"
-          className="px-6 py-3 bg-zinc-950 text-white rounded-xl hover:bg-blue-800 transition-colors inline-flex items-center gap-2 font-medium"
+          className="px-6 py-3 bg-surface-inverse text-text-inverse rounded-xl hover:bg-brand-action-hover transition-colors inline-flex items-center gap-2 font-medium"
         >
           Connect Data <ArrowRight className="w-4 h-4" />
         </Link>
@@ -192,27 +192,27 @@ export default function ProjectsView({ data }: { data: ProjectsData }) {
     <div className="space-y-8">
       {/* Source Provenance Banner */}
       {sourceComposition && (
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 bg-zinc-50 rounded-2xl border border-zinc-200">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 bg-canvas rounded-2xl border border-border-default">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-blue-100 text-blue-700 rounded-xl">
+            <div className="p-2 bg-brand-wash text-brand-link rounded-xl">
               <Layers size={18} />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+                <span className="text-xs font-semibold uppercase tracking-wider text-text-muted">
                   Data Provenance:
                 </span>
-                <span className="text-xs font-bold text-zinc-900 bg-white px-2 py-0.5 rounded-full border border-zinc-200">
+                <span className="text-xs font-bold text-text-primary bg-surface px-2 py-0.5 rounded-full border border-border-default">
                   {sourceComposition.label}
                 </span>
               </div>
-              <p className="text-xs text-zinc-500 mt-0.5">
+              <p className="text-xs text-text-muted mt-0.5">
                 {sourceComposition.detail}
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-1.5 text-xs text-zinc-500 bg-white px-3 py-1.5 rounded-xl border border-zinc-200">
-            <Info size={14} className="text-zinc-400" />
+          <div className="flex items-center gap-1.5 text-xs text-text-muted bg-surface px-3 py-1.5 rounded-xl border border-border-default">
+            <Info size={14} className="text-text-muted" />
             <span>Strict Project Expense Attribution</span>
           </div>
         </div>
@@ -220,17 +220,17 @@ export default function ProjectsView({ data }: { data: ProjectsData }) {
 
       {/* Summary KPI Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm">
+        <div className="bg-surface p-6 rounded-2xl border border-border-default shadow-sm">
           <div className="flex items-center gap-3 mb-3">
-            <div className="p-2 bg-zinc-50 rounded-lg text-blue-600">
+            <div className="p-2 bg-canvas rounded-lg text-brand-link">
               <Briefcase className="w-5 h-5" />
             </div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-text-muted">
               Total Projects
             </h3>
           </div>
-          <p className="text-3xl font-extrabold text-zinc-950">{total}</p>
-          <p className="text-xs text-zinc-500 mt-2">
+          <p className="text-3xl font-extrabold text-text-primary">{total}</p>
+          <p className="text-xs text-text-muted mt-2">
             {total - completed} active initiatives · {completed} completed
           </p>
         </div>
@@ -238,26 +238,26 @@ export default function ProjectsView({ data }: { data: ProjectsData }) {
         <div
           className={`p-6 rounded-2xl border shadow-sm ${
             overdue > 0
-              ? "bg-rose-50/40 border-rose-200"
-              : "bg-white border-zinc-200"
+              ? "bg-status-danger-bg/40 border-status-danger-border"
+              : "bg-surface border-border-default"
           }`}
         >
           <div className="flex items-center gap-3 mb-3">
-            <div className="p-2 bg-rose-100 rounded-lg text-rose-600">
+            <div className="p-2 bg-status-danger-bg rounded-lg text-status-danger-text">
               <Clock className="w-5 h-5" />
             </div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-text-muted">
               Overdue
             </h3>
           </div>
           <p
             className={`text-3xl font-extrabold ${
-              overdue > 0 ? "text-rose-600" : "text-zinc-950"
+              overdue > 0 ? "text-status-danger-text" : "text-text-primary"
             }`}
           >
             {overdue}
           </p>
-          <p className="text-xs text-zinc-500 mt-2">
+          <p className="text-xs text-text-muted mt-2">
             {overdue > 0
               ? "Deadline passed & initiative incomplete"
               : "All scheduled milestones on time"}
@@ -267,47 +267,47 @@ export default function ProjectsView({ data }: { data: ProjectsData }) {
         <div
           className={`p-6 rounded-2xl border shadow-sm ${
             overBudget > 0
-              ? "bg-amber-50/40 border-amber-200"
-              : "bg-white border-zinc-200"
+              ? "bg-status-warning-bg/40 border-status-warning-border"
+              : "bg-surface border-border-default"
           }`}
         >
           <div className="flex items-center gap-3 mb-3">
-            <div className="p-2 bg-amber-100 rounded-lg text-amber-700">
+            <div className="p-2 bg-status-warning-bg rounded-lg text-status-warning-text">
               <TrendingDown className="w-5 h-5" />
             </div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-text-muted">
               Over Budget
             </h3>
           </div>
           <p
             className={`text-3xl font-extrabold ${
-              overBudget > 0 ? "text-amber-700" : "text-zinc-950"
+              overBudget > 0 ? "text-status-warning-text" : "text-text-primary"
             }`}
           >
             {overBudget}
           </p>
-          <p className="text-xs text-zinc-500 mt-2">
+          <p className="text-xs text-text-muted mt-2">
             {overBudget > 0
               ? "Actual spend exceeds allocated budget"
               : "Expenditure within planned budgets"}
           </p>
         </div>
 
-        <div className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm">
+        <div className="bg-surface p-6 rounded-2xl border border-border-default shadow-sm">
           <div className="flex items-center gap-3 mb-3">
-            <div className="p-2 bg-emerald-50 rounded-lg text-emerald-600">
+            <div className="p-2 bg-status-success-bg rounded-lg text-status-success-text">
               <DollarSign className="w-5 h-5" />
             </div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-text-muted">
               Portfolio Spend vs Budget
             </h3>
           </div>
-          <p className="text-xl font-bold text-zinc-950 truncate">
+          <p className="text-xl font-bold text-text-primary truncate">
             {totalActualSpend !== null
               ? formatCurrency(totalActualSpend, currencyCode)
               : "No costs tracked"}
           </p>
-          <p className="text-xs text-zinc-500 mt-2 truncate">
+          <p className="text-xs text-text-muted mt-2 truncate">
             {totalBudget !== null
               ? `of ${formatCurrency(totalBudget, currencyCode)} planned budget`
               : "Budget baseline not configured"}
@@ -316,10 +316,10 @@ export default function ProjectsView({ data }: { data: ProjectsData }) {
       </div>
 
       {/* Disclosures Note */}
-      <div className="flex items-center gap-2 px-4 py-3 bg-blue-50/50 rounded-xl border border-blue-100 text-xs text-blue-900">
-        <Info size={16} className="text-blue-600 shrink-0" />
+      <div className="flex items-center gap-2 px-4 py-3 bg-brand-wash/50 rounded-xl border border-status-info-border text-xs text-brand-link">
+        <Info size={16} className="text-brand-link shrink-0" />
         <span>
-          <strong>Audit Safeguard:</strong> General business expenses are strictly excluded from project costs unless explicitly assigned with a project identifier (<code className="bg-blue-100/60 px-1 py-0.5 rounded font-mono">project_id</code>).
+          <strong>Audit Safeguard:</strong> General business expenses are strictly excluded from project costs unless explicitly assigned with a project identifier (<code className="bg-brand-wash/60 px-1 py-0.5 rounded font-mono">project_id</code>).
         </span>
       </div>
 
@@ -354,8 +354,8 @@ export default function ProjectsView({ data }: { data: ProjectsData }) {
               onClick={() => setFilter(tab.id)}
               className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
                 filter === tab.id
-                  ? "bg-zinc-900 text-white"
-                  : "bg-white text-zinc-600 hover:bg-zinc-100 border border-zinc-200"
+                  ? "bg-surface-inverse text-text-inverse"
+                  : "bg-surface text-text-secondary hover:bg-surface-subtle border border-border-default"
               }`}
             >
               {tab.label}
@@ -364,18 +364,18 @@ export default function ProjectsView({ data }: { data: ProjectsData }) {
         </div>
 
         <div className="relative min-w-[240px]">
-          <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-text-muted absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="Search by project, code, or owner..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-8 py-1.5 text-xs bg-white rounded-lg border border-zinc-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+            className="w-full pl-9 pr-8 py-1.5 text-xs bg-surface rounded-lg border border-border-default focus:outline-none focus:ring-2 focus:ring-focus-ring/20 focus:border-status-info-border"
           />
           {search && (
             <button
               onClick={() => setSearch("")}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-muted hover:text-text-secondary"
             >
               <X size={14} />
             </button>
@@ -384,30 +384,30 @@ export default function ProjectsView({ data }: { data: ProjectsData }) {
       </div>
 
       {/* Projects Table */}
-      <div className="bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-hidden">
+      <div className="bg-surface rounded-2xl border border-border-default shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
-            <thead className="bg-zinc-50 border-b border-zinc-200">
+            <thead className="bg-canvas border-b border-border-default">
               <tr>
-                <th className="px-6 py-4 text-xs font-semibold text-zinc-500 uppercase tracking-wider">
+                <th className="px-6 py-4 text-xs font-semibold text-text-muted uppercase tracking-wider">
                   Project
                 </th>
-                <th className="px-6 py-4 text-xs font-semibold text-zinc-500 uppercase tracking-wider">
+                <th className="px-6 py-4 text-xs font-semibold text-text-muted uppercase tracking-wider">
                   Status
                 </th>
-                <th className="px-6 py-4 text-xs font-semibold text-zinc-500 uppercase tracking-wider">
+                <th className="px-6 py-4 text-xs font-semibold text-text-muted uppercase tracking-wider">
                   Timeline
                 </th>
-                <th className="px-6 py-4 text-xs font-semibold text-zinc-500 uppercase tracking-wider">
+                <th className="px-6 py-4 text-xs font-semibold text-text-muted uppercase tracking-wider">
                   Budget & Spend
                 </th>
-                <th className="px-6 py-4 text-xs font-semibold text-zinc-500 uppercase tracking-wider">
+                <th className="px-6 py-4 text-xs font-semibold text-text-muted uppercase tracking-wider">
                   Progress
                 </th>
-                <th className="px-6 py-4 text-xs font-semibold text-zinc-500 uppercase tracking-wider">
+                <th className="px-6 py-4 text-xs font-semibold text-text-muted uppercase tracking-wider">
                   Risk Assessment
                 </th>
-                <th className="px-6 py-4 text-xs font-semibold text-zinc-500 uppercase tracking-wider text-right">
+                <th className="px-6 py-4 text-xs font-semibold text-text-muted uppercase tracking-wider text-right">
                   Action
                 </th>
               </tr>
@@ -422,15 +422,15 @@ export default function ProjectsView({ data }: { data: ProjectsData }) {
                   <tr
                     key={project.id || idx}
                     onClick={() => setSelectedProject(project)}
-                    className="hover:bg-zinc-50/70 transition-colors cursor-pointer"
+                    className="hover:bg-canvas/70 transition-colors cursor-pointer"
                   >
                     <td className="px-6 py-4">
-                      <div className="font-medium text-zinc-900 text-sm">
+                      <div className="font-medium text-text-primary text-sm">
                         {project.name}
                       </div>
-                      <div className="text-xs text-zinc-500 flex items-center gap-2 mt-0.5">
+                      <div className="text-xs text-text-muted flex items-center gap-2 mt-0.5">
                         {project.code && (
-                          <span className="font-mono bg-zinc-100 px-1.5 py-0.2 rounded text-[11px] text-zinc-600">
+                          <span className="font-mono bg-surface-subtle px-1.5 py-0.2 rounded text-[11px] text-text-secondary">
                             {project.code}
                           </span>
                         )}
@@ -445,13 +445,13 @@ export default function ProjectsView({ data }: { data: ProjectsData }) {
                     <td className="px-6 py-4 whitespace-nowrap text-xs">
                       {project.deadline ? (
                         <div>
-                          <div className="flex items-center gap-1.5 font-medium text-zinc-900">
-                            <Calendar size={13} className="text-zinc-400" />
+                          <div className="flex items-center gap-1.5 font-medium text-text-primary">
+                            <Calendar size={13} className="text-text-muted" />
                             {project.deadline}
                           </div>
                           <div className="mt-0.5">
                             {project.isOverdue ? (
-                              <span className="text-rose-600 font-semibold flex items-center gap-1">
+                              <span className="text-status-danger-text font-semibold flex items-center gap-1">
                                 <Clock size={11} />
                                 Overdue by{" "}
                                 {project.daysRemaining !== null
@@ -464,30 +464,30 @@ export default function ProjectsView({ data }: { data: ProjectsData }) {
                               <span
                                 className={
                                   project.daysRemaining <= 7
-                                    ? "text-amber-600 font-medium"
-                                    : "text-zinc-500"
+                                    ? "text-status-warning-text font-medium"
+                                    : "text-text-muted"
                                 }
                               >
                                 {project.daysRemaining} days remaining
                               </span>
                             ) : (
-                              <span className="text-zinc-500">Scheduled</span>
+                              <span className="text-text-muted">Scheduled</span>
                             )}
                           </div>
                         </div>
                       ) : (
-                        <span className="text-zinc-400 italic">No deadline set</span>
+                        <span className="text-text-muted italic">No deadline set</span>
                       )}
                     </td>
 
                     <td className="px-6 py-4 whitespace-nowrap text-xs">
                       <div>
-                        <span className="font-semibold text-zinc-900">
+                        <span className="font-semibold text-text-primary">
                           {hasSpend
                             ? formatCurrency(project.actualCost!, currencyCode)
                             : "—"}
                         </span>
-                        <span className="text-zinc-400">
+                        <span className="text-text-muted">
                           {" "}
                           /{" "}
                           {hasBudget
@@ -496,7 +496,7 @@ export default function ProjectsView({ data }: { data: ProjectsData }) {
                         </span>
                       </div>
                       {project.isOverBudget && (
-                        <div className="text-rose-600 font-semibold text-[11px] mt-0.5 flex items-center gap-0.5">
+                        <div className="text-status-danger-text font-semibold text-[11px] mt-0.5 flex items-center gap-0.5">
                           <AlertTriangle size={10} />
                           Over budget
                         </div>
@@ -505,19 +505,19 @@ export default function ProjectsView({ data }: { data: ProjectsData }) {
 
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center gap-2 min-w-[120px]">
-                        <div className="w-full bg-zinc-100 rounded-full h-1.5 overflow-hidden">
+                        <div className="w-full bg-surface-subtle rounded-full h-1.5 overflow-hidden">
                           <div
                             className={`h-full rounded-full ${
                               project.isOverBudget
-                                ? "bg-rose-500"
+                                ? "bg-status-danger-bg"
                                 : project.isOverdue
-                                ? "bg-amber-500"
-                                : "bg-blue-600"
+                                ? "bg-status-warning-bg"
+                                : "bg-brand-action"
                             }`}
                             style={{ width: `${Math.min(progressPct ?? 0, 100)}%` }}
                           />
                         </div>
-                        <span className="text-xs font-mono text-zinc-600 w-8 text-right">
+                        <span className="text-xs font-mono text-text-secondary w-8 text-right">
                           {progressPct !== null ? `${progressPct}%` : "—"}
                         </span>
                       </div>
@@ -536,7 +536,7 @@ export default function ProjectsView({ data }: { data: ProjectsData }) {
                           e.stopPropagation()
                           setSelectedProject(project)
                         }}
-                        className="text-xs font-medium text-blue-600 hover:text-blue-800 transition-colors"
+                        className="text-xs font-medium text-brand-link hover:text-brand-link transition-colors"
                       >
                         Details
                       </button>
@@ -547,7 +547,7 @@ export default function ProjectsView({ data }: { data: ProjectsData }) {
 
               {filteredProjects.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="px-6 py-12 text-center text-zinc-500 text-sm">
+                  <td colSpan={7} className="px-6 py-12 text-center text-text-muted text-sm">
                     No projects match the selected criteria.
                   </td>
                 </tr>
@@ -559,17 +559,17 @@ export default function ProjectsView({ data }: { data: ProjectsData }) {
 
       {/* Slide-over Drawer for Project Details */}
       {selectedProject && (
-        <div className="fixed inset-0 z-50 overflow-hidden bg-zinc-950/40 backdrop-blur-sm flex justify-end">
+        <div className="fixed inset-0 z-50 overflow-hidden bg-surface-inverse/40 backdrop-blur-sm flex justify-end">
           <div
-            className="w-full max-w-2xl bg-white h-full shadow-2xl flex flex-col overflow-y-auto transform transition-transform"
+            className="w-full max-w-2xl bg-surface h-full shadow-2xl flex flex-col overflow-y-auto transform transition-transform"
             role="dialog"
             aria-modal="true"
           >
             {/* Drawer Header */}
-            <div className="p-6 border-b border-zinc-200 flex items-start justify-between bg-zinc-50/50">
+            <div className="p-6 border-b border-border-default flex items-start justify-between bg-canvas/50">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs bg-zinc-200/70 text-zinc-700 px-2 py-0.5 rounded">
+                  <span className="font-mono text-xs bg-surface-subtle/70 text-text-secondary px-2 py-0.5 rounded">
                     {selectedProject.code || "NO CODE"}
                   </span>
                   <StatusBadge status={selectedProject.status} />
@@ -578,17 +578,17 @@ export default function ProjectsView({ data }: { data: ProjectsData }) {
                     level={selectedProject.riskLevel}
                   />
                 </div>
-                <h2 className="text-xl font-bold text-zinc-950 mt-2">
+                <h2 className="text-xl font-bold text-text-primary mt-2">
                   {selectedProject.name}
                 </h2>
-                <p className="text-xs text-zinc-500 mt-1">
+                <p className="text-xs text-text-muted mt-1">
                   Owner: {selectedProject.owner || "Unassigned"} · Priority:{" "}
                   {selectedProject.priority || "Normal"}
                 </p>
               </div>
               <button
                 onClick={() => setSelectedProject(null)}
-                className="p-2 text-zinc-400 hover:text-zinc-600 hover:bg-zinc-100 rounded-lg transition-colors"
+                className="p-2 text-text-muted hover:text-text-secondary hover:bg-surface-subtle rounded-lg transition-colors"
               >
                 <X size={20} />
               </button>
@@ -598,40 +598,40 @@ export default function ProjectsView({ data }: { data: ProjectsData }) {
             <div className="p-6 space-y-6 flex-1">
               {/* Financial Snapshot */}
               <div>
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-3">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-text-muted mb-3">
                   Financial Performance
                 </h3>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  <div className="p-3 bg-zinc-50 rounded-xl border border-zinc-200">
-                    <span className="text-[11px] text-zinc-500 block">
+                  <div className="p-3 bg-canvas rounded-xl border border-border-default">
+                    <span className="text-[11px] text-text-muted block">
                       Planned Budget
                     </span>
-                    <span className="text-sm font-bold text-zinc-900 mt-0.5 block">
+                    <span className="text-sm font-bold text-text-primary mt-0.5 block">
                       {selectedProject.budget !== null
                         ? formatCurrency(selectedProject.budget, currencyCode)
                         : "Unavailable"}
                     </span>
                   </div>
-                  <div className="p-3 bg-zinc-50 rounded-xl border border-zinc-200">
-                    <span className="text-[11px] text-zinc-500 block">
+                  <div className="p-3 bg-canvas rounded-xl border border-border-default">
+                    <span className="text-[11px] text-text-muted block">
                       Tracked Spend
                     </span>
-                    <span className="text-sm font-bold text-zinc-900 mt-0.5 block">
+                    <span className="text-sm font-bold text-text-primary mt-0.5 block">
                       {selectedProject.actualCost !== null
                         ? formatCurrency(selectedProject.actualCost, currencyCode)
                         : "Unavailable"}
                     </span>
                   </div>
-                  <div className="p-3 bg-zinc-50 rounded-xl border border-zinc-200">
-                    <span className="text-[11px] text-zinc-500 block">
+                  <div className="p-3 bg-canvas rounded-xl border border-border-default">
+                    <span className="text-[11px] text-text-muted block">
                       Remaining
                     </span>
                     <span
                       className={`text-sm font-bold mt-0.5 block ${
                         selectedProject.remainingBudget !== null &&
                         selectedProject.remainingBudget < 0
-                          ? "text-rose-600"
-                          : "text-zinc-900"
+                          ? "text-status-danger-text"
+                          : "text-text-primary"
                       }`}
                     >
                       {selectedProject.remainingBudget !== null
@@ -642,11 +642,11 @@ export default function ProjectsView({ data }: { data: ProjectsData }) {
                         : "Unavailable"}
                     </span>
                   </div>
-                  <div className="p-3 bg-zinc-50 rounded-xl border border-zinc-200">
-                    <span className="text-[11px] text-zinc-500 block">
+                  <div className="p-3 bg-canvas rounded-xl border border-border-default">
+                    <span className="text-[11px] text-text-muted block">
                       Utilization
                     </span>
-                    <span className="text-sm font-bold text-zinc-900 mt-0.5 block">
+                    <span className="text-sm font-bold text-text-primary mt-0.5 block">
                       {selectedProject.budgetUtilizationPercent !== null
                         ? `${selectedProject.budgetUtilizationPercent}%`
                         : "—"}
@@ -657,35 +657,35 @@ export default function ProjectsView({ data }: { data: ProjectsData }) {
 
               {/* Timeline Snapshot */}
               <div>
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-3">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-text-muted mb-3">
                   Timeline & Milestones
                 </h3>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                  <div className="p-3 bg-zinc-50 rounded-xl border border-zinc-200">
-                    <span className="text-[11px] text-zinc-500 block">
+                  <div className="p-3 bg-canvas rounded-xl border border-border-default">
+                    <span className="text-[11px] text-text-muted block">
                       Start Date
                     </span>
-                    <span className="text-xs font-medium text-zinc-900 mt-0.5 block">
+                    <span className="text-xs font-medium text-text-primary mt-0.5 block">
                       {selectedProject.startDate || "—"}
                     </span>
                   </div>
-                  <div className="p-3 bg-zinc-50 rounded-xl border border-zinc-200">
-                    <span className="text-[11px] text-zinc-500 block">
+                  <div className="p-3 bg-canvas rounded-xl border border-border-default">
+                    <span className="text-[11px] text-text-muted block">
                       Target Deadline
                     </span>
-                    <span className="text-xs font-medium text-zinc-900 mt-0.5 block">
+                    <span className="text-xs font-medium text-text-primary mt-0.5 block">
                       {selectedProject.deadline || "—"}
                     </span>
                   </div>
-                  <div className="p-3 bg-zinc-50 rounded-xl border border-zinc-200">
-                    <span className="text-[11px] text-zinc-500 block">
+                  <div className="p-3 bg-canvas rounded-xl border border-border-default">
+                    <span className="text-[11px] text-text-muted block">
                       Schedule Status
                     </span>
                     <span
                       className={`text-xs font-semibold mt-0.5 block ${
                         selectedProject.isOverdue
-                          ? "text-rose-600"
-                          : "text-zinc-900"
+                          ? "text-status-danger-text"
+                          : "text-text-primary"
                       }`}
                     >
                       {selectedProject.isOverdue
@@ -702,16 +702,16 @@ export default function ProjectsView({ data }: { data: ProjectsData }) {
 
               {/* Risk Factors & Audit Flags */}
               <div>
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-3">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-text-muted mb-3">
                   Audit Findings & Health Assessment
                 </h3>
-                <div className="p-4 bg-zinc-50 rounded-xl border border-zinc-200 space-y-2">
+                <div className="p-4 bg-canvas rounded-xl border border-border-default space-y-2">
                   {selectedProject.riskFactors.map((factor, fIdx) => (
                     <div
                       key={fIdx}
-                      className="flex items-start gap-2 text-xs text-zinc-700"
+                      className="flex items-start gap-2 text-xs text-text-secondary"
                     >
-                      <span className="h-1.5 w-1.5 rounded-full bg-blue-600 mt-1.5 shrink-0" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-brand-action mt-1.5 shrink-0" />
                       <span>{factor}</span>
                     </div>
                   ))}
@@ -721,19 +721,19 @@ export default function ProjectsView({ data }: { data: ProjectsData }) {
               {/* Attributed Expenses Ledger */}
               <div>
                 <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-text-muted">
                     Project-Attributed Expenses (
                     {selectedProject.expenses.length})
                   </h3>
-                  <span className="text-[11px] text-zinc-400">
+                  <span className="text-[11px] text-text-muted">
                     Linked via project_id
                   </span>
                 </div>
 
                 {selectedProject.expenses.length > 0 ? (
-                  <div className="border border-zinc-200 rounded-xl overflow-hidden">
+                  <div className="border border-border-default rounded-xl overflow-hidden">
                     <table className="w-full text-left text-xs">
-                      <thead className="bg-zinc-50 border-b border-zinc-200 text-zinc-500 font-medium">
+                      <thead className="bg-canvas border-b border-border-default text-text-muted font-medium">
                         <tr>
                           <th className="px-3 py-2">Date</th>
                           <th className="px-3 py-2">Category</th>
@@ -743,17 +743,17 @@ export default function ProjectsView({ data }: { data: ProjectsData }) {
                       </thead>
                       <tbody className="divide-y divide-zinc-200">
                         {selectedProject.expenses.map((exp) => (
-                          <tr key={exp.id} className="hover:bg-zinc-50">
-                            <td className="px-3 py-2 text-zinc-600 whitespace-nowrap">
+                          <tr key={exp.id} className="hover:bg-canvas">
+                            <td className="px-3 py-2 text-text-secondary whitespace-nowrap">
                               {exp.date || "—"}
                             </td>
-                            <td className="px-3 py-2 font-medium text-zinc-900">
+                            <td className="px-3 py-2 font-medium text-text-primary">
                               {exp.category}
                             </td>
-                            <td className="px-3 py-2 text-zinc-600 truncate max-w-[180px]">
+                            <td className="px-3 py-2 text-text-secondary truncate max-w-[180px]">
                               {exp.description || "—"}
                             </td>
-                            <td className="px-3 py-2 text-right font-mono font-medium text-zinc-900 whitespace-nowrap">
+                            <td className="px-3 py-2 text-right font-mono font-medium text-text-primary whitespace-nowrap">
                               {formatCurrency(exp.amount, currencyCode)}
                             </td>
                           </tr>
@@ -762,7 +762,7 @@ export default function ProjectsView({ data }: { data: ProjectsData }) {
                     </table>
                   </div>
                 ) : (
-                  <div className="p-4 bg-zinc-50 rounded-xl border border-zinc-200 text-center text-xs text-zinc-500">
+                  <div className="p-4 bg-canvas rounded-xl border border-border-default text-center text-xs text-text-muted">
                     No expense records are explicitly linked to this project. General business expenses without a project ID are excluded.
                   </div>
                 )}
@@ -770,10 +770,10 @@ export default function ProjectsView({ data }: { data: ProjectsData }) {
             </div>
 
             {/* Drawer Footer */}
-            <div className="p-4 border-t border-zinc-200 bg-zinc-50/50 flex justify-end">
+            <div className="p-4 border-t border-border-default bg-canvas/50 flex justify-end">
               <button
                 onClick={() => setSelectedProject(null)}
-                className="px-4 py-2 bg-zinc-900 text-white rounded-lg text-xs font-medium hover:bg-zinc-800 transition-colors"
+                className="px-4 py-2 bg-surface-inverse text-text-inverse rounded-lg text-xs font-medium hover:bg-brand-action-hover transition-colors"
               >
                 Close
               </button>

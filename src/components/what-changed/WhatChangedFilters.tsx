@@ -68,20 +68,20 @@ export default function WhatChangedFilters({
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
         {/* Search Input */}
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-4 h-4 text-text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             value={filters.searchQuery || ""}
             onChange={(e) => onChange({ ...filters, searchQuery: e.target.value })}
             placeholder="Search changes by title, metric, or entity..."
             aria-label="Search operational changes"
-            className="w-full pl-10 pr-4 py-2 text-sm rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-stone-400 dark:focus:ring-stone-600 transition-all"
+            className="w-full pl-10 pr-4 py-2 text-sm rounded-xl border border-border-default dark:border-border-strong bg-surface dark:bg-surface text-text-primary dark:text-text-primary placeholder-stone-400 focus:outline-none focus:ring-2 focus:rinring-focus-ring dark:focus:rinring-focus-ring transition-all"
           />
           {filters.searchQuery && (
             <button
               onClick={() => onChange({ ...filters, searchQuery: "" })}
               aria-label="Clear search input"
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 dark:hover:text-stone-200"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted hover:text-text-secondary dark:hover:text-text-primary"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -96,7 +96,7 @@ export default function WhatChangedFilters({
               onChange({ ...filters, direction: e.target.value as ChangeDirection | "all" })
             }
             aria-label="Filter by change direction"
-            className="w-full sm:w-auto px-3.5 py-2 text-sm rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 text-stone-700 dark:text-stone-300 focus:outline-none focus:ring-2 focus:ring-stone-400 dark:focus:ring-stone-600 cursor-pointer"
+            className="w-full sm:w-auto px-3.5 py-2 text-sm rounded-xl border border-border-default dark:border-border-strong bg-surface dark:bg-surface text-text-secondary dark:text-text-primary focus:outline-none focus:ring-2 focus:rinring-focus-ring dark:focus:rinring-focus-ring cursor-pointer"
           >
             {DIRECTION_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
@@ -114,7 +114,7 @@ export default function WhatChangedFilters({
               onChange({ ...filters, significance: e.target.value as ChangeSignificance | "all" })
             }
             aria-label="Filter by significance level"
-            className="w-full sm:w-auto px-3.5 py-2 text-sm rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 text-stone-700 dark:text-stone-300 focus:outline-none focus:ring-2 focus:ring-stone-400 dark:focus:ring-stone-600 cursor-pointer"
+            className="w-full sm:w-auto px-3.5 py-2 text-sm rounded-xl border border-border-default dark:border-border-strong bg-surface dark:bg-surface text-text-secondary dark:text-text-primary focus:outline-none focus:ring-2 focus:rinring-focus-ring dark:focus:rinring-focus-ring cursor-pointer"
           >
             {SIGNIFICANCE_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
@@ -128,7 +128,7 @@ export default function WhatChangedFilters({
         {hasActiveFilters && (
           <button
             onClick={handleClear}
-            className="px-3 py-2 text-xs font-medium text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 rounded-xl border border-stone-200 dark:border-stone-800 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors inline-flex items-center justify-center gap-1.5 self-center"
+            className="px-3 py-2 text-xs font-medium text-text-secondary dark:text-text-primary hover:text-text-primary dark:hover:text-text-primary rounded-xl border border-border-default dark:border-border-strong hover:bg-surface-subtle dark:hover:bg-surface transition-colors inline-flex items-center justify-center gap-1.5 self-center"
           >
             <X className="w-3.5 h-3.5" />
             Clear
@@ -146,8 +146,8 @@ export default function WhatChangedFilters({
               onClick={() => onChange({ ...filters, domain: opt.value })}
               className={`px-3.5 py-1.5 text-xs font-medium rounded-full border transition-all whitespace-nowrap ${
                 isActive
-                  ? "bg-stone-900 text-white border-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:border-stone-100 shadow-sm"
-                  : "bg-white dark:bg-stone-900 text-stone-600 dark:text-stone-400 border-stone-200 dark:border-stone-800 hover:border-stone-300 dark:hover:border-stone-700 hover:bg-stone-50 dark:hover:bg-stone-800/50"
+                  ? "bg-surface-inverse text-text-inverse border-border-strong dark:bg-surface dark:text-text-primary dark:border-border-subtle shadow-sm"
+                  : "bg-surface dark:bg-surface text-text-secondary dark:text-text-primary border-border-default dark:border-border-strong hover:border-border-strong dark:hover:border-border-strong hover:bg-canvas dark:hover:bg-surface/50"
               }`}
             >
               {opt.label}
@@ -155,7 +155,7 @@ export default function WhatChangedFilters({
           )
         })}
 
-        <div className="ml-auto text-xs font-mono text-stone-400 whitespace-nowrap pl-2">
+        <div className="ml-auto text-xs font-mono text-text-muted whitespace-nowrap pl-2">
           Showing {filteredCount} of {totalCount} findings
         </div>
       </div>
