@@ -2,10 +2,9 @@ import type { Metadata, Viewport } from "next"
 import { Geist, Geist_Mono } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import Script from "next/script"
+import { siteUrl } from "@/lib/site-url"
 import "./globals.css"
 import "./ui.css"
-
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"
 
 const geistSans = Geist({
   variable: "--font-geist-sans",

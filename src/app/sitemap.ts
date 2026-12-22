@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next"
+import { siteUrl } from "@/lib/site-url"
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://nexora-ten-beta.vercel.app"
+  const baseUrl = siteUrl
   const now = new Date()
 
   return [

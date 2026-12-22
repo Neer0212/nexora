@@ -59,7 +59,7 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop Navigation Links */}
-        <div className="hidden items-center gap-7 md:flex">
+        <div className="hidden items-center gap-7 whitespace-nowrap lg:flex">
           <a
             href="#problem"
             className="text-sm font-medium text-text-secondary transition-colors hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1"
@@ -91,7 +91,7 @@ export default function Navbar() {
 
         {/* Actions */}
         <div className="flex items-center gap-2 sm:gap-3">
-          <div className="hidden md:block">
+          <div className="hidden lg:block">
             <ThemeSwitcher />
           </div>
           <Link
@@ -113,7 +113,7 @@ export default function Navbar() {
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border-default text-text-secondary hover:bg-surface-subtle md:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border-default text-text-secondary hover:bg-surface-subtle lg:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileMenuOpen}
             aria-controls="public-mobile-navigation"
@@ -127,7 +127,7 @@ export default function Navbar() {
       {mobileMenuOpen && (
         <nav
           id="public-mobile-navigation"
-          className="mx-auto mt-2 max-w-7xl rounded-2xl border border-border-default bg-surface p-5 shadow-lg md:hidden"
+          className="mx-auto mt-2 max-w-7xl rounded-2xl border border-border-default bg-surface p-5 shadow-lg lg:hidden"
           aria-label="Mobile navigation"
         >
           <div className="flex flex-col gap-3">
