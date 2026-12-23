@@ -57,6 +57,14 @@ export default function POSClient({ businessId, initialProducts, customers }: { 
   const [localCustomers, setLocalCustomers] = useState<Customer[]>(customers)
 
   const barcodeInputRef = useRef<HTMLInputElement>(null)
+  const customerDialogRef = useRef<HTMLDialogElement>(null)
+
+  useEffect(() => {
+    const dialog = customerDialogRef.current
+    if (!showNewCustomer || !dialog) return
+    dialog.showModal()
+    return () => dialog.close()
+  }, [showNewCustomer])
 
   const addToCart = (product: Product) => {
     setCart(prev => {
@@ -472,11 +480,11 @@ export default function POSClient({ businessId, initialProducts, customers }: { 
 
       {/* New Customer Modal */}
       {showNewCustomer && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-          <div className="w-full max-w-md bg-surface rounded-xl border border-border-default shadow-sm overflow-hidden flex flex-col">
+        <dialog ref={customerDialogRef} onCancel={() => setShowNewCustomer(false)} className="workspace-dialog fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-xl border border-border-default bg-surface text-text-primary shadow-sm backdrop:bg-black/40" aria-labelledby="pos-customer-title">
+          <div className="flex flex-col">
             <div className="p-6 border-b border-border-default flex items-center justify-between bg-canvas">
-              <h3 className="text-xl font-semibold text-text-primary">New Customer</h3>
-              <button onClick={() => setShowNewCustomer(false)} className="text-text-muted hover:text-text-primary transition-colors"><X className="w-5 h-5" /></button>
+              <h3 id="pos-customer-title" className="text-xl font-semibold text-text-primary">New Customer</h3>
+              <button type="button" aria-label="Close new customer dialog" onClick={() => setShowNewCustomer(false)} className="text-text-muted hover:text-text-primary transition-colors"><X className="w-5 h-5" aria-hidden="true" /></button>
             </div>
             <div className="p-6 space-y-4">
               <div>
@@ -513,7 +521,7 @@ export default function POSClient({ businessId, initialProducts, customers }: { 
               </button>
             </div>
           </div>
-        </div>
+        </dialog>
       )}
     </div>
   )

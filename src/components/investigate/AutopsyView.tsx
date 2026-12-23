@@ -432,8 +432,8 @@ export default function AutopsyView(props: AutopsyProps) {
       ) : (
         <>
           {/* 5. ACTIVE INVESTIGATION SUMMARY CARD */}
-          <div className="rounded-2xl border border-border-default bg-surface p-6 sm:p-8 shadow-xs">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div className="workspace-focus rounded-2xl border border-border-default bg-surface p-6 sm:p-8 shadow-xs">
+            <div key={activeDomain} className="workspace-enter flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
               <div>
                 <div className="flex items-center gap-2">
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-text-secondary">

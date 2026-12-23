@@ -69,6 +69,12 @@ export function ProjectionResults({
 
   // Deltas
   const deltaNetSales = deltas.netSales.status === "available" ? deltas.netSales.value : null
+  const comparableNetSales =
+    baseline.netSales.status === "available" && baseline.netSales.value >= 0 &&
+    projected.netSales.status === "available" && projected.netSales.value >= 0
+      ? [baseline.netSales.value, projected.netSales.value]
+      : null
+  const comparisonMax = comparableNetSales ? Math.max(1, ...comparableNetSales) : 1
   const deltaUnits = deltas.unitsSold.status === "available" ? deltas.unitsSold.value : null
 
   // 2. Profitability Metrics
@@ -143,6 +149,22 @@ export function ProjectionResults({
             layout="standard"
           />
         </MetricGrid>
+        {comparableNetSales && (
+          <div className="workspace-comparison" aria-label="Net sales comparison">
+            <strong>Net sales comparison</strong>
+            {comparableNetSales.map((value, index) => (
+              <div className="workspace-comparison-row" key={index}>
+                <div className="workspace-comparison-label">
+                  <span>{index === 0 ? "Baseline" : "Projected"}</span>
+                  <span className="tabular-nums">{formatCurrencyValue(value, cur)}</span>
+                </div>
+                <div className="workspace-comparison-track" aria-hidden="true">
+                  <i style={{ "--comparison": value / comparisonMax } as React.CSSProperties} />
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* ── Profitability & Operating Margins ──────────────────────────────── */}

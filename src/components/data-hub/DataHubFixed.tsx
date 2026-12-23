@@ -370,7 +370,7 @@ export default function DataHub({ business, datasets }: { business: Business; da
         <div className="mt-7 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
           <div>
             <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-brand-action animate-pulse" />
+              <span className="h-2 w-2 rounded-full bg-brand-action" aria-hidden="true" />
               <p className="text-xs font-semibold uppercase tracking-wider text-brand-link">
                 Data Repository & Governance
               </p>
@@ -761,8 +761,8 @@ export default function DataHub({ business, datasets }: { business: Business; da
                         disabled={busy || includedSheets.length === 0}
                         className="inline-flex items-center gap-2 rounded-xl bg-surface-inverse px-4 py-2 text-sm font-medium text-text-inverse shadow-sm disabled:cursor-not-allowed disabled:opacity-50"
                       >
-                        {busy && <Loader2 className="h-4 w-4 animate-spin" />}
-                        Connect {includedSheets.length} {includedSheets.length === 1 ? "sheet" : "sheets"}
+                        {busy && <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" />}
+                        <span role="status">{busy ? "Connecting sheets…" : `Connect ${includedSheets.length} ${includedSheets.length === 1 ? "sheet" : "sheets"}`}</span>
                       </button>
                     </div>
                   </div>

@@ -712,7 +712,7 @@ export default function BusinessBrain({ data }: { data: BrainData }) {
           {/* Right: Explanation & Evidence Detail Panel */}
           <div className="rounded-xl border border-border-default bg-surface p-5 sm:p-6 shadow-xs flex flex-col justify-between">
             {selectedInsight ? (
-              <div className="space-y-5">
+              <div key={selectedInsight.id} className="workspace-enter space-y-5">
                 <div className="flex items-center gap-2">
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-text-secondary">
                     Operational Rationale · Why This Matters
@@ -735,7 +735,7 @@ export default function BusinessBrain({ data }: { data: BrainData }) {
                     <span>Verified Operational Evidence</span>
                   </div>
 
-                  <div className="space-y-2 pt-1">
+                  <div className="workspace-evidence-list space-y-2 pt-1">
                     {selectedInsight.evidence.map((item, idx) => (
                       <div key={idx} className="flex items-start gap-2.5 text-xs text-text-primary">
                         <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-status-success-text" />

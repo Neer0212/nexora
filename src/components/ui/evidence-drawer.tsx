@@ -86,7 +86,7 @@ export function EvidenceDrawer({
       </button>
 
       {open && (
-        <div className="border-t border-border-default bg-canvas/50 p-4">
+        <div className="workspace-enter border-t border-border-default bg-canvas/50 p-4">
           <div className="overflow-x-auto rounded-lg border border-border-default bg-surface">
             <table className="w-full text-left text-xs">
               <thead className="border-b border-border-default bg-surface-subtle/80 text-text-secondary uppercase text-[10px] tracking-wider font-semibold">

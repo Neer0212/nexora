@@ -1,0 +1,32 @@
+.workspace-focus { border-inline-start: 2px solid var(--brand-action); }
+.workspace-comparison {
+  display: grid;
+  gap: .65rem;
+  margin-top: 1rem;
+  padding: .9rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border-default);
+  border-radius: .65rem;
+  font-size: .8rem;
+}
+.workspace-comparison-row { display: grid; gap: .3rem; }
+.workspace-comparison-label { display: flex; justify-content: space-between; gap: .5rem; }
+.workspace-comparison-track { height: .3rem; background: var(--surface-subtle); border-radius: 1rem; overflow: clip; }
+.workspace-comparison-track i { display: block; height: 100%; background: var(--brand-action); transform: scaleX(var(--comparison)); transform-origin: left; }
+.workspace-comparison-row:first-of-type i { background: var(--text-muted); }
+.workspace-evidence-list { border-inline-start: 1px solid var(--border-strong); padding-inline-start: .75rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .workspace-enter { animation: workspace-enter 180ms cubic-bezier(.22, 1, .36, 1) both; }
+  .workspace-metrics > :nth-child(-n+4) { animation: workspace-enter 230ms cubic-bezier(.22, 1, .36, 1) both; }
+  .workspace-metrics > :nth-child(2) { animation-delay: 24ms; }
+  .workspace-metrics > :nth-child(3) { animation-delay: 52ms; }
+  .workspace-metrics > :nth-child(4) { animation-delay: 70ms; }
+  .workspace-trend-bar { transform-origin: bottom; animation: workspace-bar 290ms cubic-bezier(.22, 1, .36, 1) both; }
+  .workspace-comparison-track i { transition: transform 170ms cubic-bezier(.22, 1, .36, 1); }
+  .workspace-dialog { animation: workspace-enter 150ms cubic-bezier(.22, 1, .36, 1) both; }
+  .workspace-drawer { animation: workspace-drawer 180ms cubic-bezier(.22, 1, .36, 1) both; }
+}
+@keyframes workspace-enter { from { opacity: .8; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+@keyframes workspace-bar { from { transform: scaleY(.55); } to { transform: scaleY(1); } }
+@keyframes workspace-drawer { from { opacity: .85; transform: translateX(10px); } to { opacity: 1; transform: none; } }

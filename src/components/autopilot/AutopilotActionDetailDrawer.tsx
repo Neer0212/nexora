@@ -75,12 +75,12 @@ export default function AutopilotActionDetailDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-labelledby="action-drawer-title"
     >
-      <div className="w-full max-w-2xl h-full bg-surface dark:bg-surface border-l border-border-default dark:border-border-strong shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-right duration-200">
+      <div className="workspace-drawer w-full max-w-2xl h-full bg-surface dark:bg-surface border-l border-border-default dark:border-border-strong shadow-2xl flex flex-col overflow-hidden">
         {/* Drawer Header */}
         <div className="flex items-center justify-between p-5 border-b border-border-subtle dark:border-border-strong shrink-0">
           <div>
@@ -285,9 +285,9 @@ export default function AutopilotActionDetailDrawer({
             </div>
 
             {historyError ? <p role="alert" className="text-xs text-status-danger-text">{historyError}</p> : loadingHistory ? (
-              <div className="text-xs text-text-muted py-3">Loading history...</div>
+              <div role="status" className="text-xs text-text-muted py-3">Loading history…</div>
             ) : auditEvents.length > 0 ? (
-              <div className="space-y-3 relative before:absolute before:left-3.5 before:top-2 before:bottom-2 before:w-px before:bg-surface-subtle dark:before:bg-surface">
+              <div className="workspace-enter space-y-3 relative before:absolute before:left-3.5 before:top-2 before:bottom-2 before:w-px before:bg-border-strong">
                 {auditEvents.map((evt) => (
                   <div key={evt.id} className="relative flex items-start gap-3 pl-1">
                     <div className="p-1 rounded-full bg-surface dark:bg-surface border border-border-default dark:border-border-strong z-10">

@@ -263,7 +263,7 @@ export default function DashboardOverview({
       />
 
       {/* 2. PRIMARY PERFORMANCE OVERVIEW (MetricGrid) */}
-      <MetricGrid columns={4}>
+      <MetricGrid columns={4} className="workspace-metrics">
         <MetricCard
           label={t.revenueLabel}
           value={
@@ -372,7 +372,7 @@ export default function DashboardOverview({
                             className={`w-full rounded-t-sm transition-colors ${
                               isZero
                                 ? "h-0.5 bg-surface-subtle group-hover:bg-surface-subtle/50"
-                                : "bg-surface-inverse/70 group-hover:bg-brand-action-hover"
+                                : "workspace-trend-bar bg-surface-inverse/70 group-hover:bg-brand-action-hover"
                             }`}
                             style={
                               isZero

@@ -261,7 +261,7 @@ export default function AskNexora({
           const isEvidenceOpen = expandedEvidence[msg.id] ?? false
 
           return (
-            <div key={msg.id} className="flex gap-3 sm:gap-4 max-w-4xl">
+            <div key={msg.id} className="workspace-enter flex gap-3 sm:gap-4 max-w-4xl">
               <div className="shrink-0 w-8 h-8 rounded-xl bg-brand-action text-text-inverse flex items-center justify-center mt-1 shadow-xs">
                 <Brain className="w-4 h-4" />
               </div>
@@ -412,13 +412,12 @@ export default function AskNexora({
         })}
 
         {isLoading && (
-          <div className="flex gap-3 sm:gap-4 max-w-4xl">
+          <div className="workspace-enter flex gap-3 sm:gap-4 max-w-4xl" role="status">
             <div className="shrink-0 w-8 h-8 rounded-xl bg-brand-action text-text-inverse flex items-center justify-center mt-1">
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" />
             </div>
             <div className="bg-surface rounded-2xl border border-border-default p-4 shadow-sm text-xs text-text-muted flex items-center gap-2">
-              <Loader2 className="w-3.5 h-3.5 animate-spin text-brand-link" />
-              <span>Analyzing connected workspace records...</span>
+              <span>Analyzing connected workspace records…</span>
             </div>
           </div>
         )}

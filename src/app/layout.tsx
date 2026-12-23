@@ -5,6 +5,7 @@ import Script from "next/script"
 import { siteUrl } from "@/lib/site-url"
 import "./globals.css"
 import "./ui.css"
+import "./workspace-motion.css"
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
