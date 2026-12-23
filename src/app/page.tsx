@@ -1,12 +1,11 @@
 import type { Metadata } from "next"
 import Navbar from "@/components/landing/Navbar"
 import Hero from "@/components/landing/Hero"
-import ProblemSection from "@/components/landing/ProblemSection"
-import WorkflowSection from "@/components/landing/WorkflowSection"
+import IntelligenceJourney from "@/components/landing/IntelligenceJourney"
 import ModulesSection from "@/components/landing/ModulesSection"
-import InteractiveStorySection from "@/components/landing/InteractiveStorySection"
 import FinalCTA from "@/components/landing/FinalCTA"
 import Footer from "@/components/landing/Footer"
+import "./intelligence-motion.css"
 
 export const metadata: Metadata = {
   title: "Nexora — Business intelligence for local businesses",
@@ -20,10 +19,8 @@ export default function Home() {
     <main className="min-h-dvh bg-canvas text-text-primary antialiased">
       <Navbar />
       <Hero />
-      <ProblemSection />
-      <WorkflowSection />
+      <IntelligenceJourney />
       <ModulesSection />
-      <InteractiveStorySection />
       <FinalCTA />
       <Footer />
     </main>

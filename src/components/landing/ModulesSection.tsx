@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { ArrowRight, BarChart3, Brain, FileSearch, GitCompare, ShieldCheck, SlidersHorizontal, Sparkles } from "lucide-react"
+import { ArrowRight, BarChart3, Brain, Database, FileSearch, GitCompare, ShieldCheck, SlidersHorizontal, Sparkles } from "lucide-react"
 
 type ModuleInfo = {
   id: string
@@ -50,6 +50,11 @@ const modules: ModuleInfo[] = [
     summary: "Review proposed actions, approval information, and associated activity.",
     focus: ["Proposed actions", "Approval states", "Activity history"],
   },
+  {
+    id: "data-hub", name: "Data Hub", route: "/data-hub", category: "Connect", icon: Database,
+    summary: "Bring operational records into the workspace and inspect the datasets used to build business context.",
+    focus: ["Import files", "Review datasets", "Inspect available records"],
+  },
 ]
 
 export default function ModulesSection() {
@@ -58,19 +63,18 @@ export default function ModulesSection() {
   const Icon = active.icon
 
   return (
-    <section id="modules" className="border-t border-border-default bg-surface py-20 sm:py-28">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section id="modules" className="motion-ecosystem border-t border-border-default bg-surface py-20 sm:py-28">
+      <div className="motion-width">
         <div className="max-w-2xl">
-          <p className="text-sm font-semibold text-brand-link">The Nexora workspace</p>
-          <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-0.025em] text-text-primary sm:text-4xl lg:text-5xl">
-            One platform for the work around a decision.
+          <h2 className="text-4xl font-semibold leading-[1.02] tracking-[-0.055em] text-text-primary sm:text-5xl lg:text-6xl">
+            One workspace for the work around a decision.
           </h2>
           <p className="mt-4 text-base leading-7 text-text-secondary">
             Explore the product areas. The information shown in each workspace depends on account access and the business data available there.
           </p>
         </div>
 
-        <div role="group" aria-label="Choose a Nexora workspace" className="mt-9 flex gap-2 overflow-x-auto pb-2">
+        <div role="group" aria-label="Choose a Nexora workspace" className="mt-9 flex flex-wrap gap-2 pb-2">
           {modules.map((item) => {
             const selected = item.id === selectedId
             const ModuleIcon = item.icon
@@ -123,11 +127,12 @@ export default function ModulesSection() {
               </div>
               <span className="rounded-md border border-status-neutral-border bg-status-neutral-bg px-2 py-1 text-[10px] text-status-neutral-text">Illustrative</span>
             </div>
-            <div className="mt-5 flex flex-1 flex-col justify-center rounded-lg border border-dashed border-border-strong bg-canvas p-5">
-              <p className="text-sm font-semibold text-text-primary">A focused place for {active.category.toLowerCase()}.</p>
-              <p className="mt-2 max-w-[46ch] text-xs leading-5 text-text-secondary">Open the workspace to see information available to your signed-in business. This preview contains no sample business figures.</p>
+            <div key={active.id} className="ecosystem-map" aria-label={active.name + " workflow"}>
+              <div className="ecosystem-node ecosystem-node-main"><Icon size={20} aria-hidden /><strong>{active.name}</strong></div>
+              <div className="ecosystem-line" aria-hidden />
+              <ul>{active.focus.map((item) => <li className="ecosystem-node" key={item}>{item}</li>)}</ul>
             </div>
-            <p className="mt-3 text-[10px] text-text-muted">Illustrative interface · live records are not displayed here</p>
+            <p className="mt-3 text-xs text-text-muted">Workspace map with no sample business figures.</p>
           </div>
         </article>
       </div>

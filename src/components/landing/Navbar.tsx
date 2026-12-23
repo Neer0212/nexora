@@ -61,7 +61,7 @@ export default function Navbar() {
         {/* Desktop Navigation Links */}
         <div className="hidden items-center gap-7 whitespace-nowrap lg:flex">
           <a
-            href="#problem"
+            href="#understand"
             className="text-sm font-medium text-text-secondary transition-colors hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1"
           >
             Capabilities
@@ -132,7 +132,7 @@ export default function Navbar() {
         >
           <div className="flex flex-col gap-3">
             <a
-              href="#problem"
+              href="#understand"
               onClick={() => setMobileMenuOpen(false)}
               className="rounded-lg px-3 py-2 text-sm font-medium text-text-primary hover:bg-surface-subtle transition-colors"
             >

@@ -19,6 +19,7 @@ Object.defineProperty(globalThis, "IntersectionObserver", {
 
 import Navbar from "@/components/landing/Navbar"
 import Hero from "@/components/landing/Hero"
+import IntelligenceJourney from "@/components/landing/IntelligenceJourney"
 import ProblemSection from "@/components/landing/ProblemSection"
 import WorkflowSection from "@/components/landing/WorkflowSection"
 import ModulesSection from "@/components/landing/ModulesSection"
@@ -91,10 +92,8 @@ describe("Landing Page — Visual Redesign & Product Communication", () => {
     expect(text).toContain("Create your account")
     expect(text).toContain("See how Nexora works")
 
-    // Demonstrates actual product interfaces: Autopsy and Autopilot
-    expect(text).toContain("Business Autopsy")
-    expect(text).toContain("No live business data")
-    expect(text).toContain("no sample business figures")
+    expect(text).toContain("Business Brain")
+    expect(text).toContain("Illustrative product demo")
     expect(text).not.toContain("₹")
     expect(text).not.toContain("Stockout detected")
 
@@ -104,6 +103,26 @@ describe("Landing Page — Visual Redesign & Product Communication", () => {
     expect(text).not.toContain("The future of intelligent commerce")
     expect(text).not.toContain("Revolutionizing business intelligence")
     expect(text).not.toContain("Unlock the power of AI")
+  })
+
+  it("connects the sample decision to scenario inputs and keeps demonstration execution held", async () => {
+    await act(async () => { root!.render(<IntelligenceJourney />) })
+    const chapter = container!.querySelector("#evaluate")!
+    const slider = chapter.querySelector("input")!
+    expect(chapter.textContent).toContain("14 days")
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(slider, "120")
+      slider.dispatchEvent(new Event("input", { bubbles: true }))
+      slider.dispatchEvent(new Event("change", { bubbles: true }))
+    })
+    expect(chapter.textContent).toContain("18 days")
+    expect(chapter.textContent).toContain("$2,160")
+    const action = container!.querySelector("#act")!
+    expect(action.textContent).toContain("Review a reorder of 120 units")
+    const review = action.querySelector("button")!
+    await act(async () => { review.click() })
+    expect(action.textContent).toContain("Review acknowledged in demo")
+    expect(action.textContent).toContain("Execution held")
   })
 
   it("renders ProblemSection explaining the operational silo problem", async () => {
